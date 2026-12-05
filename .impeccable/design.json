@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T11:48:34.914Z",
+  "generatedAt": "2026-12-05T14:37:10.000Z",
   "title": "Design System: BriefReady",
   "extensions": {
     "colorMeta": {
@@ -66,6 +66,22 @@
           "oklch(72.0% 0.093 27.5)",
           "oklch(84.0% 0.053 27.5)",
           "oklch(95.0% 0.025 27.5)"
+        ]
+      },
+      "stamp": {
+        "role": "primary",
+        "displayName": "Stamp Navy",
+        "cssVar": "--stamp",
+        "dark": "#a9bbdc",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 262.2)",
+          "oklch(26.0% 0.026 262.2)",
+          "oklch(37.0% 0.038 262.2)",
+          "oklch(48.0% 0.049 262.2)",
+          "oklch(60.0% 0.041 262.2)",
+          "oklch(72.0% 0.028 262.2)",
+          "oklch(84.0% 0.016 262.2)",
+          "oklch(95.0% 0.008 262.2)"
         ]
       },
       "ok-ink": {
@@ -356,7 +372,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Status words, meta lines, item numbers."
+        "purpose": "Status words, meta lines, item numbers, segmented options."
       },
       "sheet": {
         "displayName": "Sheet",
@@ -365,6 +381,10 @@
       "quote": {
         "displayName": "Quote",
         "purpose": "Quote blocks inside margin notes; the value inside is bold and highlighted."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "The Brief's draft stamp only, in Stamp Navy."
       }
     },
     "shadows": [
@@ -372,7 +392,7 @@
         "name": "shadow-sheet",
         "value": "0 1px 1px rgb(60 45 20 / 0.06), 0 8px 24px -12px rgb(60 45 20 / 0.28)",
         "dark": "0 1px 1px rgb(0 0 0 / 0.3), 0 10px 28px -12px rgb(0 0 0 / 0.6)",
-        "purpose": "The one paper shadow: request sheet, Confirmed and Unclear note groups, Analyse button."
+        "purpose": "The one paper shadow: request sheet, Confirmed and Unclear note groups, Brief, checklist and question sheets, the Analyse and Copy buttons."
       }
     ],
     "motion": [
@@ -387,9 +407,9 @@
         "purpose": "Marks draw in pen order, via the --pen-delay custom property."
       },
       {
-        "name": "arrival-flash",
-        "value": "box-shadow 0 0 0 4px pen at 70% to none, 1.1s cubic-bezier(0.16, 1, 0.3, 1), once",
-        "purpose": "Focus feedback on a jumped-to note or mark line; part of the focus family, not a second motion moment. Reduced motion: none, and scrollIntoView is instant."
+        "name": "jump-scroll",
+        "value": "scrollIntoView block center, smooth; instant under reduce",
+        "purpose": "Moving to a linked note, mark or question. Arrival is not animated: the target is shown by the focused-note state, the highlight's ink ring and the focus outline; html scroll-padding-top 4.5rem keeps it clear of the sticky tab strip."
       }
     ],
     "breakpoints": [
@@ -401,13 +421,14 @@
       {
         "name": "lg",
         "value": "1024px",
-        "purpose": "Two-column Paste and Review; Original/Review tabs disappear; tally moves onto the sheet column."
+        "purpose": "Two-column Paste and Review; the Original tab disappears and the right column gets its own Review | Brief | Questions strip; tally moves onto the sheet column."
       }
     ],
     "focus": {
       "value": "outline: 3px solid var(--pen); outline-offset: 2px; border-radius: 4px",
       "highlight": "outline-offset: 3px; border-radius: 3px",
-      "linkedState": "2px ink ring or inset outline marks the note/highlight linked to the current selection (not focus)"
+      "linkedState": "2px ink ring (highlight) or 2px ink inset outline on quote paper (note) marks the target linked to the current selection; static, no arrival animation.",
+      "scrollPaddingTop": "4.5rem"
     },
     "penStroke": {
       "strokeWidth": 2.4,
@@ -415,7 +436,19 @@
       "linejoin": "round",
       "fill": "none",
       "viewBox": "0 0 24 24",
-      "source": "src/ui/marks.tsx"
+      "source": "src/ui/marks.tsx",
+      "icons": [
+        "TickMark",
+        "QueryMark",
+        "BlankMark",
+        "ArrowLeftIcon",
+        "LocateIcon",
+        "NoteIcon",
+        "BrandMark",
+        "PencilIcon",
+        "CopyIcon",
+        "ChevronIcon"
+      ]
     },
     "ruledSheet": {
       "sheetLine": "2.25rem",
@@ -434,6 +467,25 @@
       "unclear": "warn-mark fill, wavy warn-line underline",
       "missing": "no highlight",
       "precedence": "Unclear wins when values overlap"
+    },
+    "stamp": {
+      "color": "var(--stamp)",
+      "border": "2px solid",
+      "radius": "2px",
+      "rotate": "-1.2deg",
+      "font": "Tiro 1.05rem/1.6",
+      "use": "Brief draft stamp; segmented selected fill; question checkbox accent"
+    },
+    "blank": {
+      "color": "var(--ink-muted)",
+      "rule": "1.5px dashed var(--ink-muted)",
+      "purpose": "To-be-confirmed fill-in blank; neutral because open fields include Unclear ones."
+    },
+    "pencil": {
+      "icon": "PencilIcon",
+      "label": "600 0.95rem var(--ink-muted)",
+      "words": "body sans, ink, dotted ink-muted underline, offset 4px",
+      "purpose": "The user's own words; never mono, never a status mark."
     }
   },
   "components": [
@@ -444,6 +496,14 @@
       "description": "The one primary action: navy, cream serif label, paper shadow. Full width on phones.",
       "html": "<button class=\"ds-btn-primary\" type=\"button\">Analyse</button>",
       "css": ".ds-btn-primary{min-height:48px;padding:0 32px;border:0;border-radius:8px;background:var(--shell);color:var(--shell-ink);font-family:\"Tiro Devanagari Hindi\",Georgia,serif;font-size:1.35rem;box-shadow:var(--shadow-sheet);cursor:pointer;} .ds-btn-primary:hover{background:color-mix(in oklab,var(--shell) 90%,transparent);} .ds-btn-primary:focus-visible{outline:3px solid var(--pen);outline-offset:2px;} .ds-btn-primary:disabled{opacity:.8;cursor:progress;}"
+    },
+    {
+      "name": "Copy Button",
+      "kind": "button",
+      "refersTo": "button-copy",
+      "description": "Copy brief / Copy message: navy, cream semibold sans, copy icon, paper shadow; reads Copied for two seconds.",
+      "html": "<button class=\"ds-btn-copy\" type=\"button\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" class=\"ds-pen ds-sm\"><path d=\"M8.5 8.5h10.5v11.5H8.5z\"/><path d=\"M15.5 8.5V4H5v11.5h3.5\"/></svg>Copy brief</button>",
+      "css": ".ds-pen{width:24px;height:24px;flex-shrink:0;} .ds-pen path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;} .ds-sm{width:20px;height:20px;} .ds-btn-copy{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--shell);color:var(--shell-ink);font:600 1.0625rem Mukta,system-ui,sans-serif;box-shadow:var(--shadow-sheet);cursor:pointer;} .ds-btn-copy:hover{background:color-mix(in oklab,var(--shell) 90%,transparent);} .ds-btn-copy:focus-visible{outline:3px solid var(--pen);outline-offset:2px;} .ds-btn-copy:disabled{opacity:.6;cursor:not-allowed;}"
     },
     {
       "name": "Top Bar",
@@ -489,9 +549,9 @@
       "name": "Margin Note",
       "kind": "card",
       "refersTo": "margin-note",
-      "description": "One row in a status group sheet: mark, serif title, status word in its ink with the reason, quote block in mono, circled item number and Show in text.",
-      "html": "<article class=\"ds-note\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" class=\"ds-pen ds-warn\"><path d=\"M7.6 8.1c.2-2.6 2.3-4.4 4.8-4.3 2.6.1 4.4 1.9 4.2 4.2-.2 2.4-2.4 3.2-3.6 4.4-.8.8-1.1 1.7-1.1 3.1\"/><path d=\"M11.9 19.6v.4\"/></svg><div class=\"ds-note-body\"><h4>Style: modern</h4><p><b class=\"ds-warn\">Unclear</b> · Vague term; ask for examples.</p><blockquote>something <mark class=\"ds-hl-warn2\">modern</mark>, like Apple</blockquote></div><div class=\"ds-note-side\"><span class=\"ds-num\">2</span><button type=\"button\" class=\"ds-locate\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" class=\"ds-pen\"><path d=\"M4 7h9M4 12h6M4 17h9\"/><path d=\"M15.5 12h5M18 9.5 20.5 12 18 14.5\"/></svg>Show in text</button></div></article>",
-      "css": ".ds-pen{width:24px;height:24px;flex-shrink:0;} .ds-pen path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;} .ds-warn{color:var(--warn-ink);} .ds-note{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;background:var(--sheet);border:1px solid var(--sheet-edge);border-radius:8px;box-shadow:var(--shadow-sheet);color:var(--ink);} .ds-note-body{flex:1;min-width:0;} .ds-note h4{margin:0;font:400 1.25rem/1.375 \"Tiro Devanagari Hindi\",Georgia,serif;} .ds-note p{margin:2px 0 0;font:.95rem Mukta,sans-serif;color:var(--ink-muted);} .ds-note blockquote{margin:8px 0 0;padding:8px 12px;border-radius:6px;background:var(--quote-bg);font:.95rem/1.625 \"Courier Prime\",monospace;} .ds-hl-warn2{background:var(--warn-mark);color:inherit;font-weight:700;text-decoration:underline wavy var(--warn-line) 2px;text-underline-offset:.28em;} .ds-note-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;} .ds-num{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--ink-muted);border-radius:9999px;font:600 .95rem Mukta,sans-serif;color:var(--ink-muted);} .ds-locate{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--ink);font:600 .95rem Mukta,sans-serif;cursor:pointer;} .ds-locate .ds-pen{width:20px;height:20px;} .ds-locate:hover{background:var(--quote-bg);} .ds-locate:focus-visible{outline:3px solid var(--pen);outline-offset:2px;}"
+      "description": "One row in a status group sheet: mark, serif title, status word in its ink with the reason, quote block in mono, the user's pencil annotation, a row of quiet actions (Show in text, Edit, Downgrade, Dismiss, Undo) and the circled item number.",
+      "html": "<article class=\"ds-note\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" class=\"ds-pen ds-warn\"><path d=\"M7.6 8.1c.2-2.6 2.3-4.4 4.8-4.3 2.6.1 4.4 1.9 4.2 4.2-.2 2.4-2.4 3.2-3.6 4.4-.8.8-1.1 1.7-1.1 3.1\"/><path d=\"M11.9 19.6v.4\"/></svg><div class=\"ds-note-body\"><h4>Style: modern</h4><p><b class=\"ds-warn\">Unclear</b> · Vague term; ask for examples.</p><blockquote>something <mark class=\"ds-hl-warn2\">modern</mark>, like Apple</blockquote><p class=\"ds-pencil\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" class=\"ds-pen ds-pencil-icon\"><path d=\"M15.4 4.8 19.2 8.6 8.6 19.2 4 20l.8-4.6z\"/><path d=\"M13.2 7 17 10.8\"/></svg><span><b>Edited by you:</b> <u>clean, lots of white space</u></span></p><div class=\"ds-actions\"><button type=\"button\" class=\"ds-locate\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" class=\"ds-pen\"><path d=\"M4 7h9M4 12h6M4 17h9\"/><path d=\"M15.5 12h5M18 9.5 20.5 12 18 14.5\"/></svg>Show in text</button><button type=\"button\" class=\"ds-act\">Edit</button><button type=\"button\" class=\"ds-act\">Dismiss</button><button type=\"button\" class=\"ds-act\">Undo</button></div></div><span class=\"ds-num\">2</span></article>",
+      "css": ".ds-pen{width:24px;height:24px;flex-shrink:0;} .ds-pen path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;} .ds-warn{color:var(--warn-ink);} .ds-note{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;background:var(--sheet);border:1px solid var(--sheet-edge);border-radius:8px;box-shadow:var(--shadow-sheet);color:var(--ink);} .ds-note-body{flex:1;min-width:0;} .ds-note h4{margin:0;font:400 1.25rem/1.375 \"Tiro Devanagari Hindi\",Georgia,serif;} .ds-note p{margin:2px 0 0;font:.95rem Mukta,sans-serif;color:var(--ink-muted);} .ds-note blockquote{margin:8px 0 0;padding:8px 12px;border-radius:6px;background:var(--quote-bg);font:.95rem/1.625 \"Courier Prime\",monospace;} .ds-hl-warn2{background:var(--warn-mark);color:inherit;font-weight:700;text-decoration:underline wavy var(--warn-line) 2px;text-underline-offset:.28em;} .ds-note .ds-pencil{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:1.0625rem;} .ds-pencil-icon{width:20px;height:20px;margin-top:2px;} .ds-pencil b{font-weight:600;} .ds-pencil u{color:var(--ink);text-decoration:underline dotted var(--ink-muted);text-underline-offset:4px;} .ds-actions{display:flex;flex-wrap:wrap;gap:0 4px;margin:6px 0 0 -8px;} .ds-locate,.ds-act{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border:0;border-radius:6px;background:none;font:.95rem Mukta,sans-serif;cursor:pointer;} .ds-locate{font-weight:600;color:var(--ink);} .ds-act{font-weight:500;color:var(--ink-muted);} .ds-locate .ds-pen{width:20px;height:20px;} .ds-locate:hover,.ds-act:hover{background:var(--quote-bg);color:var(--ink);} .ds-locate:focus-visible,.ds-act:focus-visible{outline:3px solid var(--pen);outline-offset:2px;} .ds-num{display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex-shrink:0;border:1.5px solid var(--ink-muted);border-radius:9999px;font:600 .95rem Mukta,sans-serif;color:var(--ink-muted);}"
     },
     {
       "name": "Request Textarea",
@@ -500,22 +560,55 @@
       "description": "The paste field is the ruled sheet itself: borderless mono on the rules, red caret, character count in the sheet header.",
       "html": "<div class=\"ds-paste\"><div class=\"ds-paste-head\"><label for=\"ds-ta\">Client’s request</label><span>0 / 6,000 characters</span></div><textarea id=\"ds-ta\" rows=\"4\" placeholder=\"Paste the email, DM or WhatsApp chat exactly as the client sent it…\"></textarea></div>",
       "css": ".ds-paste{border:1px solid var(--sheet-edge);border-radius:8px;overflow:hidden;background:var(--sheet);box-shadow:var(--shadow-sheet);} .ds-paste-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 24px;border-bottom:1px solid var(--sheet-edge);} .ds-paste-head label{font:400 1.5rem \"Tiro Devanagari Hindi\",Georgia,serif;color:var(--ink);} .ds-paste-head span{font:.875rem Mukta,sans-serif;color:var(--ink-muted);} .ds-paste textarea{--g:4.75rem;display:block;width:100%;min-height:9rem;box-sizing:border-box;border:0;outline:none;resize:vertical;padding:0 24px 0 calc(var(--g) + 1rem);color:var(--ink);caret-color:var(--pen);font:1.0625rem/2.25rem \"Courier Prime\",ui-monospace,monospace;background-color:var(--sheet);background-image:linear-gradient(to right,transparent calc(var(--g) - 1px),var(--pen) calc(var(--g) - 1px),var(--pen) calc(var(--g) + 1px),transparent calc(var(--g) + 1px)),repeating-linear-gradient(to bottom,transparent 0,transparent calc(2.25rem - 1px),var(--rule-feint) calc(2.25rem - 1px),var(--rule-feint) 2.25rem);background-attachment:local;} .ds-paste textarea::placeholder{color:var(--ink-muted);} .ds-paste:focus-within{outline:3px solid var(--pen);outline-offset:2px;}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Joined paper radio group (Copy as, Format, Language); the selected option is inked in Stamp Navy.",
+      "html": "<fieldset class=\"ds-seg\"><legend>Format</legend><div class=\"ds-seg-box\"><label><input type=\"radio\" name=\"ds-seg\" checked>WhatsApp</label><label><input type=\"radio\" name=\"ds-seg\">Email</label><label><input type=\"radio\" name=\"ds-seg\">Plain</label></div></fieldset>",
+      "css": ".ds-seg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border:0;margin:0;padding:0;} .ds-seg legend{float:left;margin-right:4px;padding:0;font:600 .95rem Mukta,sans-serif;color:var(--ink-muted);} .ds-seg-box{display:inline-flex;overflow:hidden;border:1px solid var(--sheet-edge);border-radius:6px;} .ds-seg label{position:relative;display:flex;align-items:center;min-height:44px;padding:0 12px;border-left:1px solid var(--sheet-edge);background:var(--sheet);color:var(--ink);font:500 .95rem Mukta,sans-serif;cursor:pointer;} .ds-seg label:first-child{border-left:0;} .ds-seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer;} .ds-seg label:hover{background:var(--quote-bg);} .ds-seg label:has(input:checked){background:var(--stamp);color:var(--sheet);font-weight:600;} .ds-seg label:has(input:focus-visible){outline:3px solid var(--pen);outline-offset:-3px;}"
+    },
+    {
+      "name": "Brief Fair Copy",
+      "kind": "card",
+      "refersTo": "stamp",
+      "description": "The Brief sheet: serif title with the navy draft stamp, ticked client facts with their mono quote, indented template and fill-in blank lines, and the user's lines in pencil.",
+      "html": "<article class=\"ds-brief\"><header><h2>Project brief</h2><p class=\"ds-stamp\">Draft — not agreed scope</p></header><div class=\"ds-brief-body\"><h3>Scope</h3><div class=\"ds-line\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" class=\"ds-pen ds-ok ds-lead\"><path d=\"M3.6 12.9c1.6 1.2 3.1 2.9 4.5 5.2.3.5.9.5 1.2 0C12.1 12.6 15.6 8 20.6 4.3\"/></svg><div><p>Deliverable: 5 page website</p><button type=\"button\" class=\"ds-q\">(client: “Need a 5 page website”)</button></div></div><p class=\"ds-ind\">Budget: <span class=\"ds-blank\">to be confirmed</span> <button type=\"button\" class=\"ds-see\">See question 1</button></p><div class=\"ds-line ds-pen-line\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" class=\"ds-pen ds-lead\"><path d=\"M15.4 4.8 19.2 8.6 8.6 19.2 4 20l.8-4.6z\"/><path d=\"M13.2 7 17 10.8\"/></svg><p>Hosting: <u>client provides</u> <b>(Added by you)</b></p></div></div></article>",
+      "css": ".ds-pen{width:24px;height:24px;flex-shrink:0;} .ds-pen path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;} .ds-ok{color:var(--ok-ink);} .ds-brief{overflow:hidden;border:1px solid var(--sheet-edge);border-radius:8px;background:var(--sheet);box-shadow:var(--shadow-sheet);color:var(--ink);font:1.0625rem/1.55 Mukta,system-ui,sans-serif;} .ds-brief header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-bottom:1px solid var(--sheet-edge);} .ds-brief h2{margin:0;font:400 1.5rem \"Tiro Devanagari Hindi\",Georgia,serif;} .ds-stamp{display:inline-flex;margin:0;padding:.2rem .75rem;border:2px solid var(--stamp);border-radius:2px;color:var(--stamp);font:400 1.05rem/1.6 \"Tiro Devanagari Hindi\",Georgia,serif;transform:rotate(-1.2deg);} .ds-brief-body{padding:20px 24px;} .ds-brief h3{margin:0 0 6px;font:400 1.25rem/1.375 \"Tiro Devanagari Hindi\",Georgia,serif;} .ds-brief p{margin:0;} .ds-line{display:flex;align-items:flex-start;gap:8px;margin-top:6px;} .ds-lead{margin-top:2px;} .ds-q{display:inline-flex;align-items:center;min-height:44px;margin:0 -4px;padding:6px 4px;border:0;border-radius:6px;background:none;text-align:left;font:.95rem \"Courier Prime\",monospace;color:var(--ink-muted);cursor:pointer;} .ds-q:hover{background:var(--quote-bg);color:var(--ink);} .ds-ind{padding-left:2rem;margin-top:6px!important;} .ds-blank{border-bottom:1.5px dashed var(--ink-muted);color:var(--ink-muted);padding-bottom:1px;} .ds-see{min-height:44px;margin:-10px 0;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--ink);font:600 .95rem Mukta,sans-serif;cursor:pointer;} .ds-see:hover{background:var(--quote-bg);} .ds-pen-line .ds-pen{color:var(--ink-muted);} .ds-pen-line u{text-decoration:underline dotted var(--ink-muted);text-underline-offset:4px;} .ds-pen-line b{font-size:.95rem;font-weight:600;color:var(--ink-muted);} .ds-q:focus-visible,.ds-see:focus-visible{outline:3px solid var(--pen);outline-offset:2px;}"
+    },
+    {
+      "name": "Question Row",
+      "kind": "card",
+      "refersTo": "sheet-panel",
+      "description": "Question paper row: 44px checkbox (Stamp Navy accent), serif numeral in send order (en dash when left out), the question, why it matters, quiet Edit.",
+      "html": "<ol class=\"ds-qs\"><li><label class=\"ds-qcb\"><input type=\"checkbox\" checked></label><span class=\"ds-qn\">1.</span><div><p>What is your budget for this?</p><p class=\"ds-why\">affects your price <button type=\"button\" class=\"ds-act\">Edit</button></p></div></li><li class=\"ds-out\"><label class=\"ds-qcb\"><input type=\"checkbox\"></label><span class=\"ds-qn\">–</span><div><p>Who writes the page text?</p><p class=\"ds-why\">decides who does what <button type=\"button\" class=\"ds-act\">Edit</button></p></div></li></ol>",
+      "css": ".ds-qs{margin:0;padding:0;list-style:none;overflow:hidden;border:1px solid var(--sheet-edge);border-radius:8px;background:var(--sheet);box-shadow:var(--shadow-sheet);color:var(--ink);font:1.0625rem/1.55 Mukta,system-ui,sans-serif;} .ds-qs li{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;} .ds-qs li+li{border-top:1px solid var(--sheet-edge);} .ds-qs p{margin:0;} .ds-out{color:var(--ink-muted);} .ds-qcb{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px 0 -10px -10px;flex-shrink:0;cursor:pointer;} .ds-qcb input{width:20px;height:20px;accent-color:var(--stamp);cursor:pointer;} .ds-qn{width:28px;flex-shrink:0;text-align:right;font:400 1.25rem/1.375 \"Tiro Devanagari Hindi\",Georgia,serif;} .ds-why{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:.95rem;color:var(--ink-muted);} .ds-act{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--ink-muted);font:500 .95rem Mukta,sans-serif;cursor:pointer;} .ds-act:hover{background:var(--quote-bg);color:var(--ink);} .ds-act:focus-visible,.ds-qcb:has(input:focus-visible){outline:3px solid var(--pen);outline-offset:2px;}"
+    },
+    {
+      "name": "Tab Strip",
+      "kind": "nav",
+      "refersTo": "tab-selected",
+      "description": "Sticky strip on the desk: Review | Brief | Questions (desktop right column), Original | Review | Brief | Questions on phones; the selected tab is a paper tab joined to the sheet.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"false\" type=\"button\">Original</button><button role=\"tab\" aria-selected=\"true\" type=\"button\">Review</button><button role=\"tab\" aria-selected=\"false\" type=\"button\">Brief</button><button role=\"tab\" aria-selected=\"false\" type=\"button\">Questions</button></div>",
+      "css": ".ds-tabs{display:flex;gap:4px;overflow-x:auto;padding:4px 16px 0;border-bottom:1px solid var(--sheet-edge);background:var(--desk);} .ds-tabs button{flex-shrink:0;margin-bottom:-1px;min-height:48px;padding:0 16px;border:1px solid transparent;border-radius:6px 6px 0 0;background:none;color:var(--ink-muted);font:600 1.0625rem Mukta,system-ui,sans-serif;cursor:pointer;} .ds-tabs button[aria-selected=\"true\"]{border-color:var(--sheet-edge);border-bottom-color:var(--sheet);background:var(--sheet);color:var(--ink);} .ds-tabs button:focus-visible{outline:3px solid var(--pen);outline-offset:2px;}"
     }
   ],
   "narrative": {
     "northStar": "The Marked Answer Sheet",
-    "overview": "BriefReady refines the spec's annotated-document direction (warm paper, serif headings, mono quotes, marker highlights, margin notes) into one concrete object: an exam answer sheet that a teacher has just marked. The client's request sits on a ruled sheet in typewriter mono, with blue feint lines and a single red margin rule. Every point the client made gets a pen mark in that margin, the value itself is struck with a felt-tip highlighter, and the examiner's total is boxed in red at the top. The notes beside the sheet are margin notes, read in the order the user must act: doubts first, then gaps, then facts.\n\nThe shell around the sheet is answer-booklet navy (top bar, primary button, selected chips); everything else is paper on a tan desk. Density is calm and reading-first: one sheet line is 2.25rem, body text is 17px, and every control is at least 44px tall because the primary user is on a 390px phone. The world rejects the category default of a white split view with coloured badge cards, and the purple-gradient or glass AI-SaaS look the spec names.\n\nStatus is the whole product, so it is triple-coded everywhere it appears: a hand-drawn pen mark shape, the status word in text, and an ink colour. Colour is never the only carrier. Accessibility (spec §4.3, WCAG 2.2 AA) overrides any styling rule in this file.",
+    "overview": "BriefReady refines the spec's annotated-document direction (warm paper, serif headings, mono quotes, marker highlights, margin notes) into one concrete object: an exam answer sheet that a teacher has just marked. The client's request sits on a ruled sheet in typewriter mono, with blue feint lines and a single red margin rule. Every point the client made gets a pen mark in that margin, the value itself is struck with a felt-tip highlighter, and the examiner's total is boxed in red at the top. The notes beside the sheet are margin notes, read in the order the user must act: doubts first, then gaps, then facts.\n\nThe shell around the sheet is answer-booklet navy (top bar, primary and copy buttons, selected chips); everything else is paper on a tan desk. The Brief is the fair copy of that marked sheet, rubber-stamped in navy as a draft; the Questions tab is a question paper the user ticks before sending; whatever the user writes in is in pencil. Density is calm and reading-first: one sheet line is 2.25rem, body text is 17px, and every control is at least 44px tall because the primary user is on a 390px phone. The world rejects the category default of a white split view with coloured badge cards, and the purple-gradient or glass AI-SaaS look the spec names.\n\nStatus is the whole product, so it is triple-coded everywhere it appears: a hand-drawn pen mark shape, the status word in text, and an ink colour. Colour is never the only carrier. Accessibility (spec §4.3, WCAG 2.2 AA) overrides any styling rule in this file.",
     "keyCharacteristics": [
       "Ruled sheet with blue feint lines and one red margin rule is the signature surface.",
       "Authored SVG pen marks (tick, question mark, circled blank) at one stroke weight with round caps.",
-      "Navy shell, warm paper, tan desk; correction red held to a tiny set of jobs.",
+      "Navy shell, warm paper, tan desk; correction red held to a tiny set of jobs, and a navy rubber stamp for the draft.",
+      "Three voices on the page: the client in typewriter, the examiner in serif and sans, the user in pencil.",
       "Serif display (Tiro Devanagari Hindi), humanist sans UI (Mukta), typewriter mono for the client's words (Courier Prime); all self-hosted, all Devanagari-aware.",
       "One choreographed motion: the pen-draw of marks on load, switched off under reduced motion."
     ],
     "rules": [
       {
         "name": "The Red Pen Rule",
-        "body": "Correction red marks only the tally, the margin rule and focus (focus ring, caret, the arrival flash on a jumped-to target). It is never a fill, a button colour or a status colour. The input-error band on the Paste screen currently also uses red; that is recorded drift, not licence.",
+        "body": "Correction red marks only the tally, the margin rule and focus (focus ring and caret). It is never a fill, a button colour, an error colour, a stamp or a status colour. Errors are written in ink on quote paper with the note icon.",
         "section": "colors"
       },
       {
@@ -534,6 +627,11 @@
         "section": "typography"
       },
       {
+        "name": "The Pencil Rule",
+        "body": "The user's own words are written in pencil: the pencil icon, a semibold Pencil Grey label (\"Edited by you:\", \"Added by you:\", or \"(Added by you)\" on the Brief) and the words in body sans with a dotted Pencil Grey underline. They are never set in the client's typewriter mono and a pencil line never carries a tick or any status mark.",
+        "section": "typography"
+      },
+      {
         "name": "The Sheet Line Rule",
         "body": "Anything set on a ruled sheet sits on the 2.25rem line. Do not change the mono size or line-height of sheet text without moving the rules with it.",
         "section": "layout"
@@ -547,20 +645,28 @@
         "name": "The One Paper Shadow Rule",
         "body": "There is one shadow and it means \"a sheet of paper\". No hover lifts, no glows, no hard offset shadows.",
         "section": "elevation"
+      },
+      {
+        "name": "The Circled Number Rule",
+        "body": "A circled number (28px ring, 1.5px Pencil Grey) always means an item, and only items are circled. Questions are numbered with a serif ink numeral and a full stop (\"1.\"), counted in the order they will be sent, and a left-out question shows an en dash instead. Pen marks are 24-unit SVGs with a 2.4 stroke, round caps and joins, no fill.",
+        "section": "shapes"
       }
     ],
     "dos": [
       "Do keep the ruled sheet (feint blue lines on a 2.25rem rhythm, one red margin rule) as the surface for the client's words on every screen that shows them.",
       "Do mark status with all three of shape, word and colour: tick for Confirmed, question mark for Unclear, circled blank for Missing.",
-      "Do draw marks and icons as authored SVG with the pen stroke (2.4, round caps, no fill) from the shared marks module.",
+      "Do draw marks and icons as authored SVG with the pen stroke (2.4, round caps, no fill) from the shared marks module (tick, question mark, circled blank, arrow, locate, note, pencil, copy, chevron).",
+      "Do write the user's words in pencil (pencil icon, \"Edited by you\" / \"Added by you\", dotted underline) wherever they appear: notes, Brief, questions, checklist.",
       "Do make highlights inline spans with role=button inside the mark, keyboard operable and described by their note.",
       "Do order margin notes Unclear, Missing, Confirmed, and keep Missing dashed and unshadowed.",
       "Do keep Correction Red for the tally, the margin rule and focus rings, and use the 3px red outline with 2px offset for every focus ring.",
+      "Do write errors in ink on quote paper with the note icon.",
       "Do gate every animation behind prefers-reduced-motion: no-preference; the pen-draw is the only choreographed motion.",
       "Do keep targets at 44px minimum and check contrast AA in both themes."
     ],
     "donts": [
-      "Don't use red for buttons, fills, badges or status; it is the examiner's pen, not an alert colour.",
+      "Don't use red for buttons, fills, badges, errors, stamps or status; it is the examiner's pen, not an alert colour.",
+      "Don't circle a question number or number an item without its circle; circles belong to items.",
       "Don't add small uppercase eyebrow or kicker labels above headings.",
       "Don't put a coloured stripe on one side of a card, note or callout; the only vertical red line is the sheet's own margin rule.",
       "Don't use Unicode glyphs (✓, ○, ?, arrows) or emoji as icons; use the SVG marks.",

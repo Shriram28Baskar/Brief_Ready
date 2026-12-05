@@ -35,7 +35,7 @@ Playwright, projects `desktop` and `mobile` (390×844), dev server with `AI_MODE
 | Flow | Spec | Status |
 |---|---|---|
 | Sample A → counts, aria-live, click-to-source both ways; chat sample ignores freelancer price | (1) | ✅ |
-| Paste custom → edit → copy questions | (2) | Phase 4 |
+| Paste custom → edit → copy questions | (2) | ✅ (`e2e/edits.spec.ts`, `e2e/outputs.spec.ts`) |
 | Reply re-run + undo | (3) | Phase 6 |
 | Simulate AI down and `?engine=rules` → rules-only in browser with notice | (4) | ✅ |
 | Empty input (no request sent) / too-long input (trim button) | (5) | ✅ |
@@ -50,6 +50,10 @@ Phase 3 run (2026-12-05): 24 passed, 2 skipped (viewport-specific).
 _Record `npx impeccable detect src/` results per UI phase._ Phase 3: not run — Impeccable is not installed yet (user-side setup, TOOLING §8).
 Phase 3 redesign (2026-12-05): `impeccable detect src/` — no findings (regex-only scan of 41 files). `impeccable detect http://localhost:3100/` — first run flagged `cream-palette` (page background); moved the desk to a cool grey, then, after the finish review (the brief pins warm paper), to a warm buff `#e4d8bd` that differs in value from the sheet; final run: 0 anti-patterns. Remaining advisory: `repeating-stripes-gradient` — kept on purpose, the ruled answer-sheet lines are the design's signature.
 
+Phase 4 (2026-12-05): Brief, Questions and edit flows added; axe on Brief and Questions, light and dark; blocked-clipboard fallback; numbering follows the selected questions.
+
+Phase 4 detector (2026-12-05): `impeccable detect src/` — 0 anti-patterns; live page (Brief and Questions tabs) — 0 anti-patterns. Advisories left are the existing responsive steps.
+
 ## Lighthouse
 _Phase 7._
 
@@ -58,3 +62,9 @@ _Phase 7._
 - `pnpm e2e`: 24 passed, 2 skipped (desktop + 390×844, axe light and dark). One run had a single `flow 7` axe failure right after source edits (dev server recompiling); it did not reproduce in two further full runs or 24 repeated axe runs.
 - Finish review (impeccable-finish-reviewer): ship-after-fixes; all 8 fixes applied; captures in `.impeccable/review/final/`.
 - Control contrast (WCAG 1.4.11, not covered by axe): the "Simulate AI down" switch now has an ink-muted border and knob when off and an ink fill when on.
+
+### Phase 4 — verification (2026-12-05)
+- `pnpm check`: 346 unit tests pass (incl. the no-invention property test, now also checking that "Not wanted" items never reach the checklist); typecheck and lint clean.
+- `pnpm e2e`: 62 passed, 2 skipped (desktop + 390×844).
+- Reviews: whole-branch code review (4 Important, all fixed with failing tests first) and impeccable-finish-reviewer (ship after fixes; 7 material fixes applied).
+- Not checked by tests: the pen-draw animation timing (not watched live); Hinglish wording.

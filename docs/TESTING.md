@@ -48,6 +48,13 @@ Phase 3 run (2026-12-05): 24 passed, 2 skipped (viewport-specific).
 
 ## Impeccable detector runs
 _Record `npx impeccable detect src/` results per UI phase._ Phase 3: not run — Impeccable is not installed yet (user-side setup, TOOLING §8).
+Phase 3 redesign (2026-12-05): `impeccable detect src/` — no findings (regex-only scan of 41 files). `impeccable detect http://localhost:3100/` — first run flagged `cream-palette` (page background); moved the desk to a cool grey, then, after the finish review (the brief pins warm paper), to a warm buff `#e4d8bd` that differs in value from the sheet; final run: 0 anti-patterns. Remaining advisory: `repeating-stripes-gradient` — kept on purpose, the ruled answer-sheet lines are the design's signature.
 
 ## Lighthouse
 _Phase 7._
+
+### Phase 3 redesign — verification (2026-12-05)
+- `pnpm check`: 291 unit tests pass; typecheck and lint clean.
+- `pnpm e2e`: 24 passed, 2 skipped (desktop + 390×844, axe light and dark). One run had a single `flow 7` axe failure right after source edits (dev server recompiling); it did not reproduce in two further full runs or 24 repeated axe runs.
+- Finish review (impeccable-finish-reviewer): ship-after-fixes; all 8 fixes applied; captures in `.impeccable/review/final/`.
+- Control contrast (WCAG 1.4.11, not covered by axe): the "Simulate AI down" switch now has an ink-muted border and knob when off and an ink fill when on.

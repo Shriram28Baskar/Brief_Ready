@@ -191,3 +191,21 @@ describe('detectChatSpeakers', () => {
     expect(detectChatSpeakers('This is a long label here: x\nAnother long label too: y')).toEqual([]);
   });
 });
+
+describe('segmentText — WhatsApp system lines', () => {
+  it('gives timestamped lines without a sender the speaker "system", never the previous speaker', () => {
+    const text = [
+      '12/11/24, 10:00 - Messages and calls are end-to-end encrypted.',
+      '12/11/24, 10:01 - Priya: Need a website by 20/12/2026',
+      '12/11/24, 10:02 - Rahul joined using this group\'s invite link',
+    ].join('\n');
+    const segs = segmentText(text, 'request', { chat: true });
+    expect(segs.map((s) => [s.speaker, s.text])).toEqual([
+      ['system', 'Messages and calls are end-to-end encrypted.'],
+      ['Priya', 'Need a website by 20/12/2026'],
+      ['system', "Rahul joined using this group's invite link"],
+    ]);
+    for (const s of segs) expect(text.slice(s.span.start, s.span.end)).toBe(s.text);
+    expect(detectChatSpeakers(text)).toEqual(['Priya']);
+  });
+});

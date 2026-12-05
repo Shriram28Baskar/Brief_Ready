@@ -16,6 +16,11 @@ const WA_BRACKET =
 /** `dd/mm/yyyy, hh:mm( am) - Name: msg`. */
 const WA_DASH =
   /^\u200E?\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202F]*[AaPp]\.?[Mm]\.?)?\s+-\s+([^:\n]+?):[ \t]?/u;
+/** Timestamp prefixes alone: WhatsApp system lines ("Messages are encrypted", "X joined"). */
+const WA_SYSTEM =
+  /^\u200E?(?:\[\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202F]*[AaPp]\.?[Mm]\.?)?\]|\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202F]*[AaPp]\.?[Mm]\.?)?\s+-)\s*/u;
+/** Speaker given to WhatsApp system lines; never a client, so rules cannot read them as client facts. */
+export const SYSTEM_SPEAKER = 'system';
 /** Generic `Name: msg`: 1–3 words of letters; the colon must be followed by whitespace or end. */
 const GENERIC = /^[ \t]*([\p{L}\p{M}]+(?: [\p{L}\p{M}]+){0,2}):(?=\s|$)[ \t]?/u;
 
@@ -48,6 +53,8 @@ function classify(text: string, line: Line): LineKind {
     const m = re.exec(s);
     if (m) return { kind: 'wa', chat: { speaker: m[1].trim(), msgStart: line.start + m[0].length } };
   }
+  const sys = WA_SYSTEM.exec(s);
+  if (sys) return { kind: 'wa', chat: { speaker: SYSTEM_SPEAKER, msgStart: line.start + sys[0].length } };
   const g = GENERIC.exec(s);
   if (g && g[1].length <= MAX_GENERIC_NAME_CHARS) {
     return { kind: 'generic', chat: { speaker: g[1], msgStart: line.start + g[0].length } };
@@ -141,7 +148,7 @@ export function segmentText(text: string, doc: DocId, opts: SegmentOptions): Seg
 export function detectChatSpeakers(text: string): string[] {
   const names: string[] = [];
   for (const c of parseChat(text, splitLines(text))) {
-    if (c && !names.includes(c.speaker)) names.push(c.speaker);
+    if (c && c.speaker !== SYSTEM_SPEAKER && !names.includes(c.speaker)) names.push(c.speaker);
   }
   return names;
 }

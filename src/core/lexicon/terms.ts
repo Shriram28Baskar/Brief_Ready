@@ -18,7 +18,7 @@ const RAW: Record<Lang, Partial<Record<LexiconCategory, string[]>>> = {
       'end of day', 'month end', 'end of the month', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday',
       'saturday', 'sunday'],
     size: ['~few', '~some', '~many', '~small', '~big', '~lots', '~a lot', 'all features', 'all critical parameters',
-      'everything'],
+      '~everything'],
     budget: ['cheap', 'affordable', 'reasonable', 'flexible', 'low budget', 'best price', 'standard rate',
       'budget-friendly'],
     reference: ['this', 'it', 'the event', 'same as before', 'as discussed', 'attached', 'the pdf', 'like amazon',

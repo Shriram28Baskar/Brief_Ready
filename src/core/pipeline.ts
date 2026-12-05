@@ -1,0 +1,317 @@
+/**
+ * The analysis pipeline (spec §6.2):
+ *   segment → rules (+ optional AI proposer) → L1 anchor → merge → L2a → (optional L2b verifier)
+ *   → L3 context + conflicts → L4 status → checklist Missing.
+ * Pure and deterministic for a given `now`; offsets are into `text` (masked on the server).
+ */
+import { CHECKLISTS, detectProjectType, missingHint } from './checklists';
+import { displayFor, missingDisplay } from './display';
+import type { Proposer, Verifier } from './ports';
+import type { Candidate, Found } from './rules/candidate';
+import { extractRuleCandidates } from './rules/extractors';
+import { flag, type Flag } from './rules/flags';
+import { anchor, type Anchored } from './rules/layer1';
+import { typeCheck } from './rules/layer2a';
+import { contextChecks, resolveConflicts } from './rules/layer3';
+import { assignStatus, MISSING, reasonText } from './rules/status';
+import { PROPOSER_LIMITS } from './schemas';
+import { detectChatSpeakers, segmentText } from './text/segment';
+import type {
+  AnalysisResult, DocId, FieldKey, HistoryEvent, LedgerItem, Norm, ProjectType, Rejection, Segment, Verification,
+} from './types';
+
+export interface AnalyzeInput {
+  text: string;
+  doc: DocId;
+  projectType: ProjectType | 'auto';
+  chat: boolean;
+  clientSpeaker?: string;
+  now: Date;
+}
+
+export interface AnalyzeDeps { proposer?: Proposer; verifier?: Verifier }
+
+export const NOTICES = {
+  nothingFound: 'Nothing project-related found. Add what you need, by when and for how much.',
+  oneRequest: 'One request at a time works best.',
+  littleMissing: 'Little is missing — you can quote.',
+  aiDown: 'AI is unavailable, so these are rules-only results.',
+  verifierSkipped: 'The support check was skipped; AI items were checked by rules only.',
+  assumedClient: (name: string) => `Assumed "${name}" is the client. Change it if that's wrong.`,
+} as const;
+
+/** A candidate that passed Layer 1, on its way through the remaining layers. */
+interface Working {
+  anchored: Anchored;
+  field: FieldKey;
+  valueSpan: Found;
+  quoteSpan: Found;
+  foundBy: Array<'rule' | 'ai'>;
+  lexicon: boolean;
+  norm: Norm | null;
+  flags: Flag[];
+  polarity: 'required' | 'excluded';
+  layer2: Verification['layer2'];
+  level: Verification['level'];
+  history: HistoryEvent[];
+}
+
+const now = () => globalThis.performance?.now() ?? 0;
+const overlaps = (a: Found, b: Found) => a.start < b.end && b.start < a.end;
+const len = (s: Found) => s.end - s.start;
+
+export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Promise<AnalysisResult> {
+  const t0 = now();
+  const { text: docText, doc } = input;
+  const notices: string[] = [];
+  const rejections: Rejection[] = [];
+  const at = input.now.toISOString();
+
+  // Segments and the client speaker (the speaker always comes from code).
+  const segments = segmentText(docText, doc, { chat: input.chat });
+  let clientSpeaker = 'client';
+  if (input.chat) {
+    const speakers = detectChatSpeakers(docText);
+    if (input.clientSpeaker) clientSpeaker = input.clientSpeaker;
+    else if (speakers.length > 0) {
+      clientSpeaker = speakers[0];
+      notices.push(NOTICES.assumedClient(clientSpeaker));
+    }
+  }
+
+  // Candidates: rules always; AI when available.
+  const candidates: Candidate[] = extractRuleCandidates(segments, input.now);
+  let engine: AnalysisResult['engine'] = 'rules-only';
+  let model: string | null = null;
+  let projectTypeGuess: ProjectType | null = null;
+  if (deps.proposer) {
+    try {
+      const out = await deps.proposer.propose({ doc, segments });
+      engine = deps.proposer.engine;
+      model = deps.proposer.model;
+      projectTypeGuess = out.projectTypeGuess;
+      candidates.push(...limitAiItems(out.items, segments, rejections));
+    } catch {
+      notices.push(NOTICES.aiDown);
+    }
+  }
+  const tRules = now();
+
+  // Layer 1, then merge overlapping same-field values.
+  const anchoredAll: Anchored[] = [];
+  for (const c of candidates) {
+    const r = anchor(c, { docText, doc, segments, clientSpeaker });
+    if (r.ok) anchoredAll.push(r.anchored);
+    else if (!c.lexicon && !rejections.some((x) => sameRejection(x, r.rejection))) rejections.push(r.rejection);
+  }
+  let working = merge(anchoredAll).map((w) => {
+    const value = docText.slice(w.valueSpan.start, w.valueSpan.end);
+    const t = typeCheck(w.field, value, input.now);
+    return { ...w, norm: t.norm, flags: [...t.flags] };
+  });
+
+  // Layer 2b: one batched verifier call for AI-only items.
+  const aiOnly = working.filter((w) => !w.foundBy.includes('rule'));
+  if (deps.verifier && aiOnly.length > 0) {
+    try {
+      const ids = new Map(aiOnly.map((w, i) => [`c${i + 1}`, w] as const));
+      const out = await deps.verifier.verify({
+        items: [...ids].map(([id, w]) => ({
+          id, field: w.field, value: docText.slice(w.valueSpan.start, w.valueSpan.end), quote: docText.slice(w.quoteSpan.start, w.quoteSpan.end),
+        })),
+      });
+      const verdicts = new Map(out.verdicts.map((v) => [v.id, v] as const));
+      const rejected = new Set<Working>();
+      for (const [id, w] of ids) {
+        const v = verdicts.get(id);
+        if (!v || v.verdict === 'unsupported') {
+          rejected.add(w);
+          rejections.push({
+            field: w.field,
+            quote: docText.slice(w.quoteSpan.start, w.quoteSpan.end),
+            value: docText.slice(w.valueSpan.start, w.valueSpan.end),
+            layer: 2,
+            reason: `Verifier: the quote does not state this (${v ? v.reason : 'no verdict'})`,
+          });
+        } else {
+          w.level = 'ai-verified';
+          w.layer2 = v.verdict;
+          if (v.verdict === 'partial') w.flags.push(flag('partial_support', `partial:${v.reason}`));
+        }
+      }
+      working = working.filter((w) => !rejected.has(w));
+    } catch {
+      notices.push(NOTICES.verifierSkipped);
+    }
+  }
+
+  // Layer 3: context on fact items first; vague words they already explain don't become separate items.
+  const consumed: { field: FieldKey; span: Found }[] = [];
+  const apply = (w: Working) => {
+    const ctx = contextChecks(w.field, w.valueSpan, w.quoteSpan, docText);
+    w.flags.push(...ctx.flags);
+    w.polarity = ctx.polarity;
+    return ctx;
+  };
+  for (const w of working.filter((x) => !x.lexicon)) {
+    for (const span of apply(w).consumed) consumed.push({ field: w.field, span });
+  }
+  working = working.filter(
+    (w) => !w.lexicon || !consumed.some((c) => c.field === w.field && c.span.start === w.valueSpan.start && c.span.end === w.valueSpan.end),
+  );
+  for (const w of working.filter((x) => x.lexicon)) apply(w);
+
+  const { keep, superseded, conflicts } = resolveConflicts(working, docText);
+  for (const w of conflicts) w.flags.push(flag('conflict', 'conflict'));
+  for (const { winner, loser } of superseded) {
+    winner.history.push({ at, kind: 'superseded', doc, note: `Replaced "${docText.slice(loser.valueSpan.start, loser.valueSpan.end)}"` });
+  }
+
+  // Layer 4 → ledger items.
+  const items: LedgerItem[] = keep
+    .sort((a, b) => a.valueSpan.start - b.valueSpan.start)
+    .map((w) => toLedgerItem(w, docText, doc, at));
+
+  // Project type and checklist Missing items.
+  const projectType = input.projectType !== 'auto' ? input.projectType : autoType(items, projectTypeGuess);
+  const covered = new Set(items.filter((i) => i.polarity === 'required').map((i) => i.field));
+  for (const field of CHECKLISTS[projectType]) {
+    if (!covered.has(field)) items.push(missingItem(field, projectType, doc, at));
+  }
+
+  // Notices.
+  const clientItems = items.filter((i) => i.status !== 'missing');
+  if (clientItems.length === 0) notices.push(NOTICES.nothingFound);
+  if (looksLikeSeveralRequests(docText)) notices.push(NOTICES.oneRequest);
+  const missingCount = items.length - clientItems.length;
+  if (missingCount <= 2 && clientItems.filter((i) => i.status === 'confirmed').length >= 4) notices.push(NOTICES.littleMissing);
+
+  const tEnd = now();
+  return {
+    projectType,
+    projectTypeSource: input.projectType === 'auto' ? 'auto' : 'user',
+    segments,
+    items,
+    rejections,
+    questions: [],
+    engine,
+    model,
+    notices,
+    timingsMs: { rules: Math.round(tRules - t0), verify: Math.round(tEnd - tRules), total: Math.round(tEnd - t0) },
+  };
+}
+
+// ---------- helpers ----------
+
+function limitAiItems(items: readonly { field: FieldKey; segmentId: string; quote: string; value: string }[], segments: readonly Segment[], rejections: Rejection[]): Candidate[] {
+  const ids = new Set(segments.map((s) => s.id));
+  const out: Candidate[] = [];
+  items.forEach((it, i) => {
+    const reject = (reason: string) => rejections.push({ field: it.field, quote: it.quote, value: it.value, layer: 1, reason });
+    if (i >= PROPOSER_LIMITS.maxItems) return reject('Over the item limit');
+    if (!ids.has(it.segmentId)) return reject('Cited a segment that does not exist');
+    if (it.quote.length > PROPOSER_LIMITS.maxQuoteChars) return reject('Quote is too long');
+    if (it.value.length > PROPOSER_LIMITS.maxValueChars) return reject('Value is too long');
+    if (!it.value.trim() || !it.quote.trim()) return reject('Empty quote or value');
+    out.push({ field: it.field, segmentId: it.segmentId, quote: it.quote, value: it.value, foundBy: ['ai'] });
+  });
+  return out;
+}
+
+const sameRejection = (a: Rejection, b: Rejection) =>
+  a.field === b.field && a.quote === b.quote && a.value === b.value && a.layer === b.layer && a.reason === b.reason;
+
+/** Same field + overlapping value spans → one item; the longest value wins; foundBy is the union. */
+function merge(anchored: readonly Anchored[]): Working[] {
+  const out: Working[] = [];
+  for (const a of anchored) {
+    const field = a.candidate.field;
+    const existing = out.find((w) => w.field === field && overlaps(w.valueSpan, a.valueSpan));
+    const foundBy = a.candidate.foundBy;
+    if (existing) {
+      for (const f of foundBy) if (!existing.foundBy.includes(f)) existing.foundBy.push(f);
+      existing.foundBy.sort((x, y) => (x === 'rule' ? -1 : y === 'rule' ? 1 : 0));
+      existing.lexicon = existing.lexicon && !!a.candidate.lexicon;
+      if (len(a.valueSpan) > len(existing.valueSpan)) {
+        existing.anchored = a;
+        existing.valueSpan = a.valueSpan;
+        existing.quoteSpan = a.quoteSpan;
+      }
+      continue;
+    }
+    const rule = foundBy.includes('rule');
+    out.push({
+      anchored: a, field, valueSpan: a.valueSpan, quoteSpan: a.quoteSpan, foundBy: [...foundBy],
+      lexicon: !!a.candidate.lexicon, norm: null, flags: [], polarity: 'required',
+      layer2: rule ? 'rules-only' : 'skipped', level: rule ? 'rule-detected' : 'rule-checked', history: [],
+    });
+  }
+  for (const w of out) {
+    if (w.foundBy.includes('rule')) {
+      w.layer2 = 'rules-only';
+      w.level = 'rule-detected';
+    }
+  }
+  return out;
+}
+
+function toLedgerItem(w: Working, docText: string, doc: DocId, at: string): LedgerItem {
+  const decision = assignStatus(w.flags);
+  const value = docText.slice(w.valueSpan.start, w.valueSpan.end);
+  return {
+    id: `${doc}:${w.field}:${w.valueSpan.start}`,
+    field: w.field,
+    status: decision.status,
+    reasonCode: decision.reasonCode,
+    reason: reasonText(decision.reasonCode, decision.flag),
+    value,
+    norm: w.norm,
+    polarity: w.polarity,
+    quote: docText.slice(w.quoteSpan.start, w.quoteSpan.end),
+    quoteSpan: { doc, ...w.quoteSpan },
+    valueSpan: { doc, ...w.valueSpan },
+    speaker: w.anchored.segment.speaker,
+    display: displayFor(w.field, value, w.norm, w.polarity),
+    foundBy: w.foundBy,
+    source: 'client',
+    verification: { layer1: w.anchored.layer1, layer2: w.layer2, layer3: w.flags.map((f) => f.tag), level: w.level },
+    questionIds: [],
+    history: [{ at, kind: 'created', to: decision.status, doc }, ...w.history],
+  };
+}
+
+function missingItem(field: FieldKey, type: ProjectType, doc: DocId, at: string): LedgerItem {
+  return {
+    id: `missing:${field}`,
+    field,
+    status: MISSING.status,
+    reasonCode: MISSING.reasonCode,
+    reason: reasonText(MISSING.reasonCode, null, missingHint(type, field)),
+    value: null,
+    norm: null,
+    polarity: 'required',
+    quote: null,
+    quoteSpan: null,
+    valueSpan: null,
+    speaker: null,
+    display: missingDisplay(field, type),
+    foundBy: [],
+    source: 'checklist',
+    verification: { layer1: 'n/a', layer2: 'skipped', layer3: [], level: 'none' },
+    questionIds: [],
+    history: [{ at, kind: 'created', to: MISSING.status, doc }],
+  };
+}
+
+function autoType(items: readonly LedgerItem[], guess: ProjectType | null): ProjectType {
+  const detected = detectProjectType(items);
+  return detected === 'general' && guess ? guess : detected;
+}
+
+const GREETING_LINE = /^\s*(hi|hello|hey|dear|namaste|good (?:morning|afternoon|evening))(?![\p{L}\p{M}\p{N}])/imu;
+const SEPARATOR_LINE = /^\s*(?:-{3,}|={3,}|_{3,}|\*{3,})\s*$/mu;
+
+function looksLikeSeveralRequests(text: string): boolean {
+  const greetings = text.split(/\r?\n/u).filter((l) => GREETING_LINE.test(l)).length;
+  return SEPARATOR_LINE.test(text) || greetings >= 2;
+}

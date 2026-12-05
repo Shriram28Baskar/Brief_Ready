@@ -1,0 +1,22 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Need a logo for my cafe soon.",
+        "value": "logo"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S1",
+        "quote": "Need a logo for my cafe soon.",
+        "value": "soon"
+      }
+    ],
+    "projectTypeGuess": "creative"
+  }
+}

@@ -10,7 +10,7 @@ import { generateText, NoObjectGeneratedError, Output, type LanguageModel } from
 import type { z } from 'zod';
 import type { Proposer, ProposerRequest, Verifier, VerifierRequest } from '@/core/ports';
 import { ProposerModelSchema, VerifierModelSchema, type ProposerModelOutput, type VerifierModelOutput } from '@/core/schemas';
-import { PROPOSER_SYSTEM_V1, renderProposerPrompt, renderVerifierPrompt, VERIFIER_SYSTEM_V1 } from './prompts';
+import { PROPOSER_SYSTEM_V1, renderProposerPrompt, renderVerifierPrompt, VERIFIER_SYSTEM } from './prompts';
 
 export const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 export const PROPOSER_TIMEOUT_MS = 20_000;
@@ -71,7 +71,7 @@ export function createGeminiVerifier(opts: GeminiOptions): Verifier {
   return {
     async verify(req: VerifierRequest): Promise<VerifierModelOutput> {
       const { model } = resolveModel(opts);
-      return structured(model, VerifierModelSchema, VERIFIER_SYSTEM_V1, renderVerifierPrompt(req), VERIFIER_TIMEOUT_MS);
+      return structured(model, VerifierModelSchema, VERIFIER_SYSTEM, renderVerifierPrompt(req), VERIFIER_TIMEOUT_MS);
     },
   };
 }

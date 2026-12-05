@@ -1,0 +1,22 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "technical_setup",
+        "segmentId": "R1-S1",
+        "quote": "Also host it on AWS.",
+        "value": "AWS"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "R1-S2",
+        "quote": "Deadline 10 Jan 2027.",
+        "value": "10 Jan 2027"
+      }
+    ],
+    "projectTypeGuess": null
+  }
+}

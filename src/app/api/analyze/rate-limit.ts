@@ -12,26 +12,35 @@ export interface RateLimiterOptions {
 
 export type RateDecision = { ok: true } | { ok: false; retryAfterS: number };
 
+/** IPv6 clients usually control a whole /64, so they are limited per /64. */
+export function limiterKey(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const [head] = ip.toLowerCase().split('::');
+  const groups = head.split(':').filter(Boolean);
+  if (groups.length >= 4) return `${groups.slice(0, 4).join(':')}::/64`;
+  // "2001:db8::1" — the /64 prefix ends inside the zero run.
+  return `${[...groups, '0', '0', '0', '0'].slice(0, 4).join(':')}::/64`;
+}
+
 export function createRateLimiter({ limit, windowMs, now = Date.now, maxKeys = 5000 }: RateLimiterOptions) {
   const windows = new Map<string, { start: number; count: number }>();
 
-  const prune = (t: number) => {
+  const pruneExpired = (t: number) => {
     for (const [k, w] of windows) if (t - w.start >= windowMs) windows.delete(k);
-    // Still full: drop the oldest entries (Map keeps insertion order).
-    for (const k of windows.keys()) {
-      if (windows.size < maxKeys) break;
-      windows.delete(k);
-    }
   };
 
   return {
-    check(key: string): RateDecision {
+    check(ip: string): RateDecision {
+      const key = limiterKey(ip);
       const t = now();
       let w = windows.get(key);
       if (!w || t - w.start >= windowMs) {
-        if (!w && windows.size >= maxKeys) prune(t);
+        if (!w && windows.size >= maxKeys) {
+          pruneExpired(t);
+          // Full of live windows: refuse new keys rather than evict someone's active limit.
+          if (windows.size >= maxKeys) return { ok: false, retryAfterS: Math.max(1, Math.ceil(windowMs / 1000)) };
+        }
         w = { start: t, count: 0 };
-        windows.delete(key);
         windows.set(key, w);
       }
       w.count += 1;

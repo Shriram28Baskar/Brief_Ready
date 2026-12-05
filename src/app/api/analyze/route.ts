@@ -17,9 +17,44 @@ const json = (data: unknown, status = 200, headers: Record<string, string> = {})
 const fail = (error: AnalyzeError['error'], message: string, status: number, headers?: Record<string, string>) =>
   json({ error, message } satisfies AnalyzeError, status, headers);
 
+/**
+ * Client IP from headers the platform sets. Vercel overwrites X-Forwarded-For and sets
+ * x-vercel-forwarded-for / x-real-ip; elsewhere only the right-most XFF entry (added by the
+ * nearest proxy) is used, never the client-supplied left-most one.
+ */
 function clientIp(request: Request): string {
-  const fwd = request.headers.get('x-forwarded-for');
-  return fwd?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
+  const h = request.headers;
+  const direct = h.get('x-vercel-forwarded-for') ?? h.get('x-real-ip');
+  if (direct?.trim()) return direct.split(',')[0].trim();
+  const xff = h.get('x-forwarded-for');
+  return xff?.split(',').at(-1)?.trim() || 'unknown';
+}
+
+class BodyTooLarge extends Error {}
+
+/** Reads the body as UTF-8, stopping as soon as it passes `max` bytes. */
+async function readCapped(request: Request, max: number): Promise<string> {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      throw new BodyTooLarge();
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder('utf-8', { fatal: true }).decode(all);
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -30,15 +65,15 @@ export async function POST(request: Request): Promise<Response> {
     });
   }
 
+  const tooLong = () => fail('too_long', `Keep the text under ${MAX_INPUT_CHARS.toLocaleString('en-IN')} characters.`, 413);
   const declared = Number(request.headers.get('content-length') ?? 0);
-  if (declared > MAX_BODY_BYTES) return fail('too_long', `Keep the text under ${MAX_INPUT_CHARS.toLocaleString('en-IN')} characters.`, 413);
+  if (declared > MAX_BODY_BYTES) return tooLong();
 
   let body: unknown;
   try {
-    const raw = await request.text();
-    if (raw.length > MAX_BODY_BYTES) return fail('too_long', `Keep the text under ${MAX_INPUT_CHARS.toLocaleString('en-IN')} characters.`, 413);
-    body = JSON.parse(raw);
-  } catch {
+    body = JSON.parse(await readCapped(request, MAX_BODY_BYTES));
+  } catch (e) {
+    if (e instanceof BodyTooLarge) return tooLong();
     return fail('bad_input', 'The request could not be read.', 400);
   }
 

@@ -9,7 +9,7 @@ const body = (over: Record<string, unknown> = {}) => ({
 const req = (b: unknown, ip = '1.2.3.4') =>
   new Request('http://localhost/api/analyze', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-forwarded-for': `${ip}, 10.0.0.1` },
+    headers: { 'content-type': 'application/json', 'x-vercel-forwarded-for': ip },
     body: typeof b === 'string' ? b : JSON.stringify(b),
   });
 
@@ -57,6 +57,34 @@ describe('POST /api/analyze (rules-only server)', () => {
     expect(last!.headers.get('retry-after')).toMatch(/^\d+$/u);
     expect((await POST(req(body(), '8.8.8.8'))).status).toBe(200);
   });
+
+  it('a spoofed left-most X-Forwarded-For entry does not change the client identity', async () => {
+    const spoof = (fake: string) =>
+      new Request('http://localhost/api/analyze', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': `${fake}, 7.7.7.7` },
+        body: JSON.stringify(body()),
+      });
+    let last: Response | null = null;
+    for (let i = 0; i < 31; i++) last = await POST(spoof(`6.6.6.${i}`));
+    expect(last!.status).toBe(429);
+  });
+
+  it('stops reading an oversized body without a Content-Length', async () => {
+    const big = new TextEncoder().encode('x'.repeat(64 * 1024));
+    let sent = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(c) {
+        if (sent > 20) return c.close();
+        sent++;
+        c.enqueue(big);
+      },
+    });
+    const r = new Request('http://localhost/api/analyze', { method: 'POST', body: stream, duplex: 'half' } as RequestInit);
+    const res = await POST(r);
+    expect(res.status).toBe(413);
+    expect(sent).toBeLessThan(15);
+  });
 });
 
 describe('createRateLimiter', () => {
@@ -70,6 +98,23 @@ describe('createRateLimiter', () => {
     expect(rl.check('b').ok).toBe(true);
     t = 1000;
     expect(rl.check('a').ok).toBe(true);
+  });
+
+  it('never evicts live windows: when full, new keys are refused (fail closed)', () => {
+    let t = 0;
+    const rl = createRateLimiter({ limit: 1, windowMs: 1000, now: () => t, maxKeys: 3 });
+    for (const k of ['a', 'b', 'c']) expect(rl.check(k).ok).toBe(true);
+    expect(rl.check('d').ok).toBe(false);
+    expect(rl.check('a').ok).toBe(false); // still limited, not evicted
+    t = 1000;
+    expect(rl.check('d').ok).toBe(true); // expired windows are pruned
+  });
+
+  it('groups IPv6 addresses by /64', () => {
+    const rl = createRateLimiter({ limit: 1, windowMs: 1000, now: () => 0 });
+    expect(rl.check('2001:db8:1:2:aaaa::1').ok).toBe(true);
+    expect(rl.check('2001:db8:1:2:bbbb::9').ok).toBe(false);
+    expect(rl.check('2001:db8:1:3::1').ok).toBe(true);
   });
 
   it('does not grow without bound', () => {

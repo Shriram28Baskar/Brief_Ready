@@ -8,7 +8,9 @@
 | Context7 | Up-to-date library documentation lookups (AI SDK, @ai-sdk/google, Next.js, Zod, Vitest, Playwright, Gemini API). |
 | Claude Code hooks (`.claude/settings.json`) | Type-check after edits, block `.env*` / `fixtures/ai/*.json` edits, run affected unit tests at turn end. |
 
-_Add Impeccable, Vercel plugin, Playwright MCP, security-guidance, Chrome DevTools only once actually used._
+| Playwright MCP | Explored the Reply tab and the evidence page in a real browser before writing the e2e tests. |
+
+_Add Vercel plugin, security-guidance, Chrome DevTools only once actually used._
 
 ## Templates and boilerplate
 - `create-next-app@16.5.0` (App Router, TypeScript, Tailwind, ESLint, `src/`, pnpm). Includes the generated `AGENTS.md`.
@@ -21,6 +23,9 @@ _To be listed per component as they land._
 
 ## Recorded AI responses
 - `fixtures/ai/*.json` are real Gemini responses recorded by `pnpm record` for the built-in samples and the eval sets. They are never edited by hand. All sample and eval texts are invented.
+
+## Eval labels
+- The labelled eval sets (`eval/dev`, `eval/held-out`, `eval/replies`) were drafted by Claude Code under the developer's direction, before any AI run. They need a review by the team (see DECISIONS.md).
 
 ## AI inside the product
 - Gemini (`gemini-3.5-flash-lite`) proposes `{field, segmentId, quote, value}` and verifies support. It never sets status or writes brief text. See BUILD_SPEC.md §6–7.

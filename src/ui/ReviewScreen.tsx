@@ -12,6 +12,7 @@ import { questionId, QuestionsPanel } from './QuestionsPanel';
 import { markId, SourceText } from './SourceText';
 import { replyLabel, ReplyPanel } from './ReplyPanel';
 import { Segmented } from './Segmented';
+import { TRUST_ID, TrustPanel } from './TrustPanel';
 import { useLedger } from './use-ledger';
 
 type TabKey = 'original' | 'review' | 'brief' | 'questions' | 'reply';
@@ -41,16 +42,18 @@ interface Props {
   announce: (message: string) => void;
   /** Analyses a client reply as document `doc` (masked on the way to the server). */
   onReply: (text: string, doc: DocId, openQuestions: readonly Question[]) => Promise<RunOutput>;
+  /** Changes when the footer's Trust panel link is used. */
+  trustRequest: number;
 }
 
 const DISMISSED_ID = 'dismissed-notes';
 
-export function ReviewScreen({ output, text, chat, headingRef, announce, onReply }: Props) {
+export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest }: Props) {
   const { result, maskedCount } = output;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [active, setActive] = useState<TabKey>('review');
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  const [pending, setPending] = useState<{ target: 'card' | 'mark' | 'dismissed' | 'question'; id: string; n: number } | null>(null);
+  const [pending, setPending] = useState<{ target: 'card' | 'mark' | 'dismissed' | 'question' | 'trust'; id: string; n: number } | null>(null);
   const [notes, setNotes] = useState('');
   const [sourceDoc, setSourceDoc] = useState<DocId>('request');
   const [replyBusy, setReplyBusy] = useState(false);
@@ -90,11 +93,20 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
     const el =
       pending.target === 'dismissed' ? (document.getElementById(DISMISSED_ID)?.querySelector('summary') ?? headingRef.current)
       : pending.target === 'question' ? document.getElementById(pending.id)
+      : pending.target === 'trust' ? document.getElementById(TRUST_ID)
       : document.getElementById(pending.target === 'card' ? cardId(pending.id) : markId(pending.id));
     if (!el) return;
     el.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     el.focus({ preventScroll: true });
   }, [pending, headingRef]);
+
+  // Footer link → Review tab, trust panel focused (state adjusted while rendering, not in an effect).
+  const [seenTrust, setSeenTrust] = useState(trustRequest);
+  if (trustRequest !== seenTrust) {
+    setSeenTrust(trustRequest);
+    setActive('review');
+    setPending((p) => ({ target: 'trust', id: TRUST_ID, n: (p?.n ?? 0) + 1 }));
+  }
 
   const goTo = (id: string, target: 'card' | 'mark' | 'dismissed' | 'question') => {
     if (target === 'card' || target === 'mark') setFocusedId(id);
@@ -399,6 +411,11 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                   </ul>
                 </details>
               )}
+              <TrustPanel
+                sources={[{ doc: 'request', rejections: result.rejections }, ...ledger.replies.map((r) => ({ doc: r.doc, rejections: r.result.rejections }))]}
+                items={items}
+                aiUsed={result.engine !== 'rules-only' || ledger.replies.some((r) => r.result.engine !== 'rules-only')}
+              />
             </div>
           </section>
         </div>

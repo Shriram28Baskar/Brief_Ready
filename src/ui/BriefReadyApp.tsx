@@ -22,6 +22,7 @@ export function BriefReadyApp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Extract<InputCheck, { ok: false }> | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const [trustRequest, setTrustRequest] = useState(0);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -122,6 +123,7 @@ export function BriefReadyApp() {
             chat={output.chat}
             headingRef={headingRef}
             announce={setAnnouncement}
+            trustRequest={trustRequest}
             onReply={(text, doc, openQuestions) => {
               // A reply is the client's own words (spec §7.5); it is read as a chat only if it is one.
               const chat = output.chat && detectChatSpeakers(text).length > 0;
@@ -158,6 +160,15 @@ export function BriefReadyApp() {
               </span>
             </p>
           )}
+          {reviewing && (
+            <button
+              type="button"
+              onClick={() => setTrustRequest((n) => n + 1)}
+              className="min-h-11 rounded-md px-2 font-medium underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg"
+            >
+              Trust panel ({output.run.result.rejections.length} rejected)
+            </button>
+          )}
           <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
             <span className="relative inline-flex">
               <input
@@ -174,6 +185,9 @@ export function BriefReadyApp() {
             </span>
             Simulate AI down
           </label>
+          <a href="/evidence" className="inline-flex min-h-11 items-center rounded-md px-2 font-medium underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg">
+            How we know it works
+          </a>
           <p className="text-ink-muted sm:ml-auto">Nothing is stored. Request text is never logged.</p>
         </div>
       </footer>

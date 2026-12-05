@@ -26,6 +26,9 @@
 | API route: errors, no logging, body cap, rate limit, IP handling | `tests/api/analyze-route.test.ts` | ✅ 17 |
 | Browser runner: masked-only POST, all fallback paths | `tests/ui/run-analysis.test.ts` | ✅ 7 |
 | Highlight runs (property test) | `tests/ui/highlight.test.ts` | ✅ 5 |
+| Reply merge: every §7.5 transition, undo one / undo all, example D | `tests/core/reply.test.ts` | ✅ 12 |
+| Five scripted replies (`eval/replies`), rules only | `tests/core/scripted-replies.test.ts` | ✅ 6 |
+| Eval metrics (matching, scoring, fidelity check) | `tests/eval/metrics.test.ts` | ✅ 4 |
 | AI layer: Gemini adapter on a mock model (thinkingLevel, no temperature, repair retry, fallback), Zod rejection of bad output, replay key stability, record/replay, AI_MODE | `tests/ai/ai.test.ts` | ✅ 11 |
 
 Phase 2 total (2026-12-05): 11 files, 256 tests. Phase 3 total: 15 files, 291 tests, `pnpm check` green.
@@ -37,7 +40,7 @@ Playwright, projects `desktop` and `mobile` (390×844), dev server with `AI_MODE
 |---|---|---|
 | Sample A → counts, aria-live, click-to-source both ways; chat sample ignores freelancer price | (1) | ✅ |
 | Paste custom → edit → copy questions | (2) | ✅ (`e2e/edits.spec.ts`, `e2e/outputs.spec.ts`) |
-| Reply re-run + undo | (3) | Phase 6 |
+| Reply re-run + undo (example D; undo one; undo all; axe) | (3) | ✅ `e2e/reply.spec.ts` |
 | Simulate AI down and `?engine=rules` → rules-only in browser with notice | (4) | ✅ |
 | Empty input (no request sent) / too-long input (trim button) | (5) | ✅ |
 | Keyboard-only: sample → review → highlight → item | (6) | ✅ desktop |
@@ -74,3 +77,10 @@ _Phase 7._
 - `pnpm check`: 361 unit tests pass; typecheck and lint clean.
 - `pnpm record`: 30 inputs (5 samples, 15 dev, 10 held-out), 45 live Gemini calls, 0 failures.
 - `pnpm e2e` (replay): 56 passed, 2 skipped, 6 desktop failures in `edits.spec.ts` on the first run (the counts never rendered while the dev server compiled the route, which now loads the AI SDK); the file passed 16/16 on an immediate re-run. Known first-compile flake.
+
+### Phases 6–7 — reply re-run, eval, trust panel, evidence (2026-12-05)
+- `pnpm check`: 385 unit tests pass (23 files); typecheck and lint clean. `pnpm build` succeeds; the `/api/analyze` trace includes all 71 `fixtures/ai` files.
+- `pnpm e2e --workers=2`: 72 passed, 2 skipped (desktop + 390×844), incl. reply flow, trust panel, evidence page, axe on each. With the default 6 workers, new routes compiling in the dev server caused timeouts on first runs; every failing file passed when re-run.
+- Found by axe and fixed: the evidence tables scroll sideways at 390 px and were not keyboard-reachable (now a focusable labelled region).
+- `pnpm eval:offline`: quote fidelity 100% (228/228); see `docs/EVALUATION.md`. `pnpm eval` (live): `eval/results.live.json`.
+- `npx impeccable detect src/`: 0 anti-patterns; 14 advisory type-ramp notes (heading sizes shared with the existing screens).

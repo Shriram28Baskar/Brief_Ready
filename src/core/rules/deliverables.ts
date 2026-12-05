@@ -23,7 +23,15 @@ export const DELIVERABLES: readonly DeliverableDef[] = [
 ];
 
 const key = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
-const byTerm = new Map(DELIVERABLES.flatMap((d) => d.terms.map((t) => [key(t), d] as const)));
+
+/** Single Latin words also match in the plural ("3 logos", "two websites"). */
+const withPlural = (t: string) => (/^[a-z]+$/u.test(t) && !t.endsWith('s') ? [t, `${t}s`] : [t]);
+
+/** Every surface form the extractor looks for, with its definition. */
+export const DELIVERABLE_TERMS: readonly (readonly [string, DeliverableDef])[] = DELIVERABLES.flatMap((d) =>
+  d.terms.flatMap((t) => withPlural(t).map((form) => [form, d] as const)),
+);
+const byTerm = new Map(DELIVERABLE_TERMS.map(([t, d]) => [key(t), d] as const));
 
 /** Canonical label ("Website") for a deliverable value, or null when it isn't a known noun. */
 export function canonicalDeliverable(value: string): string | null {

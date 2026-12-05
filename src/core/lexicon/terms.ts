@@ -1,0 +1,81 @@
+/**
+ * Vague-term lexicon data (spec §6.4). Hinglish entries need review by a Hinglish
+ * speaker (logged in docs/DECISIONS.md).
+ * Terms prefixed with '~' are not standalone: they only flag a nearby value.
+ */
+import type { LexiconCategory, LexiconEntry } from './types';
+import { CATEGORY_FIELDS } from './types';
+
+type Lang = LexiconEntry['lang'];
+const RAW: Record<Lang, Partial<Record<LexiconCategory, string[]>>> = {
+  en: {
+    style: ['modern', 'simple', 'clean', '~nice', 'attractive', 'creative', 'professional', 'premium', 'minimal',
+      'minimalist', 'sleek', 'elegant', 'catchy', 'make it pop', 'stylish', 'trendy', 'beautiful', 'fancy'],
+    usability: ['user-friendly', 'easy to use', 'easy to understand', '~easy', 'intuitive', 'engaging'],
+    urgency: ['asap', 'urgent', 'urgently', 'quickly', 'soon', '~fast', 'at the earliest', 'as soon as possible',
+      'immediately', 'right away'],
+    relative_time: ['tomorrow', 'today', 'tonight', 'next week', 'this week', 'this weekend', 'next month', 'eod',
+      'end of day', 'month end', 'end of the month', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday',
+      'saturday', 'sunday'],
+    size: ['~few', '~some', '~many', '~small', '~big', '~lots', '~a lot', 'all features', 'all critical parameters',
+      'everything'],
+    budget: ['cheap', 'affordable', 'reasonable', 'flexible', 'low budget', 'best price', 'standard rate',
+      'budget-friendly'],
+    reference: ['this', 'it', 'the event', 'same as before', 'as discussed', 'attached', 'the pdf', 'like amazon',
+      'like zomato'],
+    hedge: ['if possible', 'maybe', 'or something', 'not sure', 'etc', 'and so on', 'something like', 'around',
+      'approx', 'approximately', 'roughly', 'probably', 'kind of', 'sort of'],
+    quality: ['best', 'robust', 'scalable', 'secure', 'optimised', 'optimized', 'good performance', 'fast loading',
+      'high quality', 'world class'],
+  },
+  hinglish: {
+    style: ['simple sa', '~accha', '~achha', 'badhiya', 'mast', 'ek dum professional', 'ekdum professional', 'sundar'],
+    usability: ['aasaan', 'asaan', 'samajh aaye'],
+    urgency: ['jaldi', 'turant', '~abhi', 'jitna jaldi ho sake', 'urgent hai', 'jaldi se'],
+    relative_time: ['kal', 'parso', 'agle hafte', 'is hafte'],
+    size: ['~thoda', '~kuch', '~bahut', 'sab kuch'],
+    budget: ['sasta', 'kam budget', 'budget kam hai', 'jo theek lage'],
+    reference: ['jaisa pehle', 'wahi', 'usi tarah'],
+    hedge: ['shayad', 'dekhte hain', 'ya kuch aur', 'lagbhag'],
+    quality: ['ek dum fast', 'ekdum fast', 'top class'],
+  },
+  hi: {
+    style: ['सिंपल', 'मॉडर्न'],
+    usability: ['आसान'],
+    urgency: ['जल्दी', 'तुरंत'],
+    relative_time: ['कल'],
+    budget: ['सस्ता'],
+    hedge: ['शायद', 'लगभग'],
+  },
+};
+
+export const LEXICON: readonly LexiconEntry[] = (Object.keys(RAW) as Lang[]).flatMap((lang) =>
+  (Object.entries(RAW[lang]) as [LexiconCategory, string[]][]).flatMap(([category, terms]) =>
+    terms.map((raw) => ({
+      term: raw.replace(/^~/, ''),
+      lang,
+      category,
+      fieldsAffected: CATEGORY_FIELDS[category],
+      standalone: !raw.startsWith('~'),
+    })),
+  ),
+);
+
+/** Negation tokens that govern a value within 3 tokens after them (Layer 3). */
+export const NEGATIONS: readonly string[] = [
+  'no', 'not', "don't", 'dont', 'do not', 'without', 'never', 'no need for',
+  'nahi', 'nahin', 'mat', 'bina', 'नहीं', 'बिना',
+];
+
+/** Markers that make a newer value replace an older one (Layer 3 conflict / reply mode). */
+export const SUPERSEDE_MARKERS: readonly string[] = [
+  'actually', 'instead', 'change to', 'change it to', 'make it', 'rather', 'scratch that', 'correction',
+  'ab', 'nahi balki', 'balki',
+];
+
+/** Values that are only a pointer to something not in the text (unresolved_reference). */
+export const DEICTICS: readonly string[] = [
+  'this', 'that', 'it', 'these', 'those', 'same', 'the same', 'the event', 'same as before', 'as discussed',
+  'as per discussion', 'attached', 'the attached', 'the attachment', 'the pdf', 'the file', 'the doc',
+  'the document', 'like before', 'jaisa pehle', 'wahi', 'usi tarah', 'waisa hi',
+];

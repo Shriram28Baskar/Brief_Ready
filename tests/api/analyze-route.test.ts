@@ -13,7 +13,7 @@ const req = (b: unknown, ip = '1.2.3.4') =>
     body: typeof b === 'string' ? b : JSON.stringify(b),
   });
 
-describe('POST /api/analyze (rules-only server)', () => {
+describe('POST /api/analyze', () => {
   beforeEach(() => {
     __resetLimiterForTests();
     vi.stubEnv('VERCEL', '1');
@@ -33,8 +33,30 @@ describe('POST /api/analyze (rules-only server)', () => {
     expect(last!.status).toBe(429);
   });
 
-  it('returns a schema-valid AnalysisResult', async () => {
+  it('returns a schema-valid AnalysisResult from the recorded AI response (AI_MODE=replay)', async () => {
     const res = await POST(req(body()));
+    expect(res.status).toBe(200);
+    const r = AnalysisResultSchema.parse(await res.json());
+    expect(r.engine).toBe('replay');
+    expect(r.items.find((i) => i.field === 'deliverable')?.status).toBe('confirmed');
+  });
+
+  it('forceEngine rules → rules only, no AI', async () => {
+    const res = await POST(req(body({ forceEngine: 'rules' })));
+    const r = AnalysisResultSchema.parse(await res.json());
+    expect(r.engine).toBe('rules-only');
+    expect(r.notices.join(' ')).not.toMatch(/AI is unavailable/u);
+  });
+
+  it('text with no recording in replay mode → rules-only with the AI-down notice', async () => {
+    const res = await POST(req(body({ maskedText: 'Build a modern website quickly. No recording exists for this.' })));
+    const r = AnalysisResultSchema.parse(await res.json());
+    expect(r.engine).toBe('rules-only');
+    expect(r.notices.join(' ')).toMatch(/AI is unavailable/u);
+  });
+
+  it('returns a schema-valid AnalysisResult with no-store caching', async () => {
+    const res = await POST(req(body({ forceEngine: 'rules' })));
     expect(res.status).toBe(200);
     const json = await res.json();
     const r = AnalysisResultSchema.parse(json);

@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // Unit tests never call a live model.
+    env: { AI_MODE: 'replay' },
   },
 });

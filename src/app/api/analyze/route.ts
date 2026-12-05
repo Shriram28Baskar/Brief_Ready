@@ -1,7 +1,9 @@
 /**
  * POST /api/analyze (spec §7.2). Receives MASKED text only; returns masked offsets.
- * Never logs request bodies. Rules-only until the AI providers land (Phase 5).
+ * Never logs request bodies. AI ports come from AI_MODE (src/ai/providers.ts); `forceEngine: 'rules'`
+ * runs the rules only.
  */
+import { aiDeps } from '@/ai/providers';
 import { analyze } from '@/core/pipeline';
 import { AnalyzeRequestSchema, MAX_INPUT_CHARS, MIN_INPUT_CHARS, type AnalyzeError } from '@/core/schemas';
 import { analyzeLimiter } from './rate-limit';
@@ -90,7 +92,8 @@ export async function POST(request: Request): Promise<Response> {
   const parsed = AnalyzeRequestSchema.safeParse(body);
   if (!parsed.success) return fail('bad_input', 'The request was not in the expected format.', 400);
 
-  const { maskedText, doc, projectType, chat, clientSpeaker } = parsed.data;
-  const result = await analyze({ text: maskedText, doc, projectType, chat, clientSpeaker, now: new Date() });
+  const { maskedText, doc, projectType, chat, clientSpeaker, forceEngine } = parsed.data;
+  const deps = forceEngine === 'rules' ? {} : aiDeps({ AI_MODE: process.env.AI_MODE, GEMINI_API_KEY: process.env.GEMINI_API_KEY, GEMINI_MODEL: process.env.GEMINI_MODEL });
+  const result = await analyze({ text: maskedText, doc, projectType, chat, clientSpeaker, now: new Date() }, deps);
   return json(result);
 }

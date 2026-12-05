@@ -11,10 +11,13 @@
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "e2e": "playwright test",
-    "eval": "node eval/run.ts",
-    "eval:offline": "node eval/run.ts --offline"
+    "eval": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve.mjs eval/run.ts",
+    "eval:offline": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve.mjs eval/run.ts --offline",
+    "record": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve.mjs scripts/record-fixtures.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.132",
+    "ai": "^7.1.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

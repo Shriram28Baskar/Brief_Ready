@@ -223,3 +223,25 @@ describe('maskText round trip (property)', () => {
     );
   });
 });
+
+describe('maskText — phones cannot hide behind money or count spans (security review)', () => {
+  it.each([
+    ['+91 98765 43210 rs', '98765'],
+    ['call 9876543210 rupees', '9876543210'],
+    ['+91-98765-43210 INR', '43210'],
+    ['my no +44 20 7946 0958 usd', '7946'],
+  ])('%s is masked', (text, digits) => {
+    const { masked, entries } = maskText(text);
+    expect(masked).toContain('[PHONE_1]');
+    expect(masked).not.toContain(digits);
+    expect(entries.filter((e) => e.kind === 'PHONE')).toHaveLength(1);
+  });
+  it('masks bracketed area codes', () => {
+    expect(maskText('office (022) 2345 6789').masked).toBe('office [PHONE_1]');
+  });
+  it('still keeps real money, dates and dotted dates intact', () => {
+    for (const t of ['budget Rs 25000', '₹1,50,000 by 20/12/2026', 'launch 20.12.2026', 'Rs 98765 only']) {
+      expect(maskText(t).masked).toBe(t);
+    }
+  });
+});

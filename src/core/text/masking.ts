@@ -58,7 +58,14 @@ const URL_RE = /(?<![\p{L}\p{M}\p{N}])(?:https?:\/\/|www\.)[^\s<>"'`[\]{}]+/giu;
 const URL_TRAILING = /[.,;:!?]$/u;
 /** Indian mobiles first (+91 / 0 prefixes), then generic 8–15 digit runs. */
 const PHONE_RE =
-  /(?<![\p{L}\p{M}\p{N}+])(?:(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}|\+?\d(?:[ -]?\d){7,14})(?![\p{L}\p{M}\p{N}])/gu;
+  /(?<![\p{L}\p{M}\p{N}+(])(?:(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}|\+?\(?\d(?:(?:[ -]|\) ?)?\d){7,14})(?![\p{L}\p{M}\p{N}])/gu;
+/**
+ * Unambiguous phones: Indian mobiles, or '+' with a country code. These beat any money/count
+ * span they overlap ("+91 98765 43210 rs" must not hide behind "43210 rs"). Dates win only
+ * when they contain the whole match. Dots are not separators, so "20.12.2026" stays a date.
+ */
+const STRONG_PHONE_RE =
+  /(?<![\p{L}\p{M}\p{N}+])(?:(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}|\+\d(?:(?:[ -]|\) ?|\()?\d){7,14})(?![\p{L}\p{M}\p{N}])/gu;
 
 /** Stands in for blocked characters when scanning for phones: not a digit, letter or space. */
 const BLOCK_CHAR = '\u0000';
@@ -98,7 +105,10 @@ function trimUrl(url: string): string {
 }
 
 export function maskText(original: string): MaskResult {
-  const protectedSpans = rawProtectedSpans(original);
+  const strongPhones = Array.from(original.matchAll(STRONG_PHONE_RE), (m) => ({ start: m.index, end: m.index + m[0].length }));
+  const protectedSpans = rawProtectedSpans(original).filter(
+    (p) => !strongPhones.some((ph) => overlaps(p, ph) && !(p.kind === 'date' && p.start <= ph.start && p.end >= ph.end)),
+  );
   const taken: (Range & { kind: MaskEntry['kind'] })[] = [];
 
   // Emails and links are unambiguous, so they win over any protected span they touch

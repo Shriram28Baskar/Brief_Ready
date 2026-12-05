@@ -204,7 +204,7 @@ export function QuestionsPanel({ questions, onChange, announce }: Props) {
 
       {groups.map((g) => (
         <section key={g.key} aria-labelledby={`qgroup-${g.key}`}>
-          <h3 id={`qgroup-${g.key}`} className="text-[1.35rem] leading-tight sm:text-[1.5rem]">
+          <h3 id={`qgroup-${g.key}`} className="text-[1.35rem] leading-tight sm:text-[1.6rem]">
             {g.title}
           </h3>
           <p className="mb-2 text-[0.95rem] text-ink-muted">{g.note}</p>
@@ -219,7 +219,7 @@ export function QuestionsPanel({ questions, onChange, announce }: Props) {
 
       <section aria-labelledby="preview-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
         <header className="space-y-3 border-b border-sheet-edge px-5 py-4 sm:px-6">
-          <h3 id="preview-heading" className="text-[1.35rem] leading-tight sm:text-[1.5rem]">
+          <h3 id="preview-heading" className="text-[1.35rem] leading-tight sm:text-[1.6rem]">
             Message to the client
           </h3>
           <div className="flex flex-wrap gap-x-6 gap-y-3">

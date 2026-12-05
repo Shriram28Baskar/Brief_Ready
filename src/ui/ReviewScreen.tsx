@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { FIELD_LABELS } from '@/core/display';
 import type { LedgerItem, Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard } from './ItemCard';
-import { countsLine, STATUS_META, STATUS_ORDER, TYPE_LABEL } from './labels';
+import { STATUS_META, TYPE_LABEL } from './labels';
+import { BlankMark, NoteIcon, StatusMark } from './marks';
 import type { RunOutput } from './run-analysis';
 import { markId, SourceText } from './SourceText';
 
@@ -13,15 +15,24 @@ const TABS: readonly { key: TabKey; label: string; mobileOnly?: boolean }[] = [
   { key: 'review', label: 'Review' },
 ];
 
+/** Notes are read in the order the user must act: doubts first, then gaps, then facts. */
+const GROUP_ORDER: readonly Status[] = ['unclear', 'missing', 'confirmed'];
+const GROUP_TITLE: Record<Status, string> = {
+  unclear: 'Unclear — ask about these',
+  missing: 'Missing — never mentioned',
+  confirmed: 'Confirmed — in the client’s words',
+};
+const TALLY_ORDER: readonly Status[] = ['confirmed', 'unclear', 'missing'];
+const INK = { confirmed: 'text-ok-ink', unclear: 'text-warn-ink', missing: 'text-miss-ink' } as const;
+
 interface Props {
   output: RunOutput;
   text: string;
   chat: boolean;
-  onEdit: () => void;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
 }
 
-export function ReviewScreen({ output, text, chat, onEdit, headingRef }: Props) {
+export function ReviewScreen({ output, text, chat, headingRef }: Props) {
   const { result, maskedCount } = output;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [active, setActive] = useState<TabKey>('review');
@@ -30,14 +41,17 @@ export function ReviewScreen({ output, text, chat, onEdit, headingRef }: Props) 
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
 
   const items = result.items;
+  const count = (s: Status) => items.filter((i) => i.status === s).length;
+  const missingItems = items.filter((i) => i.status === 'missing');
   const numbers = useMemo(() => {
+    // Numbers follow the text, like question numbers on a sheet.
     const m = new Map<string, number>();
-    let n = 0;
-    for (const s of STATUS_ORDER) for (const i of items) if (i.status === s && i.status !== 'missing') m.set(i.id, ++n);
+    const marked = items.filter((i) => i.status !== 'missing' && i.valueSpan).sort((a, b) => a.valueSpan!.start - b.valueSpan!.start);
+    marked.forEach((i, k) => m.set(i.id, k + 1));
     return m;
   }, [items]);
   const groups = useMemo(
-    () => STATUS_ORDER.map((s) => [s, items.filter((i) => i.status === s)] as [Status, LedgerItem[]]).filter(([, xs]) => xs.length > 0),
+    () => GROUP_ORDER.map((s) => [s, items.filter((i) => i.status === s)] as [Status, LedgerItem[]]).filter(([, xs]) => xs.length > 0),
     [items],
   );
 
@@ -79,35 +93,53 @@ export function ReviewScreen({ output, text, chat, onEdit, headingRef }: Props) 
     tabRefs.current.get(next.key)?.focus();
   };
 
+  // The tally box: the examiner's total, in red pen. Heads the sheet on desktop, the page on mobile.
+  const tally = (
+    <p
+      data-testid="counts"
+      className="grid w-full -rotate-[0.6deg] grid-cols-3 divide-x-[1.5px] divide-pen/50 rounded-sm border-2 border-pen bg-sheet sm:inline-flex sm:w-auto"
+    >
+      {TALLY_ORDER.map((s, k) => (
+        <span key={s} className="flex flex-col items-center gap-0.5 px-2 py-1.5 sm:flex-row sm:gap-2 sm:px-4">
+          <span className="flex items-center gap-1.5 sm:gap-2">
+            <StatusMark status={s} draw delayMs={k * 120} className={`size-6 ${INK[s]}`} />
+            <span className="font-display text-[1.9rem] leading-none text-pen">{count(s)}</span>
+          </span>{' '}
+          <span className="text-[0.95rem] font-semibold sm:text-base">{STATUS_META[s].plural}</span>
+          {k < TALLY_ORDER.length - 1 && <span className="sr-only"> · </span>}
+        </span>
+      ))}
+    </p>
+  );
+
   return (
-    <main id="main" className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-4">
+    <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div>
-          <button type="button" onClick={onEdit} className="min-h-11 text-sm font-medium text-ink-muted underline decoration-rule underline-offset-4 hover:text-ink">
-            ← Edit request
-          </button>
-          <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold sm:text-3xl">
-            Review: {TYPE_LABEL[result.projectType]}
-            <span className="ml-2 align-middle text-sm font-normal text-ink-muted font-sans">
-              ({result.projectTypeSource === 'auto' ? 'detected' : 'chosen by you'})
-            </span>
+          <h1 ref={headingRef} tabIndex={-1} className="text-[2.1rem] leading-tight sm:text-[2.6rem]">
+            {TYPE_LABEL[result.projectType]} request
           </h1>
-          <p className="mt-1 font-medium" data-testid="counts">{countsLine(items)}</p>
+          <p className="text-ink-muted">
+            {result.projectTypeSource === 'auto' ? 'Project type detected from the text' : 'Project type chosen by you'} · {items.length} checklist points
+          </p>
         </div>
+
+        {!isDesktop && tally}
       </div>
 
       {result.notices.length > 0 && (
-        <ul className="mb-5 space-y-2" aria-label="Notices">
+        <ul className="mt-5 space-y-2" aria-label="Notices">
           {result.notices.map((n) => (
-            <li key={n} className="rounded-md border-l-4 border-warn-ink bg-warn-mark/50 px-4 py-2 text-sm">
-              {n}
+            <li key={n} className="flex items-start gap-2.5 rounded-lg border border-warn-line/60 bg-warn-mark/35 px-4 py-2.5">
+              <NoteIcon className="mt-0.5 size-5 shrink-0 text-warn-ink" />
+              <span>{n}</span>
             </li>
           ))}
         </ul>
       )}
 
       {visibleTabs.length > 1 && (
-        <div role="tablist" aria-label="Review sections" className="sticky top-0 z-10 -mx-4 mb-4 flex gap-1 border-b border-rule bg-paper px-4 sm:-mx-6 sm:px-6">
+        <div role="tablist" aria-label="Review sections" className="sticky top-0 z-10 -mx-4 mt-5 flex gap-1 border-b border-sheet-edge bg-desk px-4 sm:-mx-8 sm:px-8">
           {visibleTabs.map((t) => (
             <button
               key={t.key}
@@ -122,7 +154,7 @@ export function ReviewScreen({ output, text, chat, onEdit, headingRef }: Props) 
               tabIndex={shownTab === t.key ? 0 : -1}
               onClick={() => setActive(t.key)}
               onKeyDown={(e) => onTabKey(e, t.key)}
-              className="min-h-11 border-b-3 border-transparent px-4 font-medium text-ink-muted aria-selected:border-ink aria-selected:text-ink"
+              className="-mb-px min-h-12 rounded-t-md border border-transparent px-5 font-semibold text-ink-muted aria-selected:border-sheet-edge aria-selected:border-b-sheet aria-selected:bg-sheet aria-selected:text-ink"
             >
               {t.label}
             </button>
@@ -130,21 +162,44 @@ export function ReviewScreen({ output, text, chat, onEdit, headingRef }: Props) 
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-10">
         <section
           id="panel-original"
           role={isDesktop ? undefined : 'tabpanel'}
           aria-labelledby={isDesktop ? 'original-heading' : 'tab-original'}
           hidden={!showOriginal}
-          className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-auto"
+          className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-auto lg:rounded-lg"
         >
-          <div className="rounded-md border border-rule bg-paper-raised p-4 sm:p-6">
-            <h2 id="original-heading" className="mb-1 text-xl font-semibold">Client’s request</h2>
-            <p className="mb-4 text-sm text-ink-muted">
-              Highlights are the client’s exact words. Select one to see its item.
-              {maskedCount > 0 && ` ${maskedCount} phone number${maskedCount === 1 ? '' : 's'}, email${maskedCount === 1 ? '' : 's'} or link${maskedCount === 1 ? ' was' : 's were'} masked before sending.`}
-            </p>
+          {isDesktop && <div className="mb-4">{tally}</div>}
+          <div className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-sheet-edge px-5 py-3 sm:px-6">
+              <h2 id="original-heading" className="text-2xl">
+                Client’s request
+              </h2>
+              <p className="text-[0.95rem] text-ink-muted">
+                {maskedCount > 0 ? `${maskedCount} contact detail${maskedCount === 1 ? '' : 's'} masked before sending` : 'Select a highlight to see its note'}
+              </p>
+            </div>
             <SourceText text={text} items={items} numbers={numbers} focusedId={focusedId} onSelect={(id) => goTo(id, 'card')} />
+            {missingItems.length > 0 && (
+              <div className="border-t border-sheet-edge px-5 py-4 sm:px-6">
+                <h3 className="text-lg">Not mentioned anywhere</h3>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {missingItems.map((i) => (
+                    <li key={i.id}>
+                      <button
+                        type="button"
+                        onClick={() => goTo(i.id, 'card')}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-miss-line bg-miss-bg px-3.5 font-medium text-miss-ink hover:border-solid"
+                      >
+                        <BlankMark className="size-5" />
+                        {i.display.split(':')[0] || FIELD_LABELS[i.field]}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </section>
 
@@ -154,16 +209,24 @@ export function ReviewScreen({ output, text, chat, onEdit, headingRef }: Props) 
           aria-labelledby={visibleTabs.length > 1 ? 'tab-review' : 'ledger-heading'}
           hidden={!showRight}
         >
-          <h2 id="ledger-heading" className="sr-only">Items</h2>
+          <h2 id="ledger-heading" className="sr-only">
+            Margin notes
+          </h2>
           <div className="space-y-8">
             {groups.map(([status, xs]) => (
               <section key={status} aria-labelledby={`group-${status}`}>
-                <h3 id={`group-${status}`} className="mb-3 flex items-baseline gap-2 text-xl font-semibold">
-                  <span aria-hidden="true">{STATUS_META[status].icon}</span>
-                  {STATUS_META[status].plural}
-                  <span className="text-base font-normal text-ink-muted">({xs.length})</span>
+                <h3 id={`group-${status}`} className="mb-3 flex items-center gap-2.5 text-[1.35rem] leading-tight sm:text-[1.6rem]">
+                  <StatusMark status={status} className={`size-7 ${INK[status]}`} />
+                  <span>{GROUP_TITLE[status]}</span>
+                  <span className="font-sans text-lg text-ink-muted">({xs.length})</span>
                 </h3>
-                <ul className="space-y-3">
+                <ul
+                  className={`divide-y overflow-hidden rounded-lg ${
+                    status === 'missing'
+                      ? 'divide-dashed divide-miss-line/60 border-[1.5px] border-dashed border-miss-line bg-miss-bg'
+                      : 'divide-sheet-edge border border-sheet-edge bg-sheet shadow-sheet'
+                  }`}
+                >
                   {xs.map((i) => (
                     <li key={i.id}>
                       <ItemCard

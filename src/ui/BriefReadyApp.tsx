@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEngineRulesParam } from './hooks';
 import { engineLabel } from './labels';
+import { ArrowLeftIcon, BrandMark } from './marks';
 import { PasteScreen, type PasteValues } from './PasteScreen';
 import { ReviewScreen } from './ReviewScreen';
 import { runAnalysis, validateInput, type InputCheck, type RunOutput } from './run-analysis';
@@ -24,7 +25,7 @@ export function BriefReadyApp() {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
 
-  // Keyboard and screen-reader users land on the new screen's heading / the textarea.
+  // Keyboard and screen-reader users land on the new screen's heading.
   useEffect(() => {
     if (phase === 'review') headingRef.current?.focus();
   }, [phase, output]);
@@ -59,6 +60,11 @@ export function BriefReadyApp() {
     void analyse(v);
   };
 
+  const backToPaste = () => {
+    setPhase('paste');
+    requestAnimationFrame(() => textareaRef.current?.focus());
+  };
+
   const startOver = () => {
     setValues(EMPTY);
     setOutput(null);
@@ -68,27 +74,47 @@ export function BriefReadyApp() {
     requestAnimationFrame(() => textareaRef.current?.focus());
   };
 
+  const reviewing = phase === 'review' && output;
+
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-paper-raised focus:px-3 focus:py-2">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-sheet focus:px-4 focus:py-2 focus:font-semibold"
+      >
         Skip to content
       </a>
       <div aria-live="polite" role="status" className="sr-only">
         {announcement}
       </div>
 
+      <header className="bg-shell text-shell-ink">
+        <div className="mx-auto flex min-h-16 w-full max-w-[90rem] items-center gap-4 px-4 sm:px-8">
+          <p className="flex items-center gap-2.5">
+            <BrandMark className="size-7 text-shell-ink sm:size-8" />
+            <span className="font-display text-[1.3rem] leading-none tracking-tight sm:text-[1.55rem]">BriefReady</span>
+          </p>
+          {reviewing && (
+            <nav aria-label="Review actions" className="ml-auto flex items-center gap-1 sm:gap-2">
+              <button
+                type="button"
+                onClick={backToPaste}
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-2 font-medium text-shell-ink hover:bg-white/10 sm:px-3"
+              >
+                <ArrowLeftIcon className="size-5" />
+                Edit<span className="max-sm:sr-only"> request</span>
+              </button>
+              <button type="button" onClick={startOver} className="min-h-11 whitespace-nowrap rounded-md border border-shell-muted/50 px-3 font-medium hover:bg-white/10">
+                Start over
+              </button>
+            </nav>
+          )}
+        </div>
+      </header>
+
       <div className="flex-1">
-        {phase === 'review' && output ? (
-          <ReviewScreen
-            output={output.run}
-            text={output.text}
-            chat={output.chat}
-            headingRef={headingRef}
-            onEdit={() => {
-              setPhase('paste');
-              requestAnimationFrame(() => textareaRef.current?.focus());
-            }}
-          />
+        {reviewing ? (
+          <ReviewScreen output={output.run} text={output.text} chat={output.chat} headingRef={headingRef} />
         ) : (
           <PasteScreen
             values={values}
@@ -105,32 +131,34 @@ export function BriefReadyApp() {
         )}
       </div>
 
-      <footer className="border-t border-rule bg-paper-sunk">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-sm sm:px-6">
-          {phase === 'review' && output && (
-            <p data-testid="engine-badge">
-              <span className="text-ink-muted">Engine: </span>
-              <span className="rounded border border-rule bg-paper-raised px-2 py-0.5 font-mono">
+      <footer className="border-t border-sheet-edge bg-desk">
+        <div className="mx-auto flex w-full max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 text-[0.95rem] sm:px-8">
+          {reviewing && (
+            <p data-testid="engine-badge" className="flex items-center gap-2">
+              <span className="text-ink-muted">Engine</span>
+              <span className="rounded-md border border-sheet-edge bg-sheet px-2 py-0.5 font-mono text-sm">
                 {engineLabel(output.run.result.engine)}
                 {output.run.ranOn === 'browser' ? ' · in your browser' : ''}
               </span>
             </p>
           )}
-          <label className="flex min-h-11 cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={simulateAiDown}
-              onChange={(e) => setSimulateOverride(e.target.checked)}
-              className="size-5 accent-[var(--ink)]"
-            />
+          <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
+            <span className="relative inline-flex">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={simulateAiDown}
+                onChange={(e) => setSimulateOverride(e.target.checked)}
+                className="peer absolute inset-0 z-10 m-0 cursor-pointer opacity-0"
+              />
+              <span
+                aria-hidden="true"
+                className="relative h-6 w-10 rounded-full border-[1.5px] border-ink-muted bg-sheet transition-colors peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pen after:absolute after:left-[1px] after:top-[1px] after:size-[1.15rem] after:rounded-full after:bg-ink-muted after:shadow peer-checked:after:bg-sheet after:transition-transform peer-checked:after:translate-x-4"
+              />
+            </span>
             Simulate AI down
           </label>
-          {phase === 'review' && (
-            <button type="button" onClick={startOver} className="ml-auto min-h-11 font-medium underline decoration-rule underline-offset-4 hover:decoration-ink">
-              Start over
-            </button>
-          )}
+          <p className="text-ink-muted sm:ml-auto">Nothing is stored. Request text is never logged.</p>
         </div>
       </footer>
     </div>

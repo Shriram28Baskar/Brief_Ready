@@ -42,3 +42,15 @@ export function downgradeItem(item: LedgerItem, at: string): EditResult {
 export function revertItem(current: LedgerItem, original: LedgerItem, at: string): LedgerItem {
   return { ...original, history: [...current.history, { at, kind: 'undone' }] };
 }
+
+/** Undoes only a dismissal: earlier edits and downgrades come back with the item. */
+export function restoreItem(item: LedgerItem, at: string): LedgerItem {
+  if (isActive(item)) return item;
+  const rest = { ...item };
+  delete rest.userState;
+  const userState: LedgerItem['userState'] =
+    item.userText !== undefined ? (item.status === 'missing' ? 'added' : 'edited')
+    : item.reasonCode === DOWNGRADED.reasonCode && item.status === DOWNGRADED.status ? 'downgraded'
+    : undefined;
+  return { ...rest, ...(userState ? { userState } : {}), history: [...item.history, { at, kind: 'undone', note: 'restored' }] };
+}

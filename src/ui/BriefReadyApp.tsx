@@ -17,7 +17,7 @@ export function BriefReadyApp() {
 
   const [values, setValues] = useState<PasteValues>(EMPTY);
   const [phase, setPhase] = useState<'paste' | 'review'>('paste');
-  const [output, setOutput] = useState<{ run: RunOutput; text: string; chat: boolean } | null>(null);
+  const [output, setOutput] = useState<{ run: RunOutput; text: string; chat: boolean; key: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Extract<InputCheck, { ok: false }> | null>(null);
   const [announcement, setAnnouncement] = useState('');
@@ -46,7 +46,7 @@ export function BriefReadyApp() {
         { fetch: (...a) => fetch(...a), now: () => new Date() },
       );
       const c = (s: string) => run.result.items.filter((i) => i.status === s).length;
-      setOutput({ run, text: v.text, chat: v.chat });
+      setOutput((o) => ({ run, text: v.text, chat: v.chat, key: (o?.key ?? 0) + 1 }));
       setPhase('review');
       setAnnouncement(`Analysis complete: ${c('confirmed')} confirmed, ${c('unclear')} unclear, ${c('missing')} missing.`);
     } finally {
@@ -114,7 +114,7 @@ export function BriefReadyApp() {
 
       <div className="flex-1">
         {reviewing ? (
-          <ReviewScreen output={output.run} text={output.text} chat={output.chat} headingRef={headingRef} />
+          <ReviewScreen key={output.key} output={output.run} text={output.text} chat={output.chat} headingRef={headingRef} announce={setAnnouncement} />
         ) : (
           <PasteScreen
             values={values}

@@ -4,7 +4,7 @@ import { MAX_INPUT_CHARS } from '@/core/schemas';
 import { detectChatSpeakers } from '@/core/text/segment';
 import type { ProjectType } from '@/core/types';
 import { TYPE_CHIPS } from './labels';
-import { BlankMark, QueryMark, TickMark } from './marks';
+import { BlankMark, NoteIcon, QueryMark, TickMark } from './marks';
 import type { InputCheck } from './run-analysis';
 import { SAMPLES, type Sample } from './samples';
 
@@ -85,7 +85,7 @@ export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error
               <label htmlFor={ids.text} className="font-display text-2xl">
                 Client’s request
               </label>
-              <span id={ids.count} className={`text-sm tabular-nums ${over ? 'font-semibold text-pen' : 'text-ink-muted'}`}>
+              <span id={ids.count} className={`text-sm tabular-nums ${over ? 'font-semibold text-ink' : 'text-ink-muted'}`}>
                 {length.toLocaleString('en-IN')} / {MAX_INPUT_CHARS.toLocaleString('en-IN')} characters
               </span>
             </div>
@@ -102,13 +102,16 @@ export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error
               className="ruled sheet-text block min-h-[calc(var(--sheet-line)*8)] w-full resize-y border-0 py-0 pl-[calc(var(--gutter)+1rem)] pr-5 text-ink outline-none placeholder:text-ink-muted focus-visible:outline-none sm:pr-6"
             />
             {error && (
-              <div id={ids.error} className="flex flex-wrap items-center gap-3 border-t border-pen/40 bg-pen/5 px-5 py-3 sm:px-6">
-                <p className="font-semibold text-pen">{error.message}</p>
+              <div id={ids.error} className="flex flex-wrap items-center gap-3 border-t border-sheet-edge bg-quote-bg px-5 py-3 sm:px-6">
+                <p className="flex items-center gap-2 font-semibold text-ink">
+                  <NoteIcon className="size-5 shrink-0" />
+                  {error.message}
+                </p>
                 {error.code === 'too_long' && (
                   <button
                     type="button"
                     onClick={() => onChange({ text: values.text.slice(0, MAX_INPUT_CHARS) })}
-                    className="min-h-11 rounded-md border border-pen px-4 font-semibold text-pen hover:bg-pen/10"
+                    className="min-h-11 rounded-md border border-ink px-4 font-semibold text-ink hover:bg-sheet"
                   >
                     Trim to {MAX_INPUT_CHARS.toLocaleString('en-IN')} characters
                   </button>

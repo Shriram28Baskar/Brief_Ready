@@ -98,3 +98,31 @@ export function BrandMark(p: MarkProps) {
     </Svg>
   );
 }
+
+/** The user's own annotations are "in pencil": a pencil drawn with the pen stroke. */
+export function PencilIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <path d="M15.4 4.8 19.2 8.6 8.6 19.2 4 20l.8-4.6z" />
+      <path d="M13.2 7 17 10.8" />
+    </Svg>
+  );
+}
+
+/** Copy: two stacked sheets. */
+export function CopyIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <path d="M8.5 8.5h10.5v11.5H8.5z" />
+      <path d="M15.5 8.5V4H5v11.5h3.5" />
+    </Svg>
+  );
+}
+
+export function ChevronIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />
+    </Svg>
+  );
+}

@@ -1,0 +1,100 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const isMobile = (name: string) => name === 'mobile';
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+
+async function sampleA(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+}
+
+test.describe('flow — edit, dismiss, downgrade (spec M8)', () => {
+  test('dismiss removes a note from the tally and the text; restore brings it back', async ({ page }, info) => {
+    await sampleA(page);
+    await page.getByRole('article', { name: 'Style: modern' }).getByRole('button', { name: 'Dismiss' }).click();
+    await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 1 Unclear · 8 Missing');
+    await expect(page.getByRole('status')).toHaveText('Dismissed Style: modern.');
+    if (isMobile(info.project.name)) await page.getByRole('tab', { name: 'Original' }).click();
+    await expect(page.locator('mark').getByRole('button', { name: 'modern' })).toHaveCount(0);
+    if (isMobile(info.project.name)) await page.getByRole('tab', { name: 'Review' }).click();
+
+    await page.getByText('Dismissed (1)').click();
+    await page.getByRole('button', { name: 'Restore Style: modern' }).click();
+    await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+    await expect(page.getByText('Dismissed (1)')).toHaveCount(0);
+  });
+
+  test('downgrade turns a Confirmed note Unclear, and undo reverts it', async ({ page }) => {
+    await sampleA(page);
+    const card = page.getByRole('article', { name: 'Deliverable: Website' });
+    await card.getByRole('button', { name: 'Downgrade to Unclear' }).click();
+    await expect(page.getByTestId('counts')).toHaveText('0 Confirmed · 3 Unclear · 8 Missing');
+    await expect(card).toContainText('Marked Unclear by you.');
+    await expect(card.getByRole('button', { name: 'Downgrade to Unclear' })).toHaveCount(0);
+    await card.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+  });
+
+  test('add an answer to a Missing note; empty saves are refused; undo removes it', async ({ page }) => {
+    await sampleA(page);
+    const card = page.getByRole('article', { name: 'Budget: To be confirmed' });
+    await card.getByRole('button', { name: 'Add answer' }).click();
+    const box = card.getByLabel('What did the client say?');
+    await expect(box).toBeFocused();
+    await card.getByRole('button', { name: 'Save' }).click();
+    await expect(card.getByText('Type something first, or cancel.')).toBeVisible();
+    await expect(box).toBeVisible();
+
+    await box.fill('₹30k');
+    await card.getByRole('button', { name: 'Save' }).click();
+    await expect(card).toContainText('Added by you: ₹30k');
+    await expect(card).toContainText('Missing'); // status never changes on an edit
+    await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+    await card.getByRole('button', { name: 'Undo' }).click();
+    await expect(card).not.toContainText('Added by you');
+  });
+
+  test('edit a Confirmed note: user words are labelled, client words stay', async ({ page }) => {
+    await sampleA(page);
+    const card = page.getByRole('article', { name: 'Deliverable: Website' });
+    await card.getByRole('button', { name: 'Edit' }).click();
+    await card.getByLabel('Your wording').fill('Landing page');
+    await card.getByRole('button', { name: 'Save' }).click();
+    await expect(card).toContainText('Edited by you: Landing page');
+    await expect(card).toContainText('Confirmed');
+  });
+
+  test('Escape cancels an open editor and returns focus to its button', async ({ page }) => {
+    await sampleA(page);
+    const card = page.getByRole('article', { name: 'Budget: To be confirmed' });
+    await card.getByRole('button', { name: 'Add answer' }).click();
+    await page.keyboard.press('Escape');
+    await expect(card.getByLabel('What did the client say?')).toHaveCount(0);
+    await expect(card.getByRole('button', { name: 'Add answer' })).toBeFocused();
+  });
+
+  test('axe passes with an editor open and a dismissed note', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('article', { name: 'Style: modern' }).getByRole('button', { name: 'Dismiss' }).click();
+    await page.getByRole('article', { name: 'Budget: To be confirmed' }).getByRole('button', { name: 'Add answer' }).click();
+    await page.getByText('Dismissed (1)').click();
+    await page.evaluate(() => window.scrollTo(0, 0)); // the sticky tab strip covers whatever scrolls under it
+    const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    expect(results.violations).toEqual([]);
+  });
+});
+
+test('paste error is written in ink, not the red pen', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Analyse' }).click();
+  const msg = page.getByText('Paste the client’s request first.');
+  await expect(msg).toBeVisible();
+  const [color, pen] = await msg.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(document.documentElement).getPropertyValue('--pen')]);
+  const toRgb = (hex: string) => {
+    const n = parseInt(hex.trim().slice(1), 16);
+    return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
+  };
+  expect(color).not.toBe(toRgb(pen));
+});

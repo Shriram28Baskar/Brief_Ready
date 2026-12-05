@@ -3,11 +3,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_LABELS } from '@/core/display';
 import type { LedgerItem, Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
-import { cardId, ItemCard } from './ItemCard';
+import { cardId, ItemCard, type ItemActions } from './ItemCard';
 import { STATUS_META, TYPE_LABEL } from './labels';
-import { BlankMark, NoteIcon, StatusMark } from './marks';
+import { BlankMark, ChevronIcon, NoteIcon, StatusMark } from './marks';
 import type { RunOutput } from './run-analysis';
 import { markId, SourceText } from './SourceText';
+import { useLedger } from './use-ledger';
 
 type TabKey = 'original' | 'review';
 const TABS: readonly { key: TabKey; label: string; mobileOnly?: boolean }[] = [
@@ -30,17 +31,21 @@ interface Props {
   text: string;
   chat: boolean;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
+  announce: (message: string) => void;
 }
 
-export function ReviewScreen({ output, text, chat, headingRef }: Props) {
+const DISMISSED_ID = 'dismissed-notes';
+
+export function ReviewScreen({ output, text, chat, headingRef, announce }: Props) {
   const { result, maskedCount } = output;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [active, setActive] = useState<TabKey>('review');
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  const [pending, setPending] = useState<{ target: 'card' | 'mark'; id: string; n: number } | null>(null);
+  const [pending, setPending] = useState<{ target: 'card' | 'mark' | 'dismissed'; id: string; n: number } | null>(null);
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
 
-  const items = result.items;
+  const ledger = useLedger(result);
+  const items = ledger.active;
   const count = (s: Status) => items.filter((i) => i.status === s).length;
   const missingItems = items.filter((i) => i.status === 'missing');
   const numbers = useMemo(() => {
@@ -63,20 +68,48 @@ export function ReviewScreen({ output, text, chat, headingRef }: Props) {
   // Move focus / scroll after the tab switch has rendered (DOM only, no state updates).
   useEffect(() => {
     if (!pending) return;
-    const el = document.getElementById(pending.target === 'card' ? cardId(pending.id) : markId(pending.id));
+    const el =
+      pending.target === 'dismissed' ? (document.getElementById(DISMISSED_ID)?.querySelector('summary') ?? headingRef.current)
+      : document.getElementById(pending.target === 'card' ? cardId(pending.id) : markId(pending.id));
     if (!el) return;
     el.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     el.focus({ preventScroll: true });
-    const flashEl = pending.target === 'mark' ? el.parentElement : el;
-    flashEl?.classList.remove('flash');
-    void flashEl?.getBoundingClientRect();
-    flashEl?.classList.add('flash');
-  }, [pending]);
+  }, [pending, headingRef]);
 
-  const goTo = (id: string, target: 'card' | 'mark') => {
-    setFocusedId(id);
-    if (!isDesktop) setActive(target === 'card' ? 'review' : 'original');
+  const goTo = (id: string, target: 'card' | 'mark' | 'dismissed') => {
+    if (target !== 'dismissed') setFocusedId(id);
+    if (!isDesktop) setActive(target === 'mark' ? 'original' : 'review');
     setPending((p) => ({ target, id, n: (p?.n ?? 0) + 1 }));
+  };
+
+  const nameOf = (id: string) => ledger.items.find((i) => i.id === id)?.display ?? 'note';
+  const actions: ItemActions = {
+    onEdit: (id, value) => {
+      const r = ledger.edit(id, value);
+      if (r.ok) announce(`Saved your words for ${nameOf(id)}.`);
+      return r;
+    },
+    onDismiss: (id) => {
+      ledger.dismiss(id);
+      if (focusedId === id) setFocusedId(null);
+      announce(`Dismissed ${nameOf(id)}.`);
+      goTo(id, 'dismissed');
+    },
+    onDowngrade: (id) => {
+      ledger.downgrade(id);
+      announce(`Marked ${nameOf(id)} as Unclear.`);
+      goTo(id, 'card');
+    },
+    onUndo: (id) => {
+      ledger.revert(id);
+      announce(`Undid your change to ${nameOf(id)}.`);
+      goTo(id, 'card');
+    },
+  };
+  const restore = (id: string) => {
+    ledger.restore(id);
+    announce(`Restored ${nameOf(id)}.`);
+    goTo(id, 'card');
   };
 
   const onTabKey = (e: React.KeyboardEvent, key: TabKey) => {
@@ -217,8 +250,9 @@ export function ReviewScreen({ output, text, chat, headingRef }: Props) {
               <section key={status} aria-labelledby={`group-${status}`}>
                 <h3 id={`group-${status}`} className="mb-3 flex items-center gap-2.5 text-[1.35rem] leading-tight sm:text-[1.6rem]">
                   <StatusMark status={status} className={`size-7 ${INK[status]}`} />
-                  <span>{GROUP_TITLE[status]}</span>
-                  <span className="font-sans text-lg text-ink-muted">({xs.length})</span>
+                  <span>
+                    {GROUP_TITLE[status]} <span className="font-sans text-lg text-ink-muted">({xs.length})</span>
+                  </span>
                 </h3>
                 <ul
                   className={`divide-y overflow-hidden rounded-lg ${
@@ -235,12 +269,36 @@ export function ReviewScreen({ output, text, chat, headingRef }: Props) {
                         focused={focusedId === i.id}
                         showSpeaker={chat}
                         onShowInText={(id) => goTo(id, 'mark')}
+                        {...actions}
                       />
                     </li>
                   ))}
                 </ul>
               </section>
             ))}
+            {ledger.dismissed.length > 0 && (
+              <details id={DISMISSED_ID} className="group rounded-lg border border-sheet-edge">
+                <summary className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg px-4 font-semibold text-ink-muted hover:text-ink sm:px-5">
+                  <ChevronIcon className="size-5 group-open:rotate-90" />
+                  Dismissed ({ledger.dismissed.length})
+                  <span className="font-normal">— not counted, not asked</span>
+                </summary>
+                <ul className="divide-y divide-sheet-edge border-t border-sheet-edge">
+                  {ledger.dismissed.map((i) => (
+                    <li key={i.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-5">
+                      <span className="text-ink-muted line-through decoration-ink-muted/70">{i.display}</span>
+                      <button
+                        type="button"
+                        onClick={() => restore(i.id)}
+                        className="-mr-2 inline-flex min-h-11 items-center rounded-md px-2 text-[0.95rem] font-semibold hover:bg-quote-bg"
+                      >
+                        Restore<span className="sr-only"> {i.display}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         </section>
       </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dismissItem, downgradeItem, editItem, isActive, MAX_USER_TEXT, revertItem } from '../../src/core/ledger';
+import { dismissItem, downgradeItem, editItem, isActive, MAX_USER_TEXT, restoreItem, revertItem } from '../../src/core/ledger';
 import { analyze } from '../../src/core/pipeline';
 import { DOWNGRADE_REASON } from '../../src/core/rules/status';
 import type { LedgerItem } from '../../src/core/types';
@@ -70,5 +70,22 @@ describe('revertItem', () => {
     expect(back.userState).toBeUndefined();
     expect(back.userText).toBeUndefined();
     expect(history).toEqual([...h0, ...changed.history.slice(h0.length), { at: AT, kind: 'undone' }]);
+  });
+});
+
+describe('restoreItem', () => {
+  it('undoes only the dismissal, keeping earlier edits', () => {
+    const edited = ok(dismissItem(ok(editItem(get('budget'), '₹30k', AT)), AT));
+    expect(restoreItem(edited, AT)).toMatchObject({ userState: 'added', userText: '₹30k', status: 'missing' });
+    const down = ok(dismissItem(ok(downgradeItem(get('deliverable'), AT)), AT));
+    expect(restoreItem(down, AT)).toMatchObject({ userState: 'downgraded', status: 'unclear' });
+    const plain = restoreItem(ok(dismissItem(get('design_style'), AT)), AT);
+    expect(plain.userState).toBeUndefined();
+    expect(isActive(plain)).toBe(true);
+    expect(plain.history.at(-1)).toEqual({ at: AT, kind: 'undone', note: 'restored' });
+  });
+  it('leaves an active item unchanged', () => {
+    const i = get('budget');
+    expect(restoreItem(i, AT)).toBe(i);
   });
 });

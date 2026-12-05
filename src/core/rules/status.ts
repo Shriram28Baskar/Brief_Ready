@@ -1,0 +1,45 @@
+/**
+ * Layer 4 — status (spec §6.2). The ONLY place a ledger status is decided.
+ * The AI never sets status; this module only reads flags produced by code.
+ */
+import type { ReasonCode, Status } from '../types';
+import type { Flag } from './flags';
+
+/** Highest first: when several flags apply, the first in this list names the reason. */
+export const REASON_PRECEDENCE: readonly ReasonCode[] = [
+  'conflict', 'unresolved_reference', 'vague_term', 'hedged',
+  'relative_date', 'missing_unit', 'partial_support', 'unparsed_value',
+];
+
+export interface StatusDecision { status: Exclude<Status, 'missing'>; reasonCode: ReasonCode; flag: Flag | null }
+
+export function assignStatus(flags: readonly Flag[]): StatusDecision {
+  for (const code of REASON_PRECEDENCE) {
+    const f = flags.find((x) => x.code === code);
+    if (f) return { status: 'unclear', reasonCode: code, flag: f };
+  }
+  return { status: 'confirmed', reasonCode: 'explicit', flag: null };
+}
+
+/** Status of an applicable checklist field with no item at all. */
+export const MISSING = { status: 'missing', reasonCode: 'not_mentioned' } as const satisfies { status: Status; reasonCode: ReasonCode };
+
+const termOf = (f: Flag | null) => (f ? f.tag.slice(f.tag.indexOf(':') + 1) : '');
+
+/** Template reason text; the only variable parts are the client's own words or checklist hints. */
+export function reasonText(code: ReasonCode, f: Flag | null, hint = 'the details'): string {
+  const term = termOf(f);
+  switch (code) {
+    case 'explicit': return 'Stated directly by the client.';
+    case 'vague_term': return `"${term}" is subjective. Ask what it means to them.`;
+    case 'hedged': return `The client hedged ("${term}").`;
+    case 'relative_date': return `"${term}" is relative. Ask for an exact date.`;
+    case 'missing_unit': return 'The amount has no currency.';
+    case 'unparsed_value': return "No exact value could be read from the client's words.";
+    case 'conflict': return 'The client gave different values for this.';
+    case 'unresolved_reference': return `"${term}" points to something that isn't in the text.`;
+    case 'partial_support': return 'The quote only partly supports this.';
+    case 'not_mentioned': return `Not mentioned. Ask for ${hint}.`;
+    case 'user_edited': return 'Edited by you.';
+  }
+}

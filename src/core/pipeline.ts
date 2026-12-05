@@ -7,6 +7,7 @@
 import { CHECKLISTS, detectProjectType, missingHint } from './checklists';
 import { displayFor, missingDisplay } from './display';
 import type { Proposer, Verifier } from './ports';
+import { attachQuestions } from './questions';
 import type { Candidate, Found } from './rules/candidate';
 import { extractRuleCandidates } from './rules/extractors';
 import { flag, type Flag } from './rules/flags';
@@ -186,14 +187,15 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
   const missingCount = items.length - clientItems.length;
   if (missingCount <= 2 && clientItems.filter((i) => i.status === 'confirmed').length >= 4) notices.push(NOTICES.littleMissing);
 
+  const asked = attachQuestions(items, projectType);
   const tEnd = now();
   return {
     projectType,
     projectTypeSource: input.projectType === 'auto' ? 'auto' : 'user',
     segments,
-    items,
+    items: asked.items,
     rejections,
-    questions: [],
+    questions: asked.questions,
     engine,
     model,
     notices,

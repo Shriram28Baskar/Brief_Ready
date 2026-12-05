@@ -1,0 +1,139 @@
+/**
+ * Questions (spec §6.6): template-generated in English and Hinglish, ranked, one per open field,
+ * capped at 7. The only variable parts are the client's own words; no AI rephrasing.
+ */
+import { MAX_QUESTIONS } from './schemas';
+import { FIELD_KEYS, type FieldKey, type LedgerItem, type ProjectType, type Question } from './types';
+
+export { MAX_QUESTIONS };
+export type Lang = 'en' | 'hinglish';
+export type CopyFormat = 'whatsapp' | 'email' | 'plain';
+interface Text { en: string; hinglish: string }
+
+const WEIGHT: Partial<Record<FieldKey, number>> = {
+  budget: 10, deliverable: 10, size: 9, features: 9, deadline: 9, data_source: 8, platform: 7, content_provider: 7,
+  revisions: 6, definition_of_done: 6, design_style: 5, references: 5, technical_setup: 5, audience: 4,
+};
+const OTHER_WEIGHT = 3;
+const TIE_ORDER: readonly FieldKey[] = ['deliverable', 'size', 'features', 'deadline', 'budget', 'content_provider', 'revisions', 'definition_of_done'];
+const P1_COUNT = 3;
+
+const WHY: Partial<Record<FieldKey, Question['why']>> = {
+  budget: 'price', deadline: 'deadline', size: 'scope', features: 'scope', deliverable: 'scope',
+  content_provider: 'responsibility', responsibilities: 'responsibility',
+};
+
+const ASK: Record<FieldKey, Text> = {
+  deliverable: { en: 'What exactly should I deliver at the end?', hinglish: 'End mein exactly kya deliver karna hai?' },
+  size: { en: 'How many pages, screens or items do you need?', hinglish: 'Kitne pages, screens ya items chahiye?' },
+  features: { en: 'Which features are a must-have?', hinglish: 'Kaun se features zaroori hain?' },
+  content_provider: { en: 'Will you provide the text, images and logo, or should I?', hinglish: 'Text, images aur logo aap denge ya main banaun?' },
+  design_style: { en: 'Could you share 2–3 websites whose look you like?', hinglish: '2–3 websites bhej sakte hain jinka look aapko pasand hai?' },
+  references: { en: 'Are there any examples or competitors you like?', hinglish: 'Koi examples ya competitors hain jo aapko pasand hain?' },
+  deadline: { en: 'What exact date do you need it by?', hinglish: 'Kis exact date tak chahiye?' },
+  budget: { en: 'What budget do you have in mind, with currency (₹ or $)?', hinglish: 'Budget kitna socha hai, currency ke saath (₹ ya $)?' },
+  revisions: { en: 'How many rounds of changes should the price include?', hinglish: 'Price mein kitne rounds ke changes include hone chahiye?' },
+  definition_of_done: { en: 'When will you consider it finished: handover, launch or sign-off?', hinglish: 'Kab finished maanenge: handover, launch ya sign-off?' },
+  technical_setup: { en: 'Any tools, hosting or technical setup I should use?', hinglish: 'Koi tools, hosting ya technical setup use karna hai?' },
+  platform: { en: 'Where will it run or be published?', hinglish: 'Yeh kahan chalega ya publish hoga?' },
+  audience: { en: 'Who will use it, and with which roles?', hinglish: 'Isse kaun use karega, aur kaunse roles honge?' },
+  data_source: { en: 'What data will it use, and how do I access it?', hinglish: 'Kaunsa data use hoga, aur main use kaise access karun?' },
+  responsibilities: { en: 'Who will handle which tasks?', hinglish: 'Kaunsa kaam kaun karega?' },
+  constraints: { en: 'Any limits I should know about, like licences or brand rules?', hinglish: 'Koi limits hain, jaise licences ya brand rules?' },
+};
+
+const ASK_BY_TYPE: Partial<Record<ProjectType, Partial<Record<FieldKey, Text>>>> = {
+  website: { size: { en: 'How many pages do you need?', hinglish: 'Kitne pages chahiye?' } },
+  mobile_app: {
+    size: { en: 'How many screens do you need?', hinglish: 'Kitni screens chahiye?' },
+    platform: { en: 'Should it be on iOS, Android or both?', hinglish: 'iOS, Android ya dono par chahiye?' },
+  },
+  creative: {
+    size: { en: 'What length and format do you need?', hinglish: 'Kitni length aur kaunsa format chahiye?' },
+    platform: { en: 'Where will it be posted?', hinglish: 'Yeh kahan post hoga?' },
+  },
+  dashboard: { data_source: { en: 'What data should it show, and how do I access it?', hinglish: 'Kaunsa data dikhana hai, aur main use kaise access karun?' } },
+};
+
+const REFERENCE_ASK: Text = { en: 'could you send it or describe it here?', hinglish: 'kya aap woh bhej sakte hain ya yahan bata sakte hain?' };
+const PLACEHOLDER = /\[(?:EMAIL|LINK|PHONE)_\d+\]/u;
+
+export function askFor(field: FieldKey, type: ProjectType): Text {
+  return ASK_BY_TYPE[type]?.[field] ?? ASK[field];
+}
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const isOpen = (i: LedgerItem) => i.userState !== 'dismissed' && (i.status === 'unclear' || i.status === 'missing');
+const factor = (i: LedgerItem) => (i.status === 'missing' ? 1 : i.reasonCode === 'conflict' ? 1.1 : 0.8);
+const tieRank = (f: FieldKey) => {
+  const k = TIE_ORDER.indexOf(f);
+  return k >= 0 ? k : TIE_ORDER.length + FIELD_KEYS.indexOf(f);
+};
+
+function questionText(field: FieldKey, type: ProjectType, items: readonly LedgerItem[]): Text {
+  const ask = askFor(field, type);
+  const unclear = items.filter((i) => i.status === 'unclear' && i.value);
+  const values = [...new Set(unclear.map((i) => i.value!))];
+  if (values.length === 0 || values.some((v) => PLACEHOLDER.test(v))) return ask;
+  const tail = unclear.every((i) => i.reasonCode === 'unresolved_reference') ? REFERENCE_ASK : { en: lowerFirst(ask.en), hinglish: lowerFirst(ask.hinglish) };
+  if (values.length > 1) {
+    const [a, b] = values;
+    return { en: `You mentioned "${a}" and "${b}" — ${tail.en}`, hinglish: `Aapne "${a}" aur "${b}" dono likha — ${tail.hinglish}` };
+  }
+  const v = values[0];
+  const lead = unclear[0].reasonCode === 'unresolved_reference' ? `You mentioned "${v}"` : `You said "${v}"`;
+  return { en: `${lead} — ${tail.en}`, hinglish: `Aapne "${v}" likha — ${tail.hinglish}` };
+}
+
+export function buildQuestions(items: readonly LedgerItem[], projectType: ProjectType): Question[] {
+  const byField = new Map<FieldKey, LedgerItem[]>();
+  for (const i of items.filter(isOpen)) byField.set(i.field, [...(byField.get(i.field) ?? []), i]);
+  const ranked = [...byField].map(([field, xs]) => ({
+    field, xs, score: Math.round((WEIGHT[field] ?? OTHER_WEIGHT) * Math.max(...xs.map(factor)) * 100) / 100,
+  }));
+  ranked.sort((a, b) => b.score - a.score || tieRank(a.field) - tieRank(b.field));
+  return ranked.slice(0, MAX_QUESTIONS).map(({ field, xs, score }, k) => ({
+    id: `q:${field}`,
+    field,
+    itemIds: xs.map((i) => i.id),
+    priority: k < P1_COUNT ? 'P1' : 'P2',
+    score,
+    text: questionText(field, projectType, xs),
+    why: WHY[field] ?? 'scope',
+    selected: true,
+  }));
+}
+
+export function attachQuestions(items: readonly LedgerItem[], projectType: ProjectType): { items: LedgerItem[]; questions: Question[] } {
+  const questions = buildQuestions(items, projectType);
+  const linked = items.map((i) => ({ ...i, questionIds: questions.filter((q) => q.itemIds.includes(i.id)).map((q) => q.id) }));
+  return { items: linked, questions };
+}
+
+export function keepUserChoices(next: readonly Question[], prev: readonly Question[]): Question[] {
+  const old = new Map(prev.map((q) => [q.id, q] as const));
+  return next.map((q) => {
+    const p = old.get(q.id);
+    if (!p) return q;
+    const out: Question = { ...q, selected: p.selected };
+    if (p.userText !== undefined) out.userText = p.userText;
+    return out;
+  });
+}
+
+const COPY = {
+  whatsappHello: { en: 'Hi! A few quick questions before I quote:', hinglish: 'Hi! Quote dene se pehle kuch quick sawaal:' },
+  whatsappBye: 'Rough answers are fine 🙂',
+  emailSubject: 'Subject: A few questions before I quote',
+  emailIntro: { en: 'Before I quote, could you help me with these?', hinglish: 'Quote dene se pehle, kya aap in sawaalon mein help kar sakte hain?' },
+} as const;
+
+export function formatQuestions(questions: readonly Question[], format: CopyFormat, lang: Lang): string {
+  const lines = questions.filter((q) => q.selected).map((q, k) => `${k + 1}. ${q.userText ?? q.text[lang]}`);
+  if (lines.length === 0) return '';
+  switch (format) {
+    case 'plain': return lines.join('\n');
+    case 'whatsapp': return [COPY.whatsappHello[lang], '', ...lines, '', COPY.whatsappBye].join('\n');
+    case 'email': return [COPY.emailSubject, '', 'Hi,', '', COPY.emailIntro[lang], '', ...lines, '', 'Thanks,', '[Your name]'].join('\n');
+  }
+}

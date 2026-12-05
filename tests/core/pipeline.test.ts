@@ -44,8 +44,9 @@ describe('analyze — regression A: "Build a modern website quickly."', async ()
     expect(r.items.filter((i) => i.status === 'confirmed')).toHaveLength(1);
     expect(r.items.filter((i) => i.status === 'unclear')).toHaveLength(2);
   });
-  it('questions are empty until Phase 4; no rejections', () => {
-    expect(r.questions).toEqual([]);
+  it('ranked questions (max 7) and no rejections', () => {
+    expect(r.questions.length).toBeGreaterThan(0);
+    expect(r.questions.length).toBeLessThanOrEqual(7);
     expect(r.rejections).toEqual([]);
   });
 });

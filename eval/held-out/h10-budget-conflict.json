@@ -1,0 +1,62 @@
+{
+  "id": "h10-budget-conflict",
+  "text": "Budget is ₹50,000 for the website. My partner says we can only spend ₹35,000.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "website"
+    },
+    {
+      "field": "budget",
+      "status": "unclear",
+      "value": "₹50,000",
+      "conflict": true
+    },
+    {
+      "field": "budget",
+      "status": "unclear",
+      "value": "₹35,000",
+      "conflict": true
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "design_style",
+      "status": "missing"
+    }
+  ]
+}

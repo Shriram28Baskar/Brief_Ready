@@ -1,0 +1,53 @@
+{
+  "id": "d14-promo-video",
+  "text": "Need a 60 second promo video for Instagram reels for our cafe launch, catchy music, by 10 Jan 2027. We'll share the footage.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "creative",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "video"
+    },
+    {
+      "field": "platform",
+      "status": "confirmed",
+      "value": "Instagram"
+    },
+    {
+      "field": "deadline",
+      "status": "confirmed",
+      "value": "10 Jan 2027"
+    },
+    {
+      "field": "content_provider",
+      "status": "confirmed",
+      "value": "We'll share the footage"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    }
+  ]
+}

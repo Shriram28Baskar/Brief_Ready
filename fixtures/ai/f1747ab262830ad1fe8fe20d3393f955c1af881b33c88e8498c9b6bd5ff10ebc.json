@@ -1,0 +1,22 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Need 5 pages for the website, actually make it 8 pages.",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "Need 5 pages for the website, actually make it 8 pages.",
+        "value": "8 pages"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Humein ek delivery app chahiye Android aur iOS dono ke liye, budget lagbhag 2 lakh, next month tak chahiye.",
+        "value": "app"
+      },
+      {
+        "field": "platform",
+        "segmentId": "S1",
+        "quote": "Humein ek delivery app chahiye Android aur iOS dono ke liye, budget lagbhag 2 lakh, next month tak chahiye.",
+        "value": "Android aur iOS"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S1",
+        "quote": "Humein ek delivery app chahiye Android aur iOS dono ke liye, budget lagbhag 2 lakh, next month tak chahiye.",
+        "value": "2 lakh"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S1",
+        "quote": "Humein ek delivery app chahiye Android aur iOS dono ke liye, budget lagbhag 2 lakh, next month tak chahiye.",
+        "value": "next month"
+      }
+    ],
+    "projectTypeGuess": "mobile_app"
+  }
+}

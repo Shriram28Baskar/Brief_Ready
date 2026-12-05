@@ -1,0 +1,60 @@
+{
+  "id": "h08-ecommerce",
+  "text": "Looking for an e-commerce website for selling sarees, around 50 products, payment gateway with UPI, and the design should be elegant. Budget is flexible.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "e-commerce website"
+    },
+    {
+      "field": "size",
+      "status": "unclear",
+      "value": "around 50 products"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "payment gateway"
+    },
+    {
+      "field": "design_style",
+      "status": "unclear",
+      "value": "elegant",
+      "vague": true
+    },
+    {
+      "field": "budget",
+      "status": "unclear",
+      "value": "flexible",
+      "vague": true
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "r05-new-and-missing",
+  "request": {
+    "text": "Landing page for my gym. Build it in WordPress.",
+    "projectType": "auto",
+    "chat": false
+  },
+  "reply": "Also host it on AWS. Deadline 10 Jan 2027.",
+  "expected": [
+    {
+      "field": "technical_setup",
+      "kind": "created",
+      "to": "confirmed"
+    },
+    {
+      "field": "deadline",
+      "kind": "confirmed_by_reply",
+      "to": "confirmed"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "kind": "verifier",
+  "version": "verifier-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "verdicts": [
+      {
+        "id": "c1",
+        "verdict": "supported",
+        "reason": "The quote explicitly mentions an appointment form."
+      },
+      {
+        "id": "c2",
+        "verdict": "supported",
+        "reason": "The quote explicitly mentions a Google map."
+      },
+      {
+        "id": "c3",
+        "verdict": "supported",
+        "reason": "The quote directly states that their team provides all text and photos."
+      },
+      {
+        "id": "c4",
+        "verdict": "supported",
+        "reason": "The quote explicitly compares the style to the Clove Dental site."
+      },
+      {
+        "id": "c5",
+        "verdict": "supported",
+        "reason": "The quote directly defines done as live on their domain with a handover session."
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+/**
+ * Per-project-type checklists (spec §6.5). Only listed fields can become Missing.
+ */
+import { canonicalDeliverable } from '../rules/deliverables';
+import type { FieldKey, ProjectType } from '../types';
+
+export const BASE_FIELDS: readonly FieldKey[] = [
+  'deliverable', 'size', 'features', 'content_provider', 'references',
+  'deadline', 'budget', 'revisions', 'definition_of_done', 'technical_setup',
+];
+
+export const CHECKLISTS: Record<ProjectType, readonly FieldKey[]> = {
+  website: [...BASE_FIELDS, 'design_style'],
+  mobile_app: [...BASE_FIELDS, 'platform'],
+  web_app: [...BASE_FIELDS, 'audience'],
+  dashboard: [...BASE_FIELDS, 'data_source', 'audience'],
+  creative: [...BASE_FIELDS, 'platform', 'constraints'],
+  general: [...BASE_FIELDS],
+};
+
+const GENERIC_HINTS: Record<FieldKey, string> = {
+  deliverable: 'what exactly should be delivered',
+  size: 'how many pages, screens or items',
+  features: 'which features are needed',
+  content_provider: 'who provides text, images and assets',
+  design_style: 'the look and feel, ideally with examples',
+  references: 'examples or competitors they like',
+  deadline: 'an exact date',
+  budget: 'a budget with currency',
+  revisions: 'how many rounds of changes are included',
+  definition_of_done: 'what "finished" means (handover, launch, sign-off)',
+  technical_setup: 'tools, hosting and technical constraints',
+  platform: 'where it will run or be published',
+  audience: 'who will use it and with which roles',
+  data_source: 'what data it uses and how it is accessed',
+  responsibilities: 'who handles which tasks',
+  constraints: 'limits such as licences, brand rules or compliance',
+};
+
+const TYPE_HINTS: Partial<Record<ProjectType, Partial<Record<FieldKey, string>>>> = {
+  website: { size: 'number of pages or sections', technical_setup: 'CMS or static site, domain and hosting', features: 'forms, SEO, languages' },
+  mobile_app: { platform: 'iOS, Android or both', size: 'number of screens', technical_setup: 'login/backend and store publishing', features: 'push notifications and core flows' },
+  web_app: { audience: 'user roles', technical_setup: 'auth, backend and hosting', features: 'integrations' },
+  dashboard: { data_source: 'what data and how it is accessed', audience: 'who views it and permissions', features: 'which metrics and refresh frequency', technical_setup: 'tool, e.g. Power BI' },
+  creative: { platform: 'where it will be posted', content_provider: 'footage and assets', size: 'length and format', constraints: 'music and licences' },
+};
+
+/** Short prompt explaining what to ask for a Missing field. */
+export function missingHint(type: ProjectType, field: FieldKey): string {
+  return TYPE_HINTS[type]?.[field] ?? GENERIC_HINTS[field];
+}
+
+const LABEL_TYPE: Record<string, ProjectType> = {
+  Website: 'website', 'Landing page': 'website', 'E-commerce store': 'website',
+  'Mobile app': 'mobile_app', App: 'mobile_app',
+  'Web app': 'web_app', API: 'web_app',
+  Dashboard: 'dashboard',
+  Logo: 'creative', Video: 'creative', Poster: 'creative',
+};
+const TOOL_TYPE: [RegExp, ProjectType][] = [
+  [/^(power ?bi|tableau|excel)$/iu, 'dashboard'],
+  [/^(wordpress|shopify|wix|webflow)$/iu, 'website'],
+  [/^(flutter|react native|android|ios)$/iu, 'mobile_app'],
+];
+
+interface TypedItem { field: FieldKey; value: string | null; polarity: 'required' | 'excluded' }
+
+/** Auto-detects the project type: first wanted deliverable, then known tools, else general. */
+export function detectProjectType(items: readonly TypedItem[]): ProjectType {
+  for (const it of items) {
+    if (it.field !== 'deliverable' || it.polarity !== 'required' || !it.value) continue;
+    const label = canonicalDeliverable(it.value);
+    if (label && LABEL_TYPE[label]) return LABEL_TYPE[label];
+  }
+  for (const it of items) {
+    if ((it.field !== 'technical_setup' && it.field !== 'platform') || it.polarity !== 'required' || !it.value) continue;
+    const hit = TOOL_TYPE.find(([re]) => re.test(it.value!.trim()));
+    if (hit) return hit[1];
+  }
+  return 'general';
+}

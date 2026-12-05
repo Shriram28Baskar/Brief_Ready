@@ -1,0 +1,46 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "design_style",
+        "segmentId": "S1",
+        "quote": "Modern application with test automation and CI CD pipeline for our billing team.",
+        "value": "Modern"
+      },
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Modern application with test automation and CI CD pipeline for our billing team.",
+        "value": "application"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "Modern application with test automation and CI CD pipeline for our billing team.",
+        "value": "test automation"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "Modern application with test automation and CI CD pipeline for our billing team.",
+        "value": "CI CD pipeline"
+      },
+      {
+        "field": "audience",
+        "segmentId": "S1",
+        "quote": "Modern application with test automation and CI CD pipeline for our billing team.",
+        "value": "billing team"
+      },
+      {
+        "field": "technical_setup",
+        "segmentId": "S2",
+        "quote": "Must run on Azure.",
+        "value": "Azure"
+      }
+    ],
+    "projectTypeGuess": "web_app"
+  }
+}

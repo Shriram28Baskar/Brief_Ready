@@ -1,0 +1,44 @@
+{
+  "id": "h09-api",
+  "text": "We need a REST API for our inventory system in Node.js with 15 endpoints, deployed on GCP. Deadline 31 Jan 2027. Budget USD 2,500.",
+  "projectType": "web_app",
+  "chat": false,
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "REST API"
+    },
+    {
+      "field": "technical_setup",
+      "status": "confirmed",
+      "value": "GCP"
+    },
+    {
+      "field": "deadline",
+      "status": "confirmed",
+      "value": "31 Jan 2027"
+    },
+    {
+      "field": "budget",
+      "status": "confirmed",
+      "value": "USD 2,500"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    }
+  ]
+}

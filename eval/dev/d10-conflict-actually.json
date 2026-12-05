@@ -1,0 +1,55 @@
+{
+  "id": "d10-conflict-actually",
+  "text": "Need 5 pages for the website, actually make it 8 pages.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "website"
+    },
+    {
+      "field": "size",
+      "status": "confirmed",
+      "value": "8 pages"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "design_style",
+      "status": "missing"
+    }
+  ]
+}

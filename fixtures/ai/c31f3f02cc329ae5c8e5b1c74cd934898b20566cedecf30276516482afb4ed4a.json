@@ -1,0 +1,24 @@
+{
+  "kind": "verifier",
+  "version": "verifier-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "verdicts": [
+      {
+        "id": "c1",
+        "verdict": "supported",
+        "reason": "Quote explicitly states the app is for gym members."
+      },
+      {
+        "id": "c2",
+        "verdict": "unsupported",
+        "reason": "Quote states no login is needed."
+      },
+      {
+        "id": "c3",
+        "verdict": "unsupported",
+        "reason": "Quote states there is no blog."
+      }
+    ]
+  }
+}

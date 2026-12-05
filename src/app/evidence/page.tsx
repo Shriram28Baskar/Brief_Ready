@@ -1,0 +1,177 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { FIELD_LABELS } from '@/core/display';
+import type { FieldKey } from '@/core/types';
+import type { Ratio, SetSummary } from '../../../eval/metrics';
+import type { Results } from '../../../eval/report';
+import offlineJson from '../../../eval/results.json';
+import liveJson from '../../../eval/results.live.json';
+
+export const metadata: Metadata = {
+  title: 'How we know it works · BriefReady',
+  description: 'Evaluation numbers for BriefReady, produced by its own eval script.',
+};
+
+// Every number on this page is read from eval/results.json (pnpm eval:offline) and
+// eval/results.live.json (pnpm eval). Nothing here is typed by hand (spec §10.3, S2).
+const offline = offlineJson as unknown as Results;
+const live = liveJson as unknown as Results;
+
+const pct = (r: Ratio) => (r.pct === null ? '—' : `${r.pct}%`);
+const frac = (r: Ratio) => `${r.hit} of ${r.n}`;
+const date = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const SET_NAME: Record<string, string> = { dev: 'Development set', 'held-out': 'Held-out set' };
+
+function Stat({ value, label, detail }: { value: string; label: string; detail: string }) {
+  return (
+    <div className="rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet">
+      <dt className="font-semibold">{label}</dt>
+      <dd className="font-display text-[2.2rem] leading-tight text-ink">{value}</dd>
+      <dd className="text-[0.95rem] text-ink-muted">{detail}</dd>
+    </div>
+  );
+}
+
+function SetTable({ name, s }: { name: string; s: Record<'ai' | 'rules', SetSummary> }) {
+  const { ai, rules } = s;
+  const rows: [string, string, string][] = [
+    ['Quotes and values found verbatim at their offsets', `${pct(ai.quoteFidelity)} (${frac(ai.quoteFidelity)})`, `${pct(rules.quoteFidelity)} (${frac(rules.quoteFidelity)})`],
+    ['Status accuracy, all labelled points', `${pct(ai.statusAccuracy)} (${frac(ai.statusAccuracy)})`, `${pct(rules.statusAccuracy)} (${frac(rules.statusAccuracy)})`],
+    ['Confirmed points found as Confirmed', `${pct(ai.confirmedRecall)} (${frac(ai.confirmedRecall)})`, `${pct(rules.confirmedRecall)} (${frac(rules.confirmedRecall)})`],
+    ['Unclear points marked Unclear', `${pct(ai.perStatus.unclear)} (${frac(ai.perStatus.unclear)})`, `${pct(rules.perStatus.unclear)} (${frac(rules.perStatus.unclear)})`],
+    ['Missing recall', `${pct(ai.missingRecall)} (${frac(ai.missingRecall)})`, `${pct(rules.missingRecall)} (${frac(rules.missingRecall)})`],
+    ['Vague-term recall', `${pct(ai.vagueRecall)} (${frac(ai.vagueRecall)})`, `${pct(rules.vagueRecall)} (${frac(rules.vagueRecall)})`],
+    ['Confirmed items no label accounts for', String(ai.unlabelledConfirmed.length), String(rules.unlabelledConfirmed.length)],
+    ['Stated fields wrongly shown Missing', String(ai.fakeGaps.length), String(rules.fakeGaps.length)],
+    ['Project type correct', `${pct(ai.projectType)} (${frac(ai.projectType)})`, `${pct(rules.projectType)} (${frac(rules.projectType)})`],
+  ];
+  const fields = Object.keys(ai.perField) as FieldKey[];
+  return (
+    <section aria-labelledby={`set-${name}`} className="space-y-4">
+      <h2 id={`set-${name}`} className="text-[1.6rem] leading-tight sm:text-[2rem]">
+        {SET_NAME[name] ?? name} <span className="font-sans text-lg text-ink-muted">· {ai.cases} requests</span>
+      </h2>
+      {/* Scrolls sideways on phones, so it must be reachable by keyboard (WCAG 2.1.1). */}
+      <div
+        role="region"
+        aria-label={`${SET_NAME[name] ?? name} metrics`}
+        tabIndex={0}
+        className="overflow-x-auto rounded-lg border border-sheet-edge bg-sheet shadow-sheet focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pen"
+      >
+        <table className="w-full min-w-[36rem] text-left">
+          <caption className="sr-only">{SET_NAME[name] ?? name}: AI with rules compared with rules only</caption>
+          <thead className="border-b border-sheet-edge">
+            <tr>
+              <th scope="col" className="px-4 py-2.5">Metric</th>
+              <th scope="col" className="px-4 py-2.5">AI + rules</th>
+              <th scope="col" className="px-4 py-2.5">Rules only</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-sheet-edge">
+            {rows.map(([m, a, r]) => (
+              <tr key={m}>
+                <th scope="row" className="px-4 py-2.5 font-normal">{m}</th>
+                <td className="px-4 py-2.5 tabular-nums">{a}</td>
+                <td className="px-4 py-2.5 tabular-nums">{r}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <details className="rounded-lg border border-sheet-edge bg-sheet">
+        <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold">Accuracy per field</summary>
+        <ul className="grid gap-x-6 border-t border-sheet-edge px-4 py-3 sm:grid-cols-2">
+          {fields.map((f) => (
+            <li key={f} className="flex justify-between gap-4 py-1">
+              <span>{FIELD_LABELS[f]}</span>
+              <span className="tabular-nums text-ink-muted">
+                {pct(ai.perField[f]!)} AI · {rules.perField[f] ? pct(rules.perField[f]!) : '—'} rules
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+      {ai.unlabelledConfirmed.length > 0 && (
+        <div>
+          <h3 className="font-semibold">Confirmed items our labels did not list</h3>
+          <p className="text-[0.95rem] text-ink-muted">Each is the client’s verbatim phrase. Some are real requirements our labels missed; some are over-reach. We list them rather than hide them.</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {ai.unlabelledConfirmed.map((u, k) => (
+              <li key={k} className="rounded-md border border-sheet-edge bg-sheet px-2.5 py-1 text-[0.95rem]">
+                {FIELD_LABELS[u.field]}: <span className="font-mono">“{u.value}”</span> <span className="text-ink-muted">({u.id})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function EvidencePage() {
+  const held = offline.summary['held-out'];
+  const fidelity = Object.values(offline.summary).flatMap((s) => [s.ai.quoteFidelity, s.rules.quoteFidelity]);
+  const fid = { hit: fidelity.reduce((a, r) => a + r.hit, 0), n: fidelity.reduce((a, r) => a + r.n, 0) };
+  const liveHeld = live.summary['held-out'];
+  const liveMs = [live.summary.dev?.ai.medianMs, liveHeld?.ai.medianMs].filter((x): x is number => typeof x === 'number');
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="bg-shell text-shell-ink">
+        <div className="mx-auto flex min-h-16 w-full max-w-[72rem] items-center gap-4 px-4 sm:px-8">
+          <Link href="/" className="font-display text-[1.3rem] leading-none tracking-tight sm:text-[1.55rem]">
+            BriefReady
+          </Link>
+          <Link href="/" className="ml-auto inline-flex min-h-11 items-center rounded-md px-3 font-medium hover:bg-white/10">
+            Back to the app
+          </Link>
+        </div>
+      </header>
+
+      <main id="main" className="mx-auto w-full max-w-[72rem] flex-1 space-y-12 px-4 pb-16 pt-8 sm:px-8">
+        <div className="max-w-[70ch] space-y-3">
+          <h1 className="text-[2.1rem] leading-tight sm:text-[2.6rem]">How we know it works</h1>
+          <p>
+            Every number here was produced by our eval script on labelled, invented client requests. Each request runs through the same masking and
+            pipeline as the app, once with the AI and once with rules only, and the result is compared with labels we wrote before running the AI.
+          </p>
+          <p className="text-[0.95rem] text-ink-muted">
+            Offline run on {date(offline.generatedAt)} with recorded <code className="font-mono">{offline.model}</code> responses
+            (prompts <code className="font-mono">{offline.promptVersions.proposer}</code>, <code className="font-mono">{offline.promptVersions.verifier}</code>).
+            {' '}{offline.labelling}
+          </p>
+        </div>
+
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat value={`${fid.n ? Math.round((fid.hit / fid.n) * 1000) / 10 : 0}%`} label="Quotes found in the source" detail={`${fid.hit} of ${fid.n} accepted quotes and values, re-sliced at their offsets. A hard check: the script fails below 100%.`} />
+          <Stat value={pct(held.ai.statusAccuracy)} label="Held-out status accuracy" detail={`${frac(held.ai.statusAccuracy)} labelled points with AI; ${pct(held.rules.statusAccuracy)} with rules only.`} />
+          <Stat value={pct(held.ai.missingRecall)} label="Missing recall (held-out)" detail={`${frac(held.ai.missingRecall)} unmentioned checklist points flagged. Round 1 target: ≥ 80%.`} />
+          <Stat value={`${offline.replies.passed}/${offline.replies.total}`} label="Reply transitions" detail="Scripted client replies that move points Missing/Unclear → Confirmed, raise conflicts or supersede." />
+        </dl>
+
+        {Object.entries(offline.summary).map(([name, s]) => <SetTable key={name} name={name} s={s} />)}
+
+        <section aria-labelledby="live-heading" className="max-w-[70ch] space-y-2">
+          <h2 id="live-heading" className="text-[1.6rem] leading-tight sm:text-[2rem]">Live run</h2>
+          <p>
+            Same sets against the live model on {date(live.generatedAt)}: held-out status accuracy {liveHeld ? pct(liveHeld.ai.statusAccuracy) : '—'} with AI,
+            median {liveMs.length ? `${Math.round(Math.min(...liveMs) / 100) / 10}–${Math.round(Math.max(...liveMs) / 100) / 10} s` : '—'} per request
+            (both AI calls, excluding our free-tier pacing). {live.aiFailures.length > 0
+              ? `The AI failed and the app fell back to rules for: ${live.aiFailures.join(', ')}.`
+              : 'The AI answered every request.'}
+          </p>
+        </section>
+
+        <section aria-labelledby="limits-heading" className="max-w-[70ch] space-y-2">
+          <h2 id="limits-heading" className="text-[1.6rem] leading-tight sm:text-[2rem]">Limits</h2>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Small samples: {Object.values(offline.summary).map((s) => s.ai.cases).join(' + ')} requests. Single-pass labels, no inter-rater check.</li>
+            <li>Matching proves the words exist and were said by the client, not that our reading of them is right.</li>
+            <li>An instruction hidden in a request can still put its own words in the ledger as the client’s words (see the held-out injection case); it can never set a status.</li>
+            <li>Hinglish, sarcasm and code-mixed spelling may be missed. Missing counts depend on our checklists.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  );
+}

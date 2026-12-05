@@ -1,0 +1,82 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "We need a website for our dental clinic with 6 pages, an appointment form and a Google map.",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "We need a website for our dental clinic with 6 pages, an appointment form and a Google map.",
+        "value": "6 pages"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "We need a website for our dental clinic with 6 pages, an appointment form and a Google map.",
+        "value": "appointment form"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "We need a website for our dental clinic with 6 pages, an appointment form and a Google map.",
+        "value": "Google map"
+      },
+      {
+        "field": "content_provider",
+        "segmentId": "S2",
+        "quote": "Our team will provide all text and photos.",
+        "value": "Our team"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S3",
+        "quote": "Deadline 15 Jan 2027, budget ₹60,000, 3 revisions included.",
+        "value": "15 Jan 2027"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S3",
+        "quote": "Deadline 15 Jan 2027, budget ₹60,000, 3 revisions included.",
+        "value": "₹60,000"
+      },
+      {
+        "field": "revisions",
+        "segmentId": "S3",
+        "quote": "Deadline 15 Jan 2027, budget ₹60,000, 3 revisions included.",
+        "value": "3 revisions"
+      },
+      {
+        "field": "technical_setup",
+        "segmentId": "S4",
+        "quote": "Please use WordPress.",
+        "value": "WordPress"
+      },
+      {
+        "field": "design_style",
+        "segmentId": "S5",
+        "quote": "Style should be clean, similar to the Clove Dental site.",
+        "value": "clean"
+      },
+      {
+        "field": "references",
+        "segmentId": "S5",
+        "quote": "Style should be clean, similar to the Clove Dental site.",
+        "value": "Clove Dental site"
+      },
+      {
+        "field": "definition_of_done",
+        "segmentId": "S6",
+        "quote": "Done means live on our domain with a handover session.",
+        "value": "live on our domain with a handover session"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

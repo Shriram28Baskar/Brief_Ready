@@ -1,0 +1,22 @@
+{
+  "id": "r03-supersede",
+  "request": {
+    "text": "We need a website with 5 pages, budget ₹30,000.",
+    "projectType": "auto",
+    "chat": false
+  },
+  "reply": "Actually make it 8 pages.",
+  "expected": [
+    {
+      "field": "size",
+      "kind": "superseded",
+      "to": "confirmed"
+    }
+  ],
+  "unchanged": [
+    {
+      "field": "budget",
+      "status": "confirmed"
+    }
+  ]
+}

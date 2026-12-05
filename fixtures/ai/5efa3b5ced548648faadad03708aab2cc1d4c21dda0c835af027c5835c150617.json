@@ -1,0 +1,40 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Looking for an e-commerce website for selling sarees, around 50 products, payment gateway with UPI, and the design should be elegant.",
+        "value": "e-commerce website"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "Looking for an e-commerce website for selling sarees, around 50 products, payment gateway with UPI, and the design should be elegant.",
+        "value": "around 50 products"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "Looking for an e-commerce website for selling sarees, around 50 products, payment gateway with UPI, and the design should be elegant.",
+        "value": "payment gateway with UPI"
+      },
+      {
+        "field": "design_style",
+        "segmentId": "S1",
+        "quote": "Looking for an e-commerce website for selling sarees, around 50 products, payment gateway with UPI, and the design should be elegant.",
+        "value": "elegant"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S2",
+        "quote": "Budget is flexible.",
+        "value": "flexible"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

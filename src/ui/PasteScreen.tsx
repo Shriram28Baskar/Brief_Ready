@@ -1,0 +1,238 @@
+'use client';
+import { useId, useMemo } from 'react';
+import { MAX_INPUT_CHARS } from '@/core/schemas';
+import { detectChatSpeakers } from '@/core/text/segment';
+import type { ProjectType } from '@/core/types';
+import { TYPE_CHIPS } from './labels';
+import { BlankMark, NoteIcon, QueryMark, TickMark } from './marks';
+import type { InputCheck } from './run-analysis';
+import { SAMPLES, type Sample } from './samples';
+
+export interface PasteValues {
+  text: string;
+  projectType: ProjectType | 'auto';
+  chat: boolean;
+  clientSpeaker: string;
+}
+
+interface Props {
+  values: PasteValues;
+  onChange: (patch: Partial<PasteValues>) => void;
+  onSample: (s: Sample) => void;
+  onAnalyse: () => void;
+  busy: boolean;
+  error: Extract<InputCheck, { ok: false }> | null;
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+}
+
+const LEGEND = [
+  { Mark: TickMark, ink: 'text-ok-ink', label: 'Confirmed', text: 'stated plainly by the client' },
+  { Mark: QueryMark, ink: 'text-warn-ink', label: 'Unclear', text: 'vague, hedged or missing a unit' },
+  { Mark: BlankMark, ink: 'text-miss-ink', label: 'Missing', text: 'never mentioned' },
+] as const;
+
+export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error, textareaRef }: Props) {
+  const ids = { text: useId(), count: useId(), privacy: useId(), error: useId(), speaker: useId(), samples: useId() };
+  const speakers = useMemo(() => (values.chat ? detectChatSpeakers(values.text) : []), [values.chat, values.text]);
+  const length = values.text.length;
+  const over = length > MAX_INPUT_CHARS;
+  const describedBy = [ids.count, ids.privacy, error ? ids.error : null].filter(Boolean).join(' ');
+
+  return (
+    <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          onAnalyse();
+        }}
+        className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_23rem]"
+      >
+        <div className="min-w-0">
+          <h1 className="max-w-[22ch] text-[2.5rem] leading-[1.08] sm:text-[3.4rem]">Mark up a client’s request before you quote.</h1>
+          <p className="mt-3 max-w-[68ch] text-lg text-ink-muted">
+            Paste the message as it came. Every point the client made is marked, vague words are flagged, and the brief is built only from their own words. Anything else says <span className="font-display italic text-ink">To be confirmed</span>.
+          </p>
+
+          {/* One live-marked example line: the legend shown in use. Invented text. */}
+          <figure className="mt-5 overflow-hidden rounded-lg border border-sheet-edge bg-sheet">
+            <div aria-hidden="true" className="ruled sheet-text relative pl-[calc(var(--gutter)+1rem)] pr-5">
+              <span className="absolute left-0 top-0 h-[var(--sheet-line)] w-[var(--gutter)]">
+                <TickMark draw delayMs={150} className="absolute left-[0.3rem] top-1/2 size-5 -translate-y-1/2 text-ok-ink" />
+                <QueryMark draw delayMs={330} className="absolute left-[calc(0.3rem+var(--mark-step))] top-1/2 size-5 -translate-y-1/2 text-warn-ink" />
+              </span>
+              Need a <mark className="hl hl-confirmed">5 page website</mark>
+              <span className="hl-num">1</span> by 20 Dec, something <mark className="hl hl-unclear">modern</mark>
+              <span className="hl-num">2</span>.
+            </div>
+            <figcaption className="border-t border-sheet-edge px-4 py-2 sm:px-5">
+              <span className="sr-only">Example of a marked request. </span>
+              <ul className="flex flex-wrap gap-x-6 gap-y-1" aria-label="How points are marked">
+                {LEGEND.map(({ Mark, ink, label, text }) => (
+                  <li key={label} className="flex items-center gap-2">
+                    <Mark className={`size-5 ${ink}`} />
+                    <span>
+                      <span className={`font-semibold ${ink}`}>{label}</span> <span className="text-ink-muted">— {text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </figcaption>
+          </figure>
+
+          <div className="mt-6 overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-sheet-edge px-5 py-3 sm:px-6">
+              <label htmlFor={ids.text} className="font-display text-2xl">
+                Client’s request
+              </label>
+              <span id={ids.count} className={`text-sm tabular-nums ${over ? 'font-semibold text-ink' : 'text-ink-muted'}`}>
+                {length.toLocaleString('en-IN')} / {MAX_INPUT_CHARS.toLocaleString('en-IN')} characters
+              </span>
+            </div>
+            <textarea
+              id={ids.text}
+              ref={textareaRef}
+              value={values.text}
+              onChange={(e) => onChange({ text: e.target.value })}
+              rows={8}
+              spellCheck={false}
+              aria-describedby={describedBy}
+              aria-invalid={error ? true : undefined}
+              placeholder="Paste the email, DM or WhatsApp chat exactly as the client sent it…"
+              className="ruled sheet-text block min-h-[calc(var(--sheet-line)*8)] w-full resize-y border-0 py-0 pl-[calc(var(--gutter)+1rem)] pr-5 text-ink outline-none placeholder:text-ink-muted focus-visible:outline-none sm:pr-6"
+            />
+            {error && (
+              <div id={ids.error} className="flex flex-wrap items-center gap-3 border-t border-sheet-edge bg-quote-bg px-5 py-3 sm:px-6">
+                <p className="flex items-center gap-2 font-semibold text-ink">
+                  <NoteIcon className="size-5 shrink-0" />
+                  {error.message}
+                </p>
+                {error.code === 'too_long' && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ text: values.text.slice(0, MAX_INPUT_CHARS) })}
+                    className="min-h-11 rounded-md border border-ink px-4 font-semibold text-ink hover:bg-sheet"
+                  >
+                    Trim to {MAX_INPUT_CHARS.toLocaleString('en-IN')} characters
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sheet-edge px-5 py-3 sm:px-6">
+              <p className="text-[0.95rem] text-ink-muted">Project type and chat options are optional; Auto handles most requests.</p>
+              <button
+                type="submit"
+                disabled={busy}
+                aria-describedby={ids.privacy}
+                className="min-h-12 rounded-lg bg-shell px-8 font-display text-[1.35rem] text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-progress disabled:opacity-80 max-sm:w-full"
+              >
+                {busy ? 'Marking…' : 'Analyse'}
+              </button>
+            </div>
+          </div>
+          <p id={ids.privacy} className="mt-3 max-w-[70ch] text-[0.95rem] text-ink-muted">
+            Don’t paste sensitive or personal details. Phone numbers, emails and links are masked before sending; names are not.
+          </p>
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-7 lg:pt-2">
+          <section aria-labelledby={ids.samples}>
+            <h2 id={ids.samples} className="text-2xl">
+              Try a sample
+            </h2>
+            <p className="text-ink-muted">Invented requests, analysed instantly.</p>
+            <ul className="mt-3 divide-y divide-sheet-edge overflow-hidden rounded-lg border border-sheet-edge bg-sheet">
+              {SAMPLES.map((s) => (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSample(s)}
+                    disabled={busy}
+                    className="group flex min-h-14 w-full flex-col px-4 py-2.5 text-left hover:bg-quote-bg disabled:cursor-progress"
+                  >
+                    <span className="font-semibold group-hover:underline">{s.label}</span>
+                    <span className="truncate font-mono text-sm text-ink-muted">{s.text.split('\n')[0]}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <fieldset>
+            <legend className="font-display text-2xl">Project type</legend>
+            <p className="text-ink-muted">Auto picks the checklist from the request.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {TYPE_CHIPS.map((c) => (
+                <label
+                  key={c.value}
+                  className="flex min-h-11 cursor-pointer items-center rounded-md border border-sheet-edge bg-sheet px-3.5 font-medium hover:border-ink has-checked:border-shell has-checked:bg-shell has-checked:text-shell-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen"
+                >
+                  <input
+                    type="radio"
+                    name="projectType"
+                    value={c.value}
+                    checked={values.projectType === c.value}
+                    onChange={() => onChange({ projectType: c.value })}
+                    className="sr-only"
+                  />
+                  {c.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div>
+            <label className="flex min-h-11 cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={values.chat}
+                onChange={(e) => onChange({ chat: e.target.checked })}
+                className="mt-1 size-5 shrink-0 accent-[var(--shell)]"
+              />
+              <span>
+                <span className="font-semibold">This is a chat log</span>
+                <span className="block text-ink-muted">A WhatsApp export or “Name: message” lines.</span>
+              </span>
+            </label>
+            {values.chat && (
+              <div className="mt-3 rounded-lg border border-sheet-edge bg-sheet p-4">
+                {speakers.length > 0 ? (
+                  <>
+                    <label htmlFor={ids.speaker} className="block font-semibold">
+                      Who is the client?
+                    </label>
+                    <select
+                      id={ids.speaker}
+                      value={speakers.includes(values.clientSpeaker) ? values.clientSpeaker : speakers[0]}
+                      onChange={(e) => onChange({ clientSpeaker: e.target.value })}
+                      className="mt-1.5 min-h-11 w-full rounded-md border border-sheet-edge bg-desk px-3"
+                    >
+                      {speakers.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="mt-1.5 text-[0.95rem] text-ink-muted">Only the client’s lines can confirm anything.</p>
+                  </>
+                ) : (
+                  <p className="text-[0.95rem] text-ink-muted">No speakers found yet. Lines should start with a name, like “Priya: budget is 20k”.</p>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <details className="text-[0.95rem]">
+              <summary className="min-h-11 cursor-pointer content-center font-semibold">About your data</summary>
+              <div className="space-y-2 pb-2 text-ink-muted">
+                <p>For adults (18+). Text is masked in your browser, then sent to our server for this one analysis. Nothing is stored and request text is never logged.</p>
+                <p>When AI is on, the masked text goes to Google’s Gemini API (free tier), which may use it to improve its products. Switch on “Simulate AI down” to keep everything in your browser.</p>
+              </div>
+            </details>
+          </div>
+        </aside>
+      </form>
+    </main>
+  );
+}

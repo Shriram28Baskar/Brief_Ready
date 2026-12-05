@@ -1,0 +1,24 @@
+{
+  "kind": "verifier",
+  "version": "verifier-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "verdicts": [
+      {
+        "id": "c1",
+        "verdict": "supported",
+        "reason": "The quote explicitly mentions an online menu."
+      },
+      {
+        "id": "c2",
+        "verdict": "supported",
+        "reason": "The quote explicitly mentions a contact form."
+      },
+      {
+        "id": "c3",
+        "verdict": "supported",
+        "reason": "The quote explicitly defines done as live on the domain."
+      }
+    ]
+  }
+}

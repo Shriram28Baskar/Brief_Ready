@@ -1,0 +1,82 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Build an Android and iOS app for our pharmacy with 12 screens: product search, prescription upload and order tracking.",
+        "value": "app"
+      },
+      {
+        "field": "platform",
+        "segmentId": "S1",
+        "quote": "Build an Android and iOS app for our pharmacy with 12 screens: product search, prescription upload and order tracking.",
+        "value": "Android and iOS"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "Build an Android and iOS app for our pharmacy with 12 screens: product search, prescription upload and order tracking.",
+        "value": "12 screens"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "Build an Android and iOS app for our pharmacy with 12 screens: product search, prescription upload and order tracking.",
+        "value": "product search"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "Build an Android and iOS app for our pharmacy with 12 screens: product search, prescription upload and order tracking.",
+        "value": "prescription upload"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "Build an Android and iOS app for our pharmacy with 12 screens: product search, prescription upload and order tracking.",
+        "value": "order tracking"
+      },
+      {
+        "field": "content_provider",
+        "segmentId": "S2",
+        "quote": "We will provide the product data.",
+        "value": "We"
+      },
+      {
+        "field": "data_source",
+        "segmentId": "S2",
+        "quote": "We will provide the product data.",
+        "value": "product data"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S3",
+        "quote": "Deadline 28 Feb 2027, budget ₹3,00,000, 2 rounds of revisions.",
+        "value": "28 Feb 2027"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S3",
+        "quote": "Deadline 28 Feb 2027, budget ₹3,00,000, 2 rounds of revisions.",
+        "value": "₹3,00,000"
+      },
+      {
+        "field": "revisions",
+        "segmentId": "S3",
+        "quote": "Deadline 28 Feb 2027, budget ₹3,00,000, 2 rounds of revisions.",
+        "value": "2 rounds of revisions"
+      },
+      {
+        "field": "definition_of_done",
+        "segmentId": "S4",
+        "quote": "Done means published on both stores.",
+        "value": "published on both stores"
+      }
+    ],
+    "projectTypeGuess": "mobile_app"
+  }
+}

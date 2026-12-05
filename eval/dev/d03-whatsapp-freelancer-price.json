@@ -1,0 +1,64 @@
+{
+  "id": "d03-whatsapp-freelancer-price",
+  "text": "[02/12/26, 09:14:22] Kavya: Hi, we need a landing page for our yoga studio\n[02/12/26, 09:15:03] Rohan: Sure! I can do it for ₹15k\n[02/12/26, 09:16:40] Kavya: budget is 20k. We want a booking form and a gallery.\n[02/12/26, 09:17:12] Kavya: Photos and text we will send.",
+  "projectType": "auto",
+  "chat": true,
+  "clientSpeaker": "Kavya",
+  "expectedType": "website",
+  "notes": "The ₹15k is the freelancer's offer and must not become the budget.",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "landing page"
+    },
+    {
+      "field": "budget",
+      "status": "unclear",
+      "value": "20k"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "booking form"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "gallery"
+    },
+    {
+      "field": "content_provider",
+      "status": "confirmed",
+      "value": "Photos and text"
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "design_style",
+      "status": "missing"
+    }
+  ]
+}

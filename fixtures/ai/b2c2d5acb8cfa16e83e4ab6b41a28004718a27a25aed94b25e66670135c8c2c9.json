@@ -1,0 +1,28 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Need a Power BI dashboard for our sales data, easy to understand, showing all critical parameters.",
+        "value": "dashboard"
+      },
+      {
+        "field": "design_style",
+        "segmentId": "S1",
+        "quote": "Need a Power BI dashboard for our sales data, easy to understand, showing all critical parameters.",
+        "value": "easy to understand"
+      },
+      {
+        "field": "audience",
+        "segmentId": "S2",
+        "quote": "Managers only.",
+        "value": "Managers"
+      }
+    ],
+    "projectTypeGuess": "dashboard"
+  }
+}

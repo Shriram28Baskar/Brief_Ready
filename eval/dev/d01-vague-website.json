@@ -1,0 +1,58 @@
+{
+  "id": "d01-vague-website",
+  "text": "Build a modern website quickly.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "website"
+    },
+    {
+      "field": "design_style",
+      "status": "unclear",
+      "value": "modern",
+      "vague": true
+    },
+    {
+      "field": "deadline",
+      "status": "unclear",
+      "value": "quickly",
+      "vague": true
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "r01-example-d",
+  "request": {
+    "text": "Build a modern website quickly.",
+    "projectType": "auto",
+    "chat": false
+  },
+  "reply": "5 pages, I will send the content, need it by 20 Dec, budget ₹25,000",
+  "expected": [
+    {
+      "field": "size",
+      "kind": "confirmed_by_reply",
+      "to": "confirmed"
+    },
+    {
+      "field": "content_provider",
+      "kind": "confirmed_by_reply",
+      "to": "confirmed"
+    },
+    {
+      "field": "deadline",
+      "kind": "confirmed_by_reply",
+      "to": "confirmed"
+    },
+    {
+      "field": "budget",
+      "kind": "confirmed_by_reply",
+      "to": "confirmed"
+    }
+  ],
+  "unchanged": [
+    {
+      "field": "design_style",
+      "status": "unclear"
+    }
+  ]
+}

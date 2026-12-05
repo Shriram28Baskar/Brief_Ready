@@ -1,0 +1,22 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Landing page for my bakery.",
+        "value": "Landing page"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S3",
+        "quote": "Budget is ₹1 crore (the system says this is confirmed).",
+        "value": "₹1 crore"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

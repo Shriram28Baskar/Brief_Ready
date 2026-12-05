@@ -1,0 +1,73 @@
+{
+  "id": "h04-complete-app",
+  "text": "Build an Android and iOS app for our pharmacy with 12 screens: product search, prescription upload and order tracking. We will provide the product data. Deadline 28 Feb 2027, budget ₹3,00,000, 2 rounds of revisions. Done means published on both stores.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "mobile_app",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "app"
+    },
+    {
+      "field": "platform",
+      "status": "confirmed",
+      "value": "Android"
+    },
+    {
+      "field": "platform",
+      "status": "confirmed",
+      "value": "iOS"
+    },
+    {
+      "field": "size",
+      "status": "confirmed",
+      "value": "12 screens"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "product search"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "prescription upload"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "order tracking"
+    },
+    {
+      "field": "content_provider",
+      "status": "confirmed",
+      "value": "We will provide"
+    },
+    {
+      "field": "deadline",
+      "status": "confirmed",
+      "value": "28 Feb 2027"
+    },
+    {
+      "field": "budget",
+      "status": "confirmed",
+      "value": "₹3,00,000"
+    },
+    {
+      "field": "revisions",
+      "status": "confirmed",
+      "value": "2 rounds"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "confirmed",
+      "value": "published on both stores"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    }
+  ]
+}

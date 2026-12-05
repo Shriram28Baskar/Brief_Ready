@@ -1,0 +1,105 @@
+'use client';
+/**
+ * Client state for one analysis: the user's edits on top of the analysed ledger (spec M8).
+ * Questions are rebuilt from the current items on every change (they are mapped-back, original
+ * text, so no mask placeholder can reach a question); the user's own question edits and
+ * selections are kept by question id.
+ */
+import { useMemo, useState } from 'react';
+import {
+  dismissItem, downgradeItem, editItem, isActive, mergeReply, restoreItem, revertItem, undoChange, type EditResult, type ReplyChange,
+} from '@/core/ledger';
+import { attachQuestions, keepUserChoices } from '@/core/questions';
+import type { AnalysisResult, DocId, LedgerItem, Question } from '@/core/types';
+
+/** One client reply merged into the ledger (spec §7.5). */
+export interface ReplyRecord {
+  doc: DocId;
+  text: string;
+  result: AnalysisResult;
+  changes: ReplyChange[];
+  undone: string[];
+  /** The ledger just before this reply, for Undo all. */
+  snapshot: LedgerItem[];
+}
+
+export type QuestionPatch = Partial<Pick<Question, 'selected' | 'userText'>>;
+
+export interface Ledger {
+  items: LedgerItem[];
+  active: LedgerItem[];
+  dismissed: LedgerItem[];
+  questions: Question[];
+  setQuestion: (id: string, patch: QuestionPatch) => void;
+  edit: (id: string, text: string) => EditResult;
+  dismiss: (id: string) => void;
+  downgrade: (id: string) => void;
+  revert: (id: string) => void;
+  restore: (id: string) => void;
+  replies: ReplyRecord[];
+  applyReply: (doc: DocId, text: string, result: AnalysisResult) => ReplyChange[];
+  undoReplyChange: (doc: DocId, changeId: string) => void;
+  undoReply: (doc: DocId) => void;
+}
+
+const nowIso = () => new Date().toISOString();
+
+export function useLedger(result: AnalysisResult): Ledger {
+  const [current, setCurrent] = useState<LedgerItem[]>(result.items);
+  const [replies, setReplies] = useState<ReplyRecord[]>([]);
+  const originals = useMemo(
+    () => new Map([...result.items, ...replies.flatMap((r) => r.changes.flatMap((c) => c.after))].map((i) => [i.id, i] as const)),
+    [result.items, replies],
+  );
+  const [choices, setChoices] = useState<Question[]>([]);
+
+  const { items, questions } = useMemo(() => {
+    const linked = attachQuestions(current, result.projectType);
+    return { items: linked.items, questions: keepUserChoices(linked.questions, choices) };
+  }, [current, choices, result.projectType]);
+
+  const apply = (id: string, change: (i: LedgerItem) => EditResult): EditResult => {
+    const item = current.find((i) => i.id === id);
+    if (!item) return { ok: false, error: 'not_allowed' };
+    const r = change(item);
+    if (r.ok) setCurrent((xs) => xs.map((i) => (i.id === id ? r.item : i)));
+    return r;
+  };
+
+  return {
+    items,
+    active: items.filter(isActive),
+    dismissed: items.filter((i) => !isActive(i)),
+    questions,
+    setQuestion: (id, patch) => setChoices(questions.map((q) => (q.id === id ? { ...q, ...patch } : q))),
+    edit: (id, text) => apply(id, (i) => editItem(i, text, nowIso())),
+    dismiss: (id) => void apply(id, (i) => dismissItem(i, nowIso())),
+    downgrade: (id) => void apply(id, (i) => downgradeItem(i, nowIso())),
+    restore: (id) => void apply(id, (i) => ({ ok: true, item: restoreItem(i, nowIso()) })),
+    replies,
+    applyReply: (doc, text, replyResult) => {
+      const { items: merged, changes } = mergeReply(current, replyResult.items, doc, nowIso());
+      setReplies((rs) => [...rs, { doc, text, result: replyResult, changes, undone: [], snapshot: current }]);
+      setCurrent(merged);
+      return changes;
+    },
+    undoReplyChange: (doc, changeId) => {
+      const rec = replies.find((r) => r.doc === doc);
+      const change = rec?.changes.find((c) => c.id === changeId);
+      if (!rec || !change || rec.undone.includes(changeId)) return;
+      setCurrent((xs) => undoChange(xs, change));
+      setReplies((rs) => rs.map((r) => (r.doc === doc ? { ...r, undone: [...r.undone, changeId] } : r)));
+    },
+    undoReply: (doc) => {
+      const k = replies.findIndex((r) => r.doc === doc);
+      if (k < 0) return;
+      // Later replies were merged on top of this one, so they go too.
+      setCurrent(replies[k].snapshot);
+      setReplies((rs) => rs.slice(0, k));
+    },
+    revert: (id) => {
+      const original = originals.get(id);
+      if (original) void apply(id, (i) => ({ ok: true, item: revertItem(i, original, nowIso()) }));
+    },
+  };
+}

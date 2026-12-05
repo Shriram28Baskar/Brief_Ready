@@ -1,0 +1,72 @@
+{
+  "id": "d11-negation",
+  "text": "We need a mobile app for our gym members. No login needed, no blog. Android only.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "mobile_app",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "mobile app"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "login",
+      "polarity": "excluded"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "blog",
+      "polarity": "excluded"
+    },
+    {
+      "field": "platform",
+      "status": "confirmed",
+      "value": "Android"
+    },
+    {
+      "field": "audience",
+      "status": "confirmed",
+      "value": "gym members"
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    }
+  ]
+}

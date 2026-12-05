@@ -1,0 +1,34 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "We need a website with 5 pages for the shop.",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "We need a website with 5 pages for the shop.",
+        "value": "5 pages"
+      },
+      {
+        "field": "size",
+        "segmentId": "S2",
+        "quote": "The site needs 8 pages including a blog.",
+        "value": "8 pages"
+      },
+      {
+        "field": "features",
+        "segmentId": "S2",
+        "quote": "The site needs 8 pages including a blog.",
+        "value": "blog"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

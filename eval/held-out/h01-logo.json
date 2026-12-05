@@ -1,0 +1,58 @@
+{
+  "id": "h01-logo",
+  "text": "Need a logo for my tea brand, something premium and minimal, 3 options, 2 revisions, budget Rs 8000.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "creative",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "logo"
+    },
+    {
+      "field": "design_style",
+      "status": "unclear",
+      "value": "premium",
+      "vague": true
+    },
+    {
+      "field": "revisions",
+      "status": "confirmed",
+      "value": "2 revisions"
+    },
+    {
+      "field": "budget",
+      "status": "confirmed",
+      "value": "Rs 8000"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "platform",
+      "status": "missing"
+    }
+  ]
+}

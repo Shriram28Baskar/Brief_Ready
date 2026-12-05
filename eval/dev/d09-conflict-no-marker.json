@@ -1,0 +1,63 @@
+{
+  "id": "d09-conflict-no-marker",
+  "text": "We need a website with 5 pages for the shop. The site needs 8 pages including a blog.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "website"
+    },
+    {
+      "field": "size",
+      "status": "unclear",
+      "value": "5 pages",
+      "conflict": true
+    },
+    {
+      "field": "size",
+      "status": "unclear",
+      "value": "8 pages",
+      "conflict": true
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "blog"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "design_style",
+      "status": "missing"
+    }
+  ]
+}

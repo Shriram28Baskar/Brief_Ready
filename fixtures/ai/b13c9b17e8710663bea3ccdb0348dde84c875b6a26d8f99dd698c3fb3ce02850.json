@@ -1,0 +1,16 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deadline",
+        "segmentId": "R1-S1",
+        "quote": "maybe by next week",
+        "value": "next week"
+      }
+    ],
+    "projectTypeGuess": null
+  }
+}

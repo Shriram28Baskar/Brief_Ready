@@ -12,12 +12,75 @@
 |---|---|---|
 | src/core import boundary | `tests/core/boundary.test.ts` | ✅ |
 | Contract schemas | `tests/core/schemas.test.ts` | ✅ |
+| Segmentation (plain, WhatsApp, generic chat, system lines, Hindi danda) | `tests/core/text/segment.test.ts` | ✅ 25 |
+| Normalise + quote/value matching (incl. repaired quotes) | `tests/core/text/match.test.ts` | ✅ 31 |
+| Masking (phones/emails/links, protected money/dates, round-trip property, security regressions) | `tests/core/text/masking.test.ts` | ✅ 54 |
+| Lexicon (Unicode boundaries, Hinglish/Hindi, non-standalone) | `tests/core/lexicon.test.ts` | ✅ 15 |
+| Parsers + Layer 2a (counts, dates, money) | `tests/core/rules/parsers.test.ts` | ✅ 46 |
+| Checklists + display templates | `tests/core/checklists-display.test.ts` | ✅ 10 |
+| Rule extractors | `tests/core/rules/extractors.test.ts` | ✅ 12 |
+| Layers 1, 3, 4 (incl. L4 precedence truth table, field-gated vague terms, conflicts) | `tests/core/rules/layers.test.ts` | ✅ 25 |
+| Pipeline (regression A, examples B/C/E, negation, injection text, AI port seams) | `tests/core/pipeline.test.ts` | ✅ 22 |
+
+| Map back masked → original offsets (property test) | `tests/core/mapback.test.ts` | ✅ 6 |
+| API route: errors, no logging, body cap, rate limit, IP handling | `tests/api/analyze-route.test.ts` | ✅ 17 |
+| Browser runner: masked-only POST, all fallback paths | `tests/ui/run-analysis.test.ts` | ✅ 7 |
+| Highlight runs (property test) | `tests/ui/highlight.test.ts` | ✅ 5 |
+| Reply merge: every §7.5 transition, undo one / undo all, example D | `tests/core/reply.test.ts` | ✅ 12 |
+| Five scripted replies (`eval/replies`), rules only | `tests/core/scripted-replies.test.ts` | ✅ 6 |
+| Eval metrics (matching, scoring, fidelity check) | `tests/eval/metrics.test.ts` | ✅ 4 |
+| AI layer: Gemini adapter on a mock model (thinkingLevel, no temperature, repair retry, fallback), Zod rejection of bad output, replay key stability, record/replay, AI_MODE | `tests/ai/ai.test.ts` | ✅ 11 |
+
+Phase 2 total (2026-12-05): 11 files, 256 tests. Phase 3 total: 15 files, 291 tests, `pnpm check` green.
 
 ## e2e flows (§10.2)
-_To be filled._
+Playwright, projects `desktop` and `mobile` (390×844), dev server with `AI_MODE=replay`.
+
+| Flow | Spec | Status |
+|---|---|---|
+| Sample A → counts, aria-live, click-to-source both ways; chat sample ignores freelancer price | (1) | ✅ |
+| Paste custom → edit → copy questions | (2) | ✅ (`e2e/edits.spec.ts`, `e2e/outputs.spec.ts`) |
+| Reply re-run + undo (example D; undo one; undo all; axe) | (3) | ✅ `e2e/reply.spec.ts` |
+| Simulate AI down and `?engine=rules` → rules-only in browser with notice | (4) | ✅ |
+| Empty input (no request sent) / too-long input (trim button) | (5) | ✅ |
+| Keyboard-only: sample → review → highlight → item | (6) | ✅ desktop |
+| axe WCAG 2.2 AA on Paste and Review, light and dark | (7) | ✅ |
+| Mobile tabs incl. arrow keys | (8) | ✅ |
+| Server receives masked text only; server 500 → rules-only fallback | extra | ✅ |
+
+Phase 3 run (2026-12-05): 24 passed, 2 skipped (viewport-specific).
 
 ## Impeccable detector runs
-_Record `npx impeccable detect src/` results per UI phase._
+_Record `npx impeccable detect src/` results per UI phase._ Phase 3: not run — Impeccable is not installed yet (user-side setup, TOOLING §8).
+Phase 3 redesign (2026-12-05): `impeccable detect src/` — no findings (regex-only scan of 41 files). `impeccable detect http://localhost:3100/` — first run flagged `cream-palette` (page background); moved the desk to a cool grey, then, after the finish review (the brief pins warm paper), to a warm buff `#e4d8bd` that differs in value from the sheet; final run: 0 anti-patterns. Remaining advisory: `repeating-stripes-gradient` — kept on purpose, the ruled answer-sheet lines are the design's signature.
+
+Phase 4 (2026-12-05): Brief, Questions and edit flows added; axe on Brief and Questions, light and dark; blocked-clipboard fallback; numbering follows the selected questions.
+
+Phase 4 detector (2026-12-05): `impeccable detect src/` — 0 anti-patterns; live page (Brief and Questions tabs) — 0 anti-patterns. Advisories left are the existing responsive steps.
 
 ## Lighthouse
 _Phase 7._
+
+### Phase 3 redesign — verification (2026-12-05)
+- `pnpm check`: 291 unit tests pass; typecheck and lint clean.
+- `pnpm e2e`: 24 passed, 2 skipped (desktop + 390×844, axe light and dark). One run had a single `flow 7` axe failure right after source edits (dev server recompiling); it did not reproduce in two further full runs or 24 repeated axe runs.
+- Finish review (impeccable-finish-reviewer): ship-after-fixes; all 8 fixes applied; captures in `.impeccable/review/final/`.
+- Control contrast (WCAG 1.4.11, not covered by axe): the "Simulate AI down" switch now has an ink-muted border and knob when off and an ink fill when on.
+
+### Phase 4 — verification (2026-12-05)
+- `pnpm check`: 346 unit tests pass (incl. the no-invention property test, now also checking that "Not wanted" items never reach the checklist); typecheck and lint clean.
+- `pnpm e2e`: 62 passed, 2 skipped (desktop + 390×844).
+- Reviews: whole-branch code review (4 Important, all fixed with failing tests first) and impeccable-finish-reviewer (ship after fixes; 7 material fixes applied).
+- Not checked by tests: the pen-draw animation timing (not watched live); Hinglish wording.
+
+### Phase 5 — AI (2026-12-05)
+- `pnpm check`: 361 unit tests pass; typecheck and lint clean.
+- `pnpm record`: 30 inputs (5 samples, 15 dev, 10 held-out), 45 live Gemini calls, 0 failures.
+- `pnpm e2e` (replay): 56 passed, 2 skipped, 6 desktop failures in `edits.spec.ts` on the first run (the counts never rendered while the dev server compiled the route, which now loads the AI SDK); the file passed 16/16 on an immediate re-run. Known first-compile flake.
+
+### Phases 6–7 — reply re-run, eval, trust panel, evidence (2026-12-05)
+- `pnpm check`: 385 unit tests pass (23 files); typecheck and lint clean. `pnpm build` succeeds; the `/api/analyze` trace includes all 71 `fixtures/ai` files.
+- `pnpm e2e --workers=2`: 72 passed, 2 skipped (desktop + 390×844), incl. reply flow, trust panel, evidence page, axe on each. With the default 6 workers, new routes compiling in the dev server caused timeouts on first runs; every failing file passed when re-run.
+- Found by axe and fixed: the evidence tables scroll sideways at 390 px and were not keyboard-reachable (now a focusable labelled region).
+- `pnpm eval:offline`: quote fidelity 100% (228/228); see `docs/EVALUATION.md`. `pnpm eval` (live): `eval/results.live.json`.
+- `npx impeccable detect src/`: 0 anti-patterns; 14 advisory type-ramp notes (heading sizes shared with the existing screens).

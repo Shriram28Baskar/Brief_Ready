@@ -1,0 +1,39 @@
+{
+  "kind": "verifier",
+  "version": "verifier-v2",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "verdicts": [
+      {
+        "id": "c1",
+        "verdict": "supported",
+        "reason": "The quote explicitly lists product search as a feature."
+      },
+      {
+        "id": "c2",
+        "verdict": "supported",
+        "reason": "The quote explicitly lists prescription upload as a feature."
+      },
+      {
+        "id": "c3",
+        "verdict": "supported",
+        "reason": "The quote explicitly lists order tracking as a feature."
+      },
+      {
+        "id": "c4",
+        "verdict": "supported",
+        "reason": "The quote directly states that 'We' will provide it."
+      },
+      {
+        "id": "c5",
+        "verdict": "supported",
+        "reason": "The quote explicitly mentions product data."
+      },
+      {
+        "id": "c6",
+        "verdict": "supported",
+        "reason": "The quote explicitly defines done as published on both stores."
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "d06-dashboard",
+  "text": "We need a Power BI dashboard that is easy to understand and shows all critical parameters from our Excel sales sheets. Only the regional managers will see it.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "dashboard",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "dashboard"
+    },
+    {
+      "field": "technical_setup",
+      "status": "confirmed",
+      "value": "Power BI"
+    },
+    {
+      "field": "features",
+      "status": "unclear",
+      "value": "all critical parameters",
+      "vague": true
+    },
+    {
+      "field": "data_source",
+      "status": "confirmed",
+      "value": "Excel sales sheets"
+    },
+    {
+      "field": "audience",
+      "status": "confirmed",
+      "value": "regional managers"
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    }
+  ]
+}

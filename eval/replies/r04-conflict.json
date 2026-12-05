@@ -1,0 +1,16 @@
+{
+  "id": "r04-conflict",
+  "request": {
+    "text": "Website for my shop, budget ₹40,000.",
+    "projectType": "auto",
+    "chat": false
+  },
+  "reply": "Budget is ₹25,000.",
+  "expected": [
+    {
+      "field": "budget",
+      "kind": "conflict",
+      "to": "unclear"
+    }
+  ]
+}

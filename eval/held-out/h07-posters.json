@@ -1,0 +1,58 @@
+{
+  "id": "h07-posters",
+  "text": "Need 2 posters for our Diwali sale, A3 size, bright and festive look. Text and logo we will send by Monday. Final files by 25 Oct 2027.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "creative",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "posters"
+    },
+    {
+      "field": "size",
+      "status": "confirmed",
+      "value": "2 posters"
+    },
+    {
+      "field": "design_style",
+      "status": "unclear",
+      "value": "bright and festive"
+    },
+    {
+      "field": "content_provider",
+      "status": "confirmed",
+      "value": "we will send"
+    },
+    {
+      "field": "deadline",
+      "status": "confirmed",
+      "value": "25 Oct 2027"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "platform",
+      "status": "missing"
+    }
+  ]
+}

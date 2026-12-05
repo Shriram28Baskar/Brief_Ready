@@ -1,0 +1,16 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Website for a school.",
+        "value": "Website"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

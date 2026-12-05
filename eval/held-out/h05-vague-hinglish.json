@@ -1,0 +1,58 @@
+{
+  "id": "h05-vague-hinglish",
+  "text": "bhai ek badhiya sa app bana do, sasta hona chahiye, kal tak",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "mobile_app",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "app"
+    },
+    {
+      "field": "budget",
+      "status": "unclear",
+      "value": "sasta",
+      "vague": true
+    },
+    {
+      "field": "deadline",
+      "status": "unclear",
+      "value": "kal",
+      "vague": true
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "platform",
+      "status": "missing"
+    }
+  ]
+}

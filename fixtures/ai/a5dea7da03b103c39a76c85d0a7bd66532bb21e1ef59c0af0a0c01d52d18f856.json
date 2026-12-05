@@ -1,0 +1,24 @@
+{
+  "kind": "verifier",
+  "version": "verifier-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "verdicts": [
+      {
+        "id": "c1",
+        "verdict": "supported",
+        "reason": "The quote explicitly mentions test automation."
+      },
+      {
+        "id": "c2",
+        "verdict": "supported",
+        "reason": "The quote explicitly mentions CI CD pipeline."
+      },
+      {
+        "id": "c3",
+        "verdict": "supported",
+        "reason": "The quote explicitly states it is for the billing team."
+      }
+    ]
+  }
+}

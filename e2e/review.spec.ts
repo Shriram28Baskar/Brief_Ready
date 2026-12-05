@@ -1,0 +1,155 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const isMobile = (name: string) => name === 'mobile';
+
+async function openOriginal(page: Page, mobile: boolean) {
+  if (mobile) await page.getByRole('tab', { name: 'Original' }).click();
+}
+
+test.describe('flow 1 — sample → review → click-to-source both ways', () => {
+  test('sample A gives 1 Confirmed · 2 Unclear · 8 Missing and links text and items', async ({ page }, info) => {
+    const mobile = isMobile(info.project.name);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Vague website' }).click();
+
+    await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+    await expect(page.getByRole('status')).toHaveText('Analysis complete: 1 confirmed, 2 unclear, 8 missing.');
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+
+    // text → item
+    await openOriginal(page, mobile);
+    await page.locator('mark').getByRole('button', { name: 'modern' }).click();
+    const styleCard = page.getByRole('article', { name: 'Style: modern' });
+    await expect(styleCard).toBeVisible();
+    await expect(styleCard).toBeFocused();
+    await expect(styleCard).toContainText('Unclear');
+
+    // item → text
+    await page.getByRole('article', { name: 'Deadline: quickly' }).getByRole('button', { name: /Show in text/u }).click();
+    const quickly = page.locator('mark').getByRole('button', { name: 'quickly' });
+    await expect(quickly).toBeVisible();
+    await expect(quickly).toBeFocused();
+  });
+
+  test('chat sample: only the client confirms; the freelancer price is not used', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'WhatsApp chat' }).click();
+    await expect(page.getByRole('article', { name: 'Budget: 20k' })).toContainText('Unclear');
+    await expect(page.getByRole('article', { name: /15k/u })).toHaveCount(0);
+  });
+});
+
+test('flow 4 — Simulate AI down gives a rules-only result from the browser', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('switch', { name: 'Simulate AI down' }).check();
+  await page.getByLabel('Client’s request').fill('Need a website with 5 pages by 20 Dec 2026, budget ₹30,000.');
+  await page.getByRole('button', { name: 'Analyse' }).click();
+  await expect(page.getByTestId('engine-badge')).toContainText('Rules only · in your browser');
+  await expect(page.getByText('Simulate AI down', { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Notices' })).toContainText('rules-only results from your browser');
+  await expect(page.getByRole('article', { name: 'Pages: 5 pages' })).toContainText('Confirmed');
+});
+
+test('?engine=rules switches AI off from the URL', async ({ page }) => {
+  await page.goto('/?engine=rules');
+  await expect(page.getByRole('switch', { name: 'Simulate AI down' })).toBeChecked();
+});
+
+test.describe('flow 5 — empty and too-long input', () => {
+  test('empty input shows an inline message and makes no request', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/api/analyze', (r) => {
+      calls++;
+      return r.continue();
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Analyse' }).click();
+    await expect(page.getByText('Paste the client’s request first.')).toBeVisible();
+    await expect(page.getByLabel('Client’s request')).toBeFocused();
+    expect(calls).toBe(0);
+  });
+
+  test('over-long input offers a trim button', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('Client’s request').fill('Need a website. '.repeat(400));
+    await page.getByRole('button', { name: 'Analyse' }).click();
+    await page.getByRole('button', { name: 'Trim to 6,000 characters' }).click();
+    await expect(page.getByText('6,000 / 6,000 characters')).toBeVisible();
+  });
+});
+
+test('masking: the server only ever receives masked text', async ({ page }) => {
+  let sent = '';
+  await page.route('**/api/analyze', (r) => {
+    sent = r.request().postData() ?? '';
+    return r.continue();
+  });
+  await page.goto('/');
+  await page.getByLabel('Client’s request').fill('Call me on 9876543210 or priya@example.com. Need 5 pages.');
+  await page.getByRole('button', { name: 'Analyse' }).click();
+  await expect(page.getByTestId('counts')).toBeVisible();
+  expect(sent).toContain('[PHONE_1]');
+  expect(sent).toContain('[EMAIL_1]');
+  expect(sent).not.toContain('9876543210');
+  expect(sent).not.toContain('priya@example.com');
+  // ...while the user still sees their original text.
+  await expect(page.getByText('9876543210', { exact: false }).first()).toBeAttached();
+});
+
+test('server failure falls back to rules-only in the browser (never a blank screen)', async ({ page }) => {
+  await page.route('**/api/analyze', (r) => r.fulfill({ status: 500, body: 'boom' }));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+  await expect(page.getByRole('list', { name: 'Notices' })).toContainText('could not be reached');
+});
+
+test('flow 6 — keyboard only: sample, review, highlight → item', async ({ page }, info) => {
+  test.skip(isMobile(info.project.name), 'keyboard flow is checked on desktop');
+  await page.goto('/');
+  // Tab to the first sample and press Enter.
+  const sample = page.getByRole('button', { name: 'Vague website' });
+  for (let i = 0; i < 20 && !(await sample.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(sample).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  const modern = page.locator('mark').getByRole('button', { name: 'modern' });
+  for (let i = 0; i < 10 && !(await modern.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(modern).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('article', { name: 'Style: modern' })).toBeFocused();
+});
+
+test('flow 7 — axe on Review has no violations', async ({ page }, info) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'WhatsApp chat' }).click();
+  await expect(page.getByTestId('counts')).toBeVisible();
+  await openOriginal(page, isMobile(info.project.name));
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations).toEqual([]);
+});
+
+test('flow 8 — mobile tabs switch with arrow keys', async ({ page }, info) => {
+  test.skip(!isMobile(info.project.name), 'mobile only');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  const review = page.getByRole('tab', { name: 'Review' });
+  await expect(review).toHaveAttribute('aria-selected', 'true');
+  await review.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('tab', { name: 'Original' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Client’s request' })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Deliverable: Website' })).toBeHidden();
+});
+
+test('axe on Review in dark mode (colour tokens keep AA contrast)', async ({ page }, info) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  await expect(page.getByTestId('counts')).toBeVisible();
+  await openOriginal(page, isMobile(info.project.name));
+  await page.locator('mark').getByRole('button', { name: 'modern' }).click();
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations).toEqual([]);
+});

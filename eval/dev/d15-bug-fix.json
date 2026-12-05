@@ -1,0 +1,49 @@
+{
+  "id": "d15-bug-fix",
+  "text": "Our Shopify store checkout is broken on mobile, need a bug fix ASAP. Budget around $200.",
+  "projectType": "auto",
+  "chat": false,
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "bug fix"
+    },
+    {
+      "field": "technical_setup",
+      "status": "confirmed",
+      "value": "Shopify"
+    },
+    {
+      "field": "deadline",
+      "status": "unclear",
+      "value": "ASAP",
+      "vague": true
+    },
+    {
+      "field": "budget",
+      "status": "unclear",
+      "value": "$200"
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    }
+  ]
+}

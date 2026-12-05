@@ -257,7 +257,7 @@ mark.hl-focused {
 
 /* The fill-in blank on a To be confirmed line. */
 .blank {
-  border-bottom: 1.5px dashed var(--miss-line);
-  color: var(--miss-ink);
+  border-bottom: 1.5px dashed var(--ink-muted);
+  color: var(--ink-muted);
   padding-bottom: 1px;
 }

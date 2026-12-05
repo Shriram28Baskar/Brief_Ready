@@ -28,7 +28,9 @@ const MAX_QUESTION_TEXT = 300;
 
 export const questionId = (n: number) => `question-${n}`;
 
-function QuestionRow({ q, n, lang, onChange }: { q: Question; n: number; lang: Lang; onChange: (patch: QuestionPatch) => void }) {
+/** `n` is the number in the copied message (selected questions only); null when left out. */
+function QuestionRow({ q, n, lang, onChange }: { q: Question; n: number | null; lang: Lang; onChange: (patch: QuestionPatch) => void }) {
+  const which = n ? `question ${n}` : 'this question';
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ function QuestionRow({ q, n, lang, onChange }: { q: Question; n: number; lang: L
     requestAnimationFrame(() => openerRef.current?.focus());
   };
   const save = () => {
-    const t = draft.trim();
+    const t = draft.replace(/\s+/gu, ' ').trim(); // one line, like the message it goes into
     if (!t) return setError('Type a question first, or cancel.');
     if (t.length > MAX_QUESTION_TEXT) return setError(`Keep it under ${MAX_QUESTION_TEXT} characters.`);
     onChange({ userText: t === q.text[lang] ? undefined : t });
@@ -50,19 +52,28 @@ function QuestionRow({ q, n, lang, onChange }: { q: Question; n: number; lang: L
   };
 
   return (
-    <li id={questionId(n)} tabIndex={-1} className={`flex items-start gap-3 px-4 py-3.5 sm:px-5 ${q.selected ? '' : 'text-ink-muted'}`}>
-      <span className="relative flex size-11 shrink-0 items-center justify-center -my-2.5 -ml-2.5">
+    <li id={n ? questionId(n) : undefined} tabIndex={-1} className={`flex items-start gap-3 px-4 py-3.5 sm:px-5 ${q.selected ? '' : 'text-ink-muted'}`}>
+      <label className="relative -my-2.5 -ml-2.5 flex size-11 shrink-0 cursor-pointer items-center justify-center">
         <input
           type="checkbox"
           checked={q.selected}
           onChange={(e) => onChange({ selected: e.target.checked })}
           aria-labelledby={`${uid}-n ${uid}-text`}
-          className="size-5 cursor-pointer accent-shell"
+          className="size-5 cursor-pointer accent-stamp"
         />
-      </span>
-      <span id={`${uid}-n`} className="flex size-7 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink-muted text-[0.95rem] font-semibold text-ink-muted">
-        <span className="sr-only">Question </span>
-        {n}
+      </label>
+      <span id={`${uid}-n`} className="w-7 shrink-0 text-right font-display text-[1.25rem] leading-snug">
+        {n ? (
+          <>
+            <span className="sr-only">Question </span>
+            {n}.
+          </>
+        ) : (
+          <>
+            <span aria-hidden="true">–</span>
+            <span className="sr-only">Left out:</span>
+          </>
+        )}
       </span>
       <div className="min-w-0 flex-1">
         {editing ? (
@@ -130,7 +141,7 @@ function QuestionRow({ q, n, lang, onChange }: { q: Question; n: number; lang: L
                 }}
                 className="inline-flex min-h-11 items-center rounded-md px-2 text-[0.95rem] font-medium text-ink-muted hover:bg-quote-bg hover:text-ink"
               >
-                Edit<span className="sr-only"> question {n}</span>
+                Edit<span className="sr-only"> {which}</span>
               </button>
               {q.userText && (
                 <button
@@ -138,7 +149,7 @@ function QuestionRow({ q, n, lang, onChange }: { q: Question; n: number; lang: L
                   onClick={() => onChange({ userText: undefined })}
                   className="inline-flex min-h-11 items-center rounded-md px-2 text-[0.95rem] font-medium text-ink-muted hover:bg-quote-bg hover:text-ink"
                 >
-                  Undo<span className="sr-only"> your wording for question {n}</span>
+                  Undo<span className="sr-only"> your wording for {which}</span>
                 </button>
               )}
             </div>
@@ -165,7 +176,8 @@ export function QuestionsPanel({ questions, onChange, announce }: Props) {
   const [copied, setCopied] = useState(false);
   const previewRef = useRef<HTMLPreElement | null>(null);
   const message = formatQuestions(questions, format, lang);
-  const selected = questions.filter((q) => q.selected).length;
+  const selectedQs = questions.filter((q) => q.selected);
+  const selected = selectedQs.length;
   const hintId = useId();
 
   const copy = async () => {
@@ -189,8 +201,8 @@ export function QuestionsPanel({ questions, onChange, announce }: Props) {
   }
 
   const groups = [
-    { key: 'P1', title: 'Before you quote', note: 'P1 · the answers change your price, scope or deadline', qs: questions.filter((q) => q.priority === 'P1') },
-    { key: 'P2', title: 'Helpful to know', note: 'P2 · ask if the client is responsive', qs: questions.filter((q) => q.priority === 'P2') },
+    { key: 'P1', title: 'Before you quote', note: 'Ask these first: they move your quote the most.', qs: questions.filter((q) => q.priority === 'P1') },
+    { key: 'P2', title: 'Helpful to know', note: 'Ask these too if the client replies.', qs: questions.filter((q) => q.priority === 'P2') },
   ].filter((g) => g.qs.length > 0);
 
   return (
@@ -210,7 +222,8 @@ export function QuestionsPanel({ questions, onChange, announce }: Props) {
           <p className="mb-2 text-[0.95rem] text-ink-muted">{g.note}</p>
           <ol className="divide-y divide-sheet-edge overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
             {g.qs.map((q) => {
-              const n = questions.indexOf(q) + 1;
+              const k = selectedQs.indexOf(q);
+              const n = k >= 0 ? k + 1 : null;
               return <QuestionRow key={q.id} q={q} n={n} lang={lang} onChange={(patch) => onChange(q.id, patch)} />;
             })}
           </ol>

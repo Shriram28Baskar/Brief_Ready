@@ -129,3 +129,29 @@ for (const scheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test.describe('review fixes', () => {
+  test('blocked clipboard: the brief text is shown and selected for Ctrl+C', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('blocked')) } });
+    });
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Brief' }).click();
+    await page.getByRole('button', { name: 'Copy brief' }).click();
+    const pre = page.getByLabel('Text to copy');
+    await expect(pre).toContainText('*Project brief*');
+    expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toContain('Draft — not agreed scope');
+  });
+
+  test('numbers follow the message: a deselected question has none, and the brief points to the new number', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    const rows = page.locator('#panel-questions').getByRole('listitem').filter({ has: page.getByRole('checkbox') });
+    await rows.nth(0).getByRole('checkbox').uncheck();
+    await expect(rows.nth(0)).toContainText('–');
+    await expect(rows.nth(3)).toContainText('3.');
+    await page.getByRole('tab', { name: 'Brief' }).click();
+    await page.getByRole('button', { name: 'See question 3' }).first().click();
+    await expect(page.locator('#question-3')).toContainText('quickly');
+  });
+});

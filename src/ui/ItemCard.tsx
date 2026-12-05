@@ -128,6 +128,9 @@ export function ItemCard({ item, number, focused, showSpeaker, onShowInText, onE
           </p>
           <QuoteWithValue item={item} className={confirmed && !userLabel ? 'lg:hidden' : ''} />
           {showSpeaker && item.speaker && <p className="mt-1 text-[0.95rem] text-ink-muted">— said by {item.speaker}</p>}
+          {!confirmed && item.questionIds.length === 0 && (
+            <p className="mt-1 text-[0.95rem] text-ink-muted">Not among the 7 questions to send; higher-priority ones fill the list.</p>
+          )}
           {userLabel && item.userText && !editing && <PencilNote label={userLabel} text={item.userText} className="mt-2" />}
 
           {editing ? (
@@ -187,7 +190,7 @@ export function ItemCard({ item, number, focused, showSpeaker, onShowInText, onE
               <button ref={openerRef} type="button" onClick={open} className={ACTION}>
                 {missing ? 'Add answer' : 'Edit'}
               </button>
-              {confirmed && (
+              {confirmed && !item.userText && (
                 <button type="button" onClick={() => onDowngrade(item.id)} className={ACTION}>
                   Downgrade to Unclear
                 </button>
@@ -207,8 +210,8 @@ export function ItemCard({ item, number, focused, showSpeaker, onShowInText, onE
         {number !== null && (
           <span
             className="flex size-7 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink-muted text-[0.95rem] font-semibold text-ink-muted"
-            aria-label={`Item ${number}`}
           >
+            <span className="sr-only">Item </span>
             {number}
           </span>
         )}

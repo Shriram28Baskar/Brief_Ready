@@ -1,9 +1,9 @@
 'use client';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { buildBrief, buildChecklist, formatBrief, formatChecklist, USER_LABEL, type BriefFormat, type BriefLine } from '@/core/brief';
 import type { LedgerItem, ProjectType, Question } from '@/core/types';
-import { copyText } from './copy';
-import { BlankMark, CopyIcon, PencilIcon, TickMark } from './marks';
+import { copyText, selectText } from './copy';
+import { CopyIcon, NoteIcon, PencilIcon, TickMark } from './marks';
 import { Segmented } from './Segmented';
 
 const FORMATS: readonly { value: BriefFormat; label: string }[] = [
@@ -40,7 +40,7 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
               <button
                 type="button"
                 onClick={() => onShowInText(line.itemIds[0])}
-                className="-mx-1 mt-0.5 rounded-md px-1 text-left font-mono text-[0.95rem] text-ink-muted hover:bg-quote-bg hover:text-ink"
+                className="-mx-1 inline-flex min-h-11 items-center rounded-md px-1 py-1.5 text-left font-mono text-[0.95rem] text-ink-muted hover:bg-quote-bg hover:text-ink"
               >
                 <span className="sr-only">Show in text: </span>(client: “{line.quote}”)
               </button>
@@ -61,8 +61,7 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
       );
     case 'tbc':
       return (
-        <div className="flex flex-wrap items-center gap-x-2">
-          <BlankMark className="size-6 shrink-0 text-miss-ink" title="Missing or unclear" />
+        <div className="flex flex-wrap items-center gap-x-2 pl-8">
           <p>
             {label}: <span className="blank">{value}</span>
           </p>
@@ -90,11 +89,21 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
   const brief = useMemo(() => buildBrief(items, projectType, questions), [items, projectType, questions]);
   const checklist = useMemo(() => buildChecklist(items, projectType), [items, projectType]);
   const notesId = useId();
+  // When the clipboard is blocked, show the exact text that would have been copied, selected.
+  const [fallback, setFallback] = useState<string | null>(null);
+  const fallbackRef = useRef<HTMLPreElement | null>(null);
+  useEffect(() => {
+    if (fallback) selectText(fallbackRef.current);
+  }, [fallback]);
 
   const copy = async (what: 'brief' | 'checklist') => {
     const text = what === 'brief' ? formatBrief(brief, format, notes) : formatChecklist(checklist);
     const ok = await copyText(text);
-    if (!ok) return announce('Copy failed. Your browser blocked the clipboard; select the text and press Ctrl+C.');
+    if (!ok) {
+      setFallback(text);
+      return announce('Your browser blocked the clipboard. The text is selected below; press Ctrl+C to copy it.');
+    }
+    setFallback(null);
     setCopied(what);
     setTimeout(() => setCopied((c) => (c === what ? null : c)), 2000);
     announce(what === 'brief' ? `Copied the brief as ${FORMAT_NAME[format]}.` : 'Copied the checklist.');
@@ -113,6 +122,18 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
           {copied === 'brief' ? 'Copied' : 'Copy brief'}
         </button>
       </div>
+
+      {fallback && (
+        <div className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet">
+          <p className="flex items-center gap-2 border-b border-sheet-edge px-5 py-3 font-semibold sm:px-6">
+            <NoteIcon className="size-5 shrink-0" />
+            Copy blocked by your browser. Press Ctrl+C to copy the selected text.
+          </p>
+          <pre ref={fallbackRef} tabIndex={-1} aria-label="Text to copy" className="max-h-64 overflow-auto whitespace-pre-wrap px-5 py-3 font-sans sm:px-6">
+            {fallback}
+          </pre>
+        </div>
+      )}
 
       <article aria-labelledby="brief-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sheet-edge px-5 py-4 sm:px-6">
@@ -174,8 +195,8 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
         <ul className="space-y-1 px-5 py-4 sm:px-6">
           {checklist.map((l) => (
             <li key={l.text} className="flex items-start gap-3">
-              <span aria-hidden="true" className={`mt-1 size-[1.1rem] shrink-0 rounded-[3px] border-[1.5px] ${l.open ? 'border-dashed border-miss-line' : 'border-ink'}`} />
-              <span className={l.open ? 'text-miss-ink' : ''}>
+              <span aria-hidden="true" className={`mt-1 size-[1.1rem] shrink-0 rounded-[3px] border-[1.5px] ${l.open ? 'border-dashed border-ink-muted' : 'border-ink'}`} />
+              <span className={l.open ? 'text-ink-muted' : ''}>
                 {l.text}
                 {l.userLabel && <span className="text-[0.95rem] font-semibold text-ink-muted"> ({l.userLabel})</span>}
               </span>

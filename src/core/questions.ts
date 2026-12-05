@@ -2,6 +2,7 @@
  * Questions (spec §6.6): template-generated in English and Hinglish, ranked, one per open field,
  * capped at 7. The only variable parts are the client's own words; no AI rephrasing.
  */
+import { dismissedClientFields } from './ledger';
 import { MAX_QUESTIONS } from './schemas';
 import { FIELD_KEYS, type FieldKey, type LedgerItem, type ProjectType, type Question } from './types';
 
@@ -88,8 +89,9 @@ function questionText(field: FieldKey, type: ProjectType, items: readonly Ledger
 export function buildQuestions(items: readonly LedgerItem[], projectType: ProjectType): Question[] {
   const byField = new Map<FieldKey, LedgerItem[]>();
   for (const i of items.filter(isOpen)) byField.set(i.field, [...(byField.get(i.field) ?? []), i]);
+  for (const f of dismissedClientFields(items, projectType)) if (!byField.has(f)) byField.set(f, []);
   const ranked = [...byField].map(([field, xs]) => ({
-    field, xs, score: Math.round((WEIGHT[field] ?? OTHER_WEIGHT) * Math.max(...xs.map(factor)) * 100) / 100,
+    field, xs, score: Math.round((WEIGHT[field] ?? OTHER_WEIGHT) * (xs.length > 0 ? Math.max(...xs.map(factor)) : 1) * 100) / 100,
   }));
   ranked.sort((a, b) => b.score - a.score || tieRank(a.field) - tieRank(b.field));
   return ranked.slice(0, MAX_QUESTIONS).map(({ field, xs, score }, k) => ({

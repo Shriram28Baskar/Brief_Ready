@@ -116,3 +116,31 @@ describe('buildChecklist', () => {
     expect(formatChecklist(c)).toContain('[ ] Features: contact form (Added by you)');
   });
 });
+
+describe('review fixes', () => {
+  it('an edited "Not wanted" item stays a constraint and never reaches the checklist', async () => {
+    const r = await run('Need a website with 5 pages, no logo needed.');
+    const items = r.items.map((i) => (i.polarity === 'excluded' ? { ...i, userState: 'edited' as const, userText: 'logo' } : i));
+    const b = brief(r, items);
+    expect(section(b, 'Constraints')!.lines).toContainEqual(expect.objectContaining({ kind: 'edited', text: 'Not wanted: logo' }));
+    expect(section(b, 'Deliverables')!.lines.map((l) => l.text)).toEqual(['Deliverable: Website']);
+    expect(formatChecklist(buildChecklist(items, r.projectType))).not.toMatch(/logo/u);
+  });
+  it('dismissing the only client item of a checklist field leaves it To be confirmed', async () => {
+    const r = await run('Build a modern website quickly. Budget around 20k maybe.');
+    for (const field of ['budget', 'deliverable']) {
+      const items = patch(r.items, field, { userState: 'dismissed' });
+      const b = brief(r, items);
+      const line = b.sections.flatMap((s) => s.lines).find((l) => l.kind === 'tbc' && l.text.startsWith(field === 'budget' ? 'Budget' : 'Deliverable'));
+      expect(line, field).toBeDefined();
+      expect(line!.questionNumber, field).not.toBeNull();
+      expect(buildChecklist(items, r.projectType).some((l) => l.open && l.text.startsWith(field === 'budget' ? 'Budget' : 'Deliverable'))).toBe(true);
+    }
+  });
+  it('"see question N" follows the selected questions, as numbered in the message', () => {
+    const qs = buildQuestions(A.items, 'website').map((q, i) => (i === 0 ? { ...q, selected: false } : q));
+    const b = buildBrief(A.items, 'website', qs);
+    expect(section(b, 'Timeline')!.lines[0].questionNumber).toBe(3);
+    expect(section(b, 'Budget')!.lines[0].questionNumber).toBeNull();
+  });
+});

@@ -98,3 +98,13 @@ test('paste error is written in ink, not the red pen', async ({ page }) => {
   };
   expect(color).not.toBe(toRgb(pen));
 });
+
+test('an edited note cannot be downgraded (the edit would be hidden)', async ({ page }) => {
+  await sampleA(page);
+  const card = page.getByRole('article', { name: 'Deliverable: Website' });
+  await card.getByRole('button', { name: 'Edit' }).click();
+  await card.getByLabel('Your wording').fill('Landing\npage');
+  await card.getByRole('button', { name: 'Save' }).click();
+  await expect(card).toContainText('Edited by you: Landing page');
+  await expect(card.getByRole('button', { name: 'Downgrade to Unclear' })).toHaveCount(0);
+});

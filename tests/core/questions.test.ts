@@ -77,8 +77,11 @@ describe('buildQuestions — merging and exclusions', () => {
     expect(q.text.en).toBe('You mentioned "the PDF" — could you send it or describe it here?');
   });
   it('dismissed items get no question', () => {
+    // All dismissed: Missing fields are not asked; fields whose client notes were dismissed are asked generically.
     const xs = sampleA.items.map((i) => ({ ...i, userState: 'dismissed' as const }));
-    expect(buildQuestions(xs, 'website')).toEqual([]);
+    const qs = buildQuestions(xs, 'website');
+    expect(qs.map((q) => q.field).sort()).toEqual(['deadline', 'deliverable', 'design_style']);
+    expect(qs.every((q) => q.itemIds.length === 0 && q.text.en === askFor(q.field, 'website').en)).toBe(true);
     const noBudget = sampleA.items.map((i) => (i.field === 'budget' ? { ...i, userState: 'dismissed' as const } : i));
     expect(buildQuestions(noBudget, 'website').map((q) => q.field)).not.toContain('budget');
   });
@@ -140,5 +143,18 @@ describe('formatQuestions (spec §6.6 copy formats)', () => {
   });
   it('nothing selected → empty string', () => {
     expect(formatQuestions(base.map((q) => ({ ...q, selected: false })), 'whatsapp', 'en')).toBe('');
+  });
+});
+
+describe('review fixes', () => {
+  it('a checklist field whose client items were all dismissed is still asked, generically', () => {
+    const items = sampleA.items.map((i) => (i.field === 'deliverable' ? { ...i, userState: 'dismissed' as const } : i));
+    const q = buildQuestions(items, 'website').find((x) => x.field === 'deliverable');
+    expect(q).toBeDefined();
+    expect(q!.text).toEqual(askFor('deliverable', 'website'));
+  });
+  it('a dismissed Missing item is not asked', () => {
+    const items = sampleA.items.map((i) => (i.field === 'budget' ? { ...i, userState: 'dismissed' as const } : i));
+    expect(buildQuestions(items, 'website').map((q) => q.field)).not.toContain('budget');
   });
 });

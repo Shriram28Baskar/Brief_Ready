@@ -4,7 +4,8 @@
  * A downgrade takes its status from rules/status.ts, the only place status is decided.
  */
 import { DOWNGRADE_REASON, DOWNGRADED } from './rules/status';
-import type { LedgerItem } from './types';
+import { CHECKLISTS } from './checklists';
+import type { FieldKey, LedgerItem, ProjectType } from './types';
 
 export const MAX_USER_TEXT = 300;
 export type EditResult = { ok: true; item: LedgerItem } | { ok: false; error: 'empty' | 'too_long' | 'not_allowed' };
@@ -12,7 +13,8 @@ export type EditResult = { ok: true; item: LedgerItem } | { ok: false; error: 'e
 export const isActive = (i: LedgerItem) => i.userState !== 'dismissed';
 
 export function editItem(item: LedgerItem, text: string, at: string): EditResult {
-  const userText = text.trim();
+  // One line: copied briefs and messages are line-based, and every line must carry its label.
+  const userText = text.replace(/\s+/gu, ' ').trim();
   if (!userText) return { ok: false, error: 'empty' };
   if (userText.length > MAX_USER_TEXT) return { ok: false, error: 'too_long' };
   const userState = item.status === 'missing' ? 'added' : 'edited';
@@ -24,7 +26,8 @@ export function dismissItem(item: LedgerItem, at: string): EditResult {
 }
 
 export function downgradeItem(item: LedgerItem, at: string): EditResult {
-  if (item.status !== 'confirmed') return { ok: false, error: 'not_allowed' };
+  // An edited item is the user's words already; downgrading it would hide them.
+  if (item.status !== 'confirmed' || item.userText !== undefined) return { ok: false, error: 'not_allowed' };
   return {
     ok: true,
     item: {
@@ -53,4 +56,15 @@ export function restoreItem(item: LedgerItem, at: string): LedgerItem {
     : item.reasonCode === DOWNGRADED.reasonCode && item.status === DOWNGRADED.status ? 'downgraded'
     : undefined;
   return { ...rest, ...(userState ? { userState } : {}), history: [...item.history, { at, kind: 'undone', note: 'restored' }] };
+}
+
+/**
+ * Checklist fields the user emptied by dismissing the client's notes (not a dismissed Missing item,
+ * which means "not needed"). The field is still unknown, so it stays To be confirmed and is asked.
+ */
+export function dismissedClientFields(items: readonly LedgerItem[], projectType: ProjectType): FieldKey[] {
+  return CHECKLISTS[projectType].filter((f) => {
+    const xs = items.filter((i) => i.field === f);
+    return xs.length > 0 && xs.every((i) => !isActive(i) && i.status !== 'missing');
+  });
 }

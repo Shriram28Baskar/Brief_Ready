@@ -62,7 +62,7 @@ describe('downgradeItem', () => {
 describe('revertItem', () => {
   it('restores the original and records the undo', () => {
     const original = get('deliverable');
-    const changed = ok(downgradeItem(ok(editItem(original, 'Landing page', AT)), AT));
+    const changed = ok(editItem(ok(downgradeItem(original, AT)), 'Landing page', AT));
     const back = revertItem(changed, original, AT);
     const { history, ...rest } = back;
     const { history: h0, ...orig } = original;
@@ -87,5 +87,14 @@ describe('restoreItem', () => {
   it('leaves an active item unchanged', () => {
     const i = get('budget');
     expect(restoreItem(i, AT)).toBe(i);
+  });
+});
+
+describe('review fixes', () => {
+  it('user text is kept on one line', () => {
+    expect(ok(editItem(get('budget'), '₹30k\nfor  the\tsite', AT)).userText).toBe('₹30k for the site');
+  });
+  it('an edited item cannot be downgraded (the edit would be hidden)', () => {
+    expect(downgradeItem(ok(editItem(get('deliverable'), 'Landing page', AT)), AT)).toEqual({ ok: false, error: 'not_allowed' });
   });
 });

@@ -53,6 +53,12 @@ describe('brief no-invention property', () => {
           ...(['markdown', 'plain', 'whatsapp'] as const).map((f) => formatBrief(brief, f, '')),
           formatChecklist(buildChecklist(items, type)),
         ];
+        // "Not wanted" items, edited or not, are never things to build.
+        const checklistText = outputs.at(-1)!;
+        for (const i of items.filter((x) => x.polarity === 'excluded')) {
+          expect(checklistText).not.toContain(`zq${i.id.slice(1)}x`);
+          if (i.userText) expect(checklistText).not.toContain(i.userText);
+        }
         for (const out of outputs) {
           for (const line of out.split('\n')) {
             for (const i of items) {

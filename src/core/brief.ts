@@ -5,6 +5,7 @@
  */
 import { CHECKLISTS } from './checklists';
 import { FIELD_LABELS, missingDisplay, PROJECT_TYPE_LABELS, TO_BE_CONFIRMED } from './display';
+import { dismissedClientFields } from './ledger';
 import { FIELD_KEYS, type FieldKey, type LedgerItem, type ProjectType, type Question } from './types';
 
 export type BriefLineKind = 'template' | 'client' | 'edited' | 'added' | 'tbc';
@@ -38,36 +39,49 @@ const active = (i: LedgerItem) => i.userState !== 'dismissed';
 const userKind = (i: LedgerItem): 'edited' | 'added' | null =>
   i.userText !== undefined && (i.userState === 'edited' || i.userState === 'added') ? i.userState : null;
 const isClientFact = (i: LedgerItem) => active(i) && userKind(i) === null && i.status === 'confirmed';
-const isExcludedFact = (i: LedgerItem) => isClientFact(i) && i.polarity === 'excluded';
+/** "Not wanted" lines: the client's own, or the user's edit of one. Always constraints, never things to build. */
+const isExcludedLine = (i: LedgerItem) => active(i) && i.polarity === 'excluded' && (isClientFact(i) || userKind(i) !== null);
+const excludedLine = (i: LedgerItem): BriefLine => {
+  const kind = userKind(i);
+  return kind ? { kind, text: `Not wanted: ${i.userText}`, quote: null, itemIds: [i.id], questionNumber: null } : clientLine(i);
+};
 const userLine = (i: LedgerItem, kind: 'edited' | 'added'): BriefLine =>
   ({ kind, text: `${FIELD_LABELS[i.field]}: ${i.userText}`, quote: null, itemIds: [i.id], questionNumber: null });
 const clientLine = (i: LedgerItem): BriefLine =>
   ({ kind: 'client', text: i.display, quote: i.quote, itemIds: [i.id], questionNumber: null });
 
-/** Lines for one field, excluding "Not wanted" facts (they go to Constraints). Empty → the field is open or absent. */
+/** Lines for one field, excluding "Not wanted" items (they go to Constraints). Empty → the field is open or absent. */
 function factLines(items: readonly LedgerItem[]): BriefLine[] {
   const out: BriefLine[] = [];
   for (const i of items.filter(active)) {
+    if (i.polarity === 'excluded') continue;
     const kind = userKind(i);
     if (kind) out.push(userLine(i, kind));
-    else if (isClientFact(i) && i.polarity === 'required') out.push(clientLine(i));
+    else if (isClientFact(i)) out.push(clientLine(i));
   }
   return out;
 }
 
-/** A field is open when it is still in play (some active item that is not a "Not wanted" fact) but has no fact line. */
+/**
+ * A field is open when it has no fact line and is still in play: some active item that is not a
+ * "Not wanted" line, or a checklist field whose client notes were all dismissed (still unknown).
+ * Only a dismissed Missing item takes a field out ("not needed").
+ */
 function openFields(items: readonly LedgerItem[], type: ProjectType): FieldKey[] {
   const order = [...CHECKLISTS[type], ...FIELD_KEYS.filter((f) => !CHECKLISTS[type].includes(f))];
+  const emptied = new Set(dismissedClientFields(items, type));
   return order.filter((f) => {
     const xs = items.filter((i) => i.field === f);
-    return factLines(xs).length === 0 && xs.some((i) => active(i) && !isExcludedFact(i));
+    return factLines(xs).length === 0 && (emptied.has(f) || xs.some((i) => active(i) && !isExcludedLine(i)));
   });
 }
 
 export function buildBrief(items: readonly LedgerItem[], projectType: ProjectType, questions: readonly Question[]): Brief {
   const open = new Set(openFields(items, projectType));
+  // Numbered as in the copied message: selected questions only, in rank order.
+  const selected = questions.filter((q) => q.selected);
   const questionNumber = (f: FieldKey) => {
-    const k = questions.findIndex((q) => q.field === f);
+    const k = selected.findIndex((q) => q.field === f);
     return k >= 0 ? k + 1 : null;
   };
   const sections: BriefSection[] = SECTIONS.map(({ title, fields }) => {
@@ -80,7 +94,7 @@ export function buildBrief(items: readonly LedgerItem[], projectType: ProjectTyp
         lines.push({ kind: 'tbc', text: missingDisplay(f, projectType), quote: null, itemIds: xs.filter(active).map((i) => i.id), questionNumber: questionNumber(f) });
       }
     }
-    if (title === 'Constraints') lines.push(...items.filter(isExcludedFact).map(clientLine));
+    if (title === 'Constraints') lines.push(...items.filter(isExcludedLine).map(excludedLine));
     return { title, lines };
   });
   return { banner: DRAFT_BANNER, sections: sections.filter((s) => s.lines.length > 0) };

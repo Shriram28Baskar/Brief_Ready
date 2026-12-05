@@ -315,7 +315,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce }: Props
                   <summary className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg px-4 font-semibold text-ink-muted hover:text-ink sm:px-5">
                     <ChevronIcon className="size-5 group-open:rotate-90" />
                     Dismissed ({ledger.dismissed.length})
-                    <span className="font-normal">— not counted, not asked</span>
+                    <span className="font-normal">— left out of the tally</span>
                   </summary>
                   <ul className="divide-y divide-sheet-edge border-t border-sheet-edge">
                     {ledger.dismissed.map((i) => (

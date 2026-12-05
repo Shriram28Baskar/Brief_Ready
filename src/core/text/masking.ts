@@ -56,16 +56,19 @@ const PROTECTED_PATTERNS: { kind: ProtectedKind; re: RegExp }[] = [
 const EMAIL_RE = /(?<![\p{L}\p{M}\p{N}._%+-])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}(?![\p{L}\p{M}\p{N}])/gu;
 const URL_RE = /(?<![\p{L}\p{M}\p{N}])(?:https?:\/\/|www\.)[^\s<>"'`[\]{}]+/giu;
 const URL_TRAILING = /[.,;:!?]$/u;
-/** Indian mobiles first (+91 / 0 prefixes), then generic 8–15 digit runs. */
-const PHONE_RE =
-  /(?<![\p{L}\p{M}\p{N}+(])(?:(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}|\+?\(?\d(?:(?:[ -]|\) ?)?\d){7,14})(?![\p{L}\p{M}\p{N}])/gu;
+/** One phone grammar for both detectors: separators are space, '-', '(' and ')'. Dots are not, so "20.12.2026" stays a date. */
+const PHONE_SEP = String.raw`(?:[ -]|\s?\(|\)\s?)?`;
+const INDIAN_MOBILE = String.raw`(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}`;
+const PHONE_BEFORE = String.raw`(?<![\p{L}\p{M}\p{N}+])`;
+const PHONE_AFTER = String.raw`(?![\p{L}\p{M}\p{N}])`;
+/** Any phone: Indian mobiles, then generic 8–15 digit runs. */
+const PHONE_RE = new RegExp(String.raw`${PHONE_BEFORE}(?:${INDIAN_MOBILE}|\+?\(?\d(?:${PHONE_SEP}\d){7,14})${PHONE_AFTER}`, 'gu');
 /**
- * Unambiguous phones: Indian mobiles, or '+' with a country code. These beat any money/count
- * span they overlap ("+91 98765 43210 rs" must not hide behind "43210 rs"). Dates win only
- * when they contain the whole match. Dots are not separators, so "20.12.2026" stays a date.
+ * Unambiguous phones (Indian mobiles, or '+' with a country code) are masked first and always:
+ * they beat money/count spans they overlap ("+91 98765 43210 rs"); dates win only when they
+ * contain the whole match.
  */
-const STRONG_PHONE_RE =
-  /(?<![\p{L}\p{M}\p{N}+])(?:(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}|\+\d(?:(?:[ -]|\) ?|\()?\d){7,14})(?![\p{L}\p{M}\p{N}])/gu;
+const STRONG_PHONE_RE = new RegExp(String.raw`${PHONE_BEFORE}(?:${INDIAN_MOBILE}|\+\d(?:${PHONE_SEP}\d){7,14})${PHONE_AFTER}`, 'gu');
 
 /** Stands in for blocked characters when scanning for phones: not a digit, letter or space. */
 const BLOCK_CHAR = '\u0000';
@@ -124,7 +127,13 @@ export function maskText(original: string): MaskResult {
     tryTake('LINK', { start: m.index, end: m.index + url.length });
   }
 
-  // Phones are scanned on a copy with protected spans and taken ranges blanked out.
+  // Unambiguous phones are masked directly, whatever the generic scan below does.
+  for (const ph of strongPhones) {
+    const dateCovers = protectedSpans.some((p) => p.kind === 'date' && p.start <= ph.start && p.end >= ph.end);
+    if (!dateCovers && !taken.some((t) => overlaps(t, ph))) taken.push({ ...ph, kind: 'PHONE' });
+  }
+
+  // Remaining phones are scanned on a copy with protected spans and taken ranges blanked out.
   const chars = original.split('');
   for (const r of [...protectedSpans, ...taken]) for (let i = r.start; i < r.end; i++) chars[i] = BLOCK_CHAR;
   for (const m of chars.join('').matchAll(PHONE_RE)) {

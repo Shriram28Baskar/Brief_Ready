@@ -245,3 +245,17 @@ describe('maskText — phones cannot hide behind money or count spans (security 
     }
   });
 });
+
+describe('maskText — one phone grammar (security review 2)', () => {
+  it.each([
+    ['+1(555)1234567', '1234567'],
+    ['(+91 98765 43210)', '43210'],
+    ['+44 (20) 7946 0958 usd', '7946'],
+    ['Name(9876543210)', '9876543210'],
+    ['call:9876543210.', '9876543210'],
+  ])('%s is masked', (text, digits) => {
+    const { masked } = maskText(text);
+    expect(masked).toContain('[PHONE_1]');
+    expect(masked).not.toContain(digits);
+  });
+});

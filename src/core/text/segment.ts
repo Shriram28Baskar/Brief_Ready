@@ -1,0 +1,147 @@
+/**
+ * Segmentation (spec §6.2): split a (masked) document into sentence segments with a
+ * speaker each. Offsets are into the given text; `text === source.slice(span)` always.
+ * Pure TypeScript: no React, Next or AI SDK imports.
+ */
+import type { DocId, Segment } from '../types';
+
+export interface SegmentOptions { chat: boolean }
+
+const CLIENT = 'client';
+const MAX_GENERIC_NAME_CHARS = 30;
+
+/** `[dd/mm/yy, hh:mm(:ss)( AM)] Name: msg`; U+200E is the mark some exports prepend. */
+const WA_BRACKET =
+  /^\u200E?\[\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202F]*[AaPp]\.?[Mm]\.?)?\]\s*([^:\n]+?):[ \t]?/u;
+/** `dd/mm/yyyy, hh:mm( am) - Name: msg`. */
+const WA_DASH =
+  /^\u200E?\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202F]*[AaPp]\.?[Mm]\.?)?\s+-\s+([^:\n]+?):[ \t]?/u;
+/** Generic `Name: msg`: 1–3 words of letters; the colon must be followed by whitespace or end. */
+const GENERIC = /^[ \t]*([\p{L}\p{M}]+(?: [\p{L}\p{M}]+){0,2}):(?=\s|$)[ \t]?/u;
+
+/** A run of sentence terminators followed by whitespace or end of the range. */
+const TERMINATOR = /[.?!\u0964]+(?=\s|$)/gu;
+/** Abbreviations after which a single `.` does not end a sentence (compared lowercase). */
+const ABBREVIATIONS = new Set(['rs.', 'e.g.', 'i.e.', 'mr.', 'mrs.', 'dr.', 'no.', 'approx.', 'vs.']);
+const LEADING_NON_LETTERS = /^[^\p{L}]+/u;
+
+interface Line { start: number; end: number }
+interface ChatLine { speaker: string; msgStart: number }
+type LineKind = { kind: 'wa' | 'generic'; chat: ChatLine } | { kind: 'plain' };
+
+function splitLines(text: string): Line[] {
+  const lines: Line[] = [];
+  let start = 0;
+  for (let i = 0; i <= text.length; i++) {
+    if (i === text.length || text[i] === '\n') {
+      const end = i > start && text[i - 1] === '\r' ? i - 1 : i;
+      lines.push({ start, end });
+      start = i + 1;
+    }
+  }
+  return lines;
+}
+
+function classify(text: string, line: Line): LineKind {
+  const s = text.slice(line.start, line.end);
+  for (const re of [WA_BRACKET, WA_DASH]) {
+    const m = re.exec(s);
+    if (m) return { kind: 'wa', chat: { speaker: m[1].trim(), msgStart: line.start + m[0].length } };
+  }
+  const g = GENERIC.exec(s);
+  if (g && g[1].length <= MAX_GENERIC_NAME_CHARS) {
+    return { kind: 'generic', chat: { speaker: g[1], msgStart: line.start + g[0].length } };
+  }
+  return { kind: 'plain' };
+}
+
+/**
+ * Chat line per input line, or null for continuation/plain lines.
+ * WhatsApp lines always count; generic lines count only when ≥ 2 exist and no
+ * WhatsApp line was found (inside a WhatsApp export, `Note: x` is message text).
+ */
+function parseChat(text: string, lines: Line[]): Array<ChatLine | null> {
+  const kinds = lines.map((l) => classify(text, l));
+  const hasWa = kinds.some((k) => k.kind === 'wa');
+  const genericCount = kinds.filter((k) => k.kind === 'generic').length;
+  const useGeneric = !hasWa && genericCount >= 2;
+  return kinds.map((k) => {
+    if (k.kind === 'wa') return k.chat;
+    if (k.kind === 'generic' && useGeneric) return k.chat;
+    return null;
+  });
+}
+
+/** True when the terminator run at `runStart` is a lone `.` closing a known abbreviation. */
+function isAbbreviation(text: string, rangeStart: number, runStart: number, runEnd: number): boolean {
+  if (runEnd - runStart !== 1 || text[runStart] !== '.') return false;
+  let i = runStart;
+  while (i > rangeStart && !/\s/u.test(text[i - 1])) i--;
+  const token = text.slice(i, runEnd).replace(LEADING_NON_LETTERS, '').toLowerCase();
+  return ABBREVIATIONS.has(token);
+}
+
+/** Sentence ranges (untrimmed) inside [start, end). */
+function splitSentences(text: string, start: number, end: number): Line[] {
+  const part = text.slice(start, end);
+  const out: Line[] = [];
+  let from = 0;
+  TERMINATOR.lastIndex = 0;
+  for (let m = TERMINATOR.exec(part); m; m = TERMINATOR.exec(part)) {
+    const runEnd = m.index + m[0].length;
+    if (isAbbreviation(text, start, start + m.index, start + runEnd)) continue;
+    out.push({ start: start + from, end: start + runEnd });
+    from = runEnd;
+  }
+  if (from < part.length) out.push({ start: start + from, end });
+  return out;
+}
+
+function trimRange(text: string, r: Line): Line {
+  let { start, end } = r;
+  while (start < end && /\s/u.test(text[start])) start++;
+  while (end > start && /\s/u.test(text[end - 1])) end--;
+  return { start, end };
+}
+
+function idPrefix(doc: DocId): string {
+  return doc === 'request' ? 'S' : `R${doc.slice('reply-'.length)}-S`;
+}
+
+/** Splits `text` into trimmed sentence segments with ids and speakers. */
+export function segmentText(text: string, doc: DocId, opts: SegmentOptions): Segment[] {
+  const lines = splitLines(text);
+  const chat = opts.chat ? parseChat(text, lines) : lines.map(() => null);
+  const prefix = idPrefix(doc);
+  const segments: Segment[] = [];
+  let speaker = CLIENT;
+  lines.forEach((line, i) => {
+    const c = chat[i];
+    let msgStart = line.start;
+    if (c) {
+      speaker = c.speaker;
+      msgStart = c.msgStart;
+    }
+    for (const raw of splitSentences(text, msgStart, line.end)) {
+      const r = trimRange(text, raw);
+      if (r.end <= r.start) continue;
+      segments.push({
+        id: `${prefix}${segments.length + 1}`,
+        doc,
+        speaker,
+        span: { doc, start: r.start, end: r.end },
+        text: text.slice(r.start, r.end),
+      });
+    }
+  });
+  return segments;
+}
+
+/** Distinct chat speaker names in order of first appearance; [] when the text is not chat-like. */
+export function detectChatSpeakers(text: string): string[] {
+  const names: string[] = [];
+  for (const c of parseChat(text, splitLines(text))) {
+    if (c && !names.includes(c.speaker)) names.push(c.speaker);
+  }
+  return names;
+}

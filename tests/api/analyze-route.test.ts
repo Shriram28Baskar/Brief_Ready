@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '../../src/app/api/analyze/route';
-import { __resetLimiterForTests, createRateLimiter } from '../../src/app/api/analyze/rate-limit';
+import { __resetLimiterForTests, createRateLimiter, limiterKey } from '../../src/app/api/analyze/rate-limit';
 import { AnalysisResultSchema, AnalyzeErrorSchema, MAX_INPUT_CHARS } from '../../src/core/schemas';
 
 const body = (over: Record<string, unknown> = {}) => ({
@@ -14,7 +14,24 @@ const req = (b: unknown, ip = '1.2.3.4') =>
   });
 
 describe('POST /api/analyze (rules-only server)', () => {
-  beforeEach(() => __resetLimiterForTests());
+  beforeEach(() => {
+    __resetLimiterForTests();
+    vi.stubEnv('VERCEL', '1');
+    return () => vi.unstubAllEnvs();
+  });
+
+  it('ignores platform IP headers when not running on Vercel (they could be forged)', async () => {
+    vi.stubEnv('VERCEL', '');
+    const forged = (ip: string) =>
+      new Request('http://localhost/api/analyze', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-vercel-forwarded-for': ip, 'x-real-ip': ip },
+        body: JSON.stringify(body()),
+      });
+    let last: Response | null = null;
+    for (let i = 0; i < 31; i++) last = await POST(forged(`5.5.5.${i}`));
+    expect(last!.status).toBe(429);
+  });
 
   it('returns a schema-valid AnalysisResult', async () => {
     const res = await POST(req(body()));
@@ -91,39 +108,45 @@ describe('createRateLimiter', () => {
   it('allows `limit` calls per window, then blocks until the window passes', () => {
     let t = 0;
     const rl = createRateLimiter({ limit: 2, windowMs: 1000, now: () => t });
-    expect(rl.check('a').ok).toBe(true);
-    expect(rl.check('a').ok).toBe(true);
-    const blocked = rl.check('a');
+    expect(rl.check('10.0.0.1').ok).toBe(true);
+    expect(rl.check('10.0.0.1').ok).toBe(true);
+    const blocked = rl.check('10.0.0.1');
     expect(blocked).toEqual({ ok: false, retryAfterS: 1 });
-    expect(rl.check('b').ok).toBe(true);
+    expect(rl.check('10.0.0.2').ok).toBe(true);
     t = 1000;
-    expect(rl.check('a').ok).toBe(true);
+    expect(rl.check('10.0.0.1').ok).toBe(true);
   });
 
-  it('never evicts live windows: when full, new keys are refused (fail closed)', () => {
+  it('never evicts live windows; when full, new clients share a bounded overflow bucket', () => {
     let t = 0;
-    const rl = createRateLimiter({ limit: 1, windowMs: 1000, now: () => t, maxKeys: 3 });
-    for (const k of ['a', 'b', 'c']) expect(rl.check(k).ok).toBe(true);
-    expect(rl.check('d').ok).toBe(false);
-    expect(rl.check('a').ok).toBe(false); // still limited, not evicted
+    const rl = createRateLimiter({ limit: 1, windowMs: 1000, now: () => t, maxKeys: 3, overflowLimit: 2 });
+    for (const k of ['1.0.0.1', '1.0.0.2', '1.0.0.3']) expect(rl.check(k).ok).toBe(true);
+    expect(rl.check('1.0.0.1').ok).toBe(false); // still limited, not evicted
+    expect(rl.check('1.0.0.4').ok).toBe(true); // overflow bucket, not a global lockout
+    expect(rl.check('1.0.0.5').ok).toBe(true);
+    expect(rl.check('1.0.0.6').ok).toBe(false); // overflow bucket is limited too
     t = 1000;
-    expect(rl.check('d').ok).toBe(true); // expired windows are pruned
+    expect(rl.check('1.0.0.6').ok).toBe(true); // expired windows are pruned
   });
 
-  it('groups IPv6 addresses by /64', () => {
-    const rl = createRateLimiter({ limit: 1, windowMs: 1000, now: () => 0 });
-    expect(rl.check('2001:db8:1:2:aaaa::1').ok).toBe(true);
-    expect(rl.check('2001:db8:1:2:bbbb::9').ok).toBe(false);
-    expect(rl.check('2001:db8:1:3::1').ok).toBe(true);
+  it('groups IPv6 addresses by /64, however they are written', () => {
+    expect(limiterKey('2001:db8:1:2:aaaa::1')).toBe(limiterKey('2001:0DB8:0001:0002:bbbb:0:0:9'));
+    expect(limiterKey('2001:db8::1')).toBe(limiterKey('2001:db8:0:0:ffff::2'));
+    expect(limiterKey('2001:db8:1:3::1')).not.toBe(limiterKey('2001:db8:1:2::1'));
+    expect(limiterKey('[2001:db8:1:2::1]:443')).toBe(limiterKey('2001:db8:1:2::1'));
+    expect(limiterKey('fe80::1%eth0')).toBe(limiterKey('fe80::2'));
+    expect(limiterKey('::ffff:1.2.3.4')).toBe('1.2.3.4');
+    expect(limiterKey('1.2.3.4:5678')).toBe('1.2.3.4');
+    expect(limiterKey('not-an-ip')).toBe('invalid');
   });
 
   it('does not grow without bound', () => {
     let t = 0;
     const rl = createRateLimiter({ limit: 1, windowMs: 10, now: () => t, maxKeys: 100 });
-    for (let i = 0; i < 1000; i++) rl.check(`ip${i}`);
+    for (let i = 0; i < 1000; i++) rl.check(`10.1.${i >> 8}.${i & 255}`);
     expect(rl.size()).toBeLessThanOrEqual(100);
     t = 20;
-    rl.check('x');
+    rl.check('10.9.9.9');
     expect(rl.size()).toBeLessThanOrEqual(100);
   });
 });

@@ -24,8 +24,11 @@ const fail = (error: AnalyzeError['error'], message: string, status: number, hea
  */
 function clientIp(request: Request): string {
   const h = request.headers;
-  const direct = h.get('x-vercel-forwarded-for') ?? h.get('x-real-ip');
-  if (direct?.trim()) return direct.split(',')[0].trim();
+  // Only Vercel's edge sets (and overwrites) these; elsewhere a client could forge them.
+  if (process.env.VERCEL) {
+    const direct = h.get('x-vercel-forwarded-for') ?? h.get('x-real-ip');
+    if (direct?.trim()) return direct.split(',')[0].trim();
+  }
   const xff = h.get('x-forwarded-for');
   return xff?.split(',').at(-1)?.trim() || 'unknown';
 }

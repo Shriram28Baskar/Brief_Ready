@@ -15,6 +15,7 @@ import {
 } from '../src/ai/replay';
 import type { Proposer, Verifier } from '../src/core/ports';
 import { loadCases } from '../eval/cases';
+import { readReplyCases, runReplyCase } from '../eval/replies';
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local');
 const force = process.argv.includes('--force');
@@ -55,6 +56,18 @@ for (const c of cases) {
     const aiDown = r.notices.some((n: string) => /AI is unavailable|support check was skipped/u.test(n));
     if (aiDown) failed++;
     console.log(`${c.id.padEnd(28)} ${calls - before} live call(s)  engine=${r.engine}${aiDown ? '  FAILED (see notices)' : ''}`);
+  } catch (e) {
+    failed++;
+    console.log(`${c.id.padEnd(28)} ERROR ${(e as Error).name}`);
+  }
+}
+for (const c of readReplyCases()) {
+  const before = calls;
+  try {
+    const r = await runReplyCase(c, deps);
+    const down = r.engines.includes('rules-only');
+    if (down) failed++;
+    console.log(`${c.id.padEnd(28)} ${calls - before} live call(s)  engines=${r.engines.join('+')}${down ? '  FAILED' : ''}`);
   } catch (e) {
     failed++;
     console.log(`${c.id.padEnd(28)} ERROR ${(e as Error).name}`);

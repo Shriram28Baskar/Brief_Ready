@@ -5,6 +5,7 @@
  */
 import { aiDeps } from '@/ai/providers';
 import { analyze } from '@/core/pipeline';
+import { openQuestionContext } from '@/core/questions';
 import { AnalyzeRequestSchema, MAX_INPUT_CHARS, MIN_INPUT_CHARS, type AnalyzeError } from '@/core/schemas';
 import { analyzeLimiter } from './rate-limit';
 
@@ -92,8 +93,13 @@ export async function POST(request: Request): Promise<Response> {
   const parsed = AnalyzeRequestSchema.safeParse(body);
   if (!parsed.success) return fail('bad_input', 'The request was not in the expected format.', 400);
 
-  const { maskedText, doc, projectType, chat, clientSpeaker, forceEngine } = parsed.data;
+  const { mode, maskedText, doc, projectType, chat, clientSpeaker, forceEngine, prior } = parsed.data;
+  if ((mode === 'reply') !== (doc !== 'request')) return fail('bad_input', 'A reply must use a reply document id.', 400);
   const deps = forceEngine === 'rules' ? {} : aiDeps({ AI_MODE: process.env.AI_MODE, GEMINI_API_KEY: process.env.GEMINI_API_KEY, GEMINI_MODEL: process.env.GEMINI_MODEL });
-  const result = await analyze({ text: maskedText, doc, projectType, chat, clientSpeaker, now: new Date() }, deps);
+  // Reply mode: only the open fields are used, with template question text, so no client words
+  // from the (unmasked) prior ledger are needed here. The merge itself runs in the browser.
+  const type = projectType === 'auto' ? 'general' : projectType;
+  const openQuestions = mode === 'reply' && prior ? openQuestionContext(prior.questions, type) : undefined;
+  const result = await analyze({ text: maskedText, doc, projectType, chat, clientSpeaker, now: new Date(), openQuestions }, deps);
   return json(result);
 }

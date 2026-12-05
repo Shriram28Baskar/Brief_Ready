@@ -3,9 +3,10 @@
  * Edits never change status, so user words are never shown as client-confirmed.
  * A downgrade takes its status from rules/status.ts, the only place status is decided.
  */
-import { DOWNGRADE_REASON, DOWNGRADED } from './rules/status';
+import { CONFLICT, DOWNGRADE_REASON, DOWNGRADED, reasonText } from './rules/status';
+import { compareNorms, hasSupersedeMarker } from './rules/layer3';
 import { CHECKLISTS } from './checklists';
-import type { FieldKey, LedgerItem, ProjectType } from './types';
+import { SINGLE_VALUED, type DocId, type FieldKey, type HistoryEvent, type LedgerItem, type ProjectType, type Status } from './types';
 
 export const MAX_USER_TEXT = 300;
 export type EditResult = { ok: true; item: LedgerItem } | { ok: false; error: 'empty' | 'too_long' | 'not_allowed' };
@@ -67,4 +68,122 @@ export function dismissedClientFields(items: readonly LedgerItem[], projectType:
     const xs = items.filter((i) => i.field === f);
     return xs.length > 0 && xs.every((i) => !isActive(i) && i.status !== 'missing');
   });
+}
+
+// ---------- client-reply re-run (spec §7.5) ----------
+
+export type ReplyChangeKind = 'confirmed_by_reply' | 'status_changed' | 'superseded' | 'conflict' | 'created';
+
+export interface ReplyChange {
+  id: string;
+  kind: ReplyChangeKind;
+  field: FieldKey;
+  doc: DocId;
+  from: Status | null;
+  to: Status;
+  /** Ledger items as they were before the change; Undo puts them back. */
+  before: LedgerItem[];
+  /** Items as they are after the change; Undo removes them (by id). */
+  after: LedgerItem[];
+}
+
+const fold = (s: string | null) => (s ?? '').normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
+const withEvent = (i: LedgerItem, e: HistoryEvent): LedgerItem => ({ ...i, history: [...i.history, e] });
+
+/**
+ * Merges the client items of an analysed reply into the ledger, field by field, following the
+ * transition table in spec §7.5. Pure and deterministic; statuses come from the reply's own
+ * analysis or from rules/status.ts (conflict). Reply Missing items are ignored.
+ */
+export function mergeReply(
+  prior: readonly LedgerItem[], reply: readonly LedgerItem[], doc: DocId, at: string,
+): { items: LedgerItem[]; changes: ReplyChange[] } {
+  const items = [...prior];
+  const changes: ReplyChange[] = [];
+  const record = (kind: ReplyChangeKind, r: LedgerItem, from: Status | null, to: Status, before: LedgerItem[], after: LedgerItem[]) =>
+    changes.push({ id: `${doc}:change-${changes.length + 1}`, kind, field: r.field, doc, from, to, before, after });
+  const replaceAll = (olds: readonly LedgerItem[], next: LedgerItem) => {
+    const at0 = items.indexOf(olds[0]);
+    for (const o of olds) items.splice(items.indexOf(o), 1);
+    items.splice(at0, 0, next);
+  };
+
+  for (const r of reply) {
+    if (r.status === 'missing' || r.source !== 'client') continue;
+    const same = items.filter((i) => i.field === r.field && i.polarity === r.polarity);
+
+    if (r.polarity === 'excluded') {
+      if (same.some((i) => fold(i.value) === fold(r.value))) continue;
+      const next = withEvent(r, { at, kind: 'created', to: r.status, doc });
+      items.push(next);
+      record('created', r, null, r.status, [], [next]);
+      continue;
+    }
+
+    const missing = same.filter((i) => i.status === 'missing');
+    const unclear = same.filter((i) => i.status === 'unclear' && i.source !== 'user');
+    const confirmed = same.filter((i) => i.status === 'confirmed');
+
+    if (missing.length > 0 || unclear.length > 0) {
+      const olds = missing.length > 0 ? missing : unclear;
+      const from = olds[0].status;
+      const kind = r.status === 'confirmed' ? 'confirmed_by_reply' : 'status_changed';
+      const was = unclear.length > 0 && missing.length === 0 ? unclear.map((u) => `"${u.value}"`).join(', ') : null;
+      const next = withEvent(r, { at, kind, from, to: r.status, doc, ...(was ? { note: `Replaces Unclear ${was}` } : {}) });
+      replaceAll(olds, next);
+      record(kind, r, from, r.status, [...olds], [next]);
+      continue;
+    }
+
+    if (confirmed.some((c) => fold(c.value) === fold(r.value))) continue;
+    const relations = SINGLE_VALUED.includes(r.field) && r.norm
+      ? confirmed.map((c) => [c, c.norm ? compareNorms(c.norm, r.norm!) : 'unrelated'] as const)
+      : [];
+    if (relations.some(([, rel]) => rel === 'same')) continue;
+    const differing = relations.filter(([, rel]) => rel === 'different').map(([c]) => c);
+
+    if (differing.length > 0 && r.status === 'confirmed') {
+      const offset = r.valueSpan && r.quoteSpan ? r.valueSpan.start - r.quoteSpan.start : 0;
+      if (r.quote && hasSupersedeMarker(r.quote, offset)) {
+        const note = `Replaced ${differing.map((d) => `"${d.value}"`).join(', ')}`;
+        const next = withEvent(r, { at, kind: 'superseded', from: 'confirmed', to: 'confirmed', doc, note });
+        replaceAll(differing, next);
+        record('superseded', r, 'confirmed', 'confirmed', [...differing], [next]);
+      } else {
+        const toConflict = (i: LedgerItem, note: string) => withEvent(
+          { ...i, status: CONFLICT.status, reasonCode: CONFLICT.reasonCode, reason: reasonText(CONFLICT.reasonCode, null) },
+          { at, kind: 'status_changed', from: i.status, to: CONFLICT.status, doc, note },
+        );
+        const olds = differing.map((d) => toConflict(d, `The reply says "${r.value}"`));
+        const next = toConflict(r, `Earlier: ${differing.map((d) => `"${d.value}"`).join(', ')}`);
+        olds.forEach((o, k) => items.splice(items.indexOf(differing[k]), 1, o));
+        items.splice(items.indexOf(olds.at(-1)!) + 1, 0, next);
+        record('conflict', r, 'confirmed', CONFLICT.status, [...differing], [...olds, next]);
+      }
+      continue;
+    }
+
+    const next = withEvent(r, { at, kind: 'created', to: r.status, doc });
+    items.push(next);
+    record('created', r, null, r.status, [], [next]);
+  }
+  return { items, changes };
+}
+
+/** Undoes one reply change: its new items go, its earlier items come back in their place. */
+export function undoChange(items: readonly LedgerItem[], change: ReplyChange): LedgerItem[] {
+  const afterIds = new Set(change.after.map((i) => i.id));
+  const out: LedgerItem[] = [];
+  let restored = false;
+  const restore = () => {
+    if (restored) return;
+    restored = true;
+    for (const b of change.before) if (!out.some((o) => o.id === b.id) && !items.some((i) => i.id === b.id && !afterIds.has(i.id))) out.push(b);
+  };
+  for (const i of items) {
+    if (afterIds.has(i.id)) restore();
+    else out.push(i);
+  }
+  restore();
+  return out;
 }

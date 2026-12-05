@@ -41,6 +41,19 @@ describe('POST /api/analyze', () => {
     expect(r.items.find((i) => i.field === 'deliverable')?.status).toBe('confirmed');
   });
 
+  it('reply mode analyses the reply as its own document and needs a reply doc id', async () => {
+    const q = { id: 'q:size', field: 'size', itemIds: [], priority: 'P1', score: 9, text: { en: 'How many pages?', hinglish: 'Kitne pages?' }, why: 'scope', selected: true };
+    const ok = await POST(req(body({ mode: 'reply', doc: 'reply-1', maskedText: 'Actually make it 8 pages.', projectType: 'website', prior: { items: [], questions: [q] } })));
+    expect(ok.status).toBe(200);
+    const r = AnalysisResultSchema.parse(await ok.json());
+    expect(r.segments[0].id).toBe('R1-S1');
+    expect(r.items.find((i) => i.field === 'size')?.valueSpan?.doc).toBe('reply-1');
+    const bad = await POST(req(body({ mode: 'reply', doc: 'request' })));
+    expect(bad.status).toBe(400);
+    const bad2 = await POST(req(body({ mode: 'initial', doc: 'reply-1' })));
+    expect(bad2.status).toBe(400);
+  });
+
   it('forceEngine rules → rules only, no AI', async () => {
     const res = await POST(req(body({ forceEngine: 'rules' })));
     const r = AnalysisResultSchema.parse(await res.json());

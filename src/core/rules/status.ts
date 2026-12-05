@@ -47,3 +47,6 @@ export function reasonText(code: ReasonCode, f: Flag | null, hint = 'the details
 /** The user marks a Confirmed item as Unclear (spec M8). The status still comes from this module. */
 export const DOWNGRADED = { status: 'unclear', reasonCode: 'user_edited' } as const satisfies { status: Status; reasonCode: ReasonCode };
 export const DOWNGRADE_REASON = 'Marked Unclear by you.';
+
+/** Reply mode (spec §7.5): a new value for a single-valued field with no supersede marker. */
+export const CONFLICT = { status: 'unclear', reasonCode: 'conflict' } as const satisfies { status: Status; reasonCode: ReasonCode };

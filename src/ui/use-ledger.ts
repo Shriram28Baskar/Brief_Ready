@@ -6,9 +6,22 @@
  * selections are kept by question id.
  */
 import { useMemo, useState } from 'react';
-import { dismissItem, downgradeItem, editItem, isActive, restoreItem, revertItem, type EditResult } from '@/core/ledger';
+import {
+  dismissItem, downgradeItem, editItem, isActive, mergeReply, restoreItem, revertItem, undoChange, type EditResult, type ReplyChange,
+} from '@/core/ledger';
 import { attachQuestions, keepUserChoices } from '@/core/questions';
-import type { AnalysisResult, LedgerItem, Question } from '@/core/types';
+import type { AnalysisResult, DocId, LedgerItem, Question } from '@/core/types';
+
+/** One client reply merged into the ledger (spec §7.5). */
+export interface ReplyRecord {
+  doc: DocId;
+  text: string;
+  result: AnalysisResult;
+  changes: ReplyChange[];
+  undone: string[];
+  /** The ledger just before this reply, for Undo all. */
+  snapshot: LedgerItem[];
+}
 
 export type QuestionPatch = Partial<Pick<Question, 'selected' | 'userText'>>;
 
@@ -23,13 +36,21 @@ export interface Ledger {
   downgrade: (id: string) => void;
   revert: (id: string) => void;
   restore: (id: string) => void;
+  replies: ReplyRecord[];
+  applyReply: (doc: DocId, text: string, result: AnalysisResult) => ReplyChange[];
+  undoReplyChange: (doc: DocId, changeId: string) => void;
+  undoReply: (doc: DocId) => void;
 }
 
 const nowIso = () => new Date().toISOString();
 
 export function useLedger(result: AnalysisResult): Ledger {
-  const originals = useMemo(() => new Map(result.items.map((i) => [i.id, i] as const)), [result.items]);
   const [current, setCurrent] = useState<LedgerItem[]>(result.items);
+  const [replies, setReplies] = useState<ReplyRecord[]>([]);
+  const originals = useMemo(
+    () => new Map([...result.items, ...replies.flatMap((r) => r.changes.flatMap((c) => c.after))].map((i) => [i.id, i] as const)),
+    [result.items, replies],
+  );
   const [choices, setChoices] = useState<Question[]>([]);
 
   const { items, questions } = useMemo(() => {
@@ -55,6 +76,27 @@ export function useLedger(result: AnalysisResult): Ledger {
     dismiss: (id) => void apply(id, (i) => dismissItem(i, nowIso())),
     downgrade: (id) => void apply(id, (i) => downgradeItem(i, nowIso())),
     restore: (id) => void apply(id, (i) => ({ ok: true, item: restoreItem(i, nowIso()) })),
+    replies,
+    applyReply: (doc, text, replyResult) => {
+      const { items: merged, changes } = mergeReply(current, replyResult.items, doc, nowIso());
+      setReplies((rs) => [...rs, { doc, text, result: replyResult, changes, undone: [], snapshot: current }]);
+      setCurrent(merged);
+      return changes;
+    },
+    undoReplyChange: (doc, changeId) => {
+      const rec = replies.find((r) => r.doc === doc);
+      const change = rec?.changes.find((c) => c.id === changeId);
+      if (!rec || !change || rec.undone.includes(changeId)) return;
+      setCurrent((xs) => undoChange(xs, change));
+      setReplies((rs) => rs.map((r) => (r.doc === doc ? { ...r, undone: [...r.undone, changeId] } : r)));
+    },
+    undoReply: (doc) => {
+      const k = replies.findIndex((r) => r.doc === doc);
+      if (k < 0) return;
+      // Later replies were merged on top of this one, so they go too.
+      setCurrent(replies[k].snapshot);
+      setReplies((rs) => rs.slice(0, k));
+    },
     revert: (id) => {
       const original = originals.get(id);
       if (original) void apply(id, (i) => ({ ok: true, item: revertItem(i, original, nowIso()) }));

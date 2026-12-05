@@ -93,6 +93,23 @@ function sameValue(a: Norm, b: Norm): boolean | 'compatible' {
 }
 
 /**
+ * How a newer value relates to an older one on the same single-valued field: `same` (equal or
+ * compatible, "20k" ~ "₹20,000"), `different` (a real conflict), or `unrelated` ("5 pages" vs
+ * "3 videos", or free text, which is never compared).
+ */
+export function compareNorms(a: Norm, b: Norm): 'same' | 'different' | 'unrelated' {
+  if (a.kind === 'text' && b.kind === 'text') return a.text.trim().toLowerCase() === b.text.trim().toLowerCase() ? 'same' : 'unrelated';
+  if (a.kind !== b.kind || a.kind === 'text') return 'unrelated';
+  if (a.kind === 'count' && b.kind === 'count' && a.unit.replace(/s$/u, '') !== b.unit.replace(/s$/u, '')) return 'unrelated';
+  return sameValue(a, b) === false ? 'different' : 'same';
+}
+
+/** A supersede marker ("actually", "make it", "ab") in `text` before offset `before`. */
+export function hasSupersedeMarker(text: string, before: number): boolean {
+  return findTermHits(text, SUPERSEDE_MARKERS, 0, before).length > 0;
+}
+
+/**
  * Single-valued fields: equal values are de-duplicated; a newer value preceded by a
  * supersede marker ("actually", "make it", "ab") replaces the older; otherwise both conflict.
  */

@@ -28,6 +28,8 @@ export interface AnalyzeInput {
   chat: boolean;
   clientSpeaker?: string;
   now: Date;
+  /** Reply mode: open questions given to the proposer as targeting context (spec §7.5). */
+  openQuestions?: readonly { field: FieldKey; text: string }[];
 }
 
 export interface AnalyzeDeps { proposer?: Proposer; verifier?: Verifier }
@@ -87,7 +89,7 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
   let projectTypeGuess: ProjectType | null = null;
   if (deps.proposer) {
     try {
-      const out = await deps.proposer.propose({ doc, segments });
+      const out = await deps.proposer.propose({ doc, segments, ...(input.openQuestions?.length ? { openQuestions: input.openQuestions } : {}) });
       engine = deps.proposer.engine;
       model = deps.proposer.model;
       projectTypeGuess = out.projectTypeGuess;

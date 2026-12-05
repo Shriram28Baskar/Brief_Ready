@@ -29,6 +29,30 @@ describe('runAnalysis', () => {
     for (const i of out.result.items) if (i.valueSpan) expect(TEXT.slice(i.valueSpan.start, i.valueSpan.end)).toBe(i.value);
   });
 
+  it('reply: masked reply text, reply doc, and open questions with template text only (no client words)', async () => {
+    const record: { body?: Record<string, unknown> } = {};
+    const question = {
+      id: 'q:design_style', field: 'design_style' as const, itemIds: ['x'], priority: 'P2' as const, score: 4,
+      text: { en: 'You said "modern" — could you share 2–3 websites?', hinglish: 'Aapne "modern" likha' }, why: 'scope' as const, selected: true,
+      userText: 'my own words',
+    };
+    const reply = 'Mail me at a@b.co, 5 pages please.';
+    const out = await runAnalysis(
+      { ...base, text: reply, projectType: 'website', doc: 'reply-1', openQuestions: [question] },
+      { fetch: fakeServer(record as never) as never, now: () => NOW },
+    );
+    const body = record.body as { mode: string; doc: string; maskedText: string; prior: { questions: { text: { en: string }; userText?: string }[] } };
+    expect(body.mode).toBe('reply');
+    expect(body.doc).toBe('reply-1');
+    expect(body.maskedText).not.toContain('a@b.co');
+    const sent = JSON.stringify(body.prior);
+    expect(sent).not.toContain('modern');
+    expect(sent).not.toContain('my own words');
+    expect(out.result.items.find((i) => i.field === 'size')?.valueSpan).toMatchObject({ doc: 'reply-1' });
+    const size = out.result.items.find((i) => i.field === 'size')!;
+    expect(reply.slice(size.valueSpan!.start, size.valueSpan!.end)).toBe('5 pages');
+  });
+
   it('Simulate AI down → runs rules-only in the browser, no network call', async () => {
     const fetch = vi.fn();
     const out = await runAnalysis({ ...base, simulateAiDown: true }, { fetch: fetch as never, now: () => NOW });

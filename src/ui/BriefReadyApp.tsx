@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { detectChatSpeakers } from '@/core/text/segment';
 import { useEngineRulesParam } from './hooks';
 import { engineLabel } from './labels';
 import { ArrowLeftIcon, BrandMark } from './marks';
@@ -114,7 +115,22 @@ export function BriefReadyApp() {
 
       <div className="flex-1">
         {reviewing ? (
-          <ReviewScreen key={output.key} output={output.run} text={output.text} chat={output.chat} headingRef={headingRef} announce={setAnnouncement} />
+          <ReviewScreen
+            key={output.key}
+            output={output.run}
+            text={output.text}
+            chat={output.chat}
+            headingRef={headingRef}
+            announce={setAnnouncement}
+            onReply={(text, doc, openQuestions) => {
+              // A reply is the client's own words (spec §7.5); it is read as a chat only if it is one.
+              const chat = output.chat && detectChatSpeakers(text).length > 0;
+              return runAnalysis(
+                { text, doc, openQuestions, projectType: output.run.result.projectType, chat, clientSpeaker: chat ? values.clientSpeaker || undefined : undefined, simulateAiDown },
+                { fetch: (...a) => fetch(...a), now: () => new Date() },
+              );
+            }}
+          />
         ) : (
           <PasteScreen
             values={values}

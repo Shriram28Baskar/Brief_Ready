@@ -6,8 +6,9 @@
 import { mapBack } from '@/core/mapback';
 import { analyze } from '@/core/pipeline';
 import { AnalysisResultSchema, MAX_INPUT_CHARS, MIN_INPUT_CHARS, type AnalyzeRequest } from '@/core/schemas';
+import { askFor } from '@/core/questions';
 import { maskText } from '@/core/text/masking';
-import type { AnalysisResult, ProjectType } from '@/core/types';
+import type { AnalysisResult, DocId, ProjectType, Question } from '@/core/types';
 
 export interface RunInput {
   text: string;
@@ -15,6 +16,10 @@ export interface RunInput {
   chat: boolean;
   clientSpeaker?: string;
   simulateAiDown: boolean;
+  /** 'request' (default) or a client reply, `reply-n` (spec §7.5). */
+  doc?: DocId;
+  /** Reply mode: the open questions; only their fields leave the browser (with template text). */
+  openQuestions?: readonly Question[];
 }
 
 export interface RunOutput {
@@ -48,22 +53,32 @@ export function validateInput(text: string): InputCheck {
 }
 
 export async function runAnalysis(input: RunInput, deps: RunDeps): Promise<RunOutput> {
+  const doc = input.doc ?? 'request';
   const mask = maskText(input.text);
-  const docs = { request: { original: input.text, mask } };
+  const docs = { [doc]: { original: input.text, mask } };
   const maskedCount = mask.entries.length;
 
   const local = async (notice: string): Promise<RunOutput> => {
     const r = await analyze({
-      text: mask.masked, doc: 'request', projectType: input.projectType, chat: input.chat, clientSpeaker: input.clientSpeaker, now: deps.now(),
+      text: mask.masked, doc, projectType: input.projectType, chat: input.chat, clientSpeaker: input.clientSpeaker, now: deps.now(),
     });
     return { result: mapBack({ ...r, notices: [notice, ...r.notices] }, docs), ranOn: 'browser', maskedCount };
   };
 
   if (input.simulateAiDown) return local(LOCAL_NOTICES.simulated);
 
+  // Questions quote the client's original words, so only fields and template text are sent.
+  const type = input.projectType === 'auto' ? 'general' : input.projectType;
+  const prior = doc === 'request' ? undefined : {
+    items: [],
+    questions: (input.openQuestions ?? []).map((q) => ({
+      id: q.id, field: q.field, itemIds: [], priority: q.priority, score: q.score, text: askFor(q.field, type), why: q.why, selected: q.selected,
+    })),
+  };
   const body: AnalyzeRequest = {
-    mode: 'initial', doc: 'request', maskedText: mask.masked, projectType: input.projectType, chat: input.chat,
+    mode: doc === 'request' ? 'initial' : 'reply', doc, maskedText: mask.masked, projectType: input.projectType, chat: input.chat,
     ...(input.clientSpeaker ? { clientSpeaker: input.clientSpeaker } : {}),
+    ...(prior ? { prior } : {}),
   };
   try {
     const res = await deps.fetch('/api/analyze', {

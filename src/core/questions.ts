@@ -139,3 +139,11 @@ export function formatQuestions(questions: readonly Question[], format: CopyForm
     case 'email': return [COPY.emailSubject, '', 'Hi,', '', COPY.emailIntro[lang], '', ...lines, '', 'Thanks,', '[Your name]'].join('\n');
   }
 }
+
+/**
+ * Proposer context for a reply (spec §7.5): the selected open fields with their template
+ * question (no client words), in rank order. Used by the API and by the eval/record scripts.
+ */
+export function openQuestionContext(questions: readonly Pick<Question, 'field' | 'selected'>[], type: ProjectType): { field: FieldKey; text: string }[] {
+  return [...new Set(questions.filter((q) => q.selected).map((q) => q.field))].map((field) => ({ field, text: askFor(field, type).en }));
+}

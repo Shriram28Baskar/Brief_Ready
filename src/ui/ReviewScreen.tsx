@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_LABELS } from '@/core/display';
-import type { LedgerItem, Status } from '@/core/types';
+import type { DocId, LedgerItem, Question, Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard, type ItemActions } from './ItemCard';
 import { STATUS_META, TYPE_LABEL } from './labels';
@@ -10,14 +10,17 @@ import type { RunOutput } from './run-analysis';
 import { BriefPanel } from './BriefPanel';
 import { questionId, QuestionsPanel } from './QuestionsPanel';
 import { markId, SourceText } from './SourceText';
+import { replyLabel, ReplyPanel } from './ReplyPanel';
+import { Segmented } from './Segmented';
 import { useLedger } from './use-ledger';
 
-type TabKey = 'original' | 'review' | 'brief' | 'questions';
+type TabKey = 'original' | 'review' | 'brief' | 'questions' | 'reply';
 const TABS: readonly { key: TabKey; label: string; mobileOnly?: boolean }[] = [
   { key: 'original', label: 'Original', mobileOnly: true },
   { key: 'review', label: 'Review' },
   { key: 'brief', label: 'Brief' },
   { key: 'questions', label: 'Questions' },
+  { key: 'reply', label: 'Reply' },
 ];
 
 /** Notes are read in the order the user must act: doubts first, then gaps, then facts. */
@@ -36,27 +39,37 @@ interface Props {
   chat: boolean;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   announce: (message: string) => void;
+  /** Analyses a client reply as document `doc` (masked on the way to the server). */
+  onReply: (text: string, doc: DocId, openQuestions: readonly Question[]) => Promise<RunOutput>;
 }
 
 const DISMISSED_ID = 'dismissed-notes';
 
-export function ReviewScreen({ output, text, chat, headingRef, announce }: Props) {
+export function ReviewScreen({ output, text, chat, headingRef, announce, onReply }: Props) {
   const { result, maskedCount } = output;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [active, setActive] = useState<TabKey>('review');
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [pending, setPending] = useState<{ target: 'card' | 'mark' | 'dismissed' | 'question'; id: string; n: number } | null>(null);
   const [notes, setNotes] = useState('');
+  const [sourceDoc, setSourceDoc] = useState<DocId>('request');
+  const [replyBusy, setReplyBusy] = useState(false);
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
 
   const ledger = useLedger(result);
   const items = ledger.active;
   const count = (s: Status) => items.filter((i) => i.status === s).length;
   const missingItems = items.filter((i) => i.status === 'missing');
+  const docs: DocId[] = ['request', ...ledger.replies.map((r) => r.doc)];
+  const shownDoc: DocId = docs.includes(sourceDoc) ? sourceDoc : 'request';
+  const docText = shownDoc === 'request' ? text : (ledger.replies.find((r) => r.doc === shownDoc)?.text ?? '');
   const numbers = useMemo(() => {
-    // Numbers follow the text, like question numbers on a sheet.
+    // Numbers follow the text, like question numbers on a sheet; replies continue after the request.
+    const order = (d: DocId) => (d === 'request' ? 0 : Number(d.slice('reply-'.length)));
     const m = new Map<string, number>();
-    const marked = items.filter((i) => i.status !== 'missing' && i.valueSpan).sort((a, b) => a.valueSpan!.start - b.valueSpan!.start);
+    const marked = items
+      .filter((i) => i.status !== 'missing' && i.valueSpan)
+      .sort((a, b) => order(a.valueSpan!.doc) - order(b.valueSpan!.doc) || a.valueSpan!.start - b.valueSpan!.start);
     marked.forEach((i, k) => m.set(i.id, k + 1));
     return m;
   }, [items]);
@@ -85,6 +98,8 @@ export function ReviewScreen({ output, text, chat, headingRef, announce }: Props
 
   const goTo = (id: string, target: 'card' | 'mark' | 'dismissed' | 'question') => {
     if (target === 'card' || target === 'mark') setFocusedId(id);
+    const doc = ledger.items.find((i) => i.id === id)?.valueSpan?.doc;
+    if (target === 'mark' && doc) setSourceDoc(doc);
     if (target === 'question') setActive('questions');
     else if (target === 'mark') {
       if (!isDesktop) setActive('original');
@@ -116,6 +131,21 @@ export function ReviewScreen({ output, text, chat, headingRef, announce }: Props
       goTo(id, 'card');
     },
   };
+  const updateFromReply = async (replyText: string): Promise<boolean> => {
+    const doc: DocId = `reply-${ledger.replies.length + 1}`;
+    setReplyBusy(true);
+    announce('Reading the reply…');
+    try {
+      const run = await onReply(replyText, doc, ledger.questions.filter((q) => q.selected));
+      const changes = ledger.applyReply(doc, replyText, run.result);
+      const confirmed = changes.filter((c) => c.to === 'confirmed').length;
+      announce(`${replyLabel(doc)}: ${changes.length} change${changes.length === 1 ? '' : 's'}, ${confirmed} now confirmed.`);
+      return true;
+    } finally {
+      setReplyBusy(false);
+    }
+  };
+
   const restore = (id: string) => {
     ledger.restore(id);
     announce(`Restored ${nameOf(id)}.`);
@@ -227,13 +257,30 @@ export function ReviewScreen({ output, text, chat, headingRef, announce }: Props
           <div className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-sheet-edge px-5 py-3 sm:px-6">
               <h2 id="original-heading" className="text-2xl">
-                Client’s request
+                {shownDoc === 'request' ? 'Client’s request' : `Client’s ${replyLabel(shownDoc).toLowerCase()}`}
               </h2>
               <p className="text-[0.95rem] text-ink-muted">
                 {maskedCount > 0 ? `${maskedCount} contact detail${maskedCount === 1 ? '' : 's'} masked before sending` : 'Select a highlight to see its note'}
               </p>
             </div>
-            <SourceText text={text} items={items} numbers={numbers} focusedId={focusedId} onSelect={(id) => goTo(id, 'card')} />
+            {docs.length > 1 && (
+              <div className="border-b border-sheet-edge px-5 py-2 sm:px-6">
+                <Segmented
+                  legend="Showing"
+                  value={shownDoc}
+                  options={docs.map((d) => ({ value: d, label: d === 'request' ? 'Request' : replyLabel(d) }))}
+                  onChange={(d) => setSourceDoc(d)}
+                />
+              </div>
+            )}
+            <SourceText
+              key={shownDoc}
+              text={docText}
+              items={items.filter((i) => i.valueSpan?.doc === shownDoc)}
+              numbers={numbers}
+              focusedId={focusedId}
+              onSelect={(id) => goTo(id, 'card')}
+            />
             {missingItems.length > 0 && (
               <div className="border-t border-sheet-edge px-5 py-4 sm:px-6">
                 <h3 className="text-lg">Not mentioned anywhere</h3>
@@ -269,6 +316,25 @@ export function ReviewScreen({ output, text, chat, headingRef, announce }: Props
                 onShowInText={(id) => goTo(id, 'mark')}
                 onSeeQuestion={(n) => goTo(questionId(n), 'question')}
                 announce={announce}
+              />
+            )}
+          </section>
+          <section id="panel-reply" role="tabpanel" aria-labelledby="tab-reply" hidden={rightTab !== 'reply'}>
+            {rightTab === 'reply' && (
+              <ReplyPanel
+                replies={ledger.replies}
+                busy={replyBusy}
+                onUpdate={updateFromReply}
+                onUndo={(doc, changeId) => {
+                  ledger.undoReplyChange(doc, changeId);
+                  announce('Undid that change.');
+                }}
+                onUndoAll={(doc) => {
+                  ledger.undoReply(doc);
+                  setSourceDoc('request');
+                  announce(`Undid every change from ${replyLabel(doc)}.`);
+                }}
+                onShowInText={(id) => goTo(id, 'mark')}
               />
             )}
           </section>

@@ -1,0 +1,16 @@
+{
+  "id": "r02-unclear-stays-unclear",
+  "request": {
+    "text": "Need a logo for my cafe soon.",
+    "projectType": "auto",
+    "chat": false
+  },
+  "reply": "maybe by next week",
+  "expected": [
+    {
+      "field": "deadline",
+      "kind": "status_changed",
+      "to": "unclear"
+    }
+  ]
+}

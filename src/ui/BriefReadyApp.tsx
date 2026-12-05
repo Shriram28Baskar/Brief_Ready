@@ -84,7 +84,7 @@ export function BriefReadyApp() {
       >
         Skip to content
       </a>
-      <div aria-live="polite" role="status" className="sr-only">
+      <div aria-live="polite" role="status" data-testid="announcer" className="sr-only">
         {announcement}
       </div>
 

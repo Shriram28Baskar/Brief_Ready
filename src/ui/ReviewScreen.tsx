@@ -7,13 +7,17 @@ import { cardId, ItemCard, type ItemActions } from './ItemCard';
 import { STATUS_META, TYPE_LABEL } from './labels';
 import { BlankMark, ChevronIcon, NoteIcon, StatusMark } from './marks';
 import type { RunOutput } from './run-analysis';
+import { BriefPanel } from './BriefPanel';
+import { questionId, QuestionsPanel } from './QuestionsPanel';
 import { markId, SourceText } from './SourceText';
 import { useLedger } from './use-ledger';
 
-type TabKey = 'original' | 'review';
+type TabKey = 'original' | 'review' | 'brief' | 'questions';
 const TABS: readonly { key: TabKey; label: string; mobileOnly?: boolean }[] = [
   { key: 'original', label: 'Original', mobileOnly: true },
   { key: 'review', label: 'Review' },
+  { key: 'brief', label: 'Brief' },
+  { key: 'questions', label: 'Questions' },
 ];
 
 /** Notes are read in the order the user must act: doubts first, then gaps, then facts. */
@@ -41,7 +45,8 @@ export function ReviewScreen({ output, text, chat, headingRef, announce }: Props
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [active, setActive] = useState<TabKey>('review');
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  const [pending, setPending] = useState<{ target: 'card' | 'mark' | 'dismissed'; id: string; n: number } | null>(null);
+  const [pending, setPending] = useState<{ target: 'card' | 'mark' | 'dismissed' | 'question'; id: string; n: number } | null>(null);
+  const [notes, setNotes] = useState('');
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
 
   const ledger = useLedger(result);
@@ -64,21 +69,26 @@ export function ReviewScreen({ output, text, chat, headingRef, announce }: Props
   const shownTab: TabKey = isDesktop && active === 'original' ? 'review' : active;
   const showOriginal = isDesktop || shownTab === 'original';
   const showRight = isDesktop || shownTab !== 'original';
+  const rightTab: Exclude<TabKey, 'original'> = shownTab === 'original' ? 'review' : shownTab;
 
   // Move focus / scroll after the tab switch has rendered (DOM only, no state updates).
   useEffect(() => {
     if (!pending) return;
     const el =
       pending.target === 'dismissed' ? (document.getElementById(DISMISSED_ID)?.querySelector('summary') ?? headingRef.current)
+      : pending.target === 'question' ? document.getElementById(pending.id)
       : document.getElementById(pending.target === 'card' ? cardId(pending.id) : markId(pending.id));
     if (!el) return;
     el.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     el.focus({ preventScroll: true });
   }, [pending, headingRef]);
 
-  const goTo = (id: string, target: 'card' | 'mark' | 'dismissed') => {
-    if (target !== 'dismissed') setFocusedId(id);
-    if (!isDesktop) setActive(target === 'mark' ? 'original' : 'review');
+  const goTo = (id: string, target: 'card' | 'mark' | 'dismissed' | 'question') => {
+    if (target === 'card' || target === 'mark') setFocusedId(id);
+    if (target === 'question') setActive('questions');
+    else if (target === 'mark') {
+      if (!isDesktop) setActive('original');
+    } else setActive('review');
     setPending((p) => ({ target, id, n: (p?.n ?? 0) + 1 }));
   };
 
@@ -145,6 +155,38 @@ export function ReviewScreen({ output, text, chat, headingRef, announce }: Props
     </p>
   );
 
+  const tablist = (
+    <div
+      role="tablist"
+      aria-label="Review sections"
+      className={
+        isDesktop
+          ? 'sticky top-0 z-10 mb-6 flex gap-1 border-b border-sheet-edge bg-desk pt-1'
+          : 'sticky top-0 z-10 -mx-4 mt-5 flex gap-1 overflow-x-auto border-b border-sheet-edge bg-desk px-4 sm:-mx-8 sm:px-8'
+      }
+    >
+      {visibleTabs.map((t) => (
+        <button
+          key={t.key}
+          ref={(el) => {
+            if (el) tabRefs.current.set(t.key, el);
+          }}
+          role="tab"
+          id={`tab-${t.key}`}
+          type="button"
+          aria-selected={shownTab === t.key}
+          aria-controls={`panel-${t.key}`}
+          tabIndex={shownTab === t.key ? 0 : -1}
+          onClick={() => setActive(t.key)}
+          onKeyDown={(e) => onTabKey(e, t.key)}
+          className="-mb-px min-h-12 shrink-0 rounded-t-md border border-transparent px-4 font-semibold sm:px-5 text-ink-muted aria-selected:border-sheet-edge aria-selected:border-b-sheet aria-selected:bg-sheet aria-selected:text-ink"
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
@@ -171,29 +213,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce }: Props
         </ul>
       )}
 
-      {visibleTabs.length > 1 && (
-        <div role="tablist" aria-label="Review sections" className="sticky top-0 z-10 -mx-4 mt-5 flex gap-1 border-b border-sheet-edge bg-desk px-4 sm:-mx-8 sm:px-8">
-          {visibleTabs.map((t) => (
-            <button
-              key={t.key}
-              ref={(el) => {
-                if (el) tabRefs.current.set(t.key, el);
-              }}
-              role="tab"
-              id={`tab-${t.key}`}
-              type="button"
-              aria-selected={shownTab === t.key}
-              aria-controls={`panel-${t.key}`}
-              tabIndex={shownTab === t.key ? 0 : -1}
-              onClick={() => setActive(t.key)}
-              onKeyDown={(e) => onTabKey(e, t.key)}
-              className="-mb-px min-h-12 rounded-t-md border border-transparent px-5 font-semibold text-ink-muted aria-selected:border-sheet-edge aria-selected:border-b-sheet aria-selected:bg-sheet aria-selected:text-ink"
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {!isDesktop && tablist}
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-10">
         <section
@@ -236,71 +256,86 @@ export function ReviewScreen({ output, text, chat, headingRef, announce }: Props
           </div>
         </section>
 
-        <section
-          id="panel-review"
-          role={visibleTabs.length > 1 ? 'tabpanel' : undefined}
-          aria-labelledby={visibleTabs.length > 1 ? 'tab-review' : 'ledger-heading'}
-          hidden={!showRight}
-        >
-          <h2 id="ledger-heading" className="sr-only">
-            Margin notes
-          </h2>
-          <div className="space-y-8">
-            {groups.map(([status, xs]) => (
-              <section key={status} aria-labelledby={`group-${status}`}>
-                <h3 id={`group-${status}`} className="mb-3 flex items-center gap-2.5 text-[1.35rem] leading-tight sm:text-[1.6rem]">
-                  <StatusMark status={status} className={`size-7 ${INK[status]}`} />
-                  <span>
-                    {GROUP_TITLE[status]} <span className="font-sans text-lg text-ink-muted">({xs.length})</span>
-                  </span>
-                </h3>
-                <ul
-                  className={`divide-y overflow-hidden rounded-lg ${
-                    status === 'missing'
-                      ? 'divide-dashed divide-miss-line/60 border-[1.5px] border-dashed border-miss-line bg-miss-bg'
-                      : 'divide-sheet-edge border border-sheet-edge bg-sheet shadow-sheet'
-                  }`}
-                >
-                  {xs.map((i) => (
-                    <li key={i.id}>
-                      <ItemCard
-                        item={i}
-                        number={numbers.get(i.id) ?? null}
-                        focused={focusedId === i.id}
-                        showSpeaker={chat}
-                        onShowInText={(id) => goTo(id, 'mark')}
-                        {...actions}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-            {ledger.dismissed.length > 0 && (
-              <details id={DISMISSED_ID} className="group rounded-lg border border-sheet-edge">
-                <summary className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg px-4 font-semibold text-ink-muted hover:text-ink sm:px-5">
-                  <ChevronIcon className="size-5 group-open:rotate-90" />
-                  Dismissed ({ledger.dismissed.length})
-                  <span className="font-normal">— not counted, not asked</span>
-                </summary>
-                <ul className="divide-y divide-sheet-edge border-t border-sheet-edge">
-                  {ledger.dismissed.map((i) => (
-                    <li key={i.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-5">
-                      <span className="text-ink-muted line-through decoration-ink-muted/70">{i.display}</span>
-                      <button
-                        type="button"
-                        onClick={() => restore(i.id)}
-                        className="-mr-2 inline-flex min-h-11 items-center rounded-md px-2 text-[0.95rem] font-semibold hover:bg-quote-bg"
-                      >
-                        Restore<span className="sr-only"> {i.display}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </details>
+        <div hidden={!showRight} className="min-w-0">
+          {isDesktop && tablist}
+          <section id="panel-brief" role="tabpanel" aria-labelledby="tab-brief" hidden={rightTab !== 'brief'}>
+            {rightTab === 'brief' && (
+              <BriefPanel
+                items={ledger.items}
+                projectType={result.projectType}
+                questions={ledger.questions}
+                notes={notes}
+                onNotes={setNotes}
+                onShowInText={(id) => goTo(id, 'mark')}
+                onSeeQuestion={(n) => goTo(questionId(n), 'question')}
+                announce={announce}
+              />
             )}
-          </div>
-        </section>
+          </section>
+          <section id="panel-questions" role="tabpanel" aria-labelledby="tab-questions" hidden={rightTab !== 'questions'}>
+            {rightTab === 'questions' && <QuestionsPanel questions={ledger.questions} onChange={ledger.setQuestion} announce={announce} />}
+          </section>
+          <section id="panel-review" role="tabpanel" aria-labelledby="tab-review" hidden={rightTab !== 'review'}>
+            <h2 id="ledger-heading" className="sr-only">
+              Margin notes
+            </h2>
+            <div className="space-y-8">
+              {groups.map(([status, xs]) => (
+                <section key={status} aria-labelledby={`group-${status}`}>
+                  <h3 id={`group-${status}`} className="mb-3 flex items-center gap-2.5 text-[1.35rem] leading-tight sm:text-[1.6rem]">
+                    <StatusMark status={status} className={`size-7 ${INK[status]}`} />
+                    <span>
+                      {GROUP_TITLE[status]} <span className="font-sans text-lg text-ink-muted">({xs.length})</span>
+                    </span>
+                  </h3>
+                  <ul
+                    className={`divide-y overflow-hidden rounded-lg ${
+                      status === 'missing'
+                        ? 'divide-dashed divide-miss-line/60 border-[1.5px] border-dashed border-miss-line bg-miss-bg'
+                        : 'divide-sheet-edge border border-sheet-edge bg-sheet shadow-sheet'
+                    }`}
+                  >
+                    {xs.map((i) => (
+                      <li key={i.id}>
+                        <ItemCard
+                          item={i}
+                          number={numbers.get(i.id) ?? null}
+                          focused={focusedId === i.id}
+                          showSpeaker={chat}
+                          onShowInText={(id) => goTo(id, 'mark')}
+                          {...actions}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              {ledger.dismissed.length > 0 && (
+                <details id={DISMISSED_ID} className="group rounded-lg border border-sheet-edge">
+                  <summary className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg px-4 font-semibold text-ink-muted hover:text-ink sm:px-5">
+                    <ChevronIcon className="size-5 group-open:rotate-90" />
+                    Dismissed ({ledger.dismissed.length})
+                    <span className="font-normal">— not counted, not asked</span>
+                  </summary>
+                  <ul className="divide-y divide-sheet-edge border-t border-sheet-edge">
+                    {ledger.dismissed.map((i) => (
+                      <li key={i.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-5">
+                        <span className="text-ink-muted line-through decoration-ink-muted/70">{i.display}</span>
+                        <button
+                          type="button"
+                          onClick={() => restore(i.id)}
+                          className="-mr-2 inline-flex min-h-11 items-center rounded-md px-2 text-[0.95rem] font-semibold hover:bg-quote-bg"
+                        >
+                          Restore<span className="sr-only"> {i.display}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </main>
   );

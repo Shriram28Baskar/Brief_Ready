@@ -1,0 +1,131 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+async function sampleA(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+}
+// The OS clipboard may hand back CRLF on Windows.
+const clipboard = async (page: Page) => (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/gu, '\n');
+
+test.describe('Brief tab (spec M6)', () => {
+  test('shows the draft stamp, client facts and To be confirmed, never Unclear words', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Brief' }).click();
+    const panel = page.locator('#panel-brief');
+    await expect(panel.getByText('Draft — not agreed scope')).toBeVisible();
+    await expect(panel).toContainText('Deliverable: Website');
+    await expect(panel).toContainText('Deadline: To be confirmed');
+    // "quickly" and "modern" may appear only inside the Confirmed deliverable's own quote.
+    await expect(panel).not.toContainText('Deadline: quickly');
+    await expect(panel).not.toContainText('Style: modern');
+    const text = (await panel.innerText()).replace('(client: “Build a modern website quickly.”)', '');
+    expect(text).not.toMatch(/modern|quickly/u);
+  });
+
+  test('an added answer appears in the brief, labelled Added by you', async ({ page }) => {
+    await sampleA(page);
+    const card = page.getByRole('article', { name: 'Budget: To be confirmed' });
+    await card.getByRole('button', { name: 'Add answer' }).click();
+    await card.getByLabel('What did the client say?').fill('₹30k');
+    await card.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('tab', { name: 'Brief' }).click();
+    const line = page.locator('#panel-brief li', { hasText: 'Budget: ₹30k' }).first();
+    await expect(line).toContainText('Added by you');
+  });
+
+  test('copy as Markdown and copy the checklist', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Brief' }).click();
+    await page.locator('#panel-brief').getByLabel('Your notes').fill('Call on Friday');
+    await page.getByRole('radio', { name: 'Markdown' }).check();
+    await page.getByRole('button', { name: 'Copy brief' }).click();
+    await expect(page.getByTestId('announcer')).toHaveText('Copied the brief as Markdown.');
+    const md = await clipboard(page);
+    expect(md.startsWith('# Project brief\n\n> **Draft — not agreed scope**')).toBe(true);
+    expect(md).toContain('- Call on Friday _(Added by you)_');
+    await page.getByRole('button', { name: 'Copy checklist' }).click();
+    expect((await clipboard(page)).split('\n')[0]).toBe('[ ] Deliverable: Website');
+  });
+
+  test('"see question N" opens that question', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Brief' }).click();
+    await page.getByRole('button', { name: 'See question 4' }).click();
+    await expect(page.getByRole('tab', { name: 'Questions' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#question-4')).toBeFocused();
+  });
+});
+
+test.describe('Questions tab (spec M7, S3)', () => {
+  test('ranked list with P1 first, live preview, edits, Hinglish and copy', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    const panel = page.locator('#panel-questions');
+    const rows = panel.getByRole('listitem').filter({ has: page.getByRole('checkbox') });
+    await expect(rows).toHaveCount(7);
+    await expect(panel.getByRole('heading', { name: /Before you quote/u })).toBeVisible();
+    const preview = page.getByTestId('message-preview');
+
+    // Deselect question 1 (budget): its text leaves the preview.
+    const q1 = await rows.nth(0).getByTestId('question-text').innerText();
+    await rows.nth(0).getByRole('checkbox').uncheck();
+    await expect(preview).not.toContainText(q1);
+
+    // Edit question 2: the preview uses the user's words.
+    await rows.nth(1).getByRole('button', { name: 'Edit' }).click();
+    await rows.nth(1).getByLabel('Your wording').fill('Roughly how many pages?');
+    await rows.nth(1).getByRole('button', { name: 'Save' }).click();
+    await expect(rows.nth(1)).toContainText('Edited by you');
+    await expect(preview).toContainText('1. Roughly how many pages?');
+
+    // Hinglish.
+    await page.getByRole('radio', { name: 'Hinglish' }).check();
+    await expect(preview).toContainText('Aapne "quickly" likha');
+
+    // Copy the WhatsApp message.
+    await page.getByRole('radio', { name: 'WhatsApp' }).check();
+    await page.getByRole('button', { name: 'Copy message' }).click();
+    await expect(page.getByTestId('announcer')).toHaveText('Copied the WhatsApp message.');
+    expect((await clipboard(page)).endsWith('Rough answers are fine 🙂')).toBe(true);
+  });
+
+  test('question edits survive an edit in the Review tab', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    const rows = page.locator('#panel-questions').getByRole('listitem').filter({ has: page.getByRole('checkbox') });
+    await rows.nth(0).getByRole('button', { name: 'Edit' }).click();
+    await rows.nth(0).getByLabel('Your wording').fill('What budget works for you?');
+    await rows.nth(0).getByRole('button', { name: 'Save' }).click();
+
+    await page.getByRole('tab', { name: 'Review' }).click();
+    await page.getByRole('article', { name: 'Revisions: To be confirmed' }).getByRole('button', { name: 'Dismiss' }).click();
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    await expect(rows.nth(0)).toContainText('What budget works for you?');
+    await expect(page.locator('#panel-questions')).not.toContainText('rounds of changes');
+  });
+
+  test('nothing selected: the copy button explains why it is off', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    for (const box of await page.locator('#panel-questions').getByRole('checkbox').all()) await box.uncheck();
+    await expect(page.getByRole('button', { name: 'Copy message' })).toBeDisabled();
+    await expect(page.getByTestId('message-preview')).toContainText('Select at least one question');
+  });
+});
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`axe passes on Brief and Questions (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await sampleA(page);
+    for (const tab of ['Brief', 'Questions']) {
+      await page.getByRole('tab', { name: tab }).click();
+      const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+      expect(results.violations, tab).toEqual([]);
+    }
+  });
+}

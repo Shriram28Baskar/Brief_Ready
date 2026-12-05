@@ -19,6 +19,7 @@
   --shell-ink: #f5f0e4;
   --shell-muted: #c3cad8;
   --pen: #b0302a;
+  --stamp: #22304a;
 
   --ok-ink: #1a5e33;
   --ok-mark: #cfe8c6;
@@ -48,6 +49,7 @@
     --shell-ink: #ece6da;
     --shell-muted: #a9b2c4;
     --pen: #ef7a6f;
+    --stamp: #a9bbdc;
 
     --ok-ink: #97dba8;
     --ok-mark: #2b4a33;
@@ -74,6 +76,7 @@
   --color-shell-ink: var(--shell-ink);
   --color-shell-muted: var(--shell-muted);
   --color-pen: var(--pen);
+  --color-stamp: var(--stamp);
   --color-ok-ink: var(--ok-ink);
   --color-ok-mark: var(--ok-mark);
   --color-ok-line: var(--ok-line);
@@ -234,4 +237,27 @@ mark.hl-focused {
   @keyframes pen-draw {
     to { stroke-dashoffset: 0; }
   }
+}
+
+/* ---------- the draft stamp (Brief) ---------- */
+/* A rubber stamp in booklet navy, never the red pen: it marks the brief as a draft, not a correction. */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.75rem;
+  border: 2px solid var(--stamp);
+  border-radius: 3px;
+  color: var(--stamp);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  transform: rotate(-1.2deg);
+}
+
+/* The fill-in blank on a To be confirmed line. */
+.blank {
+  border-bottom: 1.5px dashed var(--miss-line);
+  color: var(--miss-ink);
+  padding-bottom: 1px;
 }

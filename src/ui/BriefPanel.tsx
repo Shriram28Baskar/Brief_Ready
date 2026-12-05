@@ -1,0 +1,188 @@
+'use client';
+import { useId, useMemo, useState } from 'react';
+import { buildBrief, buildChecklist, formatBrief, formatChecklist, USER_LABEL, type BriefFormat, type BriefLine } from '@/core/brief';
+import type { LedgerItem, ProjectType, Question } from '@/core/types';
+import { copyText } from './copy';
+import { BlankMark, CopyIcon, PencilIcon, TickMark } from './marks';
+import { Segmented } from './Segmented';
+
+const FORMATS: readonly { value: BriefFormat; label: string }[] = [
+  { value: 'markdown', label: 'Markdown' },
+  { value: 'plain', label: 'Plain' },
+  { value: 'whatsapp', label: 'WhatsApp' },
+];
+const FORMAT_NAME: Record<BriefFormat, string> = { markdown: 'Markdown', plain: 'plain text', whatsapp: 'WhatsApp text' };
+
+interface Props {
+  items: readonly LedgerItem[];
+  projectType: ProjectType;
+  questions: readonly Question[];
+  notes: string;
+  onNotes: (notes: string) => void;
+  onShowInText: (itemId: string) => void;
+  onSeeQuestion: (n: number) => void;
+  announce: (message: string) => void;
+}
+
+function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowInText: Props['onShowInText']; onSeeQuestion: Props['onSeeQuestion'] }) {
+  const [label, ...rest] = line.text.split(': ');
+  const value = rest.join(': ');
+  switch (line.kind) {
+    case 'template':
+      return <p className="pl-8">{line.text}</p>;
+    case 'client':
+      return (
+        <div className="flex items-start gap-2">
+          <TickMark className="mt-0.5 size-6 shrink-0 text-ok-ink" title="Confirmed" />
+          <div className="min-w-0">
+            <p>{line.text}</p>
+            {line.quote && (
+              <button
+                type="button"
+                onClick={() => onShowInText(line.itemIds[0])}
+                className="-mx-1 mt-0.5 rounded-md px-1 text-left font-mono text-[0.95rem] text-ink-muted hover:bg-quote-bg hover:text-ink"
+              >
+                <span className="sr-only">Show in text: </span>(client: “{line.quote}”)
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    case 'edited':
+    case 'added':
+      return (
+        <div className="flex items-start gap-2">
+          <PencilIcon className="mt-0.5 size-6 shrink-0 text-ink-muted" />
+          <p>
+            {label}: <span className="underline decoration-ink-muted decoration-dotted underline-offset-4">{value}</span>{' '}
+            <span className="text-[0.95rem] font-semibold text-ink-muted">({USER_LABEL[line.kind]})</span>
+          </p>
+        </div>
+      );
+    case 'tbc':
+      return (
+        <div className="flex flex-wrap items-center gap-x-2">
+          <BlankMark className="size-6 shrink-0 text-miss-ink" title="Missing or unclear" />
+          <p>
+            {label}: <span className="blank">{value}</span>
+          </p>
+          {line.questionNumber && (
+            <button
+              type="button"
+              onClick={() => onSeeQuestion(line.questionNumber!)}
+              className="-my-2.5 inline-flex min-h-11 items-center rounded-md px-1.5 text-[0.95rem] font-semibold hover:bg-quote-bg"
+            >
+              See question {line.questionNumber}
+            </button>
+          )}
+        </div>
+      );
+  }
+}
+
+/**
+ * The fair copy: a clean sheet with the draft stamp. Client facts carry a tick and their quote,
+ * open fields are fill-in blanks that point to their question, the user's own words are in pencil.
+ */
+export function BriefPanel({ items, projectType, questions, notes, onNotes, onShowInText, onSeeQuestion, announce }: Props) {
+  const [format, setFormat] = useState<BriefFormat>('whatsapp');
+  const [copied, setCopied] = useState<'brief' | 'checklist' | null>(null);
+  const brief = useMemo(() => buildBrief(items, projectType, questions), [items, projectType, questions]);
+  const checklist = useMemo(() => buildChecklist(items, projectType), [items, projectType]);
+  const notesId = useId();
+
+  const copy = async (what: 'brief' | 'checklist') => {
+    const text = what === 'brief' ? formatBrief(brief, format, notes) : formatChecklist(checklist);
+    const ok = await copyText(text);
+    if (!ok) return announce('Copy failed. Your browser blocked the clipboard; select the text and press Ctrl+C.');
+    setCopied(what);
+    setTimeout(() => setCopied((c) => (c === what ? null : c)), 2000);
+    announce(what === 'brief' ? `Copied the brief as ${FORMAT_NAME[format]}.` : 'Copied the checklist.');
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <Segmented legend="Copy as" options={FORMATS} value={format} onChange={setFormat} />
+        <button
+          type="button"
+          onClick={() => void copy('brief')}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90"
+        >
+          <CopyIcon className="size-5" />
+          {copied === 'brief' ? 'Copied' : 'Copy brief'}
+        </button>
+      </div>
+
+      <article aria-labelledby="brief-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sheet-edge px-5 py-4 sm:px-6">
+          <h2 id="brief-heading" className="text-2xl">
+            Project brief
+          </h2>
+          <p className="stamp">{brief.banner}</p>
+        </header>
+        <div className="space-y-5 px-5 py-5 sm:px-6">
+          {brief.sections.map((s) => (
+            <section key={s.title} aria-labelledby={`brief-${s.title}`}>
+              <h3 id={`brief-${s.title}`} className="text-[1.25rem] leading-snug">
+                {s.title}
+              </h3>
+              <ul className="mt-1.5 space-y-1.5">
+                {s.lines.map((l) => (
+                  <li key={`${l.kind}:${l.text}:${l.itemIds.join(',')}`}>
+                    <Line line={l} onShowInText={onShowInText} onSeeQuestion={onSeeQuestion} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <div>
+            <label htmlFor={notesId} className="block font-display text-[1.25rem] leading-snug">
+              Your notes
+            </label>
+            <p id={`${notesId}-hint`} className="text-[0.95rem] text-ink-muted">
+              Labelled “Added by you” and copied with the brief.
+            </p>
+            <textarea
+              id={notesId}
+              value={notes}
+              onChange={(e) => onNotes(e.target.value)}
+              aria-describedby={`${notesId}-hint`}
+              rows={3}
+              maxLength={2000}
+              placeholder="Anything you agreed on a call, one point per line"
+              className="mt-1.5 block w-full resize-y rounded-md border border-sheet-edge bg-sheet px-3 py-2 placeholder:text-ink-muted focus-visible:border-ink"
+            />
+          </div>
+        </div>
+      </article>
+
+      <section aria-labelledby="checklist-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sheet-edge px-5 py-3 sm:px-6">
+          <h2 id="checklist-heading" className="text-2xl">
+            Deliverables checklist
+          </h2>
+          <button
+            type="button"
+            onClick={() => void copy('checklist')}
+            className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-semibold hover:bg-quote-bg"
+          >
+            <CopyIcon className="size-5" />
+            {copied === 'checklist' ? 'Copied' : 'Copy checklist'}
+          </button>
+        </header>
+        <ul className="space-y-1 px-5 py-4 sm:px-6">
+          {checklist.map((l) => (
+            <li key={l.text} className="flex items-start gap-3">
+              <span aria-hidden="true" className={`mt-1 size-[1.1rem] shrink-0 rounded-[3px] border-[1.5px] ${l.open ? 'border-dashed border-miss-line' : 'border-ink'}`} />
+              <span className={l.open ? 'text-miss-ink' : ''}>
+                {l.text}
+                {l.userLabel && <span className="text-[0.95rem] font-semibold text-ink-muted"> ({l.userLabel})</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

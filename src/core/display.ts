@@ -1,0 +1,44 @@
+/**
+ * Display templates (spec §6.2 "Display text"). The only free text is the client's own
+ * value; everything else is fixed template text, which keeps the no-invention property.
+ */
+import { canonicalDeliverable } from './rules/deliverables';
+import type { FieldKey, Norm, ProjectType } from './types';
+
+export const FIELD_LABELS: Record<FieldKey, string> = {
+  deliverable: 'Deliverable',
+  size: 'Size',
+  features: 'Features',
+  content_provider: 'Content',
+  design_style: 'Style',
+  references: 'References',
+  deadline: 'Deadline',
+  budget: 'Budget',
+  revisions: 'Revisions',
+  definition_of_done: 'Definition of done',
+  technical_setup: 'Technical setup',
+  platform: 'Platform',
+  audience: 'Audience',
+  data_source: 'Data source',
+  responsibilities: 'Responsibilities',
+  constraints: 'Constraints',
+};
+
+export const TO_BE_CONFIRMED = 'To be confirmed';
+
+const UNIT_LABELS: Record<string, string> = {
+  page: 'Pages', screen: 'Screens', section: 'Sections', video: 'Videos', logo: 'Logos', poster: 'Posters',
+};
+const SIZE_LABEL_BY_TYPE: Partial<Record<ProjectType, string>> = { website: 'Pages', mobile_app: 'Screens' };
+
+export function displayFor(field: FieldKey, value: string, norm: Norm | null, polarity: 'required' | 'excluded'): string {
+  if (polarity === 'excluded') return `Not wanted: ${value}`;
+  if (field === 'deliverable') return `${FIELD_LABELS.deliverable}: ${canonicalDeliverable(value) ?? value}`;
+  if (field === 'size' && norm?.kind === 'count') return `${UNIT_LABELS[norm.unit] ?? FIELD_LABELS.size}: ${value}`;
+  return `${FIELD_LABELS[field]}: ${value}`;
+}
+
+export function missingDisplay(field: FieldKey, type: ProjectType): string {
+  const label = field === 'size' ? SIZE_LABEL_BY_TYPE[type] ?? FIELD_LABELS.size : FIELD_LABELS[field];
+  return `${label}: ${TO_BE_CONFIRMED}`;
+}

@@ -1,0 +1,37 @@
+/**
+ * Deliverable nouns and their canonical labels (spec §6.2 display, §6.3 extractor).
+ * Order matters: longer phrases first so "e-commerce website" wins over "website".
+ */
+export interface DeliverableDef { label: string; terms: string[] }
+
+export const DELIVERABLES: readonly DeliverableDef[] = [
+  { label: 'E-commerce store', terms: ['e-commerce store', 'ecommerce store', 'e-commerce website', 'ecommerce website', 'e-commerce site', 'online store', 'online shop'] },
+  { label: 'Landing page', terms: ['landing page'] },
+  { label: 'Mobile app', terms: ['mobile app', 'mobile application', 'android app', 'ios app', 'iphone app'] },
+  { label: 'Web app', terms: ['web app', 'web application', 'webapp', 'web portal'] },
+  { label: 'Website', terms: ['website', 'web site', 'site', 'वेबसाइट'] },
+  { label: 'Dashboard', terms: ['dashboard'] },
+  { label: 'Logo', terms: ['logo'] },
+  { label: 'Video', terms: ['video'] },
+  { label: 'Poster', terms: ['poster'] },
+  { label: 'API', terms: ['api', 'rest api'] },
+  { label: 'Bug fix', terms: ['bug fix', 'bug fixes', 'bugfix'] },
+  { label: 'CI/CD', terms: ['ci/cd', 'ci cd', 'ci-cd', 'cicd'] },
+  { label: 'Test automation', terms: ['test automation', 'automated tests', 'automation testing'] },
+  { label: 'Security review', terms: ['security audit', 'security review'] },
+  { label: 'App', terms: ['app', 'application'] },
+];
+
+const key = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
+const byTerm = new Map(DELIVERABLES.flatMap((d) => d.terms.map((t) => [key(t), d] as const)));
+
+/** Canonical label ("Website") for a deliverable value, or null when it isn't a known noun. */
+export function canonicalDeliverable(value: string): string | null {
+  return byTerm.get(key(value))?.label ?? null;
+}
+
+/** Other words for the same deliverable, used when Layer 1 can't find the value verbatim. */
+export function deliverableSynonyms(value: string): string[] {
+  const def = byTerm.get(key(value));
+  return def ? def.terms.filter((t) => t !== key(value)) : [];
+}

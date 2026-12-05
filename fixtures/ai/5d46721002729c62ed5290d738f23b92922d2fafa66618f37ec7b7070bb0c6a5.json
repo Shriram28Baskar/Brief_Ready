@@ -1,0 +1,46 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Need 2 posters for our Diwali sale, A3 size, bright and festive look.",
+        "value": "posters"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "Need 2 posters for our Diwali sale, A3 size, bright and festive look.",
+        "value": "2"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "Need 2 posters for our Diwali sale, A3 size, bright and festive look.",
+        "value": "A3"
+      },
+      {
+        "field": "design_style",
+        "segmentId": "S1",
+        "quote": "Need 2 posters for our Diwali sale, A3 size, bright and festive look.",
+        "value": "bright and festive"
+      },
+      {
+        "field": "content_provider",
+        "segmentId": "S2",
+        "quote": "Text and logo we will send by Monday.",
+        "value": "we"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S3",
+        "quote": "Final files by 25 Oct 2027.",
+        "value": "25 Oct 2027"
+      }
+    ],
+    "projectTypeGuess": "creative"
+  }
+}

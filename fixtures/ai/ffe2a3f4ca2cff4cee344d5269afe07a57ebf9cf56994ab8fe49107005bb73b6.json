@@ -1,0 +1,40 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Need a 60 second promo video for Instagram reels for our cafe launch, catchy music, by 10 Jan 2027.",
+        "value": "promo video"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "Need a 60 second promo video for Instagram reels for our cafe launch, catchy music, by 10 Jan 2027.",
+        "value": "60 second"
+      },
+      {
+        "field": "platform",
+        "segmentId": "S1",
+        "quote": "Need a 60 second promo video for Instagram reels for our cafe launch, catchy music, by 10 Jan 2027.",
+        "value": "Instagram reels"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S1",
+        "quote": "Need a 60 second promo video for Instagram reels for our cafe launch, catchy music, by 10 Jan 2027.",
+        "value": "10 Jan 2027"
+      },
+      {
+        "field": "content_provider",
+        "segmentId": "S2",
+        "quote": "We'll share the footage.",
+        "value": "We"
+      }
+    ],
+    "projectTypeGuess": "creative"
+  }
+}

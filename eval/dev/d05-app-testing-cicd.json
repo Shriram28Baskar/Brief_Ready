@@ -1,0 +1,71 @@
+{
+  "id": "d05-app-testing-cicd",
+  "text": "Modern application with test automation and CI CD pipeline for our billing team. Must run on Azure.",
+  "projectType": "web_app",
+  "chat": false,
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "application"
+    },
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "test automation"
+    },
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "CI CD"
+    },
+    {
+      "field": "design_style",
+      "status": "unclear",
+      "value": "Modern",
+      "vague": true
+    },
+    {
+      "field": "technical_setup",
+      "status": "confirmed",
+      "value": "Azure"
+    },
+    {
+      "field": "audience",
+      "status": "confirmed",
+      "value": "billing team"
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    }
+  ]
+}

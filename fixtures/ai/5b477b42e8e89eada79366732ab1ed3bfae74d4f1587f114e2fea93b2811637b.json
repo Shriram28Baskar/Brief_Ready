@@ -1,0 +1,28 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Our Shopify store checkout is broken on mobile, need a bug fix ASAP.",
+        "value": "bug fix"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S1",
+        "quote": "Our Shopify store checkout is broken on mobile, need a bug fix ASAP.",
+        "value": "ASAP"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S2",
+        "quote": "Budget around $200.",
+        "value": "$200"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "d04-creative-event",
+  "text": "Something creative and attractive for the event",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "general",
+  "expected": [
+    {
+      "field": "design_style",
+      "status": "unclear",
+      "value": "creative",
+      "vague": true
+    },
+    {
+      "field": "deliverable",
+      "status": "missing"
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    }
+  ]
+}

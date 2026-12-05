@@ -1,0 +1,70 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "We need a website for our bakery with 5 pages, an online menu and a contact form.",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "We need a website for our bakery with 5 pages, an online menu and a contact form.",
+        "value": "5 pages"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "We need a website for our bakery with 5 pages, an online menu and a contact form.",
+        "value": "online menu"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "We need a website for our bakery with 5 pages, an online menu and a contact form.",
+        "value": "contact form"
+      },
+      {
+        "field": "content_provider",
+        "segmentId": "S2",
+        "quote": "I will provide the content and photos.",
+        "value": "I"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S3",
+        "quote": "Deadline 20 Dec 2026, budget ₹40,000, 2 revisions.",
+        "value": "20 Dec 2026"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S3",
+        "quote": "Deadline 20 Dec 2026, budget ₹40,000, 2 revisions.",
+        "value": "₹40,000"
+      },
+      {
+        "field": "revisions",
+        "segmentId": "S3",
+        "quote": "Deadline 20 Dec 2026, budget ₹40,000, 2 revisions.",
+        "value": "2 revisions"
+      },
+      {
+        "field": "technical_setup",
+        "segmentId": "S4",
+        "quote": "Build it in WordPress.",
+        "value": "WordPress"
+      },
+      {
+        "field": "definition_of_done",
+        "segmentId": "S5",
+        "quote": "Done means live on our domain.",
+        "value": "live on our domain"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

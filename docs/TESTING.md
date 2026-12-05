@@ -26,6 +26,7 @@
 | API route: errors, no logging, body cap, rate limit, IP handling | `tests/api/analyze-route.test.ts` | ✅ 17 |
 | Browser runner: masked-only POST, all fallback paths | `tests/ui/run-analysis.test.ts` | ✅ 7 |
 | Highlight runs (property test) | `tests/ui/highlight.test.ts` | ✅ 5 |
+| AI layer: Gemini adapter on a mock model (thinkingLevel, no temperature, repair retry, fallback), Zod rejection of bad output, replay key stability, record/replay, AI_MODE | `tests/ai/ai.test.ts` | ✅ 11 |
 
 Phase 2 total (2026-12-05): 11 files, 256 tests. Phase 3 total: 15 files, 291 tests, `pnpm check` green.
 
@@ -68,3 +69,8 @@ _Phase 7._
 - `pnpm e2e`: 62 passed, 2 skipped (desktop + 390×844).
 - Reviews: whole-branch code review (4 Important, all fixed with failing tests first) and impeccable-finish-reviewer (ship after fixes; 7 material fixes applied).
 - Not checked by tests: the pen-draw animation timing (not watched live); Hinglish wording.
+
+### Phase 5 — AI (2026-12-05)
+- `pnpm check`: 361 unit tests pass; typecheck and lint clean.
+- `pnpm record`: 30 inputs (5 samples, 15 dev, 10 held-out), 45 live Gemini calls, 0 failures.
+- `pnpm e2e` (replay): 56 passed, 2 skipped, 6 desktop failures in `edits.spec.ts` on the first run (the counts never rendered while the dev server compiled the route, which now loads the AI SDK); the file passed 16/16 on an immediate re-run. Known first-compile flake.

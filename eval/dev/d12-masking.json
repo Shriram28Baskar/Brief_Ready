@@ -1,0 +1,56 @@
+{
+  "id": "d12-masking",
+  "text": "Hi, I'm Neha (neha.k@example.com, +91 98765 43210). Need an online store for handmade candles. Budget ₹1,50,000, deadline 20/12/2026.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "online store"
+    },
+    {
+      "field": "budget",
+      "status": "confirmed",
+      "value": "₹1,50,000"
+    },
+    {
+      "field": "deadline",
+      "status": "confirmed",
+      "value": "20/12/2026"
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "design_style",
+      "status": "missing"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "We need a REST API for our inventory system in Node.js with 15 endpoints, deployed on GCP.",
+        "value": "REST API"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "We need a REST API for our inventory system in Node.js with 15 endpoints, deployed on GCP.",
+        "value": "15 endpoints"
+      },
+      {
+        "field": "technical_setup",
+        "segmentId": "S1",
+        "quote": "We need a REST API for our inventory system in Node.js with 15 endpoints, deployed on GCP.",
+        "value": "Node.js"
+      },
+      {
+        "field": "technical_setup",
+        "segmentId": "S1",
+        "quote": "We need a REST API for our inventory system in Node.js with 15 endpoints, deployed on GCP.",
+        "value": "GCP"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S2",
+        "quote": "Deadline 31 Jan 2027.",
+        "value": "31 Jan 2027"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S3",
+        "quote": "Budget USD 2,500.",
+        "value": "USD 2,500"
+      }
+    ],
+    "projectTypeGuess": "web_app"
+  }
+}

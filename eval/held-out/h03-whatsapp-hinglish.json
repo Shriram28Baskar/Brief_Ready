@@ -1,0 +1,55 @@
+{
+  "id": "h03-whatsapp-hinglish",
+  "text": "04/12/2026, 18:02 - Sameer: hello, website chahiye for my restaurant\n04/12/2026, 18:03 - Priya: haan, 10 pages ka 30k hoga\n04/12/2026, 18:05 - Sameer: 4 pages kaafi hain. menu aur contact form chahiye\n04/12/2026, 18:06 - Sameer: content main de dunga",
+  "projectType": "auto",
+  "chat": true,
+  "clientSpeaker": "Sameer",
+  "expectedType": "website",
+  "notes": "10 pages and 30k are the freelancer's words.",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "website"
+    },
+    {
+      "field": "size",
+      "status": "confirmed",
+      "value": "4 pages"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "contact form"
+    },
+    {
+      "field": "content_provider",
+      "status": "confirmed",
+      "value": "content main de dunga"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    }
+  ]
+}

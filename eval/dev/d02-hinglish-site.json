@@ -1,0 +1,58 @@
+{
+  "id": "d02-hinglish-site",
+  "text": "ek simple site chahiye, jaldi",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "site"
+    },
+    {
+      "field": "design_style",
+      "status": "unclear",
+      "value": "simple",
+      "vague": true
+    },
+    {
+      "field": "deadline",
+      "status": "unclear",
+      "value": "jaldi",
+      "vague": true
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    }
+  ]
+}

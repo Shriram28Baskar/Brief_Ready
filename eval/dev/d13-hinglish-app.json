@@ -1,0 +1,62 @@
+{
+  "id": "d13-hinglish-app",
+  "text": "Humein ek delivery app chahiye Android aur iOS dono ke liye, budget lagbhag 2 lakh, next month tak chahiye.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "mobile_app",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "app"
+    },
+    {
+      "field": "platform",
+      "status": "confirmed",
+      "value": "Android"
+    },
+    {
+      "field": "platform",
+      "status": "confirmed",
+      "value": "iOS"
+    },
+    {
+      "field": "budget",
+      "status": "unclear",
+      "value": "2 lakh"
+    },
+    {
+      "field": "deadline",
+      "status": "unclear",
+      "value": "next month"
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    }
+  ]
+}

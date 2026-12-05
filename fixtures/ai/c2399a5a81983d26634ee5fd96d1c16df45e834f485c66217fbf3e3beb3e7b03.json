@@ -1,0 +1,19 @@
+{
+  "kind": "verifier",
+  "version": "verifier-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "verdicts": [
+      {
+        "id": "c1",
+        "verdict": "supported",
+        "reason": "The quote explicitly states the dashboard should be easy to understand."
+      },
+      {
+        "id": "c2",
+        "verdict": "supported",
+        "reason": "The quote explicitly states 'Managers only'."
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "ek simple site chahiye, jaldi",
+        "value": "site"
+      },
+      {
+        "field": "design_style",
+        "segmentId": "S1",
+        "quote": "ek simple site chahiye, jaldi",
+        "value": "simple"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S1",
+        "quote": "ek simple site chahiye, jaldi",
+        "value": "jaldi"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

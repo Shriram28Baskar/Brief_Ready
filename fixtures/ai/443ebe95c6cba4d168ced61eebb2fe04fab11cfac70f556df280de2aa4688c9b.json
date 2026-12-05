@@ -1,0 +1,46 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Need a logo for my tea brand, something premium and minimal, 3 options, 2 revisions, budget Rs 8000.",
+        "value": "logo"
+      },
+      {
+        "field": "design_style",
+        "segmentId": "S1",
+        "quote": "Need a logo for my tea brand, something premium and minimal, 3 options, 2 revisions, budget Rs 8000.",
+        "value": "premium"
+      },
+      {
+        "field": "design_style",
+        "segmentId": "S1",
+        "quote": "Need a logo for my tea brand, something premium and minimal, 3 options, 2 revisions, budget Rs 8000.",
+        "value": "minimal"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "Need a logo for my tea brand, something premium and minimal, 3 options, 2 revisions, budget Rs 8000.",
+        "value": "3 options"
+      },
+      {
+        "field": "revisions",
+        "segmentId": "S1",
+        "quote": "Need a logo for my tea brand, something premium and minimal, 3 options, 2 revisions, budget Rs 8000.",
+        "value": "2 revisions"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S1",
+        "quote": "Need a logo for my tea brand, something premium and minimal, 3 options, 2 revisions, budget Rs 8000.",
+        "value": "Rs 8000"
+      }
+    ],
+    "projectTypeGuess": "creative"
+  }
+}

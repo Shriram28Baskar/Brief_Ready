@@ -1,0 +1,46 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Hi, we need a landing page for our yoga studio",
+        "value": "landing page"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S3",
+        "quote": "I can do it for ₹15k",
+        "value": "₹15k"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S4",
+        "quote": "budget is 20k.",
+        "value": "20k"
+      },
+      {
+        "field": "features",
+        "segmentId": "S5",
+        "quote": "We want a booking form and a gallery.",
+        "value": "booking form"
+      },
+      {
+        "field": "features",
+        "segmentId": "S5",
+        "quote": "We want a booking form and a gallery.",
+        "value": "gallery"
+      },
+      {
+        "field": "content_provider",
+        "segmentId": "S6",
+        "quote": "Photos and text we will send.",
+        "value": "we will send"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

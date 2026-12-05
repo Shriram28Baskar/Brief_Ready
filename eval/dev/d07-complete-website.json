@@ -1,0 +1,70 @@
+{
+  "id": "d07-complete-website",
+  "text": "We need a website for our dental clinic with 6 pages, an appointment form and a Google map. Our team will provide all text and photos. Deadline 15 Jan 2027, budget ₹60,000, 3 revisions included. Please use WordPress. Style should be clean, similar to the Clove Dental site. Done means live on our domain with a handover session.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "website"
+    },
+    {
+      "field": "size",
+      "status": "confirmed",
+      "value": "6 pages"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "appointment form"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "Google map"
+    },
+    {
+      "field": "content_provider",
+      "status": "confirmed",
+      "value": "Our team will provide"
+    },
+    {
+      "field": "deadline",
+      "status": "confirmed",
+      "value": "15 Jan 2027"
+    },
+    {
+      "field": "budget",
+      "status": "confirmed",
+      "value": "₹60,000"
+    },
+    {
+      "field": "revisions",
+      "status": "confirmed",
+      "value": "3 revisions"
+    },
+    {
+      "field": "technical_setup",
+      "status": "confirmed",
+      "value": "WordPress"
+    },
+    {
+      "field": "design_style",
+      "status": "unclear",
+      "value": "clean",
+      "vague": true
+    },
+    {
+      "field": "references",
+      "status": "confirmed",
+      "value": "Clove Dental site"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "confirmed",
+      "value": "live on our domain"
+    }
+  ]
+}

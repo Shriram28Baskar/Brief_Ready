@@ -19,5 +19,8 @@ _To be listed per component as they land._
 ## Prior art (not used as code)
 - Google LangExtract — source-grounded extraction; cited as prior art only.
 
+## Recorded AI responses
+- `fixtures/ai/*.json` are real Gemini responses recorded by `pnpm record` for the built-in samples and the eval sets. They are never edited by hand. All sample and eval texts are invented.
+
 ## AI inside the product
 - Gemini (`gemini-3.5-flash-lite`) proposes `{field, segmentId, quote, value}` and verifies support. It never sets status or writes brief text. See BUILD_SPEC.md §6–7.

@@ -1,0 +1,34 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "bhai ek badhiya sa app bana do, sasta hona chahiye, kal tak",
+        "value": "app"
+      },
+      {
+        "field": "design_style",
+        "segmentId": "S1",
+        "quote": "bhai ek badhiya sa app bana do, sasta hona chahiye, kal tak",
+        "value": "badhiya sa"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S1",
+        "quote": "bhai ek badhiya sa app bana do, sasta hona chahiye, kal tak",
+        "value": "sasta"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S1",
+        "quote": "bhai ek badhiya sa app bana do, sasta hona chahiye, kal tak",
+        "value": "kal tak"
+      }
+    ],
+    "projectTypeGuess": "mobile_app"
+  }
+}

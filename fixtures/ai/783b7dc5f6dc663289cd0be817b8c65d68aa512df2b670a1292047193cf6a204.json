@@ -1,0 +1,28 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "budget",
+        "segmentId": "S1",
+        "quote": "Budget is ₹50,000 for the website.",
+        "value": "₹50,000"
+      },
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Budget is ₹50,000 for the website.",
+        "value": "website"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S2",
+        "quote": "My partner says we can only spend ₹35,000.",
+        "value": "₹35,000"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

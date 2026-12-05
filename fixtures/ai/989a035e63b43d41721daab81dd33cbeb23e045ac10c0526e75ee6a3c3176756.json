@@ -1,0 +1,40 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "We need a mobile app for our gym members.",
+        "value": "mobile app"
+      },
+      {
+        "field": "audience",
+        "segmentId": "S1",
+        "quote": "We need a mobile app for our gym members.",
+        "value": "gym members"
+      },
+      {
+        "field": "features",
+        "segmentId": "S2",
+        "quote": "No login needed, no blog.",
+        "value": "login"
+      },
+      {
+        "field": "features",
+        "segmentId": "S2",
+        "quote": "No login needed, no blog.",
+        "value": "blog"
+      },
+      {
+        "field": "platform",
+        "segmentId": "S3",
+        "quote": "Android only.",
+        "value": "Android"
+      }
+    ],
+    "projectTypeGuess": "mobile_app"
+  }
+}

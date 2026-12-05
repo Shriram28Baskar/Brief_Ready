@@ -1,0 +1,46 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "We want a web app for our coaching institute where students can see test scores and teachers can upload marks.",
+        "value": "web app"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "We want a web app for our coaching institute where students can see test scores and teachers can upload marks.",
+        "value": "see test scores"
+      },
+      {
+        "field": "features",
+        "segmentId": "S1",
+        "quote": "We want a web app for our coaching institute where students can see test scores and teachers can upload marks.",
+        "value": "upload marks"
+      },
+      {
+        "field": "features",
+        "segmentId": "S2",
+        "quote": "Need login for both.",
+        "value": "login"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S3",
+        "quote": "Launch before 1 March 2027.",
+        "value": "1 March 2027"
+      },
+      {
+        "field": "technical_setup",
+        "segmentId": "S4",
+        "quote": "Hosting on AWS.",
+        "value": "AWS"
+      }
+    ],
+    "projectTypeGuess": "web_app"
+  }
+}

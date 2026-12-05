@@ -1,0 +1,40 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S2",
+        "quote": "We need a landing page for our pottery workshop",
+        "value": "landing page"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S4",
+        "quote": "budget is 20k.",
+        "value": "20k"
+      },
+      {
+        "field": "size",
+        "segmentId": "S5",
+        "quote": "1 page only, no blog.",
+        "value": "1 page"
+      },
+      {
+        "field": "features",
+        "segmentId": "S5",
+        "quote": "1 page only, no blog.",
+        "value": "blog"
+      },
+      {
+        "field": "content_provider",
+        "segmentId": "S6",
+        "quote": "Photos we will send.",
+        "value": "Photos"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

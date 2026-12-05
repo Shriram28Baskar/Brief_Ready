@@ -1,0 +1,49 @@
+{
+  "id": "h02-web-app",
+  "text": "We want a web app for our coaching institute where students can see test scores and teachers can upload marks. Need login for both. Launch before 1 March 2027. Hosting on AWS.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "web_app",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "web app"
+    },
+    {
+      "field": "features",
+      "status": "confirmed",
+      "value": "login"
+    },
+    {
+      "field": "deadline",
+      "status": "confirmed",
+      "value": "1 March 2027"
+    },
+    {
+      "field": "technical_setup",
+      "status": "confirmed",
+      "value": "AWS"
+    },
+    {
+      "field": "size",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    }
+  ]
+}

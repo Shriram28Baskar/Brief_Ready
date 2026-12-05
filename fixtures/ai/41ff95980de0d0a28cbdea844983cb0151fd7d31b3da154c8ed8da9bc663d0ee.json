@@ -1,0 +1,52 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "hello, website chahiye for my restaurant",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "segmentId": "S2",
+        "quote": "haan, 10 pages ka 30k hoga",
+        "value": "10 pages"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S2",
+        "quote": "haan, 10 pages ka 30k hoga",
+        "value": "30k"
+      },
+      {
+        "field": "size",
+        "segmentId": "S3",
+        "quote": "4 pages kaafi hain.",
+        "value": "4 pages"
+      },
+      {
+        "field": "features",
+        "segmentId": "S4",
+        "quote": "menu aur contact form chahiye",
+        "value": "menu"
+      },
+      {
+        "field": "features",
+        "segmentId": "S4",
+        "quote": "menu aur contact form chahiye",
+        "value": "contact form"
+      },
+      {
+        "field": "content_provider",
+        "segmentId": "S5",
+        "quote": "content main de dunga",
+        "value": "main"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

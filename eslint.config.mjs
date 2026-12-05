@@ -36,6 +36,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    // Vendored third-party tooling (Impeccable skill scripts, design working files).
+    ".claude/**",
+    ".impeccable/**",
   ]),
 ]);
 

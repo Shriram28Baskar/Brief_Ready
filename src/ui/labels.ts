@@ -1,4 +1,5 @@
 /** UI microcopy for statuses, badges, engines and project types. Text, never colour alone. */
+import { PROJECT_TYPE_LABELS } from '@/core/display';
 import type { AnalysisResult, LedgerItem, ProjectType, Status } from '@/core/types';
 
 export const STATUS_META: Record<Status, { label: string; icon: string; plural: string }> = {
@@ -19,14 +20,7 @@ export const TYPE_CHIPS: readonly { value: ProjectType | 'auto'; label: string }
   { value: 'general', label: 'Other' },
 ];
 
-export const TYPE_LABEL: Record<ProjectType, string> = {
-  website: 'Website',
-  mobile_app: 'Mobile app',
-  web_app: 'Web app',
-  dashboard: 'Dashboard/data',
-  creative: 'Video/design',
-  general: 'Other',
-};
+export const TYPE_LABEL: Record<ProjectType, string> = PROJECT_TYPE_LABELS;
 
 export function levelBadge(item: LedgerItem): string | null {
   switch (item.verification.level) {

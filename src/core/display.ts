@@ -26,6 +26,15 @@ export const FIELD_LABELS: Record<FieldKey, string> = {
 
 export const TO_BE_CONFIRMED = 'To be confirmed';
 
+export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
+  website: 'Website',
+  mobile_app: 'Mobile app',
+  web_app: 'Web app',
+  dashboard: 'Dashboard/data',
+  creative: 'Video/design',
+  general: 'Other',
+};
+
 const UNIT_LABELS: Record<string, string> = {
   page: 'Pages', screen: 'Screens', section: 'Sections', video: 'Videos', logo: 'Logos', poster: 'Posters',
 };

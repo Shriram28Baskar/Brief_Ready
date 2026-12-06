@@ -1,15 +1,88 @@
 # Architecture
 
-> Draft skeleton (Phase 1). Filled in as the build progresses; final in Phase 7.
+BriefReady turns one pasted client request into a ledger of **Confirmed / Unclear / Missing** points, a brief built from Confirmed points only, and ranked questions. The design goal is one guarantee: **every line in the brief is the client's own words, fixed template text, or text the user typed and that is labelled as theirs.** The AI can point at words; code decides everything else.
+
+Spec: [BUILD_SPEC.md](BUILD_SPEC.md) (§6 domain rules, §7 server and reply flow). Every decision with its alternatives: [DECISIONS.md](DECISIONS.md).
 
 ## Pipeline
-<!-- Mermaid diagram of: mask (browser) → segment → rules + AI proposer → merge → L1 → L2a → L2b → L3 → L4 → checklist Missing → questions → map back (browser). See BUILD_SPEC.md §6.2, §7.1. -->
+
+```mermaid
+flowchart TD
+  subgraph Browser
+    P[Paste request] --> M["Mask phones, emails, links<br/>(money and dates protected)<br/>core/text/masking.ts"]
+    M -->|masked text only| API
+    MB["Map masked offsets back to the original<br/>core/mapback.ts"] --> R[Review: ledger, highlights, brief, questions, reply, trust panel]
+    RO["Rules-only fallback<br/>same core/pipeline.ts, no AI"] --> MB
+  end
+
+  subgraph Server["POST /api/analyze (masked text only, never logged)"]
+    API[Zod input guard, length cap, rate limit] --> SEG["Segment S1, S2… with speaker<br/>core/text/segment.ts"]
+    SEG --> Q{"Instruction-like segment?<br/>core/text/injection.ts"}
+    SEG --> RULES["Rule extractors (always run)<br/>core/rules/extractors.ts"]
+    SEG --> AI["Gemini proposer<br/>{field, segmentId, quote, value} only"]
+    RULES --> L1
+    AI --> L1["Layer 1: find quote and value in the source,<br/>client speaker only, slice by offsets"]
+    Q -->|quarantine| REJ[(Rejections → trust panel)]
+    L1 -->|not found / wrong speaker| REJ
+    L1 --> MERGE[Merge rule + AI candidates] --> L2A["Layer 2a: parse value → count / date / money / text"]
+    L2A --> L2B["Layer 2b: one batched Gemini verifier call<br/>supported / partial / unsupported"]
+    L2B -->|unsupported| REJ
+    L2B --> L3["Layer 3: vague terms, hedges, relative dates,<br/>negation, references, conflicts"]
+    L3 --> L4["Layer 4: status assigned in code only<br/>core/rules/status.ts"]
+    L4 --> CL["Checklist Missing items per project type<br/>core/checklists/"]
+    CL --> QS["Questions: templates, ranked, max 7<br/>core/questions.ts"]
+  end
+
+  QS --> MB
+  API -.->|error, 429, bad response,<br/>Simulate AI down| RO
+  AI -.->|timeout / bad JSON| RULES
+```
+
+The browser keeps the original text and its index map. The server receives masked text and returns masked offsets; `core/mapback.ts` re-slices every quote and value from the original text, which a property test checks over 200 random runs.
+
+**Brief, checklist and questions** (`core/brief.ts`, `core/questions.ts`) are built in the browser from the mapped-back ledger. They hold template text, Confirmed client words (sliced by offset) and user text labelled "Edited by you" / "Added by you". A fast-check property test asserts that no Unclear, Missing or rejected value ever appears as a fact.
+
+**Client reply** (`core/ledger.ts mergeReply`): the reply is masked and analysed like a request (doc `reply-n`), then merged into the existing ledger in the browser with the §7.5 transition table, a "What changed" diff and undo.
+
+## Why the AI cannot invent a fact
+
+| Guarantee | Where it is enforced |
+|---|---|
+| The model's schema has no `status`, `claim`, `speaker` or prose field | `core/schemas.ts` (flat proposer schema), `src/ai/gemini.ts` |
+| Quote and value must exist in the cited text; what is stored is sliced by offset, never the model's string | `core/rules/layer1.ts`, `core/text/match.ts` |
+| Only the client speaker can confirm; the speaker comes from segmentation, not the model | `core/text/segment.ts`, Layer 1 |
+| Text that addresses the tool ("SYSTEM: …", "ignore previous instructions") never becomes a fact | `core/text/injection.ts`, quarantined before Layer 1 |
+| Status is assigned by a fixed precedence table | `core/rules/status.ts` |
+| Display text is a template over `field` + verbatim `value` | `core/display.ts` |
+| Brief contains no Unclear/Missing/rejected value | property test `tests/core/brief.property.test.ts` |
+| Accepted quotes are verbatim at their offsets | eval hard assertion (100% on every run) |
 
 ## Key decisions
-<!-- Table with rejected alternatives: v1→v2 changes (§0.1), segment anchoring, value-only AI output, rules always run. Link to DECISIONS.md. -->
+
+| Decision | Rejected alternative | Why |
+|---|---|---|
+| Text is split into numbered segments; the AI cites a `segmentId` | AI copies a free quote from the whole text | Fewer quote mismatches; the AI cannot attribute a freelancer line to the client (spec §0.1 #1) |
+| AI returns `field` + `quote` + `value`; display text comes from templates | AI writes a `claim` sentence | Makes "no invention" true by construction, not only by testing (§0.1 #2) |
+| Rules always run; AI items are merged in with `foundBy` | Rules only when AI fails | Rules-only mode is a subset of the normal path, so it is exercised on every run (§0.1 #13) |
+| Vague terms affect only the fields their lexicon entry lists | Any vague word near a value makes it Unclear | "Build a modern website" must keep "website" Confirmed (§0.1 #3) |
+| Server sees masked text only; the browser maps offsets back | Server maps back | The server never receives the original (§0.1 #6) |
+| Gemini → rules-only fallback chain; "Simulate AI down" toggle | Groq as a required backup | Rules-only is always available and honest; Groq structured output was unreliable in public reports (§0.1 #10) |
+| Instruction-like segments quarantined before Layer 1 | Treat injected text as client words | Spec §9: no Confirmed items from injected instructions |
+| Samples run the real pipeline on recorded AI responses (replay) | Precomputed results | Honest, instant, and the samples test the real code (§0.1 #14) |
+| No database; session export is a file the user downloads | `localStorage` auto-save | Nothing is stored without the user asking |
+| Thinking level `minimal`, temperature left at default, flat schema, limits enforced in code | Low temperature, constrained schema | Google's Gemini 3 guidance; schema complexity limits |
 
 ## Module map
-- `src/core/` — pure TypeScript domain logic (no React/Next/AI SDK). Contract: `types.ts`, `schemas.ts`.
-- `src/ai/` — Gemini proposer/verifier, replay provider, versioned prompts.
-- `src/app/` — Next.js App Router UI and the single `POST /api/analyze` route.
-- `src/ui/` — components.
+
+| Path | Role |
+|---|---|
+| `src/core/` | Pure TypeScript domain logic. No React, Next or AI SDK imports, enforced by `tests/core/boundary.test.ts`. AI is injected through the `Proposer` / `Verifier` ports (`core/ports.ts`). |
+| `src/core/types.ts`, `schemas.ts` | The contract (spec §6.1) and its Zod schemas, used on both ends. |
+| `src/core/text/` | Normalise, mask, segment, match, injection quarantine. |
+| `src/core/rules/` | Extractors, parsers (count/date/money), Layers 1, 2a, 3, 4. |
+| `src/core/lexicon/` | Vague terms, hedges, negations, supersede markers (English, Hinglish, some Devanagari). |
+| `src/core/checklists/`, `questions.ts`, `brief.ts`, `ledger.ts`, `trace.ts` | Missing items, questions, brief, reply merge and user edits, per-note "How checked" trace. |
+| `src/ai/` | Gemini proposer/verifier (`ai` 7 + `@ai-sdk/google`), versioned prompts, replay/record store keyed by sha256(prompt version + model + prompt). |
+| `src/app/api/analyze/` | The one server route: input guard, rate limit, pipeline, Zod-validated response. |
+| `src/app/page.tsx`, `src/ui/` | Paste and Review screens; `src/app/evidence/` renders `eval/results.json`. |
+| `eval/` | Labelled dev/held-out/reply sets and the scorer; writes `eval/results.json` and `docs/EVALUATION.md`. |

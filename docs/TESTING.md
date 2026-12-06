@@ -28,6 +28,7 @@
 | Highlight runs (property test) | `tests/ui/highlight.test.ts` | ✅ 5 |
 | Reply merge: every §7.5 transition, undo one / undo all, example D | `tests/core/reply.test.ts` | ✅ 12 |
 | Five scripted replies (`eval/replies`), rules only | `tests/core/scripted-replies.test.ts` | ✅ 6 |
+| Samples: unique ids; injection sample's two code-made rejections without AI | `tests/ui/samples.test.ts` | ✅ 2 |
 | Eval metrics (matching, scoring, fidelity check) | `tests/eval/metrics.test.ts` | ✅ 4 |
 | AI layer: Gemini adapter on a mock model (thinkingLevel, no temperature, repair retry, fallback), Zod rejection of bad output, replay key stability, record/replay, AI_MODE | `tests/ai/ai.test.ts` | ✅ 11 |
 

@@ -9,6 +9,7 @@ import { cardId, ItemCard, type ItemActions } from './ItemCard';
 import { STATUS_META, TYPE_LABEL } from './labels';
 import { BlankMark, ChevronIcon, NoteIcon, StatusMark } from './marks';
 import type { RunOutput } from './run-analysis';
+import { BeforeYouQuote } from './BeforeYouQuote';
 import { BriefPanel } from './BriefPanel';
 import { questionId, QuestionsPanel } from './QuestionsPanel';
 import { markId, SourceText } from './SourceText';
@@ -409,6 +410,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
               Margin notes
             </h2>
             <div className="space-y-8">
+              <BeforeYouQuote items={items} />
               {groups.map(([status, xs]) => (
                 <section key={status} aria-labelledby={`group-${status}`}>
                   <h3 id={`group-${status}`} className="mb-3 flex items-center gap-2.5 text-[1.35rem] leading-tight sm:text-[1.6rem]">

@@ -9,6 +9,9 @@ export default defineConfig({
   // Compiles every route once before the tests start (see e2e/global-setup.ts).
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
+  // More workers overload `next dev` on a laptop: with the default count, 14 tests timed out
+  // waiting for route compiles (2026-12-06); with 2, all passed. Override with --workers.
+  workers: 2,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',

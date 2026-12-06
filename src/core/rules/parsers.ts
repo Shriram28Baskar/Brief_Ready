@@ -23,18 +23,25 @@ const NUMBER_WORDS: Record<string, number> = {
   ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5,
 };
 const COUNT_UNITS = ['pages?', 'screens?', 'videos?', 'logos?', 'posters?', 'sections?', 'revisions?', 'rounds?'];
+const NUMERAL = `(\\d+|${Object.keys(NUMBER_WORDS).join('|')})`;
+// An optional range start: "5-6 pages", "5–6 pages", "5 to 6 pages" (the whole range is one span).
 const COUNT_RE = new RegExp(
-  `${B}(\\d+|${Object.keys(NUMBER_WORDS).join('|')})\\s*(${COUNT_UNITS.join('|')})${A}`,
+  `${B}(?:${NUMERAL}\\s*(?:-|–|—|to)\\s*)?${NUMERAL}\\s*(${COUNT_UNITS.join('|')})${A}`,
   'giu',
 );
 
-export interface Count { n: number; unit: string }
+/** `min` is set only for a range; `n` is then its upper end. */
+export interface Count { n: number; unit: string; min?: number }
+
+const numeral = (raw: string) => {
+  const r = raw.toLowerCase();
+  return /^\d+$/u.test(r) ? Number(r) : NUMBER_WORDS[r];
+};
 
 export function findCounts(text: string): ParsedSpan<Count>[] {
   return matchAll(COUNT_RE, text, (m) => {
-    const raw = m[1].toLowerCase();
-    const n = /^\d+$/u.test(raw) ? Number(raw) : NUMBER_WORDS[raw];
-    return { n, unit: m[2].toLowerCase().replace(/s$/u, '') };
+    const unit = m[3].toLowerCase().replace(/s$/u, '');
+    return m[1] === undefined ? { n: numeral(m[2]), unit } : { n: numeral(m[2]), min: numeral(m[1]), unit };
   });
 }
 

@@ -39,6 +39,7 @@ function contextText(tag: string): string | null {
   switch (kind) {
     case 'vague': return `Vague word: “${words}”`;
     case 'hedge': return `Hedged: “${words}”`;
+    case 'range': return `Range: “${words}”`;
     case 'relative': return `Relative date: “${words}”`;
     case 'reference': return `Refers to something not in the text: “${words}”`;
     case 'missing_unit': return words === 'currency' ? 'Amount has no currency' : 'Missing a unit';

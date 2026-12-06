@@ -64,8 +64,12 @@ function platforms(text: string): LocalHit[] {
 
 const W = '(?<![\\p{L}\\p{M}\\p{N}])';
 const CONTENT = '(?:content|text|copy|images?|photos?|pictures?|logo|videos?|footage|assets|details)';
+const DETERMINER = '(?:the|all|our|my)\\s+';
+const NOT_A_MODIFIER = '(?:on|for|to|of|about|with|by|in|at|from|a|an|no|not|and|or|the|all|our|my|your|you|some|any)';
+// Up to two plain words before the content noun: "the product images", "our brand logo", "website copy".
+const MODIFIER = `(?!${NOT_A_MODIFIER}(?![\\p{L}\\p{M}\\p{N}]))\\p{L}+\\s+`;
 const RESPONSIBILITY_RES: { re: RegExp; field: (m: RegExpMatchArray) => FieldKey }[] = [
-  { re: new RegExp(`${W}(?:i|we)(?:'ll|’ll|\\s+will|\\s+shall|\\s+can)?\\s+(?:provide|send|share|give)\\s+(?:you\\s+)?(?:the\\s+|all\\s+|our\\s+)?${CONTENT}${W.replace('<!', '!')}`, 'giu'), field: () => 'content_provider' },
+  { re: new RegExp(`${W}(?:i|we)(?:'ll|’ll|\\s+will|\\s+shall|\\s+can)?\\s+(?:provide|send|share|give)\\s+(?:you\\s+)?(?:${DETERMINER}){0,2}(?:${MODIFIER}){0,2}${CONTENT}${W.replace('<!', '!')}`, 'giu'), field: () => 'content_provider' },
   { re: new RegExp(`${W}${CONTENT}\\s+(?:i|we)(?:'ll|’ll|\\s+will|\\s+shall)\\s+(?:send|provide|share|give)`, 'giu'), field: () => 'content_provider' },
   { re: new RegExp(`${W}(?:main|mai|hum|ham)\\s+(?:de|bhej)\\s*(?:dunga|dungi|denge|denge)\\s+${CONTENT}`, 'giu'), field: () => 'content_provider' },
   { re: new RegExp(`${W}${CONTENT}\\s+(?:main|mai|hum|ham)\\s+(?:de|bhej)\\s*(?:dunga|dungi|denge)`, 'giu'), field: () => 'content_provider' },

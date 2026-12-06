@@ -22,6 +22,12 @@ export function isRelativeDate(value: string): boolean {
   return findLexiconHits(value).some((h) => h.entry.category === 'relative_time') || RELATIVE_DURATION.test(value);
 }
 
+/**
+ * "5-6 pages" is not a count: it is hedged (Unclear), and its norm is text so it is never
+ * compared as a number in conflict checks or de-duplicated against "6 pages".
+ */
+const rangeResult = (value: string): TypeCheckResult => ({ norm: textNorm(value), flags: [flag('hedged', `range:${value.trim()}`)] });
+
 export function typeCheck(field: FieldKey, value: string, now: Date): TypeCheckResult {
   switch (field) {
     case 'deadline': {
@@ -38,10 +44,12 @@ export function typeCheck(field: FieldKey, value: string, now: Date): TypeCheckR
     }
     case 'size': {
       const c = parseCount(value);
+      if (c?.min !== undefined) return rangeResult(value);
       return c ? { norm: { kind: 'count', n: c.n, unit: c.unit }, flags: [] } : { norm: null, flags: [flag('unparsed_value', 'unparsed:size')] };
     }
     case 'revisions': {
       const c = parseCount(value);
+      if (c?.min !== undefined) return rangeResult(value);
       return { norm: c ? { kind: 'count', n: c.n, unit: c.unit } : textNorm(value), flags: [] };
     }
     default:

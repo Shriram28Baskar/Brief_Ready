@@ -2,6 +2,7 @@
  * Questions (spec §6.6): template-generated in English and Hinglish, ranked, one per open field,
  * capped at 7. The only variable parts are the client's own words; no AI rephrasing.
  */
+import { isRetailContext } from './checklists';
 import { dismissedClientFields } from './ledger';
 import { MAX_QUESTIONS } from './schemas';
 import { FIELD_KEYS, type FieldKey, type LedgerItem, type ProjectType, type Question } from './types';
@@ -16,7 +17,8 @@ const WEIGHT: Partial<Record<FieldKey, number>> = {
   revisions: 6, definition_of_done: 6, design_style: 5, references: 5, technical_setup: 5, audience: 4,
 };
 const OTHER_WEIGHT = 3;
-const TIE_ORDER: readonly FieldKey[] = ['deliverable', 'size', 'features', 'deadline', 'budget', 'content_provider', 'revisions', 'definition_of_done'];
+// technical_setup (CMS, hosting) drives cost more than reference links, so it wins their tie (both weigh 5).
+const TIE_ORDER: readonly FieldKey[] = ['deliverable', 'size', 'features', 'deadline', 'budget', 'content_provider', 'revisions', 'definition_of_done', 'technical_setup'];
 const P1_COUNT = 3;
 
 const WHY: Partial<Record<FieldKey, Question['why']>> = {
@@ -59,7 +61,14 @@ const ASK_BY_TYPE: Partial<Record<ProjectType, Partial<Record<FieldKey, Text>>>>
 const REFERENCE_ASK: Text = { en: 'could you send it or describe it here?', hinglish: 'kya aap woh bhej sakte hain ya yahan bata sakte hain?' };
 const PLACEHOLDER = /\[(?:EMAIL|LINK|PHONE)_\d+\]/u;
 
-export function askFor(field: FieldKey, type: ProjectType): Text {
+/** A website for a shop or brand: ask whether it sells online (see `isRetailContext`). */
+const RETAIL_FEATURES_ASK: Text = {
+  en: 'Do you need an online store with cart and payments, or a site that only shows your products?',
+  hinglish: 'Online store chahiye, cart aur payments ke saath, ya sirf products dikhane wali site?',
+};
+
+export function askFor(field: FieldKey, type: ProjectType, retail = false): Text {
+  if (retail && type === 'website' && field === 'features') return RETAIL_FEATURES_ASK;
   return ASK_BY_TYPE[type]?.[field] ?? ASK[field];
 }
 
@@ -71,8 +80,8 @@ const tieRank = (f: FieldKey) => {
   return k >= 0 ? k : TIE_ORDER.length + FIELD_KEYS.indexOf(f);
 };
 
-function questionText(field: FieldKey, type: ProjectType, items: readonly LedgerItem[]): Text {
-  const ask = askFor(field, type);
+function questionText(field: FieldKey, type: ProjectType, items: readonly LedgerItem[], retail: boolean): Text {
+  const ask = askFor(field, type, retail);
   const unclear = items.filter((i) => i.status === 'unclear' && i.value);
   const values = [...new Set(unclear.map((i) => i.value!))];
   if (values.length === 0 || values.some((v) => PLACEHOLDER.test(v))) return ask;
@@ -94,13 +103,14 @@ export function buildQuestions(items: readonly LedgerItem[], projectType: Projec
     field, xs, score: Math.round((WEIGHT[field] ?? OTHER_WEIGHT) * (xs.length > 0 ? Math.max(...xs.map(factor)) : 1) * 100) / 100,
   }));
   ranked.sort((a, b) => b.score - a.score || tieRank(a.field) - tieRank(b.field));
+  const retail = isRetailContext(items);
   return ranked.slice(0, MAX_QUESTIONS).map(({ field, xs, score }, k) => ({
     id: `q:${field}`,
     field,
     itemIds: xs.map((i) => i.id),
     priority: k < P1_COUNT ? 'P1' : 'P2',
     score,
-    text: questionText(field, projectType, xs),
+    text: questionText(field, projectType, xs, retail),
     why: WHY[field] ?? 'scope',
     selected: true,
   }));

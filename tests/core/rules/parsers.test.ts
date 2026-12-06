@@ -8,6 +8,7 @@ import {
   parseDate,
   parseMoney,
 } from '../../../src/core/rules/parsers';
+import { flag } from '../../../src/core/rules/flags';
 import { typeCheck } from '../../../src/core/rules/layer2a';
 
 const NOW = new Date('2026-12-05T10:00:00Z');
@@ -96,6 +97,25 @@ describe('parseMoney', () => {
   it('returns null for non-money', () => {
     expect(parseMoney('cheap')).toBeNull();
     expect(parseMoney('5 pages')).toBeNull();
+  });
+});
+
+describe('count ranges (review #2)', () => {
+  it.each(['5-6 pages', '5–6 pages', '5 - 6 pages', '5 to 6 pages', 'five to six pages'])('%s is one range span', (v) => {
+    const text = `Need ${v} please`;
+    const hits = findCounts(text);
+    expect(hits.map((h) => text.slice(h.start, h.end))).toEqual([v]);
+    expect(hits[0].value).toEqual({ n: 6, min: 5, unit: 'page' });
+  });
+  it('a plain count has no range', () => {
+    expect(parseCount('6 pages')).toEqual({ n: 6, unit: 'page' });
+  });
+  it('a date is not a range ("20-12-26 pages" stays out)', () => {
+    expect(findCounts('on 2026-12-20, 3 pages').map((h) => h.value)).toEqual([{ n: 3, unit: 'page' }]);
+  });
+  it('Layer 2a: a range is hedged, never a single count', () => {
+    expect(typeCheck('size', '5-6 pages', NOW)).toEqual({ norm: { kind: 'text', text: '5-6 pages' }, flags: [flag('hedged', 'range:5-6 pages')] });
+    expect(typeCheck('revisions', '2 to 3 revisions', NOW).flags).toEqual([flag('hedged', 'range:2 to 3 revisions')]);
   });
 });
 

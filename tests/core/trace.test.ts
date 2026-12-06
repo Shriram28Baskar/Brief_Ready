@@ -29,6 +29,12 @@ describe('howChecked (spec S6)', () => {
     expect(steps.at(-1)!.result.startsWith('Unclear — ')).toBe(true);
   });
 
+  it('a count range is named as a range', async () => {
+    const r = await run('Need a website with 5-6 pages.');
+    const ctx = howChecked(byField(r.items, 'size')).find((s) => s.label === 'Layer 3 · context')!;
+    expect(ctx.result).toContain('Range: “5-6 pages”');
+  });
+
   it('a Missing item explains it comes from the checklist, with no client steps', () => {
     const steps = howChecked(byField(A.items, 'budget'));
     expect(steps.map((s) => s.label)).toEqual(['Checklist', 'Status']);

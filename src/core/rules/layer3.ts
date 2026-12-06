@@ -32,7 +32,8 @@ export function contextChecks(field: FieldKey, valueSpan: Found, quoteSpan: Foun
 
   const hits = findLexiconHits(docText, quoteSpan.start, quoteSpan.end);
   for (const h of hits) {
-    const { category, fieldsAffected, term } = h.entry;
+    const { category, fieldsAffected } = h.entry;
+    const term = docText.slice(h.start, h.end); // the client's words and casing ("ASAP"), not the lexicon key
     if (category === 'hedge') {
       if (near(h)) flags.push(flag('hedged', `hedge:${term}`));
     } else if (fieldsAffected.includes(field) && near(h)) {

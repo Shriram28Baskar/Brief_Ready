@@ -45,9 +45,23 @@ const TYPE_HINTS: Partial<Record<ProjectType, Partial<Record<FieldKey, string>>>
   creative: { platform: 'where it will be posted', content_provider: 'footage and assets', size: 'length and format', constraints: 'music and licences' },
 };
 
-/** Short prompt explaining what to ask for a Missing field. */
-export function missingHint(type: ProjectType, field: FieldKey): string {
+const RETAIL_FEATURES_HINT = 'online store with cart and payments, or a site that only shows products';
+
+/** Short prompt explaining what to ask for a Missing field. `retail`: see `isRetailContext`. */
+export function missingHint(type: ProjectType, field: FieldKey, retail = false): string {
+  if (retail && type === 'website' && field === 'features') return RETAIL_FEATURES_HINT;
   return TYPE_HINTS[type]?.[field] ?? GENERIC_HINTS[field];
+}
+
+const RETAIL_RE =
+  /(?<![\p{L}\p{M}\p{N}])(?:shops?|(?<!(?:app|play)\s+)stores?|boutique|clothing|clothes|apparel|fashion|brand|products?|sell|selling|catalogu?e|jewell?e?ry|dukaa?n)(?![\p{L}\p{M}\p{N}])/iu;
+
+/**
+ * Whether the client's own quoted words mention selling or a brand ("my clothing brand", "our shop").
+ * Only sharpens which question is asked; it never creates or changes a fact.
+ */
+export function isRetailContext(items: readonly { source: string; status: string; quote: string | null }[]): boolean {
+  return items.some((i) => i.source === 'client' && i.status !== 'missing' && !!i.quote && RETAIL_RE.test(i.quote));
 }
 
 const LABEL_TYPE: Record<string, ProjectType> = {

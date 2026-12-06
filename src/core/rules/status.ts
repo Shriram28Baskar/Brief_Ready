@@ -2,7 +2,7 @@
  * Layer 4 — status (spec §6.2). The ONLY place a ledger status is decided.
  * The AI never sets status; this module only reads flags produced by code.
  */
-import type { ReasonCode, Status } from '../types';
+import type { FieldKey, ReasonCode, Status } from '../types';
 import type { Flag } from './flags';
 
 /** Highest first: when several flags apply, the first in this list names the reason. */
@@ -25,14 +25,26 @@ export function assignStatus(flags: readonly Flag[]): StatusDecision {
 export const MISSING = { status: 'missing', reasonCode: 'not_mentioned' } as const satisfies { status: Status; reasonCode: ReasonCode };
 
 const termOf = (f: Flag | null) => (f ? f.tag.slice(f.tag.indexOf(':') + 1) : '');
+const kindOf = (f: Flag | null) => (f ? f.tag.slice(0, f.tag.indexOf(':')) : '');
+
+/** A vague word means something different per field: urgency has no date, "flexible" has no figure. */
+function vagueReason(term: string, field: FieldKey | undefined): string {
+  switch (field) {
+    case 'deadline': return `"${term}" gives no exact date. Ask when they need it.`;
+    case 'budget': return `"${term}" gives no budget figure or currency. Ask for a range.`;
+    case 'size': return `"${term}" gives no exact number. Ask how many.`;
+    case 'features': return `"${term}" does not say which ones. Ask for a list.`;
+    default: return `"${term}" is subjective. Ask what it means to them.`;
+  }
+}
 
 /** Template reason text; the only variable parts are the client's own words or checklist hints. */
-export function reasonText(code: ReasonCode, f: Flag | null, hint = 'the details'): string {
+export function reasonText(code: ReasonCode, f: Flag | null, hint = 'the details', field?: FieldKey): string {
   const term = termOf(f);
   switch (code) {
     case 'explicit': return 'Stated directly by the client.';
-    case 'vague_term': return `"${term}" is subjective. Ask what it means to them.`;
-    case 'hedged': return `The client hedged ("${term}").`;
+    case 'vague_term': return vagueReason(term, field);
+    case 'hedged': return kindOf(f) === 'range' ? `"${term}" is a range. Ask for the exact number.` : `The client hedged ("${term}").`;
     case 'relative_date': return `"${term}" is relative. Ask for an exact date.`;
     case 'missing_unit': return 'The amount has no currency.';
     case 'unparsed_value': return "No exact value could be read from the client's words.";

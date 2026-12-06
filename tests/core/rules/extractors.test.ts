@@ -76,6 +76,19 @@ describe('extractRuleCandidates', () => {
     expect(pairs('main de dunga content')).toEqual(['content_provider=main de dunga content']);
   });
 
+  it('responsibility with 1–2 modifier words before the content noun (review #1)', () => {
+    expect(pairs("I'll provide the product images.")).toEqual(["content_provider=I'll provide the product images"]);
+    expect(pairs('I’ll provide the product images')).toEqual(['content_provider=I’ll provide the product images']);
+    expect(pairs('We will send our brand logo')).toEqual(['content_provider=We will send our brand logo']);
+    expect(pairs('I can share website copy')).toEqual(['content_provider=I can share website copy']);
+    expect(pairs('we will send all final product photos')).toEqual(['content_provider=we will send all final product photos']);
+  });
+
+  it('modifiers are words, not prepositions or a third word ("give a discount on images" is not content)', () => {
+    expect(pairs('we can give a discount on images')).not.toContainEqual(expect.stringMatching(/^content_provider/));
+    expect(pairs('I will send feedback about images')).not.toContainEqual(expect.stringMatching(/^content_provider/));
+  });
+
   it('lexicon candidates use the first affected field; hedges, references and non-standalone terms are skipped', () => {
     expect(extract('Make it user-friendly maybe')).toEqual([
       { field: 'features', value: 'user-friendly', lexicon: true, hinted: 'user-friendly' },

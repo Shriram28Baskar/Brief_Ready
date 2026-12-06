@@ -195,8 +195,8 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
           </button>
         </header>
         <ul className="space-y-1 px-5 py-4 sm:px-6">
-          {checklist.map((l) => (
-            <li key={l.text} className="flex items-start gap-3">
+          {checklist.map((l, i) => (
+            <li key={`${i}:${l.text}`} className="flex items-start gap-3">
               <span aria-hidden="true" className={`mt-1 size-[1.1rem] shrink-0 rounded-[3px] border-[1.5px] ${l.open ? 'border-dashed border-ink-muted' : 'border-ink'}`} />
               <span className={l.open ? 'text-ink-muted' : ''}>
                 {l.text}

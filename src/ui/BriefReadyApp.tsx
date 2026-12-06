@@ -22,6 +22,9 @@ export function BriefReadyApp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Extract<InputCheck, { ok: false }> | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  // A repeated message would leave the live region unchanged and go unread; a trailing no-break
+  // space alternates so screen readers hear it again.
+  const announce = (msg: string) => setAnnouncement((prev) => (prev === msg ? `${msg} ` : msg));
   const [trustRequest, setTrustRequest] = useState(0);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -122,7 +125,7 @@ export function BriefReadyApp() {
             text={output.text}
             chat={output.chat}
             headingRef={headingRef}
-            announce={setAnnouncement}
+            announce={announce}
             trustRequest={trustRequest}
             onReply={(text, doc, openQuestions) => {
               // A reply is the client's own words (spec §7.5); it is read as a chat only if it is one.

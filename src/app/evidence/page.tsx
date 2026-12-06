@@ -19,6 +19,14 @@ const live = liveJson as unknown as Results;
 
 const pct = (r: Ratio) => (r.pct === null ? '—' : `${r.pct}%`);
 const frac = (r: Ratio) => `${r.hit} of ${r.n}`;
+// 95% Wilson score interval: with samples this small, a bare percentage overstates certainty.
+const range = (r: Ratio) => {
+  if (!r.n) return '—';
+  const z = 1.96, p = r.hit / r.n, d = 1 + (z * z) / r.n;
+  const c = (p + (z * z) / (2 * r.n)) / d;
+  const h = (z * Math.sqrt((p * (1 - p)) / r.n + (z * z) / (4 * r.n * r.n))) / d;
+  return `${Math.round(Math.max(0, c - h) * 100)}–${Math.round(Math.min(1, c + h) * 100)}%`;
+};
 const date = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const SET_NAME: Record<string, string> = { dev: 'Development set', 'held-out': 'Held-out set' };
 
@@ -143,11 +151,21 @@ export default function EvidencePage() {
         </div>
 
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat value={`${fid.n ? Math.round((fid.hit / fid.n) * 1000) / 10 : 0}%`} label="Quotes found in the source" detail={`${fid.hit} of ${fid.n} accepted quotes and values, re-sliced at their offsets. A hard check: the script fails below 100%.`} />
-          <Stat value={pct(held.ai.statusAccuracy)} label="Held-out status accuracy" detail={`${frac(held.ai.statusAccuracy)} labelled points with AI; ${pct(held.rules.statusAccuracy)} with rules only.`} />
-          <Stat value={pct(held.ai.missingRecall)} label="Missing recall (held-out)" detail={`${frac(held.ai.missingRecall)} unmentioned checklist points flagged. Round 1 target: ≥ 80%.`} />
+          <Stat value={pct(held.ai.statusAccuracy)} label="Held-out status accuracy" detail={`${frac(held.ai.statusAccuracy)} labelled points with AI (95% range ${range(held.ai.statusAccuracy)}). Rules only: ${pct(held.rules.statusAccuracy)}.`} />
+          <Stat value={pct(held.ai.confirmedRecall)} label="Confirmed points found (held-out)" detail={`${frac(held.ai.confirmedRecall)} (95% range ${range(held.ai.confirmedRecall)}). Rules only: ${pct(held.rules.confirmedRecall)}. The AI adds the most here.`} />
+          <Stat value={pct(held.ai.missingRecall)} label="Missing recall (held-out)" detail={`${frac(held.ai.missingRecall)} unmentioned checklist points flagged. On this sample size the true rate could be as low as ${range(held.ai.missingRecall).split('–')[0]}%.`} />
           <Stat value={`${offline.replies.passed}/${offline.replies.total}`} label="Reply transitions" detail="Scripted client replies that move points Missing/Unclear → Confirmed, raise conflicts or supersede." />
         </dl>
+
+        <section aria-labelledby="integrity-heading" className="max-w-[70ch] space-y-2 rounded-lg border border-sheet-edge bg-sheet px-5 py-4">
+          <h2 id="integrity-heading" className="text-[1.3rem] leading-tight">A guarantee, not a score</h2>
+          <p>
+            Every quote and value shown to a user is cut from the client’s own text at the offsets the AI named; the AI’s wording is never displayed.
+            The eval re-checks this on every accepted item: {fid.hit} of {fid.n} matched, and the script fails if even one does not.
+            It is a test that must always pass, so it is listed here as a check and not counted as accuracy.
+            It proves the words exist and the client said them. It does not prove our reading of them is right; the accuracy numbers above measure that.
+          </p>
+        </section>
 
         {Object.entries(offline.summary).map(([name, s]) => <SetTable key={name} name={name} s={s} />)}
 
@@ -165,6 +183,15 @@ export default function EvidencePage() {
               This live run is older than the recorded run above ({date(offline.generatedAt)}), so it does not reflect changes made since.
             </p>
           )}
+        </section>
+
+        <section aria-labelledby="repro-heading" className="max-w-[70ch] space-y-2">
+          <h2 id="repro-heading" className="text-[1.6rem] leading-tight sm:text-[2rem]">Run it yourself</h2>
+          <p>
+            The labelled requests, labels and recorded responses are in the repository. <code className="font-mono">pnpm eval:offline</code> replays the
+            recorded responses with no network and rewrites these numbers; <code className="font-mono">pnpm eval</code> calls the live model. This page
+            reads the resulting files directly, so a code change that lowers accuracy lowers the numbers shown here.
+          </p>
         </section>
 
         <section aria-labelledby="limits-heading" className="max-w-[70ch] space-y-2">

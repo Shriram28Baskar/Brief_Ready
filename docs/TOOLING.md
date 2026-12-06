@@ -3,6 +3,8 @@
 **Companion to `docs/BUILD_SPEC.md` (v2) · solo build · checked 5 Dec 2026**
 **Save in the repo as `docs/TOOLING.md`. Claude Code should read it after the build spec.**
 
+> **Note for readers:** this is the tooling *plan* written before the build. The tools actually used, and how, are listed in [AI_DISCLOSURE.md](AI_DISCLOSURE.md); the checks they produced are in [TESTING.md](TESTING.md). Four people contributed to BriefReady (see [CONTRIBUTIONS.md](CONTRIBUTIONS.md)); "solo build" here means one person wrote the code.
+
 ---
 
 ## 1. Verdict in one paragraph

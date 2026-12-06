@@ -1,154 +1,173 @@
 # Testing
 
-Plan: BUILD_SPEC.md §10. Latest full verification is at the end of this file.
+How BriefReady is tested, what the latest runs showed, and what is still not covered. The test plan is spec §10; the evaluation numbers are in [EVALUATION.md](EVALUATION.md), which a script generates.
 
-## Commands
-- `pnpm check` — typecheck (`next typegen && tsc --noEmit`) + lint + unit tests.
-- `pnpm test` — Vitest unit tests (`tests/**/*.test.ts`).
-- `pnpm e2e` — Playwright (`e2e/`), runs the dev server with `AI_MODE=replay`.
+## At a glance
+
+| Check | Command | Latest result |
+|---|---|---|
+| Typecheck, lint, unit tests | `pnpm check` | **508 tests in 30 files pass**; typecheck and lint clean (2026-12-06) |
+| End-to-end, desktop + 390 px phone | `pnpm e2e` | **93 passed, 3 skipped** (the skips are viewport-specific tests) (2026-12-06) |
+| Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark |
+| Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **96.3%**; reply checks **11/11** |
+| Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **96.3%**, dev **97.7%**, quote fidelity **100%**; median **4.8 s** (dev) / **4.7 s** (held-out) per request; no AI fallbacks |
+| Lighthouse, production | `npx lighthouse` | Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0** |
+| Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 62 files |
+| Firefox and WebKit | Playwright, manual run | All functional tests pass; one bug found and fixed (see [Cross-browser](#cross-browser-run)) |
+
+## How to run
+
+| Command | What it runs |
+|---|---|
+| `pnpm check` | Typecheck (`next typegen && tsc --noEmit`), ESLint, then all Vitest unit tests |
+| `pnpm test` | Vitest unit tests only (`tests/**/*.test.ts`), always offline (`AI_MODE=replay`) |
+| `pnpm e2e` | Playwright (`e2e/`) on the dev server with `AI_MODE=replay`, desktop and 390 × 844, 2 workers |
+| `pnpm eval:offline` | The labelled eval sets on recorded AI responses; writes `eval/results.json` and `docs/EVALUATION.md` |
+| `pnpm eval` | The same sets with live Gemini calls (needs `GEMINI_API_KEY`); writes `eval/results.live.json` |
+
+Unit tests and e2e never reach the network: every AI call replays a real recorded Gemini response from `fixtures/ai/`.
 
 ## Unit tests
-| Area | File | Status |
+
+| Area | File | Tests |
 |---|---|---|
-| src/core import boundary | `tests/core/boundary.test.ts` | ✅ |
-| Contract schemas | `tests/core/schemas.test.ts` | ✅ |
-| Segmentation (plain, WhatsApp, generic chat, system lines, Hindi danda) | `tests/core/text/segment.test.ts` | ✅ 25 |
-| Normalise + quote/value matching (incl. repaired quotes) | `tests/core/text/match.test.ts` | ✅ 31 |
-| Masking (phones/emails/links, protected money/dates, round-trip property, security regressions) | `tests/core/text/masking.test.ts` | ✅ 54 |
-| Lexicon (Unicode boundaries, Hinglish/Hindi, non-standalone) | `tests/core/lexicon.test.ts` | ✅ 15 |
-| Parsers + Layer 2a (counts, dates, money) | `tests/core/rules/parsers.test.ts` | ✅ 46 |
-| Checklists + display templates | `tests/core/checklists-display.test.ts` | ✅ 10 |
-| Rule extractors | `tests/core/rules/extractors.test.ts` | ✅ 12 |
-| Layers 1, 3, 4 (incl. L4 precedence truth table, field-gated vague terms, conflicts) | `tests/core/rules/layers.test.ts` | ✅ 25 |
-| Pipeline (regression A, examples B/C/E, negation, injection text, AI port seams) | `tests/core/pipeline.test.ts` | ✅ 22 |
+| `src/core` import boundary (no React, Next or AI SDK) | `tests/core/boundary.test.ts` | 2 |
+| Contract schemas | `tests/core/schemas.test.ts` | 14 |
+| Segmentation: plain text, WhatsApp, generic chat, system lines, Hindi danda | `tests/core/text/segment.test.ts` | 30 |
+| Normalising and quote/value matching, including repaired quotes | `tests/core/text/match.test.ts` | 31 |
+| Masking: phones, emails, links; protected money and dates; round-trip property; security regressions | `tests/core/text/masking.test.ts` | 55 |
+| Prompt-injection quarantine | `tests/core/text/injection.test.ts` | 18 |
+| Vague-term lexicon: Unicode boundaries, Hinglish and Hindi, non-standalone terms | `tests/core/lexicon.test.ts` | 15 |
+| Parsers and Layer 2a: counts, dates, money, currencies | `tests/core/rules/parsers.test.ts` | 66 |
+| Rule extractors | `tests/core/rules/extractors.test.ts` | 14 |
+| Layers 1, 3 and 4, including the status-precedence truth table and conflicts | `tests/core/rules/layers.test.ts` | 28 |
+| Full pipeline: spec examples, negation, injection, AI port seams | `tests/core/pipeline.test.ts` | 28 |
+| Checklists and display templates | `tests/core/checklists-display.test.ts` | 10 |
+| Questions: ranking, wording per project type, Hinglish | `tests/core/questions.test.ts` | 30 |
+| Brief and scope boundaries | `tests/core/brief.test.ts` | 26 |
+| **No-invention property:** only Confirmed client words and labelled user text reach the brief and checklist | `tests/core/brief.property.test.ts` | 1 (property) |
+| User edits: edit, dismiss, downgrade, restore, undo | `tests/core/ledger.test.ts` | 12 |
+| Client-reply merge: every §7.5 transition, undo one and undo all | `tests/core/reply.test.ts` | 12 |
+| Five scripted client replies (`eval/replies`), rules only | `tests/core/scripted-replies.test.ts` | 6 |
+| "Before you quote" scope risks | `tests/core/risk.test.ts` | 9 |
+| "How checked" per-note trace | `tests/core/trace.test.ts` | 6 |
+| Fixes from the clothing-brand live run | `tests/core/review-clothing-brand.test.ts` | 16 |
+| **Map-back property:** masked offsets map back to the exact original text | `tests/core/mapback.test.ts` | 6 |
+| API route: errors, no logging, body cap, rate limit, IP handling | `tests/api/analyze-route.test.ts` | 21 |
+| AI layer: Gemini adapter on a mock model, Zod rejection of bad output, replay keys, record/replay | `tests/ai/ai.test.ts` | 12 |
+| Browser runner: masked-only POST, every fallback path | `tests/ui/run-analysis.test.ts` | 8 |
+| **Highlight property:** highlight runs cover the text exactly | `tests/ui/highlight.test.ts` | 5 |
+| Session file save and open (S4) | `tests/ui/session.test.ts` | 8 |
+| Built-in samples | `tests/ui/samples.test.ts` | 2 |
+| Eval metrics: matching, scoring, fidelity check | `tests/eval/metrics.test.ts` | 4 |
+| Vague feature scope ("all necessary features" and similar), from freelancer feedback | `tests/core/vague-feature-scope.test.ts` | 13 |
+| **Total** | **30 files** | **508** |
 
-| Map back masked → original offsets (property test) | `tests/core/mapback.test.ts` | ✅ 6 |
-| API route: errors, no logging, body cap, rate limit, IP handling | `tests/api/analyze-route.test.ts` | ✅ 17 |
-| Browser runner: masked-only POST, all fallback paths | `tests/ui/run-analysis.test.ts` | ✅ 7 |
-| Highlight runs (property test) | `tests/ui/highlight.test.ts` | ✅ 5 |
-| Reply merge: every §7.5 transition, undo one / undo all, example D | `tests/core/reply.test.ts` | ✅ 12 |
-| Five scripted replies (`eval/replies`), rules only | `tests/core/scripted-replies.test.ts` | ✅ 6 |
-| Samples: unique ids; injection sample's two code-made rejections without AI | `tests/ui/samples.test.ts` | ✅ 2 |
-| Review fixes from the clothing-brand live run (content phrase, pronoun values, count ranges, merge levels, reasons, tie order, retail hint) | `tests/core/review-clothing-brand.test.ts` | ✅ 16 |
-| "Before you quote" scope risks (each rule, dismissed/excluded items, real requests) | `tests/core/risk.test.ts` | ✅ 9 |
-| Scope boundaries block (open-field labels, client exclusions, labelled edits, block copy) | `tests/core/brief.test.ts` | ✅ 5 new |
-| Eval metrics (matching, scoring, fidelity check) | `tests/eval/metrics.test.ts` | ✅ 4 |
-| AI layer: Gemini adapter on a mock model (thinkingLevel, no temperature, repair retry, fallback), Zod rejection of bad output, replay key stability, record/replay, AI_MODE | `tests/ai/ai.test.ts` | ✅ 11 |
+The property tests use fast-check, so a failure shrinks to the smallest counterexample. The map-back property runs 200 random cases.
 
-Phase 2 total (2026-12-05): 11 files, 256 tests. Phase 3 total: 15 files, 291 tests, `pnpm check` green.
+## End-to-end tests
 
-## e2e flows (§10.2)
-Playwright, projects `desktop` and `mobile` (390×844), dev server with `AI_MODE=replay`.
+Playwright, projects `desktop` and `mobile` (390 × 844), on the dev server with recorded AI.
 
-| Flow | Spec | Status |
-|---|---|---|
-| Sample A → counts, aria-live, click-to-source both ways; chat sample ignores freelancer price | (1) | ✅ |
-| Paste custom → edit → copy questions | (2) | ✅ (`e2e/edits.spec.ts`, `e2e/outputs.spec.ts`) |
-| Reply re-run + undo (example D; undo one; undo all; axe) | (3) | ✅ `e2e/reply.spec.ts` |
-| Simulate AI down and `?engine=rules` → rules-only in browser with notice | (4) | ✅ |
-| Empty input (no request sent) / too-long input (trim button) | (5) | ✅ |
-| Keyboard-only: sample → review → highlight → item | (6) | ✅ desktop |
-| axe WCAG 2.2 AA on Paste and Review, light and dark | (7) | ✅ |
-| Mobile tabs incl. arrow keys | (8) | ✅ |
-| Server receives masked text only; server 500 → rules-only fallback | extra | ✅ |
+| Spec §10.2 flow | Covered by |
+|---|---|
+| (1) Sample A → counts, live announcement, click-to-source both ways; the chat sample ignores the freelancer's price | `e2e/review.spec.ts` |
+| (2) Paste custom text → edit → copy questions | `e2e/edits.spec.ts`, `e2e/outputs.spec.ts` |
+| (3) Client reply re-run and undo (example D: undo one, undo all, axe) | `e2e/reply.spec.ts` |
+| (4) Simulate AI down and `?engine=rules` → rules-only result in the browser, with a notice | `e2e/review.spec.ts` |
+| (5) Empty input (no request sent); over-long input (Trim button) | `e2e/review.spec.ts` |
+| (6) Keyboard only: sample → review → highlight → item | `e2e/review.spec.ts` (desktop) |
+| (7) axe WCAG 2.2 AA on Paste and Review, light and dark | `e2e/smoke.spec.ts`, `e2e/review.spec.ts`, `e2e/outputs.spec.ts` |
+| (8) Mobile tabs, including arrow keys; all five tabs fit at 390 px | `e2e/review.spec.ts` |
+| Extra: the server only ever receives masked text; a server error falls back to rules-only | `e2e/review.spec.ts` |
+| Extra: a pasted WhatsApp chat turns chat mode on, so the freelancer's price and timestamps confirm nothing | `e2e/review.spec.ts` |
+| Extra: trust panel lists rejected AI suggestions; evidence page shows the eval numbers | `e2e/trust-evidence.spec.ts` |
+| Extra: brief, checklist, questions, copy formats, blocked clipboard, print, session save/open | `e2e/outputs.spec.ts`, `e2e/edits.spec.ts` |
 
-Phase 3 run (2026-12-05): 24 passed, 2 skipped (viewport-specific).
+| File | Tests |
+|---|---|
+| `e2e/review.spec.ts` | 16 |
+| `e2e/outputs.spec.ts` | 14 (axe runs in light and dark) |
+| `e2e/edits.spec.ts` | 10 |
+| `e2e/trust-evidence.spec.ts` | 4 |
+| `e2e/reply.spec.ts` | 2 |
+| `e2e/smoke.spec.ts` | 1 |
 
-## Impeccable detector runs
-_Record `npx impeccable detect src/` results per UI phase._ Phase 3: not run — Impeccable is not installed yet (user-side setup, TOOLING §8).
-Phase 3 redesign (2026-12-05): `impeccable detect src/` — no findings (regex-only scan of 41 files). `impeccable detect http://localhost:3100/` — first run flagged `cream-palette` (page background); moved the desk to a cool grey, then, after the finish review (the brief pins warm paper), to a warm buff `#e4d8bd` that differs in value from the sheet; final run: 0 anti-patterns. Remaining advisory: `repeating-stripes-gradient` — kept on purpose, the ruled answer-sheet lines are the design's signature.
+Each test runs on both projects; viewport-specific tests skip on the other one.
 
-Phase 4 (2026-12-05): Brief, Questions and edit flows added; axe on Brief and Questions, light and dark; blocked-clipboard fallback; numbering follows the selected questions.
+## Accessibility
 
-Phase 4 detector (2026-12-05): `impeccable detect src/` — 0 anti-patterns; live page (Brief and Questions tabs) — 0 anti-patterns. Advisories left are the existing responsive steps.
-Review fixes + S4/S5/S6 (2026-12-06): `impeccable detect src/` — 0 anti-patterns across 60 files. One new advisory (`#fff` print background) was removed; the remaining advisories (type-ramp sizes, the ruled-line radii) predate this work. e2e: a cold dev server used to time out the first `edits.spec` tests while routes compiled (seen on the unchanged baseline too); `e2e/global-setup.ts` now runs one sample in a browser first. Three consecutive cold runs (the first with `.next` deleted): 82 passed, 2 skipped (the skips are the per-viewport keyboard and mobile-only tests).
+- **Automated:** axe WCAG 2.2 AA on the Paste screen, every Review tab, open editors, the trust panel and the evidence page, in light and dark mode. 0 violations.
+- **Keyboard:** a full keyboard-only e2e path; skip link; focus moves to each new screen's heading; Escape closes editors and returns focus.
+- **Not covered by axe, checked by hand:** control contrast for the "Simulate AI down" switch (WCAG 1.4.11): it now has an ink-muted border and knob when off and an ink fill when on.
+- **Found by axe and fixed:** the evidence tables scroll sideways at 390 px but could not be reached by keyboard; they are now a focusable, labelled region.
 
-Scope risks + boundaries (2026-12-06): `npx impeccable detect src/` — 0 anti-patterns across 62 files; the same 14 advisories as before (type-ramp sizes, ruled-line radii), none in `BeforeYouQuote.tsx` or the new `BriefPanel` lines. Screens checked at 1280 px and 390 px: the callout is a plain sheet with the note icon (no red, no badge); on 390 px the "Copy boundaries" button wraps under its heading like the checklist header. `pnpm e2e --workers=2`: 90 passed, 2 skipped. The brief property test got an explicit 20 s timeout: ~1.2 s alone, it once passed Vitest's 5 s default with all test files in parallel.
+## Performance (Lighthouse)
 
-## Lighthouse
-Production, https://brief-ready-smoky.vercel.app/ (paste screen), Lighthouse 12, Playwright Chromium, headless, 2026-12-06:
-
-| Profile | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
-|---|---|---|---|---|---|---|---|
-| Mobile (default, throttled) | 60 | 100 | 100 | 100 | 3.1 s | 0 | 5,700 ms |
-| Desktop (`--preset=desktop`) | 52 | 100 | 100 | 100 | 0.7 s | 0.288 | 1,370 ms |
-
-Not fixed yet, recorded as measured: main-thread JavaScript (TBT; ~108 KiB unused JS on first load) and, on desktop, a 0.288 layout shift from the paste screen's sheet panel (`form.grid … div.mt-6`). LCP element: the page heading.
-
-**After the font fix (2026-12-06, local `next build && next start`, `AI_MODE=replay`, Lighthouse 12):** the 0.288 shift was caused by web fonts swapping in ("Web font loaded" ×8 in the layout-shift audit). The five latin font files the first screen paints with are now preloaded from the root layout (`react-dom` `preload`, sent as an HTTP `Link` header); files moved to `public/fonts/` so their URLs are stable.
-
-| Profile | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
-|---|---|---|---|---|---|---|---|
-| Desktop, before (same local build) | 52 | — | — | — | 0.8 s | 0.288 | 1,530 ms |
-| Desktop, after (2 runs) | 74 / 77 | 100 | 100 | 100 | 0.8 s | 0 | 650 / 540 ms |
-| Mobile, after | 84 | 100 | 100 | 100 | 3.2 s | 0 | 410 ms |
-
-Local numbers, not production; re-measure on the deployed URL after the next deploy. Remaining TBT: one ~450 ms style/layout task and ~280 ms evaluating the main client chunk (the pipeline ships to the browser for the rules-only fallback); not split, to keep the change small.
-
-Production smoke (same day): `/` and `/evidence` 200; an invented request through `/api/analyze` returned `engine: gemini`, `gemini-3.5-flash-lite`; sample A at 390×844 renders counts, the "Before you quote" callout and the tabs.
-
-### Phase 3 redesign — verification (2026-12-05)
-- `pnpm check`: 291 unit tests pass; typecheck and lint clean.
-- `pnpm e2e`: 24 passed, 2 skipped (desktop + 390×844, axe light and dark). One run had a single `flow 7` axe failure right after source edits (dev server recompiling); it did not reproduce in two further full runs or 24 repeated axe runs.
-- Finish review (impeccable-finish-reviewer): ship-after-fixes; all 8 fixes applied; captures in `.impeccable/review/final/`.
-- Control contrast (WCAG 1.4.11, not covered by axe): the "Simulate AI down" switch now has an ink-muted border and knob when off and an ink fill when on.
-
-### Phase 4 — verification (2026-12-05)
-- `pnpm check`: 346 unit tests pass (incl. the no-invention property test, now also checking that "Not wanted" items never reach the checklist); typecheck and lint clean.
-- `pnpm e2e`: 62 passed, 2 skipped (desktop + 390×844).
-- Reviews: whole-branch code review (4 Important, all fixed with failing tests first) and impeccable-finish-reviewer (ship after fixes; 7 material fixes applied).
-- Not checked by tests: the pen-draw animation timing (not watched live); Hinglish wording.
-
-### Phase 5 — AI (2026-12-05)
-- `pnpm check`: 361 unit tests pass; typecheck and lint clean.
-- `pnpm record`: 30 inputs (5 samples, 15 dev, 10 held-out), 45 live Gemini calls, 0 failures.
-- `pnpm e2e` (replay): 56 passed, 2 skipped, 6 desktop failures in `edits.spec.ts` on the first run (the counts never rendered while the dev server compiled the route, which now loads the AI SDK); the file passed 16/16 on an immediate re-run. Known first-compile flake.
-
-### Phases 6–7 — reply re-run, eval, trust panel, evidence (2026-12-05)
-- `pnpm check`: 385 unit tests pass (23 files); typecheck and lint clean. `pnpm build` succeeds; the `/api/analyze` trace includes all 71 `fixtures/ai` files.
-- `pnpm e2e --workers=2`: 72 passed, 2 skipped (desktop + 390×844), incl. reply flow, trust panel, evidence page, axe on each. With the default 6 workers, new routes compiling in the dev server caused timeouts on first runs; every failing file passed when re-run.
-- Found by axe and fixed: the evidence tables scroll sideways at 390 px and were not keyboard-reachable (now a focusable labelled region).
-- `pnpm eval:offline`: quote fidelity 100% (228/228); see `docs/EVALUATION.md`. `pnpm eval` (live): `eval/results.live.json`.
-- `npx impeccable detect src/`: 0 anti-patterns; 14 advisory type-ramp notes (heading sizes shared with the existing screens).
-
-## Cross-browser run (2026-12-06, manual, not part of `pnpm e2e`)
-The committed suite runs in Chromium (desktop + 390 px). The same tests were run once in Firefox and WebKit (Playwright builds, 2 workers):
-- **WebKit:** all pass except the 4 tests that read the clipboard back (WebKit blocks `navigator.clipboard.readText` without the Chromium-only permission; the "Copied" step before it passes). This run found one real bug — text typed before hydration was lost (React state never saw it, and the next render wiped it) — fixed in `PasteScreen` and covered by a Chromium test that simulates the missed input event.
-- **Firefox:** every functional test passes. Axe scans intermittently end in "Page crashed" inside Playwright's Firefox (the same scan passes on the next run; a trivial page never crashes); every scan that completed reported 0 violations.
-- With the default worker count, Firefox also timed out at random from resource pressure; 2 workers removed that.
-
-
-## Submission check (2026-12-06)
-- `pnpm check`: 29 files, 485 unit tests pass; typecheck and lint clean.
-- `pnpm e2e` with default settings: 90 passed, 2 skipped (desktop + 390×844); after the mobile-tab test was added, 91 passed, 3 skipped. Before `workers: 2` was set in `playwright.config.ts`, the default worker count gave 14 timeouts from `next dev` compiling routes under load; with 2 workers, two full runs had no failures.
-- `pnpm eval:offline`: same numbers as committed (quote fidelity 100%, held-out status accuracy 96.3%, 11/11 reply checks); only timings changed, so the files were not re-committed.
-- `npx impeccable detect src/`: 0 anti-patterns across 62 files; the same 14 advisories as before.
-- Found while capturing README screenshots: at 390 px the Review tab bar overflowed by 89 px and hid the Reply tab. Fixed in `ReviewScreen.tsx`; new e2e test "mobile: all five tabs fit at 390 px" fails on the old deployed code (overflow 89 px) and passes on the fix.
-- Live site, by hand (Playwright MCP, live Gemini): an invented gym-app request with a phone and an email → 2 contacts masked, 4 Confirmed / 4 Unclear / 5 Missing, "around 50k?" Unclear (hedged), "before New Year" Unclear, 7 ranked questions; nonsense text ("asdf qwer 12345 ????") → "Nothing project-related found" notice, 0 Confirmed, every field Missing.
-
-## Expert review fixes (2026-12-06)
-- Found in the expert usability review (`docs/USER_FEEDBACK.md` §1, F1): a WhatsApp export pasted without ticking "This is a chat log" was read as plain text, so a freelancer's ₹30,000 was Confirmed as the budget and a timestamp as the deadline. Fixed by auto-detecting WhatsApp exports (`isWhatsAppChat`, 5 new unit tests). New e2e test "a pasted WhatsApp chat switches chat mode on…" fails on the old deployed build (checkbox not ticked) and passes on the fix, desktop and 390 px.
-- `pnpm check`: 29 files, 490 unit tests pass; typecheck and lint clean.
-- `pnpm e2e` (defaults): 93 passed, 3 skipped (viewport-specific tests).
-- `npx impeccable detect src/ --no-advisory`: no anti-patterns across 62 files.
-
-## Production check after deploy (2026-12-06)
-Pushed `main`; Vercel production live in ~40 s.
-- Against https://brief-ready-smoky.vercel.app (`E2E_BASE_URL`): the WhatsApp auto-detect, mobile five-tab, sample A and chat-sample e2e tests — 7 passed, 1 skipped (mobile-only test on desktop).
-- Lighthouse 12 on production, paste screen:
+Production, https://brief-ready-smoky.vercel.app/ (paste screen), Lighthouse 12, 2026-12-06, before and after the font-preload fix (expert review F3):
 
 | Profile | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| Desktop, before (same day) | 52 | 100 | 100 | 100 | 0.7 s | 0.288 | 1,370 ms |
+| Desktop, before | 52 | 100 | 100 | 100 | 0.7 s | 0.288 | 1,370 ms |
 | Desktop, after | 75 | 100 | 100 | 100 | 0.7 s | 0 | 590 ms |
 | Mobile (throttled), before | 60 | 100 | 100 | 100 | 3.1 s | 0 | 5,700 ms |
 | Mobile (throttled), after | 66 | 100 | 100 | 100 | 2.9 s | 0 | 2,310 ms |
 
-Mobile TBT depends on the measuring machine's CPU (Lighthouse simulates throttling), so it varies between runs.
-- GitHub renders all 6 README diagrams and the ARCHITECTURE.md diagram (no "Unable to render rich display").
+- **Cause of the layout shift:** web fonts swapping in. The five latin font files used on first paint are now preloaded from the root layout.
+- **Still open:** main-thread time on mobile. The rules engine ships to the browser so that the rules-only fallback works offline; it was not split, to keep the change small. Lighthouse simulates mobile throttling, so mobile TBT varies with the measuring machine's CPU.
 
-## Question wording for logos, videos and apps (2026-12-06)
-- 5 new unit tests in `tests/core/questions.test.ts` (written first, failed, then passed). `pnpm check`: 29 files, 495 unit tests pass.
-- `pnpm e2e`: first full run 91 passed, 2 failed (`edits.spec.ts` editor tests, timeouts in a 4.4-minute run); `edits.spec.ts` alone 20/20; second full run 93 passed, 3 skipped.
-- `pnpm eval:offline`: numbers unchanged (11/11 reply checks). Measured engines per reply case in replay mode: before the change all five replayed; after it, `r02-unclear-stays-unclear` (logo) runs its reply as rules-only because the open-question context in its prompt changed. Re-record with `pnpm record` (needs `GEMINI_API_KEY` in `.env.local`).
-- Follow-up: `pnpm record` made 1 live call (`r02` reply, 0 failures); all five reply cases replay again. `pnpm eval:offline`: numbers unchanged. `pnpm eval` (live, final code): held-out 96.3%, dev 97.7%, quote fidelity 100%, median 2.9 s (dev) / 3.8 s (held-out); one verifier fallback (`d11-negation`).
+## Design checks
+
+`npx impeccable detect src/` was run at the end of every UI phase. Latest: **0 anti-patterns across 62 files**. The remaining advisories are type-ramp sizes and the ruled-line radii, which are part of the design. Earlier runs flagged a cream page background (changed to a warm buff) and a `#fff` print background (removed). The `repeating-stripes-gradient` advisory is kept on purpose: the ruled answer-sheet lines are the design's signature.
+
+## Cross-browser run
+
+The committed suite runs in Chromium. On 2026-12-06 the same tests were run once in Firefox and WebKit (Playwright builds, 2 workers):
+- **WebKit:** everything passes except the 4 tests that read the clipboard back, because WebKit blocks `navigator.clipboard.readText` in tests (the "Copied" step before it passes). The run found one real bug: text typed before the page finished loading was lost. It is fixed in `PasteScreen` and covered by a Chromium test that simulates the missed input event.
+- **Firefox:** every functional test passes. Axe scans sometimes ended in "Page crashed" inside Playwright's Firefox; the same scan passed on the next run, and every scan that completed reported 0 violations.
+
+## Production checks
+
+After the 2026-12-06 deploy, on https://brief-ready-smoky.vercel.app:
+- The WhatsApp auto-detect, mobile five-tab, sample A and chat-sample e2e tests run against production (`E2E_BASE_URL`): 7 passed, 1 skipped (a mobile-only test on desktop).
+- `/` and `/evidence` return 200; an invented request through `/api/analyze` returned `engine: gemini` with `gemini-3.5-flash-lite`.
+- By hand, with live Gemini: an invented gym-app request with a phone number and an email gave 2 contacts masked, 4 Confirmed / 4 Unclear / 5 Missing, "around 50k?" Unclear (hedged), "before New Year" Unclear and 7 ranked questions. Nonsense text ("asdf qwer 12345 ????") gave the "Nothing project-related found" notice, 0 Confirmed and every field Missing.
+- GitHub renders all README diagrams and the ARCHITECTURE.md diagram.
+
+## Bugs found by testing
+
+| Bug | Found by | Fix and test |
+|---|---|---|
+| A WhatsApp export pasted without ticking "This is a chat log" confirmed the freelancer's ₹30,000 as the budget and a timestamp as the deadline | Expert usability review F1 | WhatsApp exports are auto-detected (`isWhatsAppChat`, 5 unit tests); the e2e test fails on the old build and passes on the fix, desktop and 390 px |
+| At 390 px the Review tab bar overflowed by 89 px and hid the Reply tab | Capturing README screenshots | `ReviewScreen.tsx`; e2e "mobile: all five tabs fit at 390 px" fails on the old build (overflow 89 px) and passes on the fix |
+| Text typed before hydration was lost | WebKit run | `PasteScreen`; Chromium test simulating the missed input event |
+| Evidence tables not reachable by keyboard at 390 px | axe | Focusable labelled region |
+| Desktop layout shift of 0.288 | Lighthouse | Font preload; CLS 0 |
+| Masking leaked digits in "+91 98765 43210 rs" | Automated security review | Phone detectors share one grammar; regression tests in `masking.test.ts` |
+| Code-review findings in Phase 4 (4 important, e.g. a dismissed note hiding that a field is unknown, an edited "Not wanted" item entering the checklist) | Whole-branch code review | Each fixed with a failing test first; see DECISIONS.md |
+
+## Known issues and flakes
+
+- **First compile in `next dev`:** the first e2e tests can time out while the dev server compiles a route. `e2e/global-setup.ts` warms the server with one sample first, and Playwright runs 2 workers by default. With those, full runs pass; an occasional timeout in `edits.spec.ts` passes on re-run.
+- **Not covered by tests:** the timing of the pen-draw animation (not watched live), and the Hinglish wording (no native-speaker review yet).
+- **The brief property test** has an explicit 20 s timeout: it takes ~1.2 s alone, but once went over Vitest's 5 s default with all files running in parallel.
+
+## Verification log
+
+The checks run at each build phase, oldest first. Counts are as they were at the time.
+
+| Date | Phase | Result |
+|---|---|---|
+| 2026-12-05 | Phase 2: core engine | 11 files, 256 unit tests pass |
+| 2026-12-05 | Phase 3: UI and redesign | 15 files, 291 unit tests; e2e 24 passed, 2 skipped; finish review: all 8 fixes applied; detector 0 anti-patterns |
+| 2026-12-05 | Phase 4: brief, questions, edits | 346 unit tests; e2e 62 passed, 2 skipped; code review (4 important, all fixed test-first) and finish review (7 fixes applied) |
+| 2026-12-05 | Phase 5: AI | 361 unit tests; `pnpm record`: 30 inputs, 45 live Gemini calls, 0 failures; e2e 56 passed, 2 skipped (6 first-compile timeouts passed on re-run) |
+| 2026-12-05 | Phases 6–7: reply, eval, trust panel, evidence | 385 unit tests in 23 files; `pnpm build` succeeds and the route bundles all 71 fixtures; e2e 72 passed, 2 skipped; quote fidelity 100% (228/228) |
+| 2026-12-06 | Review fixes, session file, "How checked" | Detector 0 anti-patterns across 60 files; three cold e2e runs: 82 passed, 2 skipped |
+| 2026-12-06 | "Before you quote", scope boundaries | Detector 0 anti-patterns across 62 files; e2e 90 passed, 2 skipped |
+| 2026-12-06 | Submission check | 485 unit tests in 29 files; e2e 91 passed, 3 skipped; offline eval unchanged |
+| 2026-12-06 | Expert-review fixes | 490 unit tests; e2e 93 passed, 3 skipped |
+| 2026-12-06 | Production check after deploy | Production e2e subset 7 passed, 1 skipped; Lighthouse table above |
+| 2026-12-06 | Question wording for logos, videos and apps | 5 new unit tests (written first); 495 unit tests; e2e 93 passed, 3 skipped. One reply case (`r02`) was re-recorded with 1 live call; offline numbers unchanged; live eval re-run on the final code (one verifier fallback, `d11-negation`) |
+| 2026-12-06 | "All necessary features" flagged as vague (freelancer feedback) | 13 new unit tests (written first, 12 failed, then passed); 508 unit tests in 30 files; `pnpm eval:offline`: numbers unchanged (no eval text uses these phrases), only timings moved, so the results were not re-committed |
+| 2026-12-06 | Live eval re-run after the lexicon change | `pnpm eval`: held-out 96.3%, dev 97.7% (both unchanged), quote fidelity 100%, replies 11/11, no AI fallbacks (the previous run had one, `d11-negation`). Median time per request rose to 4.8 s (dev) / 4.7 s (held-out) from 2.9 s / 3.8 s; the AI code path did not change, so this is most likely Gemini latency varying between runs. Per-field results moved within dev (content 15→14, audience 2→3 of their sets) from run-to-run model variance |

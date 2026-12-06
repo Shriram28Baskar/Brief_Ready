@@ -69,10 +69,10 @@ You paste one request. BriefReady:
 | Criterion | Try this on the live site | Evidence in the repo |
 |---|---|---|
 | **Core workflow end to end (30)** | Paste *any* request — including a raw WhatsApp chat — (or a sample) → **Analyse** → Review (click a highlight) → edit / dismiss a note → **Brief** (copy) → **Questions** (copy WhatsApp / Email) → **Reply**. Then nonsense text, an empty box, over 6,000 characters, and footer **Simulate AI down**: every case gives a usable screen, never a blank one. | e2e flows (1)–(8) in [TESTING.md](docs/TESTING.md), run on desktop and 390 × 844 |
-| **Technical depth and reliability (25)** | Any note's badge → **How checked** (per-layer trace). **Injection attempt** sample → **Trust panel**. | [4-layer verification in code](#62-the-verification-pipeline); 495 unit tests (29 files) incl. fast-check property tests and 93 passing e2e tests; eval with *n* on every number ([EVALUATION.md](docs/EVALUATION.md)); Gemini → rules-only fallback on timeout, bad JSON, 429 or 5xx |
+| **Technical depth and reliability (25)** | Any note's badge → **How checked** (per-layer trace). **Injection attempt** sample → **Trust panel**. | [4-layer verification in code](#62-the-verification-pipeline); 508 unit tests (30 files) incl. fast-check property tests and 93 passing e2e tests; eval with *n* on every number ([EVALUATION.md](docs/EVALUATION.md)); Gemini → rules-only fallback on timeout, bad JSON, 429 or 5xx |
 | **Progress against the plan (20)** | — | [Section 13](#13-round-1--round-2-progress-against-the-plan): every Round 1 promise with Done / Changed / Not done, MoSCoW delivery, Round 1 targets measured; every deviation dated in [DECISIONS.md](docs/DECISIONS.md) |
 | **The three improvements (15)** | [Section 4](#4-the-three-improvements-in-60-seconds-each) | One metric per improvement |
-| **Usability so far (10)** | Open on a phone; tab through with the keyboard; switch the OS to dark mode | axe WCAG 2.2 AA in e2e (light + dark, every tab); Lighthouse Accessibility 100, CLS 0 ([TESTING.md](docs/TESTING.md#lighthouse)); expert usability review with fixes in [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) |
+| **Usability so far (10)** | Open on a phone; tab through with the keyboard; switch the OS to dark mode | axe WCAG 2.2 AA in e2e (light + dark, every tab); Lighthouse Accessibility 100, CLS 0 ([TESTING.md](docs/TESTING.md#performance-lighthouse)); freelancer feedback and an expert usability review, with fixes, in [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) |
 
 Verify everything locally, no API key needed: `pnpm install && pnpm check && pnpm e2e && pnpm eval:offline` (AI responses are replayed from real recorded Gemini calls).
 
@@ -288,7 +288,7 @@ From `pnpm eval:offline` (committed in [`eval/results.json`](eval/results.json);
 |---|---|
 | Dev set (n = 15 requests, 173 points) | Status accuracy 97.7% AI + rules vs 90.2% rules only |
 | Scripted client replies (n = 5) | 11/11 transition checks pass |
-| Live Gemini run (`eval/results.live.json`, re-run on the final code) | Same accuracy as offline (held-out 96.3%, dev 97.7%), quote fidelity 100%, median ≈ 2.9 s (dev) / 3.8 s (held-out) per request for both AI calls; one verifier call fell back to rules (`d11-negation`), none on held-out |
+| Live Gemini run (`eval/results.live.json`, re-run on the final code) | Same accuracy as offline (held-out 96.3%, dev 97.7%), quote fidelity 100%, median ≈ 4.8 s (dev) / 4.7 s (held-out) per request for both AI calls; no AI call fell back to rules (latest run, 2026-12-06) |
 
 The labelled sets cover vague English, Hinglish, WhatsApp chats with two speakers, a dashboard, a well-specified request, prompt injection, conflicts with and without "actually", and negation ("no login needed"). All texts are invented.
 
@@ -298,7 +298,7 @@ The labelled sets cover vague English, Hinglish, WhatsApp chats with two speaker
 
 | Layer | What | Count / result |
 |---|---|---|
-| Unit (Vitest) | Masking, segmentation, matching, rules, each layer, status precedence, questions, brief, reply merge, API route (errors, no logging, body cap, rate limit), AI adapter on a mock model | **495 tests, 29 files** |
+| Unit (Vitest) | Masking, segmentation, matching, rules, each layer, status precedence, questions, brief, reply merge, API route (errors, no logging, body cap, rate limit), AI adapter on a mock model | **508 tests, 30 files** |
 | Property (fast-check) | No-invention brief · offset map-back · masking round-trip · highlight runs | Inside the unit suite |
 | End to end (Playwright, replay mode) | Sample → review → click-to-source; paste → edit → copy (clipboard asserted); reply + undo; Simulate AI down; empty / too-long input; keyboard-only run; mobile tabs; masked-only server traffic; server failure → browser fallback | **93 passed, 3 skipped** (desktop + 390 × 844; skips are viewport-specific tests) |
 | Accessibility | axe WCAG 2.2 AA on every screen and tab, light and dark | 0 violations |
@@ -403,7 +403,7 @@ pnpm dev                       # http://localhost:3000
 | Ledger in memory only | Still true; optional user-triggered session file save / open | Done |
 | 25 labelled requests (15 / 10) | 15 dev + 10 held-out + 5 scripted replies | Done |
 | Verified quotes, completeness checklist, client-reply re-run | All three ([Section 4](#4-the-three-improvements-in-60-seconds-each)) | Done |
-| User sessions (5+) | Expert usability review (9 findings, 4 fixed, incl. a critical chat-detection bug) and internal team testing; external sessions not run yet, protocol ready ([USER_FEEDBACK.md](docs/USER_FEEDBACK.md)) | Partly done |
+| User sessions (5+) | Written feedback from five freelancers (16 suggestions: 15 already covered, 1 gap found and fixed), an expert usability review (9 findings, 4 fixed, incl. a critical chat-detection bug) and internal team testing; timed sessions not run yet, protocol ready ([USER_FEEDBACK.md](docs/USER_FEEDBACK.md)) | Partly done |
 
 ### Plan items delivered (spec §3.2, MoSCoW)
 
@@ -422,7 +422,7 @@ pnpm dev                       # http://localhost:3000
 | No unsupported Confirmed items on held-out | **Not proven:** 7 Confirmed items no label accounts for; each is verbatim client words, listed for human review | [EVALUATION.md](docs/EVALUATION.md) |
 | Missing-item recall ≥ 80% | **Met:** 100% held-out (62/62), 98.2% dev (107/109) | eval |
 | Questions kept by users ≥ 70% | **Not yet measured:** needs the user sessions | [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) |
-| Paste → copyable questions < 30 s | Machine part met (median AI time 2.9–3.8 s per request live); human time not yet measured | `eval/results.live.json`, user sessions |
+| Paste → copyable questions < 30 s | Machine part met (median AI time 4.7–4.8 s per request live); human time not yet measured | `eval/results.live.json`, user sessions |
 
 ## 14. Limitations
 
@@ -443,7 +443,7 @@ pnpm dev                       # http://localhost:3000
 | [TESTING.md](docs/TESTING.md) | Unit and e2e coverage, accessibility, Lighthouse, cross-browser runs |
 | [SERVICES.md](docs/SERVICES.md) | APIs, models, libraries and services with versions and licences |
 | [AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) | AI tools used to build it, templates, AI-generated components |
-| [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) | Expert usability review and fixes, internal testing, external-session protocol |
+| [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) | Freelancer feedback, expert usability review and fixes, internal testing, timed-session protocol |
 | [CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) | The team and who did what |
 | [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) | Product brief and design system |
 

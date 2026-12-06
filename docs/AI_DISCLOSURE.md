@@ -1,45 +1,55 @@
 # AI and template disclosure
 
-## Development tools (not part of the deployed product)
+BriefReady was built with significant AI assistance. This page lists every AI tool and template used, which parts of the code they produced, and the one place where AI runs inside the product.
+
+## In short
+- **Inside the product:** one model, Google Gemini (`gemini-3.5-flash-lite`). It can only point at words in the client's text. Code decides every status and writes every line of the brief.
+- **To build the product:** Claude Code (Claude Opus 5.5) wrote most of the code, tests and docs under the team's direction. The lead developer set the spec, reviewed each change, ran the checks and made every commit.
+- **Template:** the project started from `create-next-app@16.5.0`.
+
+## AI inside the product
+Gemini (`gemini-3.5-flash-lite`, through the Vercel AI SDK) does two jobs:
+1. **Proposer:** returns `{field, segmentId, quote, value}` items that point at the client's words.
+2. **Verifier:** says whether each quote supports its value (supported, partial or unsupported).
+
+It never sets a status, never writes text shown as a fact, and never decides who is speaking. Every quote and value it returns is found in the source text and re-sliced from it by offset; anything it cannot point to is rejected and shown in the trust panel. If Gemini is down, a rules-only engine gives a result. Details: [ARCHITECTURE.md](ARCHITECTURE.md), spec §6–7.
+
+The responses in `fixtures/ai/*.json` are real Gemini output recorded by `pnpm record` for the built-in samples and the eval sets. They are product output, not development help, and they are never edited by hand (a project hook blocks it). All sample and eval texts are invented.
+
+## Development tools
+None of these run in the deployed product.
+
 | Tool | How it was used |
 |---|---|
-| Claude Code (Claude Opus 5.5) | Significant AI assistance: planning, scaffolding, writing code and tests under the developer's direction. Disclosed here rather than in commit trailers; every commit is reviewed and made by the developer. |
-| Superpowers plugin | Process skills (writing-plans, TDD, verification-before-completion). |
-| Context7 | Up-to-date library documentation lookups (AI SDK, @ai-sdk/google, Next.js, Zod, Vitest, Playwright, Gemini API). |
-| Claude Code hooks (`.claude/settings.json`) | Type-check after edits, block `.env*` / `fixtures/ai/*.json` edits, run affected unit tests at turn end. |
+| **Claude Code** (Claude Opus 5.5) | Planning, scaffolding, and writing code, tests and docs under the developer's direction. Disclosed here rather than in commit trailers; every commit was reviewed and made by the developer. |
+| **Superpowers** plugin | Process skills: writing-plans per phase, test-driven development, verification before completion. |
+| **Impeccable** design skill (Apache 2.0) | UI design from the spec's §4.2 "annotated document" direction: shaping, building, critique, finish reviews, and the `impeccable detect` anti-pattern scans recorded in [TESTING.md](TESTING.md). Its design record is in `DESIGN.md` and `.impeccable/`. |
+| **Context7** | Current library documentation (AI SDK, `@ai-sdk/google`, Next.js, Zod, Vitest, Playwright, Gemini API), checked before writing code that uses them. |
+| **Claude Code hooks** (`.claude/settings.json`) | Type-check after every edit; block edits to `.env*` and `fixtures/ai/*.json`; run affected unit tests at the end of each turn. |
+| **Playwright MCP** | Explored the running app (Reply tab, evidence page, live site) before the real e2e tests were written. |
+| **Vercel MCP** | Read the `brief-ready` project and its deployments, added the non-secret env vars `GEMINI_MODEL` and `AI_MODE`, and checked the production deploy. The developer set `GEMINI_API_KEY` in the Vercel dashboard; it is marked sensitive and was never read back. |
+| **Lighthouse** (via `npx`, not a dependency) | Performance and accessibility scores in [TESTING.md](TESTING.md). |
 
-| Playwright MCP | Explored the Reply tab and the evidence page in a real browser before writing the e2e tests. |
-
-| Vercel MCP (Claude Code connector) | Read the `brief-ready` project and its deployments, added the non-secret env vars `GEMINI_MODEL` and `AI_MODE`, and checked the production deploy. `GEMINI_API_KEY` was set by the developer in the Vercel dashboard (sensitive; never read back). |
-| Lighthouse (via `npx`, not a dependency) | Scored the production page; results in `docs/TESTING.md`. |
-| Claude Code (expert review) | Ran the structured usability review in `docs/USER_FEEDBACK.md` §1; it is labelled there as an AI-run review, not user testing. |
-
-## Templates and boilerplate
-- `create-next-app@16.5.0` (App Router, TypeScript, Tailwind, ESLint, `src/`, pnpm). Includes the generated `AGENTS.md`.
-
-## AI-generated components
-Claude Code wrote most of the source under the developer's direction: the developer set the spec (`docs/BUILD_SPEC.md`), chose and reviewed each change, ran the checks and made every commit. By area:
+## Which parts were AI-generated
 
 | Area | Files | How it was produced |
 |---|---|---|
-| Domain core (types, schemas, segmentation, masking, matching, rules, lexicon, checklists, status, questions, brief, ledger, risk) | `src/core/**` | Claude Code with test-driven development from the spec; tests written first (`tests/core/**`). |
-| AI adapter and prompts | `src/ai/**` | Claude Code; API usage checked against current AI SDK / Gemini docs (Context7). Prompts are versioned (`proposer-v1`, `verifier-v2`). |
-| API route | `src/app/api/analyze/**` | Claude Code; hardened after automated security reviews (DECISIONS.md). |
-| UI | `src/ui/**`, `src/app/**` | Claude Code with the Impeccable design skill, from the design direction in spec §4.2 and design input from Shakthi R; reviewed with the Impeccable finish reviewer and axe. |
+| Domain core: types, schemas, segmentation, masking, matching, rules, lexicon, checklists, status, questions, brief, ledger, risk | `src/core/**` | Claude Code, test-first from the spec; the tests (`tests/core/**`) were written before the code. |
+| AI adapter and prompts | `src/ai/**` | Claude Code; API use checked against the current AI SDK and Gemini docs (Context7). Prompts are versioned (`proposer-v1`, `verifier-v2`). |
+| API route | `src/app/api/analyze/**` | Claude Code; hardened after automated security reviews (see DECISIONS.md). |
+| UI | `src/ui/**`, `src/app/**` | Claude Code with the Impeccable skill, from the spec's design direction and design input from Shakthi R; checked with Impeccable finish reviews and axe. |
 | Tests, eval harness, scripts | `tests/**`, `e2e/**`, `eval/*.ts`, `scripts/**` | Claude Code. |
-| Eval labels | `eval/dev`, `eval/held-out`, `eval/replies` | See "Eval labels" below. |
-| Docs | `docs/**`, `README.md` | Drafted and structured by Sherin Tiffany with Claude Code; numbers come only from scripts (`pnpm eval:offline`, `pnpm eval`). |
+| Eval labels | `eval/dev`, `eval/held-out`, `eval/replies` | Drafted by Claude Code under the developer's direction, **before any AI run**, so the AI's answers could not shape them. They still need a review by the team (DECISIONS.md). |
+| Docs | `docs/**`, `README.md` | Drafted and structured by Sherin Tiffany with Claude Code. Every number comes from a script (`pnpm eval:offline`, `pnpm eval`) or a recorded test run. |
 
-The Gemini responses in `fixtures/ai/` are machine output from the product's own AI calls, not development assistance.
+## Reviews and feedback
 
-## Prior art (not used as code)
-- Google LangExtract — source-grounded extraction; cited as prior art only.
+| What | Who did it |
+|---|---|
+| Expert usability review ([USER_FEEDBACK.md](USER_FEEDBACK.md) §2) | Claude Code, directed by the team. Labelled there as an AI-run review, not user testing. |
+| Freelancer feedback (USER_FEEDBACK.md §1) | Five real freelancers, contacted by the team over WhatsApp and Instagram. No AI involved in collecting it. |
+| Internal testing (USER_FEEDBACK.md §3) | Sharvesh SS, by hand. |
 
-## Recorded AI responses
-- `fixtures/ai/*.json` are real Gemini responses recorded by `pnpm record` for the built-in samples and the eval sets. They are never edited by hand. All sample and eval texts are invented.
-
-## Eval labels
-- The labelled eval sets (`eval/dev`, `eval/held-out`, `eval/replies`) were drafted by Claude Code under the developer's direction, before any AI run. They need a review by the team (see DECISIONS.md).
-
-## AI inside the product
-- Gemini (`gemini-3.5-flash-lite`) proposes `{field, segmentId, quote, value}` and verifies support. It never sets status or writes brief text. See BUILD_SPEC.md §6–7.
+## Templates and prior art
+- **Template:** `create-next-app@16.5.0` (App Router, TypeScript, Tailwind, ESLint, `src/`, pnpm), including its generated `AGENTS.md`.
+- **Prior art, not used as code:** Google LangExtract, which grounds LLM extractions to character offsets. BriefReady's own contribution is what comes after grounding: status decided in code, a brief that can only hold client words or fixed template text, a visible trust panel and the client-reply diff.

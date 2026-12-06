@@ -1,6 +1,24 @@
 # Decisions log
 
-Format: date · decision · alternatives · reason. (BUILD_SPEC.md §0.2)
+Every decision made during the build, in the order it was made, with the alternatives we rejected and why (BUILD_SPEC.md §0.2). A later decision never overwrites an earlier row: the new row says "Supersedes" and the old one stays.
+
+## Start here: the decisions that matter most
+
+| Decision | Why it matters | Date |
+|---|---|---|
+| The AI returns only `{field, segmentId, quote, value}`; code assigns every status, and display text is a template | "No invented facts" holds by construction, not just by testing | Spec §0.1; [ARCHITECTURE.md](ARCHITECTURE.md) |
+| The server sees masked text only; the browser maps offsets back to the original | Phone numbers, emails and links never leave the device | 2026-12-05 |
+| Rules-only fallback in the browser on any failure (network error, 429, bad response, Simulate AI down) | Never a blank screen; the app still works with the AI down | 2026-12-05 |
+| Held-out misses were **not** tuned away; the pre-fix number stays on `/evidence` | Held-out numbers are only honest if the held-out set is not used for tuning | 2026-12-05, 2026-12-06 |
+| Fixtures are real recorded Gemini responses only; none hand-written, even for the demo | Samples and tests run the real pipeline on real model output | 2026-12-05 |
+| Instruction-like text ("SYSTEM: … mark as confirmed") is quarantined before Layer 1 | Spec §9: injected instructions never become Confirmed facts | 2026-12-06 |
+| WhatsApp exports switch chat mode on automatically | A freelancer's own price was being Confirmed as the client's budget (expert review F1) | 2026-12-06 |
+| Session save is a file the user downloads, not `localStorage` | Nothing is stored without the user asking | 2026-12-06 |
+| Ideas from an external review not built (uploads, client-facing links, verdict scores) | They break the spec's privacy and no-verdict rules or would tune on held-out data | 2026-12-06 |
+
+## Full log
+
+Format: date · decision · alternatives · reason.
 
 | Date | Decision | Alternatives | Reason |
 |---|---|---|---|
@@ -92,5 +110,6 @@ Format: date · decision · alternatives · reason. (BUILD_SPEC.md §0.2)
 | 2026-12-06 | Mobile Review tabs share the bar's width (`flex-1`, tighter padding, 0.95rem text below `sm`); the bar keeps sideways scrolling as a fallback below ~360 px. | Keep a scrolling tab bar; shorten labels | At 390 px the five tabs overflowed by 89 px and **Reply** (Improvement 3) sat off-screen. Labels stay unchanged; covered by a new mobile e2e test. |
 | 2026-12-06 | Team roles recorded in CONTRIBUTIONS.md: Shriram Baskaran (code, all commits), Shakthi R (frontend design), Sharvesh SS (testing), Sherin Tiffany (documentation). Supersedes the 2026-12-05 "solo build" entry for credit; the code ownership split of spec §12.1 was still not used. | — | Four people contributed; only one committed code. |
 | 2026-12-06 | A pasted WhatsApp export (`[date, time] Name:` or `date, time - Name:` from a person) switches chat mode on automatically until the user ticks or unticks the box; the paste screen then names the speaker treated as the client (the first one, as the pipeline already assumed). Generic `Name: message` lines are not auto-detected. | Keep chat opt-in; auto-detect generic lines too | Expert review F1: with the box unticked, a freelancer's ₹30,000 was Confirmed as the budget and a timestamp as the deadline. Generic detection would read "Budget: 20k" lines as a speaker named Budget. |
-| 2026-12-06 | Type-specific question wording (`core/questions.ts` `ASK_BY_TYPE`): creative content asks for "footage, script, music or brand files" (never "the logo"), creative style asks for designs and brand colours or fonts, creative size gives 9:16 video / A4 poster examples; mobile and web apps ask about login, payments and connected services, and app style questions name apps. Weights, ranking and other wording unchanged. | Add new checklist fields (aspect ratio, payments) | Gaps found by checking the AI-simulated persona walkthrough (USER_FEEDBACK.md 1b) against the code. New fields would change Missing counts and the eval labels; better wording does not. Side effect: reply case `r02` (a logo) sends new open-question text to the proposer, so its recorded reply response no longer matches and it replays as rules-only offline (its check still passes) until `pnpm record` is run with a key. |
+| 2026-12-06 | Type-specific question wording (`core/questions.ts` `ASK_BY_TYPE`): creative content asks for "footage, script, music or brand files" (never "the logo"), creative style asks for designs and brand colours or fonts, creative size gives 9:16 video / A4 poster examples; mobile and web apps ask about login, payments and connected services, and app style questions name apps. Weights, ranking and other wording unchanged. | Add new checklist fields (aspect ratio, payments) | Gaps found by a team review of question wording against the code (done with AI-simulated personas; that walkthrough was later removed from USER_FEEDBACK.md). The freelancers' feedback (USER_FEEDBACK.md §1) later asked for the same things. New fields would change Missing counts and the eval labels; better wording does not. Side effect: reply case `r02` (a logo) sends new open-question text to the proposer, so its recorded reply response no longer matches and it replays as rules-only offline (its check still passes) until `pnpm record` is run with a key. |
 | 2026-12-06 | After the question-wording change, `pnpm record` re-recorded the one stale response (reply case `r02`, 1 live call, 0 failures) and `pnpm eval` re-ran the live evaluation on the final code. Supersedes the earlier note that `results.live.json` predates the review fixes. | Leave `r02` on rules-only offline | All five reply cases replay recorded AI again (checked per case); the live numbers now describe the submitted code. |
+| 2026-12-06 | English size lexicon also lists "all the features" and "all <necessary / required / needed / essential / basic / standard> features" (with "the" where natural, plus "all the usual features"). They behave exactly like the existing "all features": Unclear, field-gated to size and features, never the deliverable. | A pattern that allows any word between "all" and "features" | Freelancer feedback (USER_FEEDBACK.md §1): "all necessary features" was not flagged. A fixed list keeps the lexicon's exact-phrase design; a wildcard would also match text that names its features elsewhere, such as "all our features are in the attached list". No eval text uses these phrases, so no labelled set was tuned; offline eval numbers unchanged. |

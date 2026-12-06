@@ -46,6 +46,6 @@ Sherin worked on the project's written documentation.
 
 ## How the work shows up in the repository
 
-All commits were made from Shriram's GitHub account (`git shortlog -sn`: Shriram28Baskar 74, Shriram28 1, before the submission-prep commits). Design, testing and documentation work by Shakthi, Sharvesh and Sherin reached the repository through those commits, so it does not appear under their names in git history.
+All commits were made from Shriram's GitHub account (`git shortlog -sn` on 2026-12-06: Shriram28Baskar 88, Shriram28 1). Design, testing and documentation work by Shakthi, Sharvesh and Sherin reached the repository through those commits, so it does not appear under their names in git history.
 
 Significant AI assistance (Claude Code) was used for code, tests and documentation, and is disclosed in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).

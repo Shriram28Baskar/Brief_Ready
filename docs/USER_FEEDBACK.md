@@ -1,82 +1,138 @@
-# User testing and structured feedback
+# User testing and feedback
 
-Spec §10.4. Invented requests only; no personal data.
+This page collects every piece of feedback BriefReady has had so far, what we did about it, and what is still not measured (spec §10.4). All requests used in testing were invented; no real client text and no personal data appear here.
 
-| Source | What it is | Status |
-|---|---|---|
-| [1. Expert usability review](#1-expert-usability-review-2026-12-06) | A structured heuristic evaluation of the live app (Nielsen's 10 heuristics + a first-10-seconds check), desktop and 390 px phone | Done: 9 findings, 4 fixed |
-| [1b. Persona walkthrough](#1b-persona-walkthrough-ai-simulated-not-user-testing) | Five AI-simulated freelancer personas (web, design, video, app, agency); each suggestion checked against the app | Done: 3 wording gaps fixed |
-| [2. Internal team testing](#2-internal-team-testing) | Sharvesh SS tested the prototype with many unclear client messages | Done (not timed or scored) |
-| [3. External user sessions](#3-external-user-sessions-protocol) | 10-minute sessions with freelancers / students / agency staff | **Not run yet**; protocol ready |
+## Summary
 
-**What this is not:** sections 1, 1b and 2 are not sessions with outside users, so they do not measure the two Round 1 targets that need real users (questions kept ≥ 70%, paste → copied questions < 30 s). Those stay "not yet measured" until section 3 is run.
+| # | Source | What it is | Result |
+|---|---|---|---|
+| [1](#1-freelancer-feedback) | **Freelancer feedback** | Written feedback from five working freelancers (web, design, video, app, agency), contacted by the team over WhatsApp and Instagram | 16 suggestions: 15 already covered by the app, 1 gap found and fixed |
+| [2](#2-expert-usability-review-ai-run) | **Expert usability review (AI-run)** | A structured heuristic review, run by the AI assistant that helped build the app, of the live app (Nielsen's 10 heuristics + a first-10-seconds check) on desktop and a 390 px phone | 9 findings: 4 fixed, including one critical bug |
+| [3](#3-internal-team-testing) | **Internal team testing** | A team member tested the prototype with many unclear client messages | Issues reported and fixed during the build (not timed or scored) |
+| [4](#4-external-user-sessions-protocol) | **Timed user sessions** | 10-minute sessions in which freelancers use the app unaided | **Not run yet**; protocol ready |
+
+**What is not measured yet.** Two Round 1 targets need people using the app under observation: *questions kept ≥ 70%* and *paste → copied questions in under 30 s*. Sources 1–3 do not measure either: the freelancer feedback is written and nothing was timed or counted, the expert review was not done by an outside user, and the team testing was not timed. Both targets stay "not yet measured" until the sessions in section 4 are run.
 
 ---
 
-## 1. Expert usability review (2026-12-06)
+## 1. Freelancer feedback
 
-**Method.** One reviewer (Claude Code, the AI assistant used to build the app, directed by the team) walked through the core task — *paste a request, check the marks, copy the questions, paste the client's reply* — on the live site and a local production build, at 1280 px and at 390 × 844. Inputs were the six samples plus new invented requests (an app request with a hedged budget, a three-line WhatsApp chat between a client and a freelancer, nonsense text). Each finding is rated on Nielsen's severity scale: 0 none · 1 cosmetic · 2 minor · 3 major · 4 critical.
+### How it was collected
+The team contacted freelancers they know over WhatsApp and Instagram and asked what they would need from a tool like BriefReady. Five replied in writing:
 
-**Bias to note:** the reviewer also helped build the app, so it is likely to miss problems a newcomer would hit. That is why section 3 still matters.
+| Freelancer | Device | Typical project |
+|---|---|---|
+| Web developer | Laptop | Business website |
+| Graphic designer | Phone | Logo and brand identity |
+| Video editor | Phone | Promotional video |
+| App developer | Laptop | Mobile app |
+| Small-agency freelancer | Phone | E-commerce website |
+
+Their responses are product suggestions, not measurements: nothing was timed or counted. We treated each suggestion as a hypothesis and checked it against the app's actual behaviour and code before deciding whether to change anything.
+
+### What each of them said
+
+| Freelancer | Overall impression | What they want to avoid |
+|---|---|---|
+| Web developer | Useful for understanding what the client asked for, but the quality of the follow-up questions matters more than extracting requirements. | Agreeing to "a professional website with all necessary features" without knowing the real scope. |
+| Graphic designer | Useful when clients describe visual work vaguely; generic questions are not much help on creative projects. | Rewriting every question before sending it to a client. |
+| Video editor | Extraction is useful, but video projects have practical details clients rarely mention. | Misunderstandings about duration, format, who supplies footage and music, and how many revisions are included. |
+| App developer | The evidence-first approach is especially valuable for apps, where vague requirements turn into scope disputes later. | "Include all features" with no platform, login, payment or third-party details. |
+| Small-agency freelancer | The biggest benefit is less back-and-forth with the client. | Losing track of which questions a later message already answered, especially on a phone. |
+
+### Their priorities, and where the app stands
+
+The five responses were consolidated into one priority list:
+
+| Priority | Improvement | Why they want it | Status in the app |
+|---|---|---|---|
+| P0 | More relevant questions | Generic questions make the tool less useful | Questions are ranked by impact on the quote and worded per project type (website, app, logo, video) |
+| P0 | Keep every point traceable to the source | It is why they would trust the tool | Built in: every Confirmed point is the client's own words at their exact place in the text; click-to-source both ways |
+| P1 | Project-specific checklists | A logo, a video and an app need different things | One checklist per project type; creative and app wording improved 2026-12-06 |
+| P1 | A good phone experience | Their client conversations happen on WhatsApp, on the phone | Works at 390 px with all five tabs visible; WhatsApp copy format; axe-clean. Not yet tested with them on their own phones |
+| P1 | Better reply tracking | Client requirements change during the conversation | Reply tab shows "What changed" with Undo. Not yet tested with them |
+| P2 | Questions worded so they can be sent as they are | Saves rewriting | One-line questions with a WhatsApp greeting; a Hinglish option |
+| P2 | Important commercial points first | Budget and deadline decide whether to take the job | Budget weighs most; "Before you quote" flags open scope at the top of Review |
+
+### What they agreed on
+- **Vague scope is the main risk.** "All necessary features", "modern" and "premium" tell a freelancer nothing they can price.
+- **Budget, deadline and size come first.** These decide whether to take the job at all.
+- **Questions must fit the project and sound like a WhatsApp message.** A logo, a video and an app need different questions.
+- **Every agreed point must trace back to the client's own words.** The web and app developers both named this as the reason to trust the tool.
+
+### Each suggestion, checked against the app
+
+| Freelancer | Suggestion | What the app does today | Verdict |
+|---|---|---|---|
+| Web developer | Ask about budget, deadline, number of pages and functionality first | Questions are ranked by their impact on the quote (budget 10, size 9, features 9, deadline 9); websites ask "How many pages do you need?" | Covered |
+| Web developer | Show the exact client message behind every point | Every note quotes the client's words, sliced from the source text; clicking a note highlights the text and vice versa; "How checked" shows each check | Covered |
+| Web developer | Make "agreed" clearly different from "merely mentioned" | Confirmed needs the client as speaker and the value inside the quote; hedged or vague points stay Unclear with a reason | Covered |
+| Web developer | Flag vague scope like "all necessary features" without a wall of warnings | Before the fix, only the exact phrase "all features" was flagged; "all necessary features" passed unflagged (checked with `findLexiconHits`). Vague points appear as one note each, with one question, not as banners | **Gap, fixed 2026-12-06.** "All necessary features", "all the features", "all required features" and similar phrases are now flagged Unclear, exactly like "all features"; the website stays Confirmed. 13 new unit tests; eval numbers unchanged |
+| Graphic designer | Ask about colours, references and audience for logos | The style question for creative work asks for "2–3 designs you like, and any brand colours or fonts"; audience is a checklist field | Covered (wording improved 2026-12-06) |
+| Graphic designer | "Modern", "premium" and "attractive" mean different things to different clients | All three are flagged Unclear, for design style only, so "a modern logo" still confirms the logo | Covered |
+| Graphic designer | Short, conversational questions with no repeats | One-line questions, one per field; the WhatsApp copy adds a greeting and "Rough answers are fine" | Covered |
+| Video editor | Ask about duration, aspect ratio and platform | Creative size asks for length, size and format (e.g. "30-second 9:16 video or A4 poster"); platform asks "Where will it be posted?" | Covered (wording improved 2026-12-06) |
+| Video editor | Ask who provides footage, script, voiceover and music | "Will you send the footage, script, music or brand files, or should I arrange them?"; the checklist covers music and licences | Covered, except that voiceover is not named |
+| Video editor | Revision limits and delivery date in the checklist | Revision rounds ("How many rounds of changes should the price include?") and an exact deadline are checklist fields and questions | Covered |
+| App developer | Android, iOS or cross-platform | "Should it be on iOS, Android or both?" | Covered |
+| App developer | Login, payments, APIs and user roles | Apps ask "Do users need to log in, and should it take payments or connect to any other services?" | Covered, except that user roles are not asked separately |
+| App developer | Separate must-have features from nice-to-haves | "Which features are a must-have?" | Covered |
+| Agency freelancer | Handle informal English and Hinglish chats | Hinglish vague-term list and a Hinglish question toggle; pasted WhatsApp exports are detected automatically (F1 below) | Covered; the Hinglish wording has not had a native-speaker review (F9) |
+| Agency freelancer | Show which open questions a later reply answered, and what changed | Reply tab: "What changed", grouped by change (e.g. Missing → Confirmed) with the client's quotes, Undo and Undo all; answered points leave the question list | Covered; whether it is clear enough needs the timed sessions |
+| Agency freelancer | Easy copying and sharing on a phone | All five Review tabs fit at 390 px (F2); WhatsApp, Email and Plain copy buttons | Covered; no native share sheet |
+
+### Outcome
+- **15 of 16 suggestions are already covered.** Several are covered by the question-wording changes of 2026-12-06 (logos, videos, apps).
+- **1 gap was found and fixed:** phrasing like "all necessary features" was not flagged as vague; now it is.
+- **Smaller additions** (naming voiceover, asking about user roles, a native share sheet) should be confirmed in the timed sessions before anyone builds them.
+- **Next step:** the same five freelancers are the natural first participants for the timed sessions in section 4, which would test their P1 points (phone use, reply tracking) and measure the two Round 1 targets.
+
+---
+
+## 2. Expert usability review (AI-run)
+
+**Date:** 2026-12-06. **Reviewer:** Claude Code, the AI assistant used to build the app, directed by the team. **This is an AI-run review, not user testing**, and it does not count toward any user-testing target. It is kept because it found real bugs, including one critical bug, that are now fixed and covered by tests.
+
+**Method.** The reviewer walked through the core task (*paste a request, check the marks, copy the questions, paste the client's reply*) on the live site and on a local production build, at 1280 px and at 390 × 844. Inputs were the six built-in samples plus new invented requests: an app request with a hedged budget, a three-line WhatsApp chat between a client and a freelancer, and nonsense text. Each finding is rated on Nielsen's severity scale: 0 none · 1 cosmetic · 2 minor · 3 major · 4 critical.
+
+**Known bias.** The reviewer also helped build the app, so it is likely to miss problems a newcomer would hit. That is why the timed sessions (section 4) still matter.
 
 ### Findings
 
 | # | Finding | Heuristic | Severity | Status |
 |---|---|---|---|---|
-| F1 | **A pasted WhatsApp chat read as plain text when "This is a chat log" was not ticked.** With `[05/12/26, 11:03:45] Karan: Sure, I can do it for ₹30,000`, the freelancer's ₹30,000 became **Budget: Confirmed** and the timestamp 05/12/26 became **Deadline: Confirmed** — the one thing the product promises never to do. On a phone the checkbox sits below the Analyse button, so it is easy to miss. | Error prevention; Match with the real world | **4** | **Fixed.** WhatsApp exports are detected and chat mode turns on by itself (until the user changes the box); a line by the Analyse button names the speaker treated as the client. Unit + e2e tests; the e2e test fails on the old build. |
-| F2 | **On a 390 px phone the Review tab bar overflowed by 89 px, hiding the Reply tab** (Improvement 3). Nothing showed that the bar scrolled. | Visibility of system status; Recognition rather than recall | **3** | **Fixed.** The five tabs share the width. New e2e test. |
+| F1 | **A pasted WhatsApp chat was read as plain text when "This is a chat log" was not ticked.** With `[05/12/26, 11:03:45] Karan: Sure, I can do it for ₹30,000`, the freelancer's ₹30,000 became **Budget: Confirmed** and the timestamp became **Deadline: Confirmed**, which is exactly what the product promises never to do. On a phone the checkbox sits below the Analyse button, so it is easy to miss. | Error prevention; match with the real world | **4** | **Fixed.** WhatsApp exports are detected and chat mode turns on by itself (until the user changes the box); a line by the Analyse button names the speaker treated as the client. Unit and e2e tests; the e2e test fails on the old build. |
+| F2 | **On a 390 px phone the Review tab bar overflowed by 89 px and hid the Reply tab** (Improvement 3). Nothing showed that the bar scrolled. | Visibility of system status; recognition rather than recall | **3** | **Fixed.** The five tabs share the width. New e2e test. |
 | F3 | **The paste screen jumped as web fonts loaded** (Lighthouse CLS 0.288 on desktop), moving the text box under the cursor. | Aesthetic and minimalist design (stability) | 2 | **Fixed.** First-paint fonts are preloaded: CLS 0. |
-| F4 | `pnpm e2e` with default settings failed 14 tests on a laptop (dev-server compile timeouts) — a judge running it would see red. | Help users recognise and recover from errors (developer UX) | 2 | **Fixed.** 2 workers by default; full suite green. |
-| F5 | Generic chats written as `Name: message` (no WhatsApp timestamp) are not detected automatically; the user must tick "This is a chat log". Auto-detecting them would misread `Budget: 20k` lines as a speaker called "Budget". | Error prevention | 2 | Open, by design. The checkbox text names the format; the speaker picker appears once ticked. |
-| F6 | "Before you quote" does not warn when the budget is only hedged ("around 50k?") and the size is missing; the budget question is still ranked first. | Help users recognise problems | 1 | Open. The rule treats a hedged figure as an anchor (DECISIONS.md, scope risks). |
-| F7 | Trace labels such as "rule-detected · how checked" and "Layer 1 · source check" use builder vocabulary. | Match between system and the real world | 1 | Open. Each opens a plain-language trace; kept for the judges' "how it works" path. |
-| F8 | On a throttled mobile profile the first screen still blocks the main thread for ~410 ms (the rules engine ships to the browser for the offline fallback). | Flexibility and efficiency | 1 | Open; measured in TESTING.md. |
-| F9 | Hinglish question templates have had no native-speaker review. | Match with the real world | 2 | Open; listed in README limitations. |
+| F4 | `pnpm e2e` with default settings failed 14 tests on a laptop (dev-server compile timeouts), so a judge running it would see red. | Help users recover from errors (developer experience) | 2 | **Fixed.** 2 workers by default; the full suite passes. |
+| F5 | Generic chats written as `Name: message` (no WhatsApp timestamp) are not detected automatically; the user must tick "This is a chat log". Detecting them would misread `Budget: 20k` as a speaker called "Budget". | Error prevention | 2 | Open, by design. The checkbox text names the format; the speaker picker appears once ticked. |
+| F6 | "Before you quote" does not warn when the budget is only hedged ("around 50k?") and the size is missing; the budget question is still ranked first. | Help users recognise problems | 1 | Open. The rule treats a hedged figure as a price anchor (DECISIONS.md, scope risks). |
+| F7 | Trace labels such as "rule-detected · how checked" and "Layer 1 · source check" use builder vocabulary. | Match between system and the real world | 1 | Open. Each opens a plain-language trace; kept for the "how it works" path. |
+| F8 | On a throttled mobile profile the first screen still blocks the main thread for ~410 ms, because the rules engine ships to the browser for the offline fallback. | Flexibility and efficiency | 1 | Open; measured in TESTING.md. |
+| F9 | The Hinglish question templates have had no native-speaker review. | Match with the real world | 2 | Open; listed in the README limitations. |
 
-### Checked and fine
+### Checked and working
 - **First 10 seconds:** the heading ("Mark up a client's request before you quote."), a live-marked example line and the three-status legend explain the product before any input. Samples run instantly.
-- **Error states:** empty, too-short and over-long input give inline messages (with a Trim button); nonsense text gives "Nothing project-related found" and invents nothing; AI down gives a usable rules-only result with a notice.
+- **Error states:** empty, too-short and over-long input give inline messages (with a Trim button); nonsense text gives "Nothing project-related found" and invents nothing; with the AI down, a usable rules-only result appears with a notice.
 - **User control:** every note can be edited, dismissed or downgraded; edits are labelled; leaving Review with edits asks first; reply changes have Undo and Undo all.
 - **Accessibility:** keyboard-only path, skip link, focus moves to each new screen's heading, live announcements; axe WCAG 2.2 AA clean in light and dark (e2e).
 
 ---
 
-## 1b. Persona walkthrough (AI-simulated, not user testing)
+## 3. Internal team testing
 
-**What it is.** The team generated five hypothetical freelancer personas with an AI assistant — a web developer (laptop, business website), a graphic designer (phone, logo), a video editor (phone, promo video), an app developer (laptop, mobile app) and an agency intern (phone, e-commerce site) — and wrote down what each might want changed. **These are not real participants:** nothing was timed or counted, nobody used the app, and none of it counts toward the Round 1 user targets. We used the personas only as a list of hypotheses, and checked each one against the app's actual behaviour and code.
-
-| Persona suggestion | What the app already does | Verdict |
-|---|---|---|
-| Make Confirmed / Unclear / Missing easier to tell apart | Word + icon + colour + marker style per status; counts bar; axe AA in light and dark | Already there |
-| Show the client's original words next to each point | Original text beside the review (Original tab on phones); every note quotes its words; click-to-source both ways | Already there |
-| Explain why something is Unclear / how it was confirmed | Every note has a reason ("'premium' is subjective…") and a "How checked" trace | Already there |
-| Put budget and deadline before minor questions | Questions ranked by impact on the quote; budget weighs most; P1 "Before you quote" first | Already there |
-| Short, conversational questions; copy straight to WhatsApp | One-line templates; WhatsApp / Email / Plain copy with a greeting and "Rough answers are fine" | Already there |
-| Hinglish and informal WhatsApp conversations | Hinglish lexicon and question toggle; WhatsApp exports auto-detected (F1) | Already there |
-| iOS / Android / both for apps; must-have vs optional features | Platform question for apps; "Which features are a must-have?" | Already there |
-| Clearer "what changed" after a client reply | "What changed" grouped by transition, with quotes, Undo and Undo all | Already there |
-| **Logo / branding: ask about colours, brand references** | A vague style word asked for "2–3 **websites** you like" — wrong for a logo | **Fixed:** creative projects ask for "2–3 designs you like, and any brand colours or fonts" |
-| **Video: ask who provides footage, script and music; length and aspect ratio** | The content question asked "Will you provide the text, images and **logo**?" — wrong for a logo or video | **Fixed:** "Will you send the footage, script, music or brand files, or should I arrange them?"; size asks for length, size and format with "30-second 9:16 video or A4 poster" examples |
-| **Apps: ask about login, payments, third-party services** | Generic "Any tools, hosting or technical setup?" | **Fixed:** mobile and web apps ask "Do users need to log in, and should it take payments or connect to any other services?"; app style question names apps |
-| Avoid questions that mean the same thing | One question per field by design | Already there |
-| Clearer link between the Reply tab and the original brief | Reply re-runs update the same ledger, brief and questions | Not changed; worth testing with real users (section 3) |
+Sharvesh SS tested the prototype the way a freelancer would. He pasted many unclear, real-world-style client messages (vague, incomplete and messy requests), checked that the points were marked sensibly, and checked that the site's features worked end to end. He passed the issues he found to the developer during the build. The runs were not timed, and the individual messages and results were not recorded, so this is qualitative testing only.
 
 ---
 
-## 2. Internal team testing
+## 4. External user sessions (protocol)
 
-Sharvesh SS tested the prototype the way a freelancer would: he pasted many unclear, real-world-style client messages (vague, incomplete and messy requests) and checked that the points were marked sensibly and that the site's features worked end to end. Issues he found were passed to the developer during the build. These runs were not timed and the individual messages and results were not recorded, so they are reported here as qualitative testing only.
-
----
-
-## 3. External user sessions (protocol)
-
-**Status:** not run yet. Round 1 targets measured here: questions kept ≥ 70% (5+ sessions) and paste → copyable questions < 30 s.
+**Status:** not run yet. These sessions measure the two Round 1 targets that need real users: questions kept ≥ 70% (5+ sessions) and paste → copyable questions in under 30 s.
 
 1. **Who:** freelancers, students doing paid gigs, or agency staff who reply to client requests. Aim for 5 or more.
-2. **Setup:** open https://brief-ready-smoky.vercel.app on their own phone or laptop. Give no tour.
-3. **Request:** they type a request *they invent*, in the style they usually get (or use a card below). Never a real client's message.
-4. **Task (say only this):** "Paste the request, check what the tool marked, and copy the questions you would send to the client." Time from starting to paste until they press a Copy button.
+2. **Setup:** they open https://brief-ready-smoky.vercel.app on their own phone or laptop. Give no tour.
+3. **Request:** they type a request *they invent*, in the style they usually receive, or use a card below. Never a real client's message.
+4. **Task (say only this):** "Paste the request, check what the tool marked, and copy the questions you would send to the client." Time from the start of pasting until they press a Copy button.
 5. **Watch, don't help.** Note where they hesitate or ask "what does this mean?".
 6. **Count** on the Questions tab before they copy: questions selected, edited, unticked.
 7. **Ask:** "Would you send these questions unchanged?" (yes / with edits / no) and "What three things would you change?"
@@ -100,6 +156,10 @@ Invented request cards:
 | Change | Prompted by | Where |
 |---|---|---|
 | WhatsApp exports switch chat mode on automatically; the paste screen names the speaker treated as the client | Expert review F1 | `core/text/segment.ts` `isWhatsAppChat`, `ui/BriefReadyApp.tsx`, `ui/PasteScreen.tsx`; DECISIONS.md |
-| Five Review tabs fit on a 390 px phone, so Reply is visible | Expert review F2 | `ui/ReviewScreen.tsx`; DECISIONS.md |
-| First-paint fonts preloaded: no layout shift | Expert review F3 | `app/layout.tsx`; DECISIONS.md |
-| Question wording fits logos, videos and apps (brand colours, footage/script/music, login/payments) | Persona walkthrough (1b) | `core/questions.ts`; DECISIONS.md |
+| All five Review tabs fit on a 390 px phone, so Reply is visible | Expert review F2 | `ui/ReviewScreen.tsx`; DECISIONS.md |
+| First-paint fonts are preloaded, so the page no longer shifts | Expert review F3 | `app/layout.tsx`; DECISIONS.md |
+| e2e runs with 2 workers by default, so `pnpm e2e` passes on a laptop | Expert review F4 | `playwright.config.ts`; DECISIONS.md |
+| "All necessary features", "all the features", "all required features" and similar phrases are flagged as vague, like "all features" | Freelancer feedback, web developer (section 1) | `core/lexicon/terms.ts`; `tests/core/vague-feature-scope.test.ts`; DECISIONS.md |
+| Question wording fits logos, videos and apps (brand colours; footage, script and music; login and payments) | Team review of the question wording; the freelancers later asked for the same things (section 1) | `core/questions.ts`; DECISIONS.md |
+
+**Open, from feedback:** F5–F9 (section 2); naming voiceover, asking about user roles and a native share sheet (section 1), pending the timed sessions.

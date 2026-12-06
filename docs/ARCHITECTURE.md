@@ -4,6 +4,17 @@ BriefReady turns one pasted client request into a ledger of **Confirmed / Unclea
 
 Spec: [BUILD_SPEC.md](BUILD_SPEC.md) (§6 domain rules, §7 server and reply flow). Every decision with its alternatives: [DECISIONS.md](DECISIONS.md).
 
+## In one minute
+
+1. **The browser masks** phone numbers, emails and links before anything leaves the device. The server only ever sees masked text.
+2. **The server splits the text into numbered segments** and works out who said each one (client or freelancer, in a chat).
+3. **Rules and the AI both propose candidates.** The AI may only return `{field, segmentId, quote, value}`: it points at words; it cannot write them.
+4. **Four layers check every candidate.** (1) The quote and value must exist in that segment and the client must have said them. (2) The value must parse, and a batched AI verifier must agree that the quote supports it. (3) Vague words, hedges, relative dates, negations and conflicts are flagged. (4) Code assigns the status from a fixed table.
+5. **Anything that fails is rejected** and listed in the trust panel, with the layer that rejected it.
+6. **The browser maps offsets back** to the original text and builds the brief, checklist and questions from Confirmed client words, fixed templates and labelled user text only.
+
+If the AI is slow, down or returns bad JSON, the same pipeline runs with rules only, in the browser if needed, and the user sees a notice.
+
 ## Pipeline
 
 ```mermaid

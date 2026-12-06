@@ -23,6 +23,9 @@ interface Props {
   busy: boolean;
   error: Extract<InputCheck, { ok: false }> | null;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  /** Opens a session file saved from Review (spec S4). */
+  onOpenSession: (file: File) => void;
+  sessionError: string | null;
 }
 
 const LEGEND = [
@@ -31,7 +34,7 @@ const LEGEND = [
   { Mark: BlankMark, ink: 'text-miss-ink', label: 'Missing', text: 'never mentioned' },
 ] as const;
 
-export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error, textareaRef }: Props) {
+export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error, textareaRef, onOpenSession, sessionError }: Props) {
   const ids = { text: useId(), count: useId(), privacy: useId(), error: useId(), speaker: useId(), samples: useId() };
   const speakers = useMemo(() => (values.chat ? detectChatSpeakers(values.text) : []), [values.chat, values.text]);
   const length = values.text.length;
@@ -156,6 +159,27 @@ export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error
                 </li>
               ))}
             </ul>
+            <p className="mt-3">
+              <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-1 font-semibold underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
+                Open a saved session
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  className="sr-only"
+                  aria-describedby={sessionError ? 'session-error' : undefined}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = ''; // the same file can be picked again
+                    if (file) onOpenSession(file);
+                  }}
+                />
+              </label>
+            </p>
+            {sessionError && (
+              <p id="session-error" className="mt-1 text-[0.95rem] font-semibold">
+                {sessionError}
+              </p>
+            )}
           </section>
 
           <fieldset>

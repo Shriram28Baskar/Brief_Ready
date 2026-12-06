@@ -9,6 +9,8 @@ import { PasteScreen, type PasteValues } from './PasteScreen';
 import { ReviewScreen } from './ReviewScreen';
 import { runAnalysis, validateInput, type InputCheck, type RunOutput } from './run-analysis';
 import type { Sample } from './samples';
+import { MAX_SESSION_CHARS, parseSession, SESSION_ERRORS } from './session';
+import type { LedgerState } from './use-ledger';
 
 const EMPTY: PasteValues = { text: '', projectType: 'auto', chat: false, clientSpeaker: '' };
 
@@ -19,7 +21,8 @@ export function BriefReadyApp() {
 
   const [values, setValues] = useState<PasteValues>(EMPTY);
   const [phase, setPhase] = useState<'paste' | 'review'>('paste');
-  const [output, setOutput] = useState<{ run: RunOutput; text: string; chat: boolean; key: number } | null>(null);
+  const [output, setOutput] = useState<{ run: RunOutput; text: string; chat: boolean; key: number; initial?: { ledger: LedgerState; notes: string } } | null>(null);
+  const [sessionError, setSessionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Extract<InputCheck, { ok: false }> | null>(null);
   const [announcement, setAnnouncement] = useState('');
@@ -67,6 +70,24 @@ export function BriefReadyApp() {
     const v: PasteValues = { text: s.text, projectType: s.projectType, chat: s.chat, clientSpeaker: s.clientSpeaker ?? '' };
     setValues(v);
     void analyse(v);
+  };
+
+  const openSession = async (file: File) => {
+    // UTF-8 is at most 4 bytes a character; checked before reading the file at all.
+    const parsed = file.size > MAX_SESSION_CHARS * 4 ? { ok: false as const, error: SESSION_ERRORS.tooLarge } : parseSession(await file.text());
+    if (!parsed.ok) {
+      setSessionError(parsed.error);
+      setAnnouncement(parsed.error);
+      return;
+    }
+    const s = parsed.session;
+    setSessionError(null);
+    setError(null);
+    const r = s.run.result;
+    setValues({ text: s.text, projectType: r.projectTypeSource === 'user' ? r.projectType : 'auto', chat: s.chat, clientSpeaker: '' });
+    setOutput((o) => ({ run: s.run, text: s.text, chat: s.chat, key: (o?.key ?? 0) + 1, initial: { ledger: s.ledger, notes: s.notes } }));
+    setPhase('review');
+    setAnnouncement(`Opened the session saved on ${new Date(s.savedAt).toLocaleString()}.`);
   };
 
   const backToPaste = () => {
@@ -134,6 +155,7 @@ export function BriefReadyApp() {
             announce={announce}
             trustRequest={trustRequest}
             onUnsavedChange={setUnsaved}
+            {...(output.initial ? { initial: output.initial } : {})}
             onReply={(text, doc, openQuestions) => {
               // A reply is the client's own words (spec §7.5); it is read as a chat only if it is one.
               const chat = output.chat && detectChatSpeakers(text).length > 0;
@@ -155,6 +177,8 @@ export function BriefReadyApp() {
             busy={busy}
             error={error}
             textareaRef={textareaRef}
+            onOpenSession={(f) => void openSession(f)}
+            sessionError={sessionError}
           />
         )}
       </div>

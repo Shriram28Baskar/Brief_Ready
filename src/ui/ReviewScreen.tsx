@@ -15,7 +15,8 @@ import { markId, SourceText } from './SourceText';
 import { replyLabel, ReplyPanel } from './ReplyPanel';
 import { Segmented } from './Segmented';
 import { TRUST_ID, TrustPanel } from './TrustPanel';
-import { useLedger } from './use-ledger';
+import { serializeSession, SESSION_VERSION, sessionFileName } from './session';
+import { useLedger, type LedgerState } from './use-ledger';
 
 type TabKey = 'original' | 'review' | 'brief' | 'questions' | 'reply';
 const TABS: readonly { key: TabKey; label: string; mobileOnly?: boolean }[] = [
@@ -48,17 +49,19 @@ interface Props {
   trustRequest: number;
   /** Told whether the user has work here (edits, replies, notes, own questions) that leaving would lose. */
   onUnsavedChange: (hasChanges: boolean) => void;
+  /** State from an opened session file (spec S4). */
+  initial?: { ledger: LedgerState; notes: string };
 }
 
 const DISMISSED_ID = 'dismissed-notes';
 
-export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest, onUnsavedChange }: Props) {
+export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest, onUnsavedChange, initial }: Props) {
   const { result, maskedCount } = output;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [active, setActive] = useState<TabKey>('review');
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [pending, setPending] = useState<{ target: 'card' | 'mark' | 'dismissed' | 'question' | 'trust'; id: string; n: number } | null>(null);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(initial?.notes ?? '');
   // Copy choices live here, not in the panels, so switching tabs does not reset them.
   const [briefFormat, setBriefFormat] = useState<BriefFormat>('whatsapp');
   const [questionFormat, setQuestionFormat] = useState<CopyFormat>('whatsapp');
@@ -67,7 +70,19 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
   const [replyBusy, setReplyBusy] = useState(false);
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
 
-  const ledger = useLedger(result);
+  const ledger = useLedger(result, initial?.ledger);
+  // Saved on the user's device only; the file holds the client's original text.
+  const saveSession = () => {
+    const savedAt = new Date().toISOString();
+    const json = serializeSession({ app: 'briefready', version: SESSION_VERSION, savedAt, text, chat, run: output, ledger: ledger.state, notes });
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = sessionFileName(savedAt);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+    announce('Saved the session to a file on this device.');
+  };
   const hasChanges =
     ledger.items.some((i) => i.userState !== undefined) ||
     ledger.replies.length > 0 ||
@@ -252,6 +267,16 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
           </h1>
           <p className="text-ink-muted">
             {result.projectTypeSource === 'auto' ? 'Project type detected from the text' : 'Project type chosen by you'} · {items.length} checklist points
+          </p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[0.95rem] text-ink-muted">
+            <button
+              type="button"
+              onClick={saveSession}
+              className="-ml-2 inline-flex min-h-11 items-center rounded-md px-2 font-semibold text-ink underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg"
+            >
+              Save session
+            </button>
+            <span>A file on this device, to pick up when the client replies. It contains their message.</span>
           </p>
         </div>
 

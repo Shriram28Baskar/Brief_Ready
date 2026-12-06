@@ -26,6 +26,8 @@ export interface ReplyRecord {
 export type QuestionPatch = Partial<Pick<Question, 'selected' | 'userText'>>;
 
 export interface Ledger {
+  /** The raw state, for saving a session. */
+  state: LedgerState;
   items: LedgerItem[];
   active: LedgerItem[];
   dismissed: LedgerItem[];
@@ -44,14 +46,17 @@ export interface Ledger {
 
 const nowIso = () => new Date().toISOString();
 
-export function useLedger(result: AnalysisResult): Ledger {
-  const [current, setCurrent] = useState<LedgerItem[]>(result.items);
-  const [replies, setReplies] = useState<ReplyRecord[]>([]);
+/** Saved state to start from (an opened session, spec S4). */
+export interface LedgerState { items: LedgerItem[]; replies: ReplyRecord[]; choices: Question[] }
+
+export function useLedger(result: AnalysisResult, initial?: LedgerState): Ledger {
+  const [current, setCurrent] = useState<LedgerItem[]>(initial?.items ?? result.items);
+  const [replies, setReplies] = useState<ReplyRecord[]>(initial?.replies ?? []);
   const originals = useMemo(
     () => new Map([...result.items, ...replies.flatMap((r) => r.changes.flatMap((c) => c.after))].map((i) => [i.id, i] as const)),
     [result.items, replies],
   );
-  const [choices, setChoices] = useState<Question[]>([]);
+  const [choices, setChoices] = useState<Question[]>(initial?.choices ?? []);
 
   const { items, questions } = useMemo(() => {
     const linked = attachQuestions(current, result.projectType);
@@ -67,6 +72,7 @@ export function useLedger(result: AnalysisResult): Ledger {
   };
 
   return {
+    state: { items: current, replies, choices },
     items,
     active: items.filter(isActive),
     dismissed: items.filter((i) => !isActive(i)),

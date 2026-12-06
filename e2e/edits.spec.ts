@@ -141,3 +141,30 @@ test('leaving Review with edits asks first (spec §9); without edits it does not
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mark up a client’s request before you quote.');
   await expect(page.getByLabel('Client’s request')).toHaveValue('');
 });
+
+test('save a session to a file and open it again with the edits kept (spec S4)', async ({ page }) => {
+  await sampleA(page);
+  await page.getByRole('article', { name: 'Style: modern' }).getByRole('button', { name: 'Dismiss' }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 1 Unclear · 8 Missing');
+
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save session' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^briefready-.*\.briefready\.json$/u);
+  const file = await download.path();
+  await expect(page.getByTestId('announcer')).toHaveText('Saved the session to a file on this device.');
+
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start over' }).click();
+  await page.getByLabel('Open a saved session').setInputFiles(file);
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 1 Unclear · 8 Missing');
+  await expect(page.getByText('Dismissed (1)')).toBeVisible();
+
+  // A file whose client words no longer match the saved text is refused.
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start over' }).click();
+  const fs = await import('node:fs/promises');
+  const saved = JSON.parse(await fs.readFile(file, 'utf8'));
+  saved.text = saved.text.replace('website', 'webshop');
+  await page.getByLabel('Open a saved session').setInputFiles({ name: 'edited.briefready.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)) });
+  await expect(page.locator('#session-error')).toHaveText('This session was changed after it was saved, so it can’t be trusted.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mark up a client’s request before you quote.');
+});

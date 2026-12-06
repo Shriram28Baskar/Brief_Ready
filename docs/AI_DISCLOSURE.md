@@ -10,7 +10,8 @@
 
 | Playwright MCP | Explored the Reply tab and the evidence page in a real browser before writing the e2e tests. |
 
-_Add Vercel plugin, security-guidance, Chrome DevTools only once actually used._
+| Vercel MCP (Claude Code connector) | Read the `brief-ready` project and its deployments, added the non-secret env vars `GEMINI_MODEL` and `AI_MODE`, and checked the production deploy. `GEMINI_API_KEY` was set by the developer in the Vercel dashboard (sensitive; never read back). |
+| Lighthouse (via `npx`, not a dependency) | Scored the production page; results in `docs/TESTING.md`. |
 
 ## Templates and boilerplate
 - `create-next-app@16.5.0` (App Router, TypeScript, Tailwind, ESLint, `src/`, pnpm). Includes the generated `AGENTS.md`.

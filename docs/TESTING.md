@@ -66,7 +66,16 @@ Review fixes + S4/S5/S6 (2026-12-06): `impeccable detect src/` — 0 anti-patter
 Scope risks + boundaries (2026-12-06): `npx impeccable detect src/` — 0 anti-patterns across 62 files; the same 14 advisories as before (type-ramp sizes, ruled-line radii), none in `BeforeYouQuote.tsx` or the new `BriefPanel` lines. Screens checked at 1280 px and 390 px: the callout is a plain sheet with the note icon (no red, no badge); on 390 px the "Copy boundaries" button wraps under its heading like the checklist header. `pnpm e2e --workers=2`: 90 passed, 2 skipped. The brief property test got an explicit 20 s timeout: ~1.2 s alone, it once passed Vitest's 5 s default with all test files in parallel.
 
 ## Lighthouse
-_Phase 7._
+Production, https://brief-ready-smoky.vercel.app/ (paste screen), Lighthouse 12, Playwright Chromium, headless, 2026-12-06:
+
+| Profile | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| Mobile (default, throttled) | 60 | 100 | 100 | 100 | 3.1 s | 0 | 5,700 ms |
+| Desktop (`--preset=desktop`) | 52 | 100 | 100 | 100 | 0.7 s | 0.288 | 1,370 ms |
+
+Not fixed yet, recorded as measured: main-thread JavaScript (TBT; ~108 KiB unused JS on first load) and, on desktop, a 0.288 layout shift from the paste screen's sheet panel (`form.grid … div.mt-6`). LCP element: the page heading.
+
+Production smoke (same day): `/` and `/evidence` 200; an invented request through `/api/analyze` returned `engine: gemini`, `gemini-3.5-flash-lite`; sample A at 390×844 renders counts, the "Before you quote" callout and the tabs.
 
 ### Phase 3 redesign — verification (2026-12-05)
 - `pnpm check`: 291 unit tests pass; typecheck and lint clean.

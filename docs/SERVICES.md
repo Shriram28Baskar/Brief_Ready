@@ -13,6 +13,6 @@
 | fast-check | ^4.11.0 | Property-based tests | MIT | — |
 | ESLint + eslint-config-next | ^10 / 16.5.0 | Lint | MIT | Template peer-dependency warning: some eslint plugins declare eslint ≤9. |
 | pnpm | 12.26.0 | Package manager | MIT | — |
-| Vercel (Hobby) | — | Hosting | — | Non-commercial use; function duration limits to be confirmed in Vercel docs at deploy. |
+| Vercel (Hobby) | — | Hosting | — | Non-commercial use. Project `brief-ready`, production from `main`, region iad1, Node 26.x, Fluid Compute default function timeout 300 s (our AI calls have their own shorter timeouts). Env: `GEMINI_API_KEY` (sensitive), `GEMINI_MODEL`, `AI_MODE=live`. Deployment protection: Vercel Authentication on preview/generated URLs; the production alias is public. |
 | Google Gemini API | `gemini-3.5-flash-lite` | Proposer + verifier | Gemini API terms | Live calls checked on 2026-12-05 (structured output works; ~1.7 s for a tiny call). Actual free-tier RPM/RPD: _read them in AI Studio and record here_ (not visible through the API). Recording is paced at 4.5 s/call to stay under 15 RPM. Free-tier content may be used to improve Google products. |
 | Context7 | — | Dev-time docs lookup | — | Development aid only. |

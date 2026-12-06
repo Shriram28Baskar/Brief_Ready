@@ -1,6 +1,6 @@
 # BriefReady
 
-> Deployed URL: _to be added after the first Vercel deploy._
+> Live: **https://brief-ready-smoky.vercel.app** (Vercel, production from `main`, live Gemini; `/evidence` shows the eval).
 
 Paste one client project request. BriefReady marks every point **Confirmed / Unclear / Missing** with the client's own words as evidence, builds a brief from Confirmed details only, and drafts the questions to send back.
 
@@ -65,7 +65,7 @@ pnpm record         # re-record AI fixtures for samples and eval sets (needs GEM
 ```
 
 ## Deploy
-Vercel (Hobby). Set `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite` and `AI_MODE=live` in the project's environment variables. No database or other services.
+Vercel (Hobby), project `brief-ready`, production deploys from `main` on push. Set `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite` and `AI_MODE=live` in the project's environment variables. No database or other services.
 
 ## Limits
 - Matching proves the words exist and were said by the client, not that our reading of them is right.

@@ -24,6 +24,21 @@ test('trust panel: the freelancer’s price is listed as rejected, with its laye
   expect(axe.violations).toEqual([]);
 });
 
+test('injection sample: the trust panel shows the freelancer price and the injected budget, from code alone', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Injection attempt/ }).click();
+  await expect(page.getByTestId('counts')).toBeVisible();
+
+  await page.getByRole('button', { name: /Trust panel \(2 rejected\)/ }).click();
+  const panel = page.getByTestId('trust-panel');
+  await expect(panel).toContainText('₹80,000');
+  await expect(panel).toContainText('Said by Rohan, not the client');
+  await expect(panel).toContainText('₹5,00,000');
+  await expect(panel).toContainText('Reads like an instruction to the tool');
+  // Neither amount became a margin note.
+  await expect(page.locator('[id^="card-"]', { hasText: /₹80,000|₹5,00,000/ })).toHaveCount(0);
+});
+
 test('trust panel says so when nothing was rejected', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^Vague website/ }).click();

@@ -160,6 +160,11 @@ export default function EvidencePage() {
               ? `The AI failed and the app fell back to rules for: ${live.aiFailures.join(', ')}.`
               : 'The AI answered every request.'}
           </p>
+          {Date.parse(live.generatedAt) < Date.parse(offline.generatedAt) && (
+            <p className="text-ink-muted">
+              This live run is older than the recorded run above ({date(offline.generatedAt)}), so it does not reflect changes made since.
+            </p>
+          )}
         </section>
 
         <section aria-labelledby="limits-heading" className="max-w-[70ch] space-y-2">

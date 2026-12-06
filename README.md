@@ -288,7 +288,7 @@ From `pnpm eval:offline` (committed in [`eval/results.json`](eval/results.json);
 |---|---|
 | Dev set (n = 15 requests, 173 points) | Status accuracy 97.7% AI + rules vs 90.2% rules only |
 | Scripted client replies (n = 5) | 11/11 transition checks pass |
-| Live Gemini run (`eval/results.live.json`) | Same held-out accuracy (96.3%), median AI latency ≈ 2.2 s per request, no AI failures |
+| Live Gemini run (`eval/results.live.json`, re-run on the final code) | Same accuracy as offline (held-out 96.3%, dev 97.7%), quote fidelity 100%, median ≈ 2.9 s (dev) / 3.8 s (held-out) per request for both AI calls; one verifier call fell back to rules (`d11-negation`), none on held-out |
 
 The labelled sets cover vague English, Hinglish, WhatsApp chats with two speakers, a dashboard, a well-specified request, prompt injection, conflicts with and without "actually", and negation ("no login needed"). All texts are invented.
 
@@ -422,7 +422,7 @@ pnpm dev                       # http://localhost:3000
 | No unsupported Confirmed items on held-out | **Not proven:** 7 Confirmed items no label accounts for; each is verbatim client words, listed for human review | [EVALUATION.md](docs/EVALUATION.md) |
 | Missing-item recall ≥ 80% | **Met:** 100% held-out (62/62), 98.2% dev (107/109) | eval |
 | Questions kept by users ≥ 70% | **Not yet measured:** needs the user sessions | [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) |
-| Paste → copyable questions < 30 s | Machine part met (median AI latency ≈ 2.2 s live); human time not yet measured | `eval/results.live.json`, user sessions |
+| Paste → copyable questions < 30 s | Machine part met (median AI time 2.9–3.8 s per request live); human time not yet measured | `eval/results.live.json`, user sessions |
 
 ## 14. Limitations
 

@@ -123,6 +123,17 @@ export function keepUserChoices(next: readonly Question[], prev: readonly Questi
   });
 }
 
+/**
+ * The user's choices after a change to question `id`: the shown questions (with the patch)
+ * plus every remembered choice for a question not shown now, e.g. one whose item is dismissed.
+ */
+export function rememberChoice(
+  prev: readonly Question[], shown: readonly Question[], id: string, patch: Partial<Pick<Question, 'selected' | 'userText'>>,
+): Question[] {
+  const ids = new Set(shown.map((q) => q.id));
+  return [...prev.filter((q) => !ids.has(q.id)), ...shown.map((q) => (q.id === id ? { ...q, ...patch } : q))];
+}
+
 const COPY = {
   whatsappHello: { en: 'Hi! A few quick questions before I quote:', hinglish: 'Hi! Quote dene se pehle kuch quick sawaal:' },
   whatsappBye: 'Rough answers are fine 🙂',

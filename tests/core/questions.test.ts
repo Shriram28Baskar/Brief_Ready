@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { analyze } from '../../src/core/pipeline';
 import {
-  askFor, attachQuestions, buildQuestions, formatQuestions, keepUserChoices,
+  askFor, attachQuestions, buildQuestions, formatQuestions, keepUserChoices, rememberChoice,
 } from '../../src/core/questions';
 import { AnalysisResultSchema } from '../../src/core/schemas';
 import type { FieldKey, LedgerItem, Question, ReasonCode, Status } from '../../src/core/types';
@@ -115,6 +115,25 @@ describe('keepUserChoices', () => {
     expect(next[0].selected).toBe(false);
     expect(next[1].userText).toBe('How many pages, roughly?');
     expect(next.map((q) => q.id)).toEqual(qs.map((q) => q.id));
+  });
+});
+
+describe('rememberChoice', () => {
+  it('patches a shown question and keeps choices for questions not shown now (deferred bug: dismissed edits lost)', () => {
+    const qs = buildQuestions(sampleA.items, 'website');
+    const hidden: Question = { ...qs[2], userText: 'Which features, exactly?' };
+    const shown = qs.filter((q) => q.id !== hidden.id);
+    const out = rememberChoice([hidden], shown, shown[0].id, { userText: 'Rough budget?' });
+    expect(out.find((q) => q.id === hidden.id)?.userText).toBe('Which features, exactly?');
+    expect(out.find((q) => q.id === shown[0].id)?.userText).toBe('Rough budget?');
+    // The hidden question's edit comes back when its item is restored.
+    expect(keepUserChoices(qs, out).find((q) => q.id === hidden.id)?.userText).toBe('Which features, exactly?');
+  });
+  it('a shown question replaces its older remembered copy', () => {
+    const qs = buildQuestions(sampleA.items, 'website');
+    const out = rememberChoice([{ ...qs[0], selected: false }], qs, qs[0].id, { selected: true });
+    expect(out.filter((q) => q.id === qs[0].id)).toHaveLength(1);
+    expect(out.find((q) => q.id === qs[0].id)?.selected).toBe(true);
   });
 });
 

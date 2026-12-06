@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react';
 import {
   dismissItem, downgradeItem, editItem, isActive, mergeReply, restoreItem, revertItem, undoChange, type EditResult, type ReplyChange,
 } from '@/core/ledger';
-import { attachQuestions, keepUserChoices } from '@/core/questions';
+import { attachQuestions, keepUserChoices, rememberChoice } from '@/core/questions';
 import type { AnalysisResult, DocId, LedgerItem, Question } from '@/core/types';
 
 /** One client reply merged into the ledger (spec §7.5). */
@@ -71,7 +71,7 @@ export function useLedger(result: AnalysisResult): Ledger {
     active: items.filter(isActive),
     dismissed: items.filter((i) => !isActive(i)),
     questions,
-    setQuestion: (id, patch) => setChoices(questions.map((q) => (q.id === id ? { ...q, ...patch } : q))),
+    setQuestion: (id, patch) => setChoices((prev) => rememberChoice(prev, questions, id, patch)),
     edit: (id, text) => apply(id, (i) => editItem(i, text, nowIso())),
     dismiss: (id) => void apply(id, (i) => dismissItem(i, nowIso())),
     downgrade: (id) => void apply(id, (i) => downgradeItem(i, nowIso())),

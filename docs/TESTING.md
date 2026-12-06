@@ -125,3 +125,9 @@ The committed suite runs in Chromium (desktop + 390 px). The same tests were run
 - `npx impeccable detect src/`: 0 anti-patterns across 62 files; the same 14 advisories as before.
 - Found while capturing README screenshots: at 390 px the Review tab bar overflowed by 89 px and hid the Reply tab. Fixed in `ReviewScreen.tsx`; new e2e test "mobile: all five tabs fit at 390 px" fails on the old deployed code (overflow 89 px) and passes on the fix.
 - Live site, by hand (Playwright MCP, live Gemini): an invented gym-app request with a phone and an email → 2 contacts masked, 4 Confirmed / 4 Unclear / 5 Missing, "around 50k?" Unclear (hedged), "before New Year" Unclear, 7 ranked questions; nonsense text ("asdf qwer 12345 ????") → "Nothing project-related found" notice, 0 Confirmed, every field Missing.
+
+## Expert review fixes (2026-12-06)
+- Found in the expert usability review (`docs/USER_FEEDBACK.md` §1, F1): a WhatsApp export pasted without ticking "This is a chat log" was read as plain text, so a freelancer's ₹30,000 was Confirmed as the budget and a timestamp as the deadline. Fixed by auto-detecting WhatsApp exports (`isWhatsAppChat`, 5 new unit tests). New e2e test "a pasted WhatsApp chat switches chat mode on…" fails on the old deployed build (checkbox not ticked) and passes on the fix, desktop and 390 px.
+- `pnpm check`: 29 files, 490 unit tests pass; typecheck and lint clean.
+- `pnpm e2e` (defaults): 93 passed, 3 skipped (viewport-specific tests).
+- `npx impeccable detect src/ --no-advisory`: no anti-patterns across 62 files.

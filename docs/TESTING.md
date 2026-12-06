@@ -29,6 +29,9 @@
 | Reply merge: every §7.5 transition, undo one / undo all, example D | `tests/core/reply.test.ts` | ✅ 12 |
 | Five scripted replies (`eval/replies`), rules only | `tests/core/scripted-replies.test.ts` | ✅ 6 |
 | Samples: unique ids; injection sample's two code-made rejections without AI | `tests/ui/samples.test.ts` | ✅ 2 |
+| Review fixes from the clothing-brand live run (content phrase, pronoun values, count ranges, merge levels, reasons, tie order, retail hint) | `tests/core/review-clothing-brand.test.ts` | ✅ 16 |
+| "Before you quote" scope risks (each rule, dismissed/excluded items, real requests) | `tests/core/risk.test.ts` | ✅ 9 |
+| Scope boundaries block (open-field labels, client exclusions, labelled edits, block copy) | `tests/core/brief.test.ts` | ✅ 5 new |
 | Eval metrics (matching, scoring, fidelity check) | `tests/eval/metrics.test.ts` | ✅ 4 |
 | AI layer: Gemini adapter on a mock model (thinkingLevel, no temperature, repair retry, fallback), Zod rejection of bad output, replay key stability, record/replay, AI_MODE | `tests/ai/ai.test.ts` | ✅ 11 |
 
@@ -59,6 +62,8 @@ Phase 4 (2026-12-05): Brief, Questions and edit flows added; axe on Brief and Qu
 
 Phase 4 detector (2026-12-05): `impeccable detect src/` — 0 anti-patterns; live page (Brief and Questions tabs) — 0 anti-patterns. Advisories left are the existing responsive steps.
 Review fixes + S4/S5/S6 (2026-12-06): `impeccable detect src/` — 0 anti-patterns across 60 files. One new advisory (`#fff` print background) was removed; the remaining advisories (type-ramp sizes, the ruled-line radii) predate this work. e2e: a cold dev server used to time out the first `edits.spec` tests while routes compiled (seen on the unchanged baseline too); `e2e/global-setup.ts` now runs one sample in a browser first. Three consecutive cold runs (the first with `.next` deleted): 82 passed, 2 skipped (the skips are the per-viewport keyboard and mobile-only tests).
+
+Scope risks + boundaries (2026-12-06): `npx impeccable detect src/` — 0 anti-patterns across 62 files; the same 14 advisories as before (type-ramp sizes, ruled-line radii), none in `BeforeYouQuote.tsx` or the new `BriefPanel` lines. Screens checked at 1280 px and 390 px: the callout is a plain sheet with the note icon (no red, no badge); on 390 px the "Copy boundaries" button wraps under its heading like the checklist header. `pnpm e2e --workers=2`: 90 passed, 2 skipped. The brief property test got an explicit 20 s timeout: ~1.2 s alone, it once passed Vitest's 5 s default with all test files in parallel.
 
 ## Lighthouse
 _Phase 7._

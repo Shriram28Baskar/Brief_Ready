@@ -45,15 +45,39 @@ const ASK: Record<FieldKey, Text> = {
   constraints: { en: 'Any limits I should know about, like licences or brand rules?', hinglish: 'Koi limits hain, jaise licences ya brand rules?' },
 };
 
+/** Apps: what drives cost is login, payments and other connected services, not "tools". */
+const APP_SETUP_ASK: Text = {
+  en: 'Do users need to log in, and should it take payments or connect to any other services?',
+  hinglish: 'Users ko login karna hoga? Aur kya payments ya koi aur services connect karni hain?',
+};
+
 const ASK_BY_TYPE: Partial<Record<ProjectType, Partial<Record<FieldKey, Text>>>> = {
   website: { size: { en: 'How many pages do you need?', hinglish: 'Kitne pages chahiye?' } },
   mobile_app: {
     size: { en: 'How many screens do you need?', hinglish: 'Kitni screens chahiye?' },
     platform: { en: 'Should it be on iOS, Android or both?', hinglish: 'iOS, Android ya dono par chahiye?' },
+    design_style: { en: 'Could you share 2–3 apps whose look you like?', hinglish: '2–3 apps bhej sakte hain jinka look aapko pasand hai?' },
+    technical_setup: APP_SETUP_ASK,
   },
+  web_app: {
+    design_style: { en: 'Could you share 2–3 apps or websites whose look you like?', hinglish: '2–3 apps ya websites bhej sakte hain jinka look aapko pasand hai?' },
+    technical_setup: APP_SETUP_ASK,
+  },
+  // Logos, videos and posters: the client may send footage or brand files, but never "the logo".
   creative: {
-    size: { en: 'What length and format do you need?', hinglish: 'Kitni length aur kaunsa format chahiye?' },
+    size: {
+      en: 'What length, size and format do you need (for example a 30-second 9:16 video or an A4 poster)?',
+      hinglish: 'Kitni length, size aur kaunsa format chahiye (jaise 30-second 9:16 video ya A4 poster)?',
+    },
     platform: { en: 'Where will it be posted?', hinglish: 'Yeh kahan post hoga?' },
+    content_provider: {
+      en: 'Will you send the footage, script, music or brand files, or should I arrange them?',
+      hinglish: 'Footage, script, music ya brand files aap denge, ya main arrange karun?',
+    },
+    design_style: {
+      en: 'Could you share 2–3 designs you like, and any brand colours or fonts?',
+      hinglish: '2–3 designs bhej sakte hain jo aapko pasand hain, aur koi brand colours ya fonts?',
+    },
   },
   dashboard: { data_source: { en: 'What data should it show, and how do I access it?', hinglish: 'Kaunsa data dikhana hai, aur main use kaise access karun?' } },
 };

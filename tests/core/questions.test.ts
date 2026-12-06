@@ -177,3 +177,39 @@ describe('review fixes', () => {
     expect(buildQuestions(items, 'website').map((q) => q.field)).not.toContain('budget');
   });
 });
+
+describe('askFor — wording fits the project type (expert review, persona walkthrough)', () => {
+  it('creative: the content question asks for footage, script, music or brand files — never "the logo"', () => {
+    const q = askFor('content_provider', 'creative');
+    expect(q.en).not.toMatch(/logo/iu);
+    expect(q.en).toMatch(/footage/u);
+    expect(q.en).toMatch(/music/u);
+    expect(q.hinglish).toMatch(/footage/iu);
+  });
+  it('style examples name the right kind of thing: websites, apps, or designs and colours', () => {
+    expect(askFor('design_style', 'website').en).toMatch(/websites/u);
+    expect(askFor('design_style', 'mobile_app').en).toMatch(/apps/u);
+    expect(askFor('design_style', 'creative').en).not.toMatch(/websites/u);
+    expect(askFor('design_style', 'creative').en).toMatch(/colou?rs/u);
+  });
+  it('apps: technical setup asks about login, payments and connected services', () => {
+    for (const type of ['mobile_app', 'web_app'] as const) {
+      const q = askFor('technical_setup', type);
+      expect(q.en).toMatch(/log in/u);
+      expect(q.en).toMatch(/payments/u);
+      expect(q.hinglish).toMatch(/payments/u);
+    }
+  });
+  it('creative: the size question gives video and print examples', () => {
+    expect(askFor('size', 'creative').en).toMatch(/9:16/u);
+  });
+  it('every type-specific question still ends with a question mark, in both languages', () => {
+    for (const type of ['creative', 'mobile_app', 'web_app'] as const) {
+      for (const f of ['content_provider', 'design_style', 'technical_setup', 'size'] as const) {
+        const q = askFor(f, type);
+        expect(q.en.endsWith('?')).toBe(true);
+        expect(q.hinglish.endsWith('?')).toBe(true);
+      }
+    }
+  });
+});

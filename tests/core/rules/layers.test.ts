@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Candidate } from '../../../src/core/rules/candidate';
 import { flag } from '../../../src/core/rules/flags';
 import { anchor } from '../../../src/core/rules/layer1';
-import { contextChecks, resolveConflicts } from '../../../src/core/rules/layer3';
+import { compareNorms, contextChecks, resolveConflicts } from '../../../src/core/rules/layer3';
 import { assignStatus, MISSING, REASON_PRECEDENCE, reasonText } from '../../../src/core/rules/status';
 import { segmentText } from '../../../src/core/text/segment';
 import type { Norm, ReasonCode } from '../../../src/core/types';
@@ -198,5 +198,18 @@ describe('Layer 4 — status', () => {
     for (const [code, expected] of cases) expect(reasonText(code, flag(code, `${code === 'vague_term' ? 'vague' : 'x'}:modern`))).toContain(expected);
     expect(reasonText('explicit', null)).toBe('Stated directly by the client.');
     expect(reasonText('not_mentioned', null, 'an exact date')).toBe('Not mentioned. Ask for an exact date.');
+  });
+});
+
+describe('Layer 3 — compareNorms on money', () => {
+  const m = (amount: number, currency: string | null): Norm => ({ kind: 'money', amount, currency });
+  it('"20k" and "₹20,000" are the same budget (one side has no currency)', () => {
+    expect(compareNorms(m(20000, null), m(20000, 'INR'))).toBe('same');
+  });
+  it('equal amounts in two named currencies are a conflict ("₹2,500" vs "€2,500")', () => {
+    expect(compareNorms(m(2500, 'INR'), m(2500, 'EUR'))).toBe('different');
+  });
+  it('different amounts are a conflict', () => {
+    expect(compareNorms(m(2500, 'EUR'), m(3000, 'EUR'))).toBe('different');
   });
 });

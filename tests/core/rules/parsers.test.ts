@@ -74,6 +74,25 @@ describe('parseMoney', () => {
   ])('%s → %i %s', (v, amount, currency) => {
     expect(parseMoney(v)).toEqual({ amount, currency });
   });
+  it.each([
+    ['€2,500', 2500, 'EUR'],
+    ['EUR 1.5k', 1500, 'EUR'],
+    ['800 euros', 800, 'EUR'],
+    ['£1,200', 1200, 'GBP'],
+    ['GBP 900', 900, 'GBP'],
+    ['500 pounds', 500, 'GBP'],
+    ['AED 15,000', 15000, 'AED'],
+    ['3000 dirhams', 3000, 'AED'],
+    ['SGD 4k', 4000, 'SGD'],
+    ['AUD 2,000', 2000, 'AUD'],
+    ['CAD 1800', 1800, 'CAD'],
+  ])('overseas client: %s → %i %s', (v, amount, currency) => {
+    expect(parseMoney(v)).toEqual({ amount, currency });
+  });
+  it('currency codes need word boundaries ("audio", "sgdx" are not money)', () => {
+    expect(findMoney('audio 500 clips')).toEqual([]);
+    expect(findMoney('sgdx 500')).toEqual([]);
+  });
   it('returns null for non-money', () => {
     expect(parseMoney('cheap')).toBeNull();
     expect(parseMoney('5 pages')).toBeNull();

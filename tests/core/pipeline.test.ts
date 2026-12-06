@@ -150,6 +150,16 @@ describe('analyze — edge cases (Review Focus)', () => {
     expect(one(r, 'budget').status).toBe('confirmed');
   });
 
+  it('an overseas client budget ("€2,500") is Confirmed with its currency', async () => {
+    const r = await analyze(input('Landing page for our Berlin cafe, budget €2,500, 3 pages.'));
+    expect(one(r, 'budget')).toMatchObject({ status: 'confirmed', value: '€2,500', norm: { kind: 'money', amount: 2500, currency: 'EUR' } });
+  });
+
+  it('the same amount in two currencies is a conflict, not a duplicate', async () => {
+    const r = await analyze(input('Website for our cafe. Budget ₹2,500. Budget €2,500.'));
+    expect(byField(r, 'budget').map((i) => i.reasonCode)).toEqual(['conflict', 'conflict']);
+  });
+
   it('user-chosen project type is kept and its checklist used', async () => {
     const r = await analyze(input('Build a modern website quickly.', { projectType: 'mobile_app' }));
     expect(r.projectType).toBe('mobile_app');

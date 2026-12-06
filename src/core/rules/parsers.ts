@@ -104,12 +104,18 @@ export function parseDate(value: string, now: Date): string | null {
 
 // ---------- money ----------
 
-export interface Money { amount: number; currency: 'INR' | 'USD' | null }
+export type Currency = 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED' | 'SGD' | 'AUD' | 'CAD';
+export interface Money { amount: number; currency: Currency | null }
 
 const AMOUNT = '(\\d{1,3}(?:,\\d{2,3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)';
 const MULT = '(k|thousand|lakhs?|lacs?|crores?|cr)';
-const CUR_BEFORE = '(₹|rs\\.?|inr|\\$|usd)';
-const CUR_AFTER = '(rupees?|rs\\.?|inr|usd|dollars?|\\/-)';
+// Overseas clients of Indian freelancers: €, £, AED, SGD, AUD, CAD. A bare "$" stays USD.
+const CUR_BEFORE = '(₹|€|£|rs\\.?|inr|\\$|usd|eur|gbp|aed|sgd|aud|cad)';
+const CUR_AFTER = '(rupees?|rs\\.?|inr|usd|dollars?|euros?|eur|gbp|pounds?|aed|dirhams?|sgd|aud|cad|\\/-)';
+const CURRENCIES: [RegExp, Currency][] = [
+  [/^(\$|usd|dollars?)$/u, 'USD'], [/^(€|eur|euros?)$/u, 'EUR'], [/^(£|gbp|pounds?)$/u, 'GBP'],
+  [/^(aed|dirhams?)$/u, 'AED'], [/^sgd$/u, 'SGD'], [/^aud$/u, 'AUD'], [/^cad$/u, 'CAD'],
+];
 const MONEY_RES: { re: RegExp; read: (m: RegExpMatchArray) => Money | null }[] = [
   { re: new RegExp(`(?<![\\p{L}\\p{N}])${CUR_BEFORE}\\s*${AMOUNT}(?:\\s*${MULT}${A})?`, 'giu'), read: (m) => money(m[2], m[3], m[1]) },
   { re: new RegExp(`${B}${AMOUNT}(?:\\s*${MULT})?\\s*${CUR_AFTER}(?![\\p{L}\\p{M}\\p{N}])`, 'giu'), read: (m) => money(m[1], m[2], m[3]) },
@@ -123,7 +129,7 @@ function money(amount: string, mult: string | undefined, cur: string | null | un
   if (!Number.isFinite(n)) return null;
   if (mult) n *= MULTIPLIERS.find(([re]) => re.test(mult.toLowerCase()))?.[1] ?? 1;
   const c = cur?.toLowerCase();
-  const currency = !c ? null : /^(\$|usd|dollars?)$/u.test(c) ? 'USD' : 'INR';
+  const currency = !c ? null : (CURRENCIES.find(([re]) => re.test(c))?.[1] ?? 'INR');
   return { amount: Math.round(n * 100) / 100, currency };
 }
 

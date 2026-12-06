@@ -87,7 +87,9 @@ function sameValue(a: Norm, b: Norm): boolean | 'compatible' {
   if (a.kind === 'date' && b.kind === 'date') return a.iso === b.iso;
   if (a.kind === 'money' && b.kind === 'money') {
     if (a.amount !== b.amount) return false;
-    return a.currency === b.currency ? true : 'compatible'; // "20k" and "₹20,000": keep both, no conflict
+    if (a.currency === b.currency) return true;
+    // "20k" and "₹20,000": keep both, no conflict. Two named currencies ("₹2,500" vs "€2,500") differ.
+    return a.currency === null || b.currency === null ? 'compatible' : false;
   }
   return false;
 }

@@ -21,8 +21,8 @@ const NA = '(?![\\p{L}\\p{M}\\p{N}])';
 
 const NUM = '\\d+(?:,\\d+)*(?:\\.\\d+)?';
 const SCALE = `(?:\\s*(?:lakhs?|lacs?|crores?|cr|thousand)${NA}|k${NA})`;
-const CUR_PRE = `(?:₹|\\$|${NB}(?:rs\\.?|inr|usd))`;
-const CUR_POST = '(?:rupees|rs\\.?|inr|usd)';
+const CUR_PRE = `(?:₹|€|£|\\$|${NB}(?:rs\\.?|inr|usd|eur|gbp|aed|sgd|aud|cad))`;
+const CUR_POST = '(?:rupees|rs\\.?|inr|usd|euros?|eur|gbp|pounds|aed|dirhams?|sgd|aud|cad)';
 
 const MONTH =
   `(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)${NA}`;

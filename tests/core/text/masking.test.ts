@@ -124,6 +124,14 @@ describe('findProtectedSpans', () => {
     expect(kinds('1,50,00,000')).toEqual([['1,50,00,000', 'money']]);
   });
 
+  it('protects overseas-client amounts too', () => {
+    expect(kinds('€2,500')).toEqual([['€2,500', 'money']]);
+    expect(kinds('£1200')).toEqual([['£1200', 'money']]);
+    expect(kinds('AED 15,000')).toEqual([['AED 15,000', 'money']]);
+    expect(kinds('800 euros')).toEqual([['800 euros', 'money']]);
+    expect(maskText('budget EUR 12000000 total').masked).toBe('budget EUR 12000000 total');
+  });
+
   it('finds dates in all §6.3 formats', () => {
     for (const d of ['20 Dec', '20th December 2026', 'Dec 20', 'December 20th', '20/12/2026', '20-12-26', '2026-12-20']) {
       expect(kinds(`by ${d} ok`)).toEqual([[d, 'date']]);

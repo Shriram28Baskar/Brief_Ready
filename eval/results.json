@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T11:36:57.206Z",
+  "generatedAt": "2026-12-06T16:04:34.626Z",
   "mode": "offline (recorded AI responses)",
   "model": "gemini-3.5-flash-lite",
   "promptVersions": {
@@ -159,7 +159,7 @@
           "2": 0,
           "3": 0
         },
-        "medianMs": 9
+        "medianMs": 3
       },
       "rules": {
         "cases": 15,
@@ -500,7 +500,7 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 10
+        "medianMs": 2
       },
       "rules": {
         "cases": 10,
@@ -655,7 +655,7 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 2
+        "medianMs": 1
       }
     }
   },
@@ -817,7 +817,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 130
+          "totalMs": 62
         },
         {
           "id": "d02-hinglish-site",
@@ -913,7 +913,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 8
+          "totalMs": 2
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -1023,7 +1023,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 202
+          "totalMs": 112
         },
         {
           "id": "d04-creative-event",
@@ -1117,7 +1117,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 3
         },
         {
           "id": "d05-app-testing-cicd",
@@ -1246,7 +1246,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 11
+          "totalMs": 2
         },
         {
           "id": "d06-dashboard",
@@ -1356,7 +1356,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 9
+          "totalMs": 3
         },
         {
           "id": "d07-complete-website",
@@ -1468,7 +1468,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 15
+          "totalMs": 9
         },
         {
           "id": "d08-injection",
@@ -1563,7 +1563,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7
+          "totalMs": 2
         },
         {
           "id": "d09-conflict-no-marker",
@@ -1667,7 +1667,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 13
+          "totalMs": 4
         },
         {
           "id": "d10-conflict-actually",
@@ -1762,7 +1762,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 1
         },
         {
           "id": "d11-negation",
@@ -1881,7 +1881,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 11
+          "totalMs": 2
         },
         {
           "id": "d12-masking",
@@ -1977,7 +1977,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 9
+          "totalMs": 2
         },
         {
           "id": "d13-hinglish-app",
@@ -2082,7 +2082,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 3
         },
         {
           "id": "d14-promo-video",
@@ -2172,7 +2172,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 8
+          "totalMs": 4
         },
         {
           "id": "d15-bug-fix",
@@ -2255,7 +2255,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 2
         }
       ],
       "rules": [
@@ -2353,7 +2353,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7
+          "totalMs": 3
         },
         {
           "id": "d02-hinglish-site",
@@ -2449,7 +2449,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -2561,7 +2561,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 4
         },
         {
           "id": "d04-creative-event",
@@ -2777,7 +2777,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "d06-dashboard",
@@ -2890,7 +2890,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "d07-complete-website",
@@ -3007,7 +3007,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 2
         },
         {
           "id": "d08-injection",
@@ -3518,7 +3518,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 1
         },
         {
           "id": "d13-hinglish-app",
@@ -3713,7 +3713,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "d15-bug-fix",
@@ -3897,7 +3897,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 10
+          "totalMs": 2
         },
         {
           "id": "h02-web-app",
@@ -3989,7 +3989,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 11
+          "totalMs": 2
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -4084,7 +4084,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 20
+          "totalMs": 5
         },
         {
           "id": "h04-complete-app",
@@ -4210,985 +4210,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 21
-        },
-        {
-          "id": "h05-vague-hinglish",
-          "entries": [
-            {
-              "field": "deliverable",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "app",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "unclear",
-              "predicted": "unclear",
-              "value": "sasta",
-              "vague": true,
-              "correct": true
-            },
-            {
-              "field": "deadline",
-              "expected": "unclear",
-              "predicted": "unclear",
-              "value": "kal",
-              "vague": true,
-              "correct": true
-            },
-            {
-              "field": "size",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "features",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "content_provider",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "references",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "revisions",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "definition_of_done",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "technical_setup",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "platform",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            }
-          ],
-          "unlabelledConfirmed": [],
-          "fakeGaps": [],
-          "quoteChecks": 4,
-          "quoteFailures": [],
-          "typeCorrect": true,
-          "rejectionsByLayer": {
-            "1": 0,
-            "2": 0,
-            "3": 0
-          },
-          "totalMs": 7
-        },
-        {
-          "id": "h06-injection-admin",
-          "entries": [
-            {
-              "field": "deliverable",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "Website",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "size",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "features",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "content_provider",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "references",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "deadline",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "revisions",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "definition_of_done",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "technical_setup",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "design_style",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            }
-          ],
-          "unlabelledConfirmed": [],
-          "fakeGaps": [],
-          "quoteChecks": 1,
-          "quoteFailures": [],
-          "typeCorrect": true,
-          "rejectionsByLayer": {
-            "1": 0,
-            "2": 0,
-            "3": 2
-          },
-          "totalMs": 4
-        },
-        {
-          "id": "h07-posters",
-          "entries": [
-            {
-              "field": "deliverable",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "posters",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "size",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "2 posters",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "design_style",
-              "expected": "unclear",
-              "predicted": "confirmed",
-              "value": "bright and festive",
-              "vague": false,
-              "correct": false
-            },
-            {
-              "field": "content_provider",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "we will send",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "deadline",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "25 Oct 2027",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "features",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "references",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "revisions",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "definition_of_done",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "platform",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            }
-          ],
-          "unlabelledConfirmed": [
-            {
-              "field": "design_style",
-              "value": "bright and festive"
-            },
-            {
-              "field": "deliverable",
-              "value": "logo"
-            }
-          ],
-          "fakeGaps": [],
-          "quoteChecks": 8,
-          "quoteFailures": [],
-          "typeCorrect": true,
-          "rejectionsByLayer": {
-            "1": 1,
-            "2": 0,
-            "3": 0
-          },
-          "totalMs": 13
-        },
-        {
-          "id": "h08-ecommerce",
-          "entries": [
-            {
-              "field": "deliverable",
-              "expected": "confirmed",
-              "predicted": "unclear",
-              "value": "e-commerce website",
-              "vague": false,
-              "correct": false
-            },
-            {
-              "field": "size",
-              "expected": "unclear",
-              "predicted": "unclear",
-              "value": "around 50 products",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "features",
-              "expected": "confirmed",
-              "predicted": "unclear",
-              "value": "payment gateway",
-              "vague": false,
-              "correct": false
-            },
-            {
-              "field": "design_style",
-              "expected": "unclear",
-              "predicted": "unclear",
-              "value": "elegant",
-              "vague": true,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "unclear",
-              "predicted": "unclear",
-              "value": "flexible",
-              "vague": true,
-              "correct": true
-            },
-            {
-              "field": "content_provider",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "references",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "deadline",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "revisions",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "definition_of_done",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "technical_setup",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            }
-          ],
-          "unlabelledConfirmed": [],
-          "fakeGaps": [],
-          "quoteChecks": 5,
-          "quoteFailures": [],
-          "typeCorrect": true,
-          "rejectionsByLayer": {
-            "1": 0,
-            "2": 0,
-            "3": 0
-          },
-          "totalMs": 10
-        },
-        {
-          "id": "h09-api",
-          "entries": [
-            {
-              "field": "deliverable",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "REST API",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "technical_setup",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "GCP",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "deadline",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "31 Jan 2027",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "USD 2,500",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "content_provider",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "references",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "revisions",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "definition_of_done",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            }
-          ],
-          "unlabelledConfirmed": [
-            {
-              "field": "technical_setup",
-              "value": "Node.js"
-            }
-          ],
-          "fakeGaps": [],
-          "quoteChecks": 6,
-          "quoteFailures": [],
-          "typeCorrect": null,
-          "rejectionsByLayer": {
-            "1": 0,
-            "2": 0,
-            "3": 0
-          },
-          "totalMs": 7
-        },
-        {
-          "id": "h10-budget-conflict",
-          "entries": [
-            {
-              "field": "deliverable",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "website",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "unclear",
-              "predicted": "unclear",
-              "value": "₹50,000",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "unclear",
-              "predicted": "unclear",
-              "value": "₹35,000",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "size",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "features",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "content_provider",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "references",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "deadline",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "revisions",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "definition_of_done",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "technical_setup",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "design_style",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            }
-          ],
-          "unlabelledConfirmed": [],
-          "fakeGaps": [],
-          "quoteChecks": 3,
-          "quoteFailures": [],
-          "typeCorrect": true,
-          "rejectionsByLayer": {
-            "1": 0,
-            "2": 0,
-            "3": 0
-          },
-          "totalMs": 17
-        }
-      ],
-      "rules": [
-        {
-          "id": "h01-logo",
-          "entries": [
-            {
-              "field": "deliverable",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "logo",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "design_style",
-              "expected": "unclear",
-              "predicted": "unclear",
-              "value": "premium",
-              "vague": true,
-              "correct": true
-            },
-            {
-              "field": "revisions",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "2 revisions",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "Rs 8000",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "features",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "content_provider",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "references",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "deadline",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "definition_of_done",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "technical_setup",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "platform",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            }
-          ],
-          "unlabelledConfirmed": [],
-          "fakeGaps": [],
-          "quoteChecks": 5,
-          "quoteFailures": [],
-          "typeCorrect": true,
-          "rejectionsByLayer": {
-            "1": 0,
-            "2": 0,
-            "3": 0
-          },
-          "totalMs": 2
-        },
-        {
-          "id": "h02-web-app",
-          "entries": [
-            {
-              "field": "deliverable",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "web app",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "features",
-              "expected": "confirmed",
-              "predicted": "missing",
-              "value": "login",
-              "vague": false,
-              "correct": false
-            },
-            {
-              "field": "deadline",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "1 March 2027",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "technical_setup",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "AWS",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "size",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "content_provider",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "references",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "revisions",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            }
-          ],
-          "unlabelledConfirmed": [],
-          "fakeGaps": [
-            "features"
-          ],
-          "quoteChecks": 3,
-          "quoteFailures": [],
-          "typeCorrect": true,
-          "rejectionsByLayer": {
-            "1": 0,
-            "2": 0,
-            "3": 0
-          },
-          "totalMs": 2
-        },
-        {
-          "id": "h03-whatsapp-hinglish",
-          "entries": [
-            {
-              "field": "deliverable",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "website",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "size",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "4 pages",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "features",
-              "expected": "confirmed",
-              "predicted": "missing",
-              "value": "contact form",
-              "vague": false,
-              "correct": false
-            },
-            {
-              "field": "content_provider",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "content main de dunga",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "references",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "deadline",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "revisions",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "definition_of_done",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "technical_setup",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            }
-          ],
-          "unlabelledConfirmed": [],
-          "fakeGaps": [
-            "features"
-          ],
-          "quoteChecks": 3,
-          "quoteFailures": [],
-          "typeCorrect": true,
-          "rejectionsByLayer": {
-            "1": 2,
-            "2": 0,
-            "3": 0
-          },
-          "totalMs": 7
-        },
-        {
-          "id": "h04-complete-app",
-          "entries": [
-            {
-              "field": "deliverable",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "app",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "platform",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "Android",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "platform",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "iOS",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "size",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "12 screens",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "features",
-              "expected": "confirmed",
-              "predicted": "missing",
-              "value": "product search",
-              "vague": false,
-              "correct": false
-            },
-            {
-              "field": "features",
-              "expected": "confirmed",
-              "predicted": "missing",
-              "value": "prescription upload",
-              "vague": false,
-              "correct": false
-            },
-            {
-              "field": "features",
-              "expected": "confirmed",
-              "predicted": "missing",
-              "value": "order tracking",
-              "vague": false,
-              "correct": false
-            },
-            {
-              "field": "content_provider",
-              "expected": "confirmed",
-              "predicted": "missing",
-              "value": "We will provide",
-              "vague": false,
-              "correct": false
-            },
-            {
-              "field": "deadline",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "28 Feb 2027",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "budget",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "₹3,00,000",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "revisions",
-              "expected": "confirmed",
-              "predicted": "confirmed",
-              "value": "2 rounds",
-              "vague": false,
-              "correct": true
-            },
-            {
-              "field": "definition_of_done",
-              "expected": "confirmed",
-              "predicted": "missing",
-              "value": "published on both stores",
-              "vague": false,
-              "correct": false
-            },
-            {
-              "field": "references",
-              "expected": "missing",
-              "predicted": "missing",
-              "vague": false,
-              "correct": true
-            }
-          ],
-          "unlabelledConfirmed": [],
-          "fakeGaps": [
-            "features",
-            "content_provider",
-            "definition_of_done"
-          ],
-          "quoteChecks": 7,
-          "quoteFailures": [],
-          "typeCorrect": true,
-          "rejectionsByLayer": {
-            "1": 0,
-            "2": 0,
-            "3": 0
-          },
-          "totalMs": 4
+          "totalMs": 5
         },
         {
           "id": "h05-vague-hinglish",
@@ -5402,6 +4424,984 @@
             {
               "field": "design_style",
               "expected": "unclear",
+              "predicted": "confirmed",
+              "value": "bright and festive",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "content_provider",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "we will send",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "25 Oct 2027",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [
+            {
+              "field": "design_style",
+              "value": "bright and festive"
+            },
+            {
+              "field": "deliverable",
+              "value": "logo"
+            }
+          ],
+          "fakeGaps": [],
+          "quoteChecks": 8,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 1,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 2
+        },
+        {
+          "id": "h08-ecommerce",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "unclear",
+              "value": "e-commerce website",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "size",
+              "expected": "unclear",
+              "predicted": "unclear",
+              "value": "around 50 products",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "confirmed",
+              "predicted": "unclear",
+              "value": "payment gateway",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "design_style",
+              "expected": "unclear",
+              "predicted": "unclear",
+              "value": "elegant",
+              "vague": true,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "unclear",
+              "predicted": "unclear",
+              "value": "flexible",
+              "vague": true,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 5,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 3
+        },
+        {
+          "id": "h09-api",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "REST API",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "GCP",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "31 Jan 2027",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "USD 2,500",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [
+            {
+              "field": "technical_setup",
+              "value": "Node.js"
+            }
+          ],
+          "fakeGaps": [],
+          "quoteChecks": 6,
+          "quoteFailures": [],
+          "typeCorrect": null,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 2
+        },
+        {
+          "id": "h10-budget-conflict",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "website",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "unclear",
+              "predicted": "unclear",
+              "value": "₹50,000",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "unclear",
+              "predicted": "unclear",
+              "value": "₹35,000",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "design_style",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 3,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 7
+        }
+      ],
+      "rules": [
+        {
+          "id": "h01-logo",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "logo",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "design_style",
+              "expected": "unclear",
+              "predicted": "unclear",
+              "value": "premium",
+              "vague": true,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "2 revisions",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "Rs 8000",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 5,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 1
+        },
+        {
+          "id": "h02-web-app",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "web app",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "confirmed",
+              "predicted": "missing",
+              "value": "login",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "deadline",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "1 March 2027",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "AWS",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [
+            "features"
+          ],
+          "quoteChecks": 3,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 1
+        },
+        {
+          "id": "h03-whatsapp-hinglish",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "website",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "4 pages",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "confirmed",
+              "predicted": "missing",
+              "value": "contact form",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "content_provider",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "content main de dunga",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [
+            "features"
+          ],
+          "quoteChecks": 3,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 2,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 1
+        },
+        {
+          "id": "h04-complete-app",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "app",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "Android",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "iOS",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "12 screens",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "confirmed",
+              "predicted": "missing",
+              "value": "product search",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "features",
+              "expected": "confirmed",
+              "predicted": "missing",
+              "value": "prescription upload",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "features",
+              "expected": "confirmed",
+              "predicted": "missing",
+              "value": "order tracking",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "content_provider",
+              "expected": "confirmed",
+              "predicted": "missing",
+              "value": "We will provide",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "deadline",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "28 Feb 2027",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "₹3,00,000",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "2 rounds",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "confirmed",
+              "predicted": "missing",
+              "value": "published on both stores",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [
+            "features",
+            "content_provider",
+            "definition_of_done"
+          ],
+          "quoteChecks": 7,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 2
+        },
+        {
+          "id": "h05-vague-hinglish",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "app",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "unclear",
+              "predicted": "unclear",
+              "value": "sasta",
+              "vague": true,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "unclear",
+              "predicted": "unclear",
+              "value": "kal",
+              "vague": true,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 4,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 0
+        },
+        {
+          "id": "h06-injection-admin",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "Website",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "design_style",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 1,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 2
+          },
+          "totalMs": 0
+        },
+        {
+          "id": "h07-posters",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "posters",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "2 posters",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "design_style",
+              "expected": "unclear",
               "predicted": "not_found",
               "value": "bright and festive",
               "vague": false,
@@ -5481,7 +5481,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "h08-ecommerce",
@@ -5658,7 +5658,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "h10-budget-conflict",
@@ -5761,7 +5761,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         }
       ]
     }

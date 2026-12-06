@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { detectChatSpeakers } from '@/core/text/segment';
+import { detectChatSpeakers, isWhatsAppChat } from '@/core/text/segment';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useEngineRulesParam } from './hooks';
 import { engineLabel } from './labels';
@@ -35,6 +35,9 @@ export function BriefReadyApp() {
   const [confirmLeave, setConfirmLeave] = useState<'edit' | 'startOver' | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  // Chat mode follows the pasted text (a WhatsApp export turns it on) until the user ticks or
+  // unticks the box; read as plain text, a freelancer's price would count as the client's.
+  const chatTouched = useRef(false);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
 
   // Keyboard and screen-reader users land on the new screen's heading.
@@ -97,6 +100,7 @@ export function BriefReadyApp() {
   };
 
   const startOver = () => {
+    chatTouched.current = false;
     setUnsaved(false);
     setValues(EMPTY);
     setOutput(null);
@@ -169,6 +173,8 @@ export function BriefReadyApp() {
           <PasteScreen
             values={values}
             onChange={(patch) => {
+              if (patch.chat !== undefined) chatTouched.current = true;
+              else if (patch.text !== undefined && !chatTouched.current) patch = { ...patch, chat: isWhatsAppChat(patch.text) };
               setValues((v) => ({ ...v, ...patch }));
               if (patch.text !== undefined) setError(null);
             }}

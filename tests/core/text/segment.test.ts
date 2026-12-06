@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectChatSpeakers, segmentText } from '../../../src/core/text/segment';
+import { detectChatSpeakers, isWhatsAppChat, segmentText } from '../../../src/core/text/segment';
 import type { DocId, Segment } from '../../../src/core/types';
 
 /** Segments a text and asserts the span invariant for every segment. */
@@ -207,5 +207,28 @@ describe('segmentText — WhatsApp system lines', () => {
     ]);
     for (const s of segs) expect(text.slice(s.span.start, s.span.end)).toBe(s.text);
     expect(detectChatSpeakers(text)).toEqual(['Priya']);
+  });
+});
+
+describe('isWhatsAppChat (auto-detects a pasted WhatsApp export)', () => {
+  it('is true for the bracketed export format', () => {
+    expect(isWhatsAppChat('[05/12/26, 11:02:10] Nisha: need a website\n[05/12/26, 11:03:45] Karan: ₹30,000')).toBe(true);
+  });
+
+  it('is true for the dash export format, even with one speaker', () => {
+    expect(isWhatsAppChat('12/11/2024, 10:15 - Priya: need a logo by Friday')).toBe(true);
+  });
+
+  it('is false for "Field: value" lines, which only look like a generic chat', () => {
+    expect(isWhatsAppChat('Budget: 20k\nDeadline: 20 Dec\nPages: 5')).toBe(false);
+  });
+
+  it('is false for generic "Name: message" lines (the user ticks the box for those)', () => {
+    expect(isWhatsAppChat('Priya: need a site\nRavi: ok, 15k')).toBe(false);
+  });
+
+  it('is false for plain text and for an export with only system lines', () => {
+    expect(isWhatsAppChat('Build a modern website quickly.')).toBe(false);
+    expect(isWhatsAppChat('[05/12/26, 11:00:00] Messages and calls are end-to-end encrypted.')).toBe(false);
   });
 });

@@ -143,6 +143,26 @@ test('flow 8 — mobile tabs switch with arrow keys', async ({ page }, info) => 
   await expect(page.getByRole('article', { name: 'Deliverable: Website' })).toBeHidden();
 });
 
+test('a pasted WhatsApp chat switches chat mode on: the freelancer price and the timestamps confirm nothing', async ({ page }, info) => {
+  const mobile = isMobile(info.project.name);
+  await page.goto('/');
+  await page.getByLabel('Client’s request').fill(
+    [
+      '[05/12/26, 11:02:10] Nisha: Hi, need a website for my boutique, 4 pages',
+      '[05/12/26, 11:03:45] Karan: Sure, I can do it for ₹30,000 in 2 weeks',
+      '[05/12/26, 11:05:02] Nisha: ok, photos I will send',
+    ].join('\n'),
+  );
+  await expect(page.getByRole('checkbox', { name: /This is a chat log/ })).toBeChecked();
+  await expect(page.getByText(/only Nisha’s lines can confirm anything/)).toBeVisible();
+  await page.getByRole('button', { name: 'Analyse' }).click();
+  await expect(page.getByTestId('counts')).toBeVisible();
+  if (mobile) await page.getByRole('tab', { name: 'Review' }).click();
+  await expect(page.getByRole('article', { name: 'Pages: 4 pages' })).toBeVisible();
+  await expect(page.getByRole('article', { name: /Budget: ₹30,000/ })).toHaveCount(0);
+  await expect(page.getByRole('article', { name: /Deadline: 05\/12\/26/ })).toHaveCount(0);
+});
+
 test('mobile: all five tabs fit at 390 px, so Reply is visible without scrolling the bar', async ({ page }, info) => {
   test.skip(!isMobile(info.project.name), 'mobile only');
   await page.goto('/');

@@ -145,6 +145,19 @@ export function segmentText(text: string, doc: DocId, opts: SegmentOptions): Seg
 }
 
 /** Distinct chat speaker names in order of first appearance; [] when the text is not chat-like. */
+/**
+ * True when the text contains a WhatsApp export line from a person (`[date, time] Name: …` or
+ * `date, time - Name: …`). Used to switch chat mode on automatically: read as plain text, a
+ * freelancer's price would count as the client's and a timestamp as a deadline. Generic
+ * `Name: message` lines do not count — "Budget: 20k" looks the same.
+ */
+export function isWhatsAppChat(text: string): boolean {
+  return splitLines(text).some((line) => {
+    const k = classify(text, line);
+    return k.kind === 'wa' && k.chat.speaker !== SYSTEM_SPEAKER;
+  });
+}
+
 export function detectChatSpeakers(text: string): string[] {
   const names: string[] = [];
   for (const c of parseChat(text, splitLines(text))) {

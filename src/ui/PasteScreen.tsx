@@ -37,6 +37,7 @@ const LEGEND = [
 export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error, textareaRef, onOpenSession, sessionError }: Props) {
   const ids = { text: useId(), count: useId(), privacy: useId(), error: useId(), speaker: useId(), samples: useId() };
   const speakers = useMemo(() => (values.chat ? detectChatSpeakers(values.text) : []), [values.chat, values.text]);
+  const client = speakers.includes(values.clientSpeaker) ? values.clientSpeaker : speakers[0];
   const length = values.text.length;
   const over = length > MAX_INPUT_CHARS;
   const describedBy = [ids.count, ids.privacy, error ? ids.error : null].filter(Boolean).join(' ');
@@ -129,7 +130,15 @@ export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error
               </div>
             )}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sheet-edge px-5 py-3 sm:px-6">
-              <p className="text-[0.95rem] text-ink-muted">Project type and chat options are optional; Auto handles most requests.</p>
+              <p className="text-[0.95rem] text-ink-muted" aria-live="polite">
+                {values.chat && speakers.length > 0 ? (
+                  <>
+                    Chat log: only <span className="font-semibold text-ink">{client}</span>’s lines can confirm anything. Change who the client is under “This is a chat log”.
+                  </>
+                ) : (
+                  'Project type and chat options are optional; Auto handles most requests.'
+                )}
+              </p>
               <button
                 type="submit"
                 disabled={busy}
@@ -234,7 +243,7 @@ export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error
                     </label>
                     <select
                       id={ids.speaker}
-                      value={speakers.includes(values.clientSpeaker) ? values.clientSpeaker : speakers[0]}
+                      value={client}
                       onChange={(e) => onChange({ clientSpeaker: e.target.value })}
                       className="mt-1.5 min-h-11 w-full rounded-md border border-sheet-edge bg-desk px-3"
                     >

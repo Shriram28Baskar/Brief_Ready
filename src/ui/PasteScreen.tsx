@@ -1,5 +1,5 @@
 'use client';
-import { useId, useMemo } from 'react';
+import { useEffect, useId, useMemo } from 'react';
 import { MAX_INPUT_CHARS } from '@/core/schemas';
 import { detectChatSpeakers } from '@/core/text/segment';
 import type { ProjectType } from '@/core/types';
@@ -40,6 +40,13 @@ export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error
   const length = values.text.length;
   const over = length > MAX_INPUT_CHARS;
   const describedBy = [ids.count, ids.privacy, error ? ids.error : null].filter(Boolean).join(' ');
+
+  // Text typed or pasted before React attached (slow hydration, seen in WebKit) is in the box but
+  // never reached state; the next render would wipe it. Adopt it once the screen is live.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (el && el.value !== values.text) onChange({ text: el.value });
+  }, [textareaRef, values.text, onChange]);
 
   return (
     <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-8 sm:px-8 sm:pt-12">

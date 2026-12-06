@@ -172,3 +172,22 @@ test('How checked opens a per-note trace of the checks (spec S6)', async ({ page
   await toggle.click();
   await expect(trace).toBeHidden();
 });
+
+test('text typed before the page finishes loading is kept (slow hydration)', async ({ page }) => {
+  // Hold the app's scripts back, and put text in the box with no input event React could see —
+  // what WebKit does when the user types or pastes before hydration.
+  let release!: () => void;
+  const held = new Promise<void>((res) => (release = res));
+  await page.route('**/_next/static/**', async (r) => {
+    await held;
+    await r.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.locator('textarea').waitFor(); // server-rendered, before any script runs
+  const text = 'Need a website with 5 pages by 20 Dec.';
+  await page.locator('textarea').evaluate((el, t) => ((el as HTMLTextAreaElement).value = t), text);
+  release();
+  await expect(page.getByText(`${text.length} / 6,000 characters`)).toBeVisible();
+  await page.getByRole('button', { name: 'Analyse' }).click();
+  await expect(page.getByTestId('counts')).toHaveText('3 Confirmed · 0 Unclear · 8 Missing');
+});

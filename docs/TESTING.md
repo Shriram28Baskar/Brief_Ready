@@ -85,3 +85,10 @@ _Phase 7._
 - Found by axe and fixed: the evidence tables scroll sideways at 390 px and were not keyboard-reachable (now a focusable labelled region).
 - `pnpm eval:offline`: quote fidelity 100% (228/228); see `docs/EVALUATION.md`. `pnpm eval` (live): `eval/results.live.json`.
 - `npx impeccable detect src/`: 0 anti-patterns; 14 advisory type-ramp notes (heading sizes shared with the existing screens).
+
+## Cross-browser run (2026-12-06, manual, not part of `pnpm e2e`)
+The committed suite runs in Chromium (desktop + 390 px). The same tests were run once in Firefox and WebKit (Playwright builds, 2 workers):
+- **WebKit:** all pass except the 4 tests that read the clipboard back (WebKit blocks `navigator.clipboard.readText` without the Chromium-only permission; the "Copied" step before it passes). This run found one real bug — text typed before hydration was lost (React state never saw it, and the next render wiped it) — fixed in `PasteScreen` and covered by a Chromium test that simulates the missed input event.
+- **Firefox:** every functional test passes. Axe scans intermittently end in "Page crashed" inside Playwright's Firefox (the same scan passes on the next run; a trivial page never crashes); every scan that completed reported 0 violations.
+- With the default worker count, Firefox also timed out at random from resource pressure; 2 workers removed that.
+

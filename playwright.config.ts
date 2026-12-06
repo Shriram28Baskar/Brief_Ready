@@ -6,6 +6,8 @@ const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 // e2e runs in replay mode so it never spends Gemini quota (spec §10.2).
 export default defineConfig({
   testDir: './e2e',
+  // Compiles every route once before the tests start (see e2e/global-setup.ts).
+  globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

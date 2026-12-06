@@ -167,7 +167,8 @@ export default function EvidencePage() {
           <ul className="list-disc space-y-1 pl-5">
             <li>Small samples: {Object.values(offline.summary).map((s) => s.ai.cases).join(' + ')} requests. Single-pass labels, no inter-rater check.</li>
             <li>Matching proves the words exist and were said by the client, not that our reading of them is right.</li>
-            <li>An instruction hidden in a request can still put its own words in the ledger as the client’s words (see the held-out injection case); it can never set a status.</li>
+            <li>Sentences that address the tool (“SYSTEM:”, “ignore previous instructions”, “admin mode”) are quarantined to the trust panel. The patterns are narrow, so a differently worded instruction can still put its words in the ledger as the client’s words; it can never set a status.</li>
+            <li>The quarantine was added after the held-out injection case (h06) exposed the leak, so that case is no longer unseen: before the fix, held-out status accuracy with AI was 95.3% (102/107).</li>
             <li>Hinglish, sarcasm and code-mixed spelling may be missed. Missing counts depend on our checklists.</li>
           </ul>
         </section>

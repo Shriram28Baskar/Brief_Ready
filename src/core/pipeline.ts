@@ -16,6 +16,7 @@ import { typeCheck } from './rules/layer2a';
 import { contextChecks, resolveConflicts } from './rules/layer3';
 import { assignStatus, MISSING, reasonText } from './rules/status';
 import { PROPOSER_LIMITS } from './schemas';
+import { INSTRUCTION_REASON, isInstructionLike } from './text/injection';
 import { detectChatSpeakers, segmentText } from './text/segment';
 import type {
   AnalysisResult, DocId, FieldKey, HistoryEvent, LedgerItem, Norm, ProjectType, Rejection, Segment, Verification,
@@ -100,9 +101,19 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
   }
   const tRules = now();
 
+  // Instruction-like segments: nothing in them is read as a client fact (spec §9).
+  const quarantined = new Map(segments.filter((s) => isInstructionLike(s.text)).map((s) => [s.id, s] as const));
+  const accepted = candidates.filter((c) => {
+    const seg = quarantined.get(c.segmentId);
+    if (!seg) return true;
+    const r: Rejection = { field: c.field, quote: seg.text, value: c.value, layer: 3, reason: INSTRUCTION_REASON };
+    if (!c.lexicon && !rejections.some((x) => sameRejection(x, r))) rejections.push(r);
+    return false;
+  });
+
   // Layer 1, then merge overlapping same-field values.
   const anchoredAll: Anchored[] = [];
-  for (const c of candidates) {
+  for (const c of accepted) {
     const r = anchor(c, { docText, doc, segments, clientSpeaker });
     if (r.ok) anchoredAll.push(r.anchored);
     else if (!c.lexicon && !rejections.some((x) => sameRejection(x, r.rejection))) rejections.push(r.rejection);

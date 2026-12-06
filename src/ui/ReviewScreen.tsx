@@ -234,7 +234,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
       className={
         isDesktop
           ? 'sticky top-0 z-10 mb-6 flex gap-1 border-b border-sheet-edge bg-desk pt-1 print-brief:hidden'
-          : 'sticky top-0 z-10 -mx-4 mt-5 flex gap-1 overflow-x-auto border-b border-sheet-edge bg-desk px-4 sm:-mx-8 sm:px-8 print-brief:hidden'
+          : 'sticky top-0 z-10 -mx-4 mt-5 flex gap-0.5 overflow-x-auto border-b border-sheet-edge bg-desk px-4 sm:-mx-8 sm:px-8 print-brief:hidden'
       }
     >
       {visibleTabs.map((t) => (
@@ -251,7 +251,9 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
           tabIndex={shownTab === t.key ? 0 : -1}
           onClick={() => setActive(t.key)}
           onKeyDown={(e) => onTabKey(e, t.key)}
-          className="-mb-px min-h-12 shrink-0 rounded-t-md border border-transparent px-4 font-semibold sm:px-5 text-ink-muted aria-selected:border-sheet-edge aria-selected:border-b-sheet aria-selected:bg-sheet aria-selected:text-ink"
+          // On phones the five tabs share the width so Reply is not scrolled out of view at 390 px;
+          // the bar still scrolls sideways on narrower screens.
+          className={`-mb-px min-h-12 shrink-0 rounded-t-md border border-transparent font-semibold text-ink-muted aria-selected:border-sheet-edge aria-selected:border-b-sheet aria-selected:bg-sheet aria-selected:text-ink ${isDesktop ? 'px-4 sm:px-5' : 'flex-1 px-1.5 text-[0.95rem] sm:px-5 sm:text-base'}`}
         >
           {t.label}
         </button>

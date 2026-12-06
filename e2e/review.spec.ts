@@ -143,6 +143,20 @@ test('flow 8 — mobile tabs switch with arrow keys', async ({ page }, info) => 
   await expect(page.getByRole('article', { name: 'Deliverable: Website' })).toBeHidden();
 });
 
+test('mobile: all five tabs fit at 390 px, so Reply is visible without scrolling the bar', async ({ page }, info) => {
+  test.skip(!isMobile(info.project.name), 'mobile only');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  const tablist = page.getByRole('tablist', { name: 'Review sections' });
+  await expect(page.getByRole('tab', { name: 'Reply' })).toBeVisible();
+  const overflow = await tablist.evaluate((el) => {
+    const reply = [...el.querySelectorAll('[role=tab]')].find((t) => t.textContent === 'Reply');
+    return { scroll: el.scrollWidth - el.clientWidth, replyRight: reply!.getBoundingClientRect().right, barRight: el.getBoundingClientRect().right };
+  });
+  expect(overflow.scroll).toBeLessThanOrEqual(0);
+  expect(overflow.replyRight).toBeLessThanOrEqual(overflow.barRight);
+});
+
 test('axe on Review in dark mode (colour tokens keep AA contrast)', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');

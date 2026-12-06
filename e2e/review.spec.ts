@@ -153,3 +153,22 @@ test('axe on Review in dark mode (colour tokens keep AA contrast)', async ({ pag
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test('How checked opens a per-note trace of the checks (spec S6)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+  const card = page.getByRole('article', { name: 'Style: modern' });
+  const toggle = card.getByRole('button', { name: 'How checked' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const trace = card.getByRole('list');
+  await expect(trace).toContainText('Speaker: client — set by code from the text, never by the AI');
+  await expect(trace).toContainText('Layer 3 · context: Vague word: “modern”');
+  await expect(trace).toContainText('Status: Unclear');
+  const results = await new AxeBuilder({ page }).include('#' + (await card.getAttribute('id'))).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations).toEqual([]);
+  await toggle.click();
+  await expect(trace).toBeHidden();
+});

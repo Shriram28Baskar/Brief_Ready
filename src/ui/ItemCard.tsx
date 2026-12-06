@@ -1,9 +1,10 @@
 'use client';
 import { useId, useRef, useState } from 'react';
 import { MAX_USER_TEXT, type EditResult } from '@/core/ledger';
+import { howChecked } from '@/core/trace';
 import type { LedgerItem } from '@/core/types';
 import { levelBadge, STATUS_META } from './labels';
-import { LocateIcon, NoteIcon, PencilIcon, StatusMark } from './marks';
+import { ChevronIcon, LocateIcon, NoteIcon, PencilIcon, QueryMark, StatusMark, TickMark } from './marks';
 
 export const cardId = (id: string) => `card-${id.replace(/[^\w-]/gu, '_')}`;
 export const descId = (id: string) => `desc-${id.replace(/[^\w-]/gu, '_')}`;
@@ -50,6 +51,24 @@ export function PencilNote({ label, text, className = '' }: { label: string; tex
   );
 }
 
+/** "How this was checked" (spec S6): each layer the note went through, in plain words. */
+function CheckTrace({ item, id }: { item: LedgerItem; id: string }) {
+  return (
+    <ol id={id} className="mt-2 space-y-1.5 rounded-md border border-sheet-edge px-3 py-2.5 text-[0.95rem]">
+      {howChecked(item).map((s) => (
+        <li key={s.label} className="flex items-start gap-2">
+          {s.ok === true && <TickMark className="mt-0.5 size-5 shrink-0 text-ok-ink" title="Passed" />}
+          {s.ok === false && <QueryMark className="mt-0.5 size-5 shrink-0 text-warn-ink" title="Flagged" />}
+          {s.ok === null && <span aria-hidden="true" className="mt-2 ml-1.5 mr-1.5 size-2 shrink-0 rounded-full bg-ink-muted" />}
+          <span>
+            <span className="font-semibold">{s.label}:</span> {s.result}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export interface ItemActions {
   onEdit: (id: string, text: string) => EditResult;
   onDismiss: (id: string) => void;
@@ -80,11 +99,13 @@ export function ItemCard({ item, number, focused, showSpeaker, onShowInText, onE
   const field = item.display;
 
   const [editing, setEditing] = useState(false);
+  const [tracing, setTracing] = useState(false);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const uid = useId();
   const boxId = `${uid}-box`;
+  const traceId = `${uid}-trace`;
   const errId = `${uid}-err`;
 
   const open = () => {
@@ -124,8 +145,19 @@ export function ItemCard({ item, number, focused, showSpeaker, onShowInText, onE
             <span className={`font-semibold ${INK[item.status]}`}>{meta.label}</span>
             {' · '}
             {item.reason}
-            {badge && <span title="How this item was found and checked"> · {badge}</span>}
+            {' · '}
+            <button
+              type="button"
+              aria-expanded={tracing}
+              aria-controls={traceId}
+              onClick={() => setTracing((t) => !t)}
+              className="-my-2.5 inline-flex min-h-11 items-center gap-1 rounded-md px-1 align-middle font-medium text-ink-muted underline decoration-dotted underline-offset-4 hover:bg-quote-bg hover:text-ink"
+            >
+              {badge ? `${badge} · how checked` : 'How checked'}
+              <ChevronIcon className={`size-4 transition-transform motion-reduce:transition-none ${tracing ? 'rotate-90' : ''}`} />
+            </button>
           </p>
+          {tracing && <CheckTrace item={item} id={traceId} />}
           <QuoteWithValue item={item} className={confirmed && !userLabel ? 'lg:hidden' : ''} />
           {showSpeaker && item.speaker && <p className="mt-1 text-[0.95rem] text-ink-muted">— said by {item.speaker}</p>}
           {!confirmed && item.questionIds.length === 0 && (
@@ -192,7 +224,9 @@ export function ItemCard({ item, number, focused, showSpeaker, onShowInText, onE
               </button>
               {confirmed && !item.userText && (
                 <button type="button" onClick={() => onDowngrade(item.id)} className={ACTION}>
-                  Downgrade to Unclear
+                  <span>
+                    Downgrade<span className="max-sm:sr-only"> to Unclear</span>
+                  </span>
                 </button>
               )}
               <button type="button" onClick={() => onDismiss(item.id)} className={ACTION}>
@@ -206,6 +240,7 @@ export function ItemCard({ item, number, focused, showSpeaker, onShowInText, onE
               )}
             </div>
           )}
+
         </div>
         {number !== null && (
           <span

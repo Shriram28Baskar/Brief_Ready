@@ -164,15 +164,18 @@ interface Props {
   questions: readonly Question[];
   onChange: (id: string, patch: QuestionPatch) => void;
   announce: (message: string) => void;
+  /** Held by the Review screen so they survive tab switches. */
+  format: CopyFormat;
+  onFormat: (format: CopyFormat) => void;
+  lang: Lang;
+  onLang: (lang: Lang) => void;
 }
 
 /**
  * The question paper: ranked questions in two groups, each one tickable and editable, and the
  * exact message that will be copied, rebuilt live underneath.
  */
-export function QuestionsPanel({ questions, onChange, announce }: Props) {
-  const [format, setFormat] = useState<CopyFormat>('whatsapp');
-  const [lang, setLang] = useState<Lang>('en');
+export function QuestionsPanel({ questions, onChange, announce, format, onFormat, lang, onLang }: Props) {
   const [copied, setCopied] = useState(false);
   const previewRef = useRef<HTMLPreElement | null>(null);
   const message = formatQuestions(questions, format, lang);
@@ -236,8 +239,8 @@ export function QuestionsPanel({ questions, onChange, announce }: Props) {
             Message to the client
           </h3>
           <div className="flex flex-wrap gap-x-6 gap-y-3">
-            <Segmented legend="Format" options={FORMATS} value={format} onChange={setFormat} />
-            <Segmented legend="Language" options={LANGS} value={lang} onChange={setLang} />
+            <Segmented legend="Format" options={FORMATS} value={format} onChange={onFormat} />
+            <Segmented legend="Language" options={LANGS} value={lang} onChange={onLang} />
           </div>
         </header>
         <pre

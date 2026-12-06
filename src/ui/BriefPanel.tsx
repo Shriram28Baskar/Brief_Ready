@@ -22,6 +22,9 @@ interface Props {
   onShowInText: (itemId: string) => void;
   onSeeQuestion: (n: number) => void;
   announce: (message: string) => void;
+  /** Held by the Review screen so it survives tab switches. */
+  format: BriefFormat;
+  onFormat: (format: BriefFormat) => void;
 }
 
 function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowInText: Props['onShowInText']; onSeeQuestion: Props['onSeeQuestion'] }) {
@@ -83,8 +86,7 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
  * The fair copy: a clean sheet with the draft stamp. Client facts carry a tick and their quote,
  * open fields are fill-in blanks that point to their question, the user's own words are in pencil.
  */
-export function BriefPanel({ items, projectType, questions, notes, onNotes, onShowInText, onSeeQuestion, announce }: Props) {
-  const [format, setFormat] = useState<BriefFormat>('whatsapp');
+export function BriefPanel({ items, projectType, questions, notes, onNotes, onShowInText, onSeeQuestion, announce, format, onFormat }: Props) {
   const [copied, setCopied] = useState<'brief' | 'checklist' | null>(null);
   const brief = useMemo(() => buildBrief(items, projectType, questions), [items, projectType, questions]);
   const checklist = useMemo(() => buildChecklist(items, projectType), [items, projectType]);
@@ -112,7 +114,7 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <Segmented legend="Copy as" options={FORMATS} value={format} onChange={setFormat} />
+        <Segmented legend="Copy as" options={FORMATS} value={format} onChange={onFormat} />
         <button
           type="button"
           onClick={() => void copy('brief')}

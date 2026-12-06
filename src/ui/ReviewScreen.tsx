@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_LABELS } from '@/core/display';
+import type { BriefFormat } from '@/core/brief';
+import type { CopyFormat, Lang } from '@/core/questions';
 import type { DocId, LedgerItem, Question, Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard, type ItemActions } from './ItemCard';
@@ -55,6 +57,10 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [pending, setPending] = useState<{ target: 'card' | 'mark' | 'dismissed' | 'question' | 'trust'; id: string; n: number } | null>(null);
   const [notes, setNotes] = useState('');
+  // Copy choices live here, not in the panels, so switching tabs does not reset them.
+  const [briefFormat, setBriefFormat] = useState<BriefFormat>('whatsapp');
+  const [questionFormat, setQuestionFormat] = useState<CopyFormat>('whatsapp');
+  const [lang, setLang] = useState<Lang>('en');
   const [sourceDoc, setSourceDoc] = useState<DocId>('request');
   const [replyBusy, setReplyBusy] = useState(false);
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
@@ -328,6 +334,8 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                 onShowInText={(id) => goTo(id, 'mark')}
                 onSeeQuestion={(n) => goTo(questionId(n), 'question')}
                 announce={announce}
+                format={briefFormat}
+                onFormat={setBriefFormat}
               />
             )}
           </section>
@@ -351,7 +359,17 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
             )}
           </section>
           <section id="panel-questions" role="tabpanel" aria-labelledby="tab-questions" hidden={rightTab !== 'questions'}>
-            {rightTab === 'questions' && <QuestionsPanel questions={ledger.questions} onChange={ledger.setQuestion} announce={announce} />}
+            {rightTab === 'questions' && (
+              <QuestionsPanel
+                questions={ledger.questions}
+                onChange={ledger.setQuestion}
+                announce={announce}
+                format={questionFormat}
+                onFormat={setQuestionFormat}
+                lang={lang}
+                onLang={setLang}
+              />
+            )}
           </section>
           <section id="panel-review" role="tabpanel" aria-labelledby="tab-review" hidden={rightTab !== 'review'}>
             <h2 id="ledger-heading" className="sr-only">

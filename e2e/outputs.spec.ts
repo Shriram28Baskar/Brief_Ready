@@ -94,6 +94,19 @@ test.describe('Questions tab (spec M7, S3)', () => {
     expect((await clipboard(page)).endsWith('Rough answers are fine 🙂')).toBe(true);
   });
 
+  test('format and language choices survive switching tabs', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Brief' }).click();
+    await page.locator('#panel-brief').getByRole('radio', { name: 'Markdown' }).check();
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    await page.locator('#panel-questions').getByRole('radio', { name: 'Hinglish' }).check();
+    await page.getByRole('tab', { name: 'Review' }).click();
+    await page.getByRole('tab', { name: 'Brief' }).click();
+    await expect(page.locator('#panel-brief').getByRole('radio', { name: 'Markdown' })).toBeChecked();
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    await expect(page.locator('#panel-questions').getByRole('radio', { name: 'Hinglish' })).toBeChecked();
+  });
+
   test('question edits survive an edit in the Review tab', async ({ page }) => {
     await sampleA(page);
     await page.getByRole('tab', { name: 'Questions' }).click();

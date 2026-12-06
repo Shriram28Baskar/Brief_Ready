@@ -3,8 +3,7 @@
  *   template text · a Confirmed client item's display and quote · user text with its label.
  * Unclear, Missing, dismissed and rejected values never appear as facts (property-tested).
  */
-import { CHECKLISTS } from './checklists';
-import { FIELD_LABELS, missingDisplay, PROJECT_TYPE_LABELS, TO_BE_CONFIRMED } from './display';
+import { FIELD_LABELS, missingDisplay, PROJECT_TYPE_LABELS } from './display';
 import { dismissedClientFields } from './ledger';
 import { FIELD_KEYS, type FieldKey, type LedgerItem, type ProjectType, type Question } from './types';
 
@@ -67,8 +66,11 @@ function factLines(items: readonly LedgerItem[]): BriefLine[] {
  * "Not wanted" line, or a checklist field whose client notes were all dismissed (still unknown).
  * Only a dismissed Missing item takes a field out ("not needed").
  */
+const SECTION_ORDER: readonly FieldKey[] = SECTIONS.flatMap((s) => s.fields);
+
 function openFields(items: readonly LedgerItem[], type: ProjectType): FieldKey[] {
-  const order = [...CHECKLISTS[type], ...FIELD_KEYS.filter((f) => !CHECKLISTS[type].includes(f))];
+  // The brief's section order, so the checklist lists open fields as the brief does.
+  const order = [...SECTION_ORDER, ...FIELD_KEYS.filter((f) => !SECTION_ORDER.includes(f))];
   const emptied = new Set(dismissedClientFields(items, type));
   return order.filter((f) => {
     const xs = items.filter((i) => i.field === f);
@@ -89,7 +91,13 @@ export function buildBrief(items: readonly LedgerItem[], projectType: ProjectTyp
     if (title === 'Project') lines.push({ kind: 'template', text: `Type: ${PROJECT_TYPE_LABELS[projectType]}`, quote: null, itemIds: [], questionNumber: null });
     for (const f of fields) {
       const xs = items.filter((i) => i.field === f);
-      lines.push(...factLines(xs));
+      const facts = factLines(xs);
+      // A field with a fact and a still-Unclear client item: the fact line points to the question.
+      const n = questionNumber(f);
+      if (n && facts.length > 0 && xs.some((i) => active(i) && userKind(i) === null && i.status === 'unclear')) {
+        facts[facts.length - 1] = { ...facts[facts.length - 1], questionNumber: n };
+      }
+      lines.push(...facts);
       if (open.has(f)) {
         lines.push({ kind: 'tbc', text: missingDisplay(f, projectType), quote: null, itemIds: xs.filter(active).map((i) => i.id), questionNumber: questionNumber(f) });
       }
@@ -101,11 +109,12 @@ export function buildBrief(items: readonly LedgerItem[], projectType: ProjectTyp
 }
 
 function suffix(l: BriefLine, f: BriefFormat): string {
+  const see = l.questionNumber ? ` (see question ${l.questionNumber})` : '';
   switch (l.kind) {
-    case 'client': return l.quote ? ` (client: "${l.quote}")` : '';
+    case 'client': return (l.quote ? ` (client: "${l.quote}")` : '') + see;
     case 'edited':
-    case 'added': return f === 'markdown' ? ` _(${USER_LABEL[l.kind]})_` : ` (${USER_LABEL[l.kind]})`;
-    case 'tbc': return l.questionNumber ? ` (see question ${l.questionNumber})` : '';
+    case 'added': return (f === 'markdown' ? ` _(${USER_LABEL[l.kind]})_` : ` (${USER_LABEL[l.kind]})`) + see;
+    case 'tbc': return see;
     case 'template': return '';
   }
 }
@@ -132,7 +141,7 @@ export function buildChecklist(items: readonly LedgerItem[], projectType: Projec
       out.push({ text: l.text, open: false, userLabel: l.kind === 'edited' || l.kind === 'added' ? USER_LABEL[l.kind] : null });
     }
   }
-  for (const f of openFields(items, projectType)) out.push({ text: `${FIELD_LABELS[f]}: ${TO_BE_CONFIRMED}`, open: true, userLabel: null });
+  for (const f of openFields(items, projectType)) out.push({ text: missingDisplay(f, projectType), open: true, userLabel: null });
   return out;
 }
 

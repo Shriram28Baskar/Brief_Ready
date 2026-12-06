@@ -102,10 +102,13 @@ describe('buildChecklist', () => {
   it('sample A: the confirmed deliverable, then open fields in checklist order', () => {
     const c = buildChecklist(A.items, 'website');
     expect(c[0]).toEqual({ text: 'Deliverable: Website', open: false, userLabel: null });
+    // Same labels and order as the brief's To be confirmed lines (deferred bug: "Size" vs "Pages", Style last).
+    const tbc = brief(A).sections.flatMap((s) => s.lines).filter((l) => l.kind === 'tbc').map((l) => l.text);
+    expect(c.slice(1).map((l) => l.text)).toEqual(tbc);
     expect(c.slice(1).map((l) => l.text)).toEqual([
-      'Size: To be confirmed', 'Features: To be confirmed', 'Content: To be confirmed', 'References: To be confirmed',
-      'Deadline: To be confirmed', 'Budget: To be confirmed', 'Revisions: To be confirmed', 'Definition of done: To be confirmed',
-      'Technical setup: To be confirmed', 'Style: To be confirmed',
+      'Pages: To be confirmed', 'Features: To be confirmed', 'Content: To be confirmed', 'Style: To be confirmed',
+      'References: To be confirmed', 'Deadline: To be confirmed', 'Budget: To be confirmed', 'Revisions: To be confirmed',
+      'Definition of done: To be confirmed', 'Technical setup: To be confirmed',
     ]);
     expect(formatChecklist(c).split('\n')[0]).toBe('[ ] Deliverable: Website');
   });
@@ -136,6 +139,22 @@ describe('review fixes', () => {
       expect(line!.questionNumber, field).not.toBeNull();
       expect(buildChecklist(items, r.projectType).some((l) => l.open && l.text.startsWith(field === 'budget' ? 'Budget' : 'Deliverable'))).toBe(true);
     }
+  });
+  it('a field with a Confirmed and an Unclear item points its fact line to the question (deferred bug)', () => {
+    const d = A.items.find((i) => i.field === 'deliverable')!;
+    const confirmedDeadline: LedgerItem = { ...d, id: 'request:deadline:99', field: 'deadline', display: 'Deadline: 20 Dec', value: '20 Dec' };
+    const items = [...A.items, confirmedDeadline];
+    const qs = buildQuestions(items, 'website');
+    const n = qs.filter((q) => q.selected).findIndex((q) => q.field === 'deadline') + 1;
+    expect(n).toBeGreaterThan(0);
+    const b = buildBrief(items, 'website', qs);
+    const lines = section(b, 'Timeline')!.lines;
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ kind: 'client', text: 'Deadline: 20 Dec', questionNumber: n });
+    expect(formatBrief(b, 'plain', '')).toContain(`- Deadline: 20 Dec (client: "Build a modern website quickly.") (see question ${n})`);
+  });
+  it('a Confirmed-only field has no question reference', () => {
+    expect(section(brief(A), 'Deliverables')!.lines[0].questionNumber).toBeNull();
   });
   it('"see question N" follows the selected questions, as numbered in the message', () => {
     const qs = buildQuestions(A.items, 'website').map((q, i) => (i === 0 ? { ...q, selected: false } : q));

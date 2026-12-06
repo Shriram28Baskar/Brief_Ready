@@ -27,6 +27,19 @@ interface Props {
   onFormat: (format: BriefFormat) => void;
 }
 
+function SeeQuestion({ n, onSeeQuestion }: { n: number | null; onSeeQuestion: Props['onSeeQuestion'] }) {
+  if (!n) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => onSeeQuestion(n)}
+      className="-my-2.5 inline-flex min-h-11 items-center rounded-md px-1.5 text-[0.95rem] font-semibold hover:bg-quote-bg"
+    >
+      See question {n}
+    </button>
+  );
+}
+
 function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowInText: Props['onShowInText']; onSeeQuestion: Props['onSeeQuestion'] }) {
   const [label, ...rest] = line.text.split(': ');
   const value = rest.join(': ');
@@ -48,6 +61,7 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
                 <span className="sr-only">Show in text: </span>(client: “{line.quote}”)
               </button>
             )}
+            <SeeQuestion n={line.questionNumber} onSeeQuestion={onSeeQuestion} />
           </div>
         </div>
       );
@@ -56,10 +70,13 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
       return (
         <div className="flex items-start gap-2">
           <PencilIcon className="mt-0.5 size-6 shrink-0 text-ink-muted" />
-          <p>
-            {label}: <span className="underline decoration-ink-muted decoration-dotted underline-offset-4">{value}</span>{' '}
-            <span className="text-[0.95rem] font-semibold text-ink-muted">({USER_LABEL[line.kind]})</span>
-          </p>
+          <div className="min-w-0">
+            <p>
+              {label}: <span className="underline decoration-ink-muted decoration-dotted underline-offset-4">{value}</span>{' '}
+              <span className="text-[0.95rem] font-semibold text-ink-muted">({USER_LABEL[line.kind]})</span>
+            </p>
+            <SeeQuestion n={line.questionNumber} onSeeQuestion={onSeeQuestion} />
+          </div>
         </div>
       );
     case 'tbc':
@@ -68,15 +85,7 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
           <p>
             {label}: <span className="blank">{value}</span>
           </p>
-          {line.questionNumber && (
-            <button
-              type="button"
-              onClick={() => onSeeQuestion(line.questionNumber!)}
-              className="-my-2.5 inline-flex min-h-11 items-center rounded-md px-1.5 text-[0.95rem] font-semibold hover:bg-quote-bg"
-            >
-              See question {line.questionNumber}
-            </button>
-          )}
+          <SeeQuestion n={line.questionNumber} onSeeQuestion={onSeeQuestion} />
         </div>
       );
   }

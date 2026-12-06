@@ -275,7 +275,4 @@ mark.hl-focused {
   @page {
     margin: 16mm;
   }
-  body:has(#panel-brief:not([hidden])) {
-    background: #fff;
-  }
 }

@@ -57,6 +57,7 @@ Phase 3 redesign (2026-12-05): `impeccable detect src/` — no findings (regex-o
 Phase 4 (2026-12-05): Brief, Questions and edit flows added; axe on Brief and Questions, light and dark; blocked-clipboard fallback; numbering follows the selected questions.
 
 Phase 4 detector (2026-12-05): `impeccable detect src/` — 0 anti-patterns; live page (Brief and Questions tabs) — 0 anti-patterns. Advisories left are the existing responsive steps.
+Review fixes + S4/S5/S6 (2026-12-06): `impeccable detect src/` — 0 anti-patterns across 60 files. One new advisory (`#fff` print background) was removed; the remaining advisories (type-ramp sizes, the ruled-line radii) predate this work. e2e: 82 passed, 2 skipped against a warmed dev server — a cold dev server can time out the first `edits.spec` tests while routes compile (seen on the unchanged baseline too).
 
 ## Lighthouse
 _Phase 7._

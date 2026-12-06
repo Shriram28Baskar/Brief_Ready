@@ -3,7 +3,7 @@
  *   template text · a Confirmed client item's display and quote · user text with its label.
  * Unclear, Missing, dismissed and rejected values never appear as facts (property-tested).
  */
-import { FIELD_LABELS, missingDisplay, PROJECT_TYPE_LABELS } from './display';
+import { FIELD_LABELS, missingDisplay, openFieldLabel, PROJECT_TYPE_LABELS } from './display';
 import { dismissedClientFields } from './ledger';
 import { FIELD_KEYS, type FieldKey, type LedgerItem, type ProjectType, type Question } from './types';
 
@@ -16,6 +16,7 @@ export type UserLabel = 'Edited by you' | 'Added by you';
 export interface ChecklistLine { text: string; open: boolean; userLabel: UserLabel | null }
 
 export const DRAFT_BANNER = 'Draft — not agreed scope';
+export const SCOPE_BOUNDARIES = 'Scope boundaries';
 export const USER_LABEL: Record<'edited' | 'added', UserLabel> = { edited: 'Edited by you', added: 'Added by you' };
 
 const SECTIONS: readonly { title: string; fields: readonly FieldKey[] }[] = [
@@ -78,8 +79,30 @@ function openFields(items: readonly LedgerItem[], type: ProjectType): FieldKey[]
   });
 }
 
+/**
+ * A block to paste under a quote: what the client said is out (their own words, or the user's
+ * labelled edit), and which fields are not included until confirmed (field labels only).
+ */
+function boundaryLines(items: readonly LedgerItem[], projectType: ProjectType, open: readonly FieldKey[]): BriefLine[] {
+  const lines: BriefLine[] = [];
+  const excluded = items.filter(isExcludedLine);
+  if (excluded.length > 0) {
+    const parts = excluded.map((i) => {
+      const kind = userKind(i);
+      return kind ? `${i.userText} (${USER_LABEL[kind]})` : i.value!;
+    });
+    lines.push({ kind: 'template', text: `Explicitly excluded: ${parts.join(', ')}`, quote: null, itemIds: excluded.map((i) => i.id), questionNumber: null });
+  }
+  if (open.length > 0) {
+    const labels = [...new Set(open.map((f) => openFieldLabel(f, projectType)))];
+    lines.push({ kind: 'template', text: `Not included until confirmed: ${labels.join(', ')}`, quote: null, itemIds: [], questionNumber: null });
+  }
+  return lines;
+}
+
 export function buildBrief(items: readonly LedgerItem[], projectType: ProjectType, questions: readonly Question[]): Brief {
-  const open = new Set(openFields(items, projectType));
+  const openList = openFields(items, projectType);
+  const open = new Set(openList);
   // Numbered as in the copied message: selected questions only, in rank order.
   const selected = questions.filter((q) => q.selected);
   const questionNumber = (f: FieldKey) => {
@@ -105,6 +128,7 @@ export function buildBrief(items: readonly LedgerItem[], projectType: ProjectTyp
     if (title === 'Constraints') lines.push(...items.filter(isExcludedLine).map(excludedLine));
     return { title, lines };
   });
+  sections.push({ title: SCOPE_BOUNDARIES, lines: boundaryLines(items, projectType, openList) });
   return { banner: DRAFT_BANNER, sections: sections.filter((s) => s.lines.length > 0) };
 }
 
@@ -119,12 +143,23 @@ function suffix(l: BriefLine, f: BriefFormat): string {
   }
 }
 
+const formatTitle = (t: string, format: BriefFormat) => ({ markdown: `## ${t}`, plain: t, whatsapp: `*${t}*` })[format];
+const bulletOf = (format: BriefFormat) => (format === 'whatsapp' ? '• ' : '- ');
+const formatSection = (s: BriefSection, format: BriefFormat) =>
+  [formatTitle(s.title, format), ...s.lines.map((l) => `${bulletOf(format)}${l.text}${suffix(l, format)}`)].join('\n');
+
+/** Just the Scope boundaries block ('' when there is none), for pasting under a quote. */
+export function formatScopeBoundaries(brief: Brief, format: BriefFormat): string {
+  const s = brief.sections.find((x) => x.title === SCOPE_BOUNDARIES);
+  return s ? formatSection(s, format) : '';
+}
+
 export function formatBrief(brief: Brief, format: BriefFormat, notes: string): string {
   const noteLines = notes.split(/\r?\n/u).map((n) => n.trim()).filter(Boolean);
   const head = { markdown: ['# Project brief', '', `> **${brief.banner}**`], plain: ['PROJECT BRIEF', brief.banner], whatsapp: ['*Project brief*', `_${brief.banner}_`] }[format];
-  const title = (t: string) => ({ markdown: `## ${t}`, plain: t, whatsapp: `*${t}*` })[format];
-  const bullet = format === 'whatsapp' ? '• ' : '- ';
-  const blocks = brief.sections.map((s) => [title(s.title), ...s.lines.map((l) => `${bullet}${l.text}${suffix(l, format)}`)].join('\n'));
+  const title = (t: string) => formatTitle(t, format);
+  const bullet = bulletOf(format);
+  const blocks = brief.sections.map((s) => formatSection(s, format));
   if (noteLines.length > 0) {
     const label = format === 'markdown' ? ` _(${USER_LABEL.added})_` : ` (${USER_LABEL.added})`;
     blocks.push([title('Your notes'), ...noteLines.map((n) => `${bullet}${n}${label}`)].join('\n'));

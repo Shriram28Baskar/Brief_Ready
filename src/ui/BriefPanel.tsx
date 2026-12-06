@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { buildBrief, buildChecklist, formatBrief, formatChecklist, USER_LABEL, type BriefFormat, type BriefLine } from '@/core/brief';
+import {
+  buildBrief, buildChecklist, formatBrief, formatChecklist, formatScopeBoundaries, SCOPE_BOUNDARIES, USER_LABEL, type BriefFormat, type BriefLine,
+} from '@/core/brief';
 import type { LedgerItem, ProjectType, Question } from '@/core/types';
 import { copyText, selectText } from './copy';
 import { CopyIcon, NoteIcon, PencilIcon, TickMark } from './marks';
@@ -11,6 +13,7 @@ const FORMATS: readonly { value: BriefFormat; label: string }[] = [
   { value: 'plain', label: 'Plain' },
   { value: 'whatsapp', label: 'WhatsApp' },
 ];
+type CopyTarget = 'brief' | 'boundaries' | 'checklist';
 const FORMAT_NAME: Record<BriefFormat, string> = { markdown: 'Markdown', plain: 'plain text', whatsapp: 'WhatsApp text' };
 
 interface Props {
@@ -96,7 +99,7 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
  * open fields are fill-in blanks that point to their question, the user's own words are in pencil.
  */
 export function BriefPanel({ items, projectType, questions, notes, onNotes, onShowInText, onSeeQuestion, announce, format, onFormat }: Props) {
-  const [copied, setCopied] = useState<'brief' | 'checklist' | null>(null);
+  const [copied, setCopied] = useState<CopyTarget | null>(null);
   const brief = useMemo(() => buildBrief(items, projectType, questions), [items, projectType, questions]);
   const checklist = useMemo(() => buildChecklist(items, projectType), [items, projectType]);
   const notesId = useId();
@@ -107,8 +110,9 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
     if (fallback) selectText(fallbackRef.current);
   }, [fallback]);
 
-  const copy = async (what: 'brief' | 'checklist') => {
-    const text = what === 'brief' ? formatBrief(brief, format, notes) : formatChecklist(checklist);
+  const copy = async (what: CopyTarget) => {
+    const text =
+      what === 'brief' ? formatBrief(brief, format, notes) : what === 'boundaries' ? formatScopeBoundaries(brief, format) : formatChecklist(checklist);
     const ok = await copyText(text);
     if (!ok) {
       setFallback(text);
@@ -117,7 +121,11 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
     setFallback(null);
     setCopied(what);
     setTimeout(() => setCopied((c) => (c === what ? null : c)), 2000);
-    announce(what === 'brief' ? `Copied the brief as ${FORMAT_NAME[format]}.` : 'Copied the checklist.');
+    announce(
+      what === 'brief' ? `Copied the brief as ${FORMAT_NAME[format]}.`
+        : what === 'boundaries' ? `Copied the scope boundaries as ${FORMAT_NAME[format]}.`
+          : 'Copied the checklist.',
+    );
   };
 
   return (
@@ -165,9 +173,26 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
         <div className="space-y-5 px-5 py-5 sm:px-6">
           {brief.sections.map((s) => (
             <section key={s.title} aria-labelledby={`brief-${s.title}`}>
-              <h3 id={`brief-${s.title}`} className="text-[1.25rem] leading-snug">
-                {s.title}
-              </h3>
+              {s.title === SCOPE_BOUNDARIES ? (
+                // Pasted under a quote on its own, so it has its own copy button.
+                <div className="flex flex-wrap items-center justify-between gap-x-3">
+                  <h3 id={`brief-${s.title}`} className="text-[1.25rem] leading-snug">
+                    {s.title}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => void copy('boundaries')}
+                    className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-semibold hover:bg-quote-bg print-brief:hidden"
+                  >
+                    <CopyIcon className="size-5" />
+                    {copied === 'boundaries' ? 'Copied' : 'Copy boundaries'}
+                  </button>
+                </div>
+              ) : (
+                <h3 id={`brief-${s.title}`} className="text-[1.25rem] leading-snug">
+                  {s.title}
+                </h3>
+              )}
               <ul className="mt-1.5 space-y-1.5">
                 {s.lines.map((l) => (
                   <li key={`${l.kind}:${l.text}:${l.itemIds.join(',')}`}>

@@ -186,3 +186,28 @@ test.describe('review fixes', () => {
     await expect(page.locator('#question-3')).toContainText('quickly');
   });
 });
+
+test.describe('Before you quote and scope boundaries', () => {
+  test('sample A: one factual risk at the top of Review; a well-specified request shows none', async ({ page }) => {
+    await sampleA(page);
+    const callout = page.getByTestId('before-you-quote');
+    await expect(callout.getByRole('heading', { name: 'Before you quote' })).toBeVisible();
+    await expect(callout.getByRole('listitem')).toHaveText(['Both size and budget are unconfirmed — ask P1 questions before giving a fixed quote.']);
+
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Well specified' }).click();
+    await expect(page.getByTestId('counts')).toBeVisible();
+    await expect(page.getByTestId('before-you-quote')).toHaveCount(0);
+  });
+
+  test('copy boundaries copies only the Scope boundaries block', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Brief' }).click();
+    await page.getByRole('radio', { name: 'Plain' }).check();
+    await page.getByRole('button', { name: 'Copy boundaries' }).click();
+    await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await clipboard(page)).toBe(
+      'Scope boundaries\n- Not included until confirmed: Pages, Features, Content, Style, References, Deadline, Budget, Revisions, Definition of done, Technical setup',
+    );
+  });
+});

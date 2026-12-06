@@ -47,7 +47,11 @@ export function displayFor(field: FieldKey, value: string, norm: Norm | null, po
   return `${FIELD_LABELS[field]}: ${value}`;
 }
 
+/** The label an open field is shown with ("Pages" for a website's size). */
+export function openFieldLabel(field: FieldKey, type: ProjectType): string {
+  return field === 'size' ? SIZE_LABEL_BY_TYPE[type] ?? FIELD_LABELS.size : FIELD_LABELS[field];
+}
+
 export function missingDisplay(field: FieldKey, type: ProjectType): string {
-  const label = field === 'size' ? SIZE_LABEL_BY_TYPE[type] ?? FIELD_LABELS.size : FIELD_LABELS[field];
-  return `${label}: ${TO_BE_CONFIRMED}`;
+  return `${openFieldLabel(field, type)}: ${TO_BE_CONFIRMED}`;
 }

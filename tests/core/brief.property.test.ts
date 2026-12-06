@@ -79,5 +79,6 @@ describe('brief no-invention property', () => {
       }),
       { numRuns: 300 },
     );
-  });
+    // ~1.2 s alone; with every test file running in parallel it once passed 5 s (Vitest's default).
+  }, 20_000);
 });

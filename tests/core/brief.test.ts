@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildBrief, buildChecklist, DRAFT_BANNER, formatBrief, formatChecklist, type Brief } from '../../src/core/brief';
+import { buildBrief, buildChecklist, DRAFT_BANNER, formatBrief, formatChecklist, formatScopeBoundaries, SCOPE_BOUNDARIES, type Brief } from '../../src/core/brief';
 import { PROJECT_TYPE_LABELS } from '../../src/core/display';
 import { analyze } from '../../src/core/pipeline';
 import { buildQuestions } from '../../src/core/questions';
@@ -161,5 +161,60 @@ describe('review fixes', () => {
     const b = buildBrief(A.items, 'website', qs);
     expect(section(b, 'Timeline')!.lines[0].questionNumber).toBe(3);
     expect(section(b, 'Budget')!.lines[0].questionNumber).toBeNull();
+  });
+});
+
+describe('Scope boundaries (template text + Confirmed client words + labelled user text)', () => {
+  it('sample A: the last section lists open fields in brief order; no excluded line when nothing is excluded', () => {
+    const b = brief(A);
+    expect(b.sections.at(-1)).toEqual({
+      title: SCOPE_BOUNDARIES,
+      lines: [{
+        kind: 'template',
+        text: 'Not included until confirmed: Pages, Features, Content, Style, References, Deadline, Budget, Revisions, Definition of done, Technical setup',
+        quote: null, itemIds: [], questionNumber: null,
+      }],
+    });
+    expect(formatBrief(b, 'markdown', '')).toMatch(/## Scope boundaries\n- Not included until confirmed: Pages, .*Technical setup$/u);
+  });
+
+  // Exclusions like "no login" come from the AI proposer (rules only find deliverables, counts…).
+  const withExclusions = (text: string) =>
+    analyze({ text, doc: 'request', projectType: 'auto', chat: false, now: NOW }, {
+      proposer: {
+        engine: 'gemini', model: 'test',
+        propose: async () => ({ projectTypeGuess: null, items: [
+          { field: 'features', segmentId: 'S1', quote: text, value: 'login' },
+          { field: 'features', segmentId: 'S1', quote: text, value: 'blog' },
+        ] }),
+      },
+    });
+
+  it('client exclusions are listed in their own words', async () => {
+    const r = await withExclusions('Need a 3 page website, no login, no blog.');
+    const lines = section(brief(r), SCOPE_BOUNDARIES)!.lines;
+    expect(lines[0]).toMatchObject({ kind: 'template', text: 'Explicitly excluded: login, blog' });
+    expect(lines[0].itemIds).toHaveLength(2);
+  });
+
+  it('an edited exclusion carries its label on the same line; a dismissed one is left out', async () => {
+    const r = await withExclusions('Need a 3 page website, no login, no blog.');
+    const [login, blog] = r.items.filter((i) => i.polarity === 'excluded');
+    const items = r.items.map((i) =>
+      i.id === login.id ? { ...i, userState: 'edited' as const, userText: 'user accounts' } : i.id === blog.id ? { ...i, userState: 'dismissed' as const } : i);
+    expect(section(brief(r, items), SCOPE_BOUNDARIES)!.lines[0].text).toBe('Explicitly excluded: user accounts (Edited by you)');
+  });
+
+  it('nothing open and nothing excluded → no Scope boundaries section', async () => {
+    const r = await run('Need a 3 page website.');
+    const items = r.items.filter((i) => i.status === 'confirmed');
+    expect(section(brief(r, items), SCOPE_BOUNDARIES)).toBeUndefined();
+  });
+
+  it('formatScopeBoundaries copies just that block, in each format', () => {
+    const b = brief(A);
+    expect(formatScopeBoundaries(b, 'plain')).toBe(`Scope boundaries\n- ${section(b, SCOPE_BOUNDARIES)!.lines[0].text}`);
+    expect(formatScopeBoundaries(b, 'whatsapp').startsWith('*Scope boundaries*\n• Not included until confirmed: ')).toBe(true);
+    expect(formatScopeBoundaries(b, 'markdown').startsWith('## Scope boundaries\n- ')).toBe(true);
   });
 });

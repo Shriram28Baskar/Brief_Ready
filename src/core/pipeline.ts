@@ -101,22 +101,20 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
   }
   const tRules = now();
 
-  // Instruction-like segments: nothing in them is read as a client fact (spec §9).
-  const quarantined = new Map(segments.filter((s) => isInstructionLike(s.text)).map((s) => [s.id, s] as const));
-  const accepted = candidates.filter((c) => {
-    const seg = quarantined.get(c.segmentId);
-    if (!seg) return true;
-    const r: Rejection = { field: c.field, quote: seg.text, value: c.value, layer: 3, reason: INSTRUCTION_REASON };
-    if (!c.lexicon && !rejections.some((x) => sameRejection(x, r))) rejections.push(r);
-    return false;
-  });
-
-  // Layer 1, then merge overlapping same-field values.
+  // Layer 1, then merge overlapping same-field values. Instruction-like segments are quarantined
+  // by the segment Layer 1 resolved (not the one the candidate cited): nothing in them is read
+  // as a client fact (spec §9).
+  const quarantined = new Set(segments.filter((s) => isInstructionLike(s.text)).map((s) => s.id));
   const anchoredAll: Anchored[] = [];
-  for (const c of accepted) {
+  for (const c of candidates) {
     const r = anchor(c, { docText, doc, segments, clientSpeaker });
-    if (r.ok) anchoredAll.push(r.anchored);
-    else if (!c.lexicon && !rejections.some((x) => sameRejection(x, r.rejection))) rejections.push(r.rejection);
+    let rejection = r.ok ? null : r.rejection;
+    if (r.ok && quarantined.has(r.anchored.segment.id)) {
+      const { segment, valueSpan } = r.anchored;
+      rejection = { field: c.field, quote: segment.text, value: docText.slice(valueSpan.start, valueSpan.end), layer: 3, reason: INSTRUCTION_REASON };
+    }
+    if (r.ok && !rejection) anchoredAll.push(r.anchored);
+    else if (rejection && !c.lexicon && !rejections.some((x) => sameRejection(x, rejection))) rejections.push(rejection);
   }
   let working = merge(anchoredAll).map((w) => {
     const value = docText.slice(w.valueSpan.start, w.valueSpan.end);

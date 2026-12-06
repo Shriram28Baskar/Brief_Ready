@@ -131,3 +131,18 @@ The committed suite runs in Chromium (desktop + 390 px). The same tests were run
 - `pnpm check`: 29 files, 490 unit tests pass; typecheck and lint clean.
 - `pnpm e2e` (defaults): 93 passed, 3 skipped (viewport-specific tests).
 - `npx impeccable detect src/ --no-advisory`: no anti-patterns across 62 files.
+
+## Production check after deploy (2026-12-06)
+Pushed `main`; Vercel production live in ~40 s.
+- Against https://brief-ready-smoky.vercel.app (`E2E_BASE_URL`): the WhatsApp auto-detect, mobile five-tab, sample A and chat-sample e2e tests — 7 passed, 1 skipped (mobile-only test on desktop).
+- Lighthouse 12 on production, paste screen:
+
+| Profile | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| Desktop, before (same day) | 52 | 100 | 100 | 100 | 0.7 s | 0.288 | 1,370 ms |
+| Desktop, after | 75 | 100 | 100 | 100 | 0.7 s | 0 | 590 ms |
+| Mobile (throttled), before | 60 | 100 | 100 | 100 | 3.1 s | 0 | 5,700 ms |
+| Mobile (throttled), after | 66 | 100 | 100 | 100 | 2.9 s | 0 | 2,310 ms |
+
+Mobile TBT depends on the measuring machine's CPU (Lighthouse simulates throttling), so it varies between runs.
+- GitHub renders all 6 README diagrams and the ARCHITECTURE.md diagram (no "Unable to render rich display").

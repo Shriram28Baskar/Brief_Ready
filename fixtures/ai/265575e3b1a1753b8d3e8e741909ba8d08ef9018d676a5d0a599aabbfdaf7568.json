@@ -1,0 +1,24 @@
+{
+  "kind": "verifier",
+  "version": "verifier-v2",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "verdicts": [
+      {
+        "id": "c1",
+        "verdict": "supported",
+        "reason": "The quote explicitly mentions needing a promo video."
+      },
+      {
+        "id": "c2",
+        "verdict": "supported",
+        "reason": "The quote explicitly states Instagram reels."
+      },
+      {
+        "id": "c3",
+        "verdict": "supported",
+        "reason": "The quote explicitly specifies 60 seconds."
+      }
+    ]
+  }
+}

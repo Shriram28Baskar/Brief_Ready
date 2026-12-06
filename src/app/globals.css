@@ -1,6 +1,15 @@
 @import "./fonts.css";
 @import "tailwindcss";
 
+/* Printing from the Brief tab prints the brief and checklist alone (spec S5). */
+@custom-variant print-brief {
+  @media print {
+    body:has(#panel-brief:not([hidden])) & {
+      @slot;
+    }
+  }
+}
+
 /*
  * BriefReady — "The Marked Answer Sheet", inside the spec's annotated-document direction (§4.2).
  * Answer-booklet navy shell over warm sheet paper, blue feint rules, one red margin rule,
@@ -260,4 +269,13 @@ mark.hl-focused {
   border-bottom: 1.5px dashed var(--ink-muted);
   color: var(--ink-muted);
   padding-bottom: 1px;
+}
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  body:has(#panel-brief:not([hidden])) {
+    background: #fff;
+  }
 }

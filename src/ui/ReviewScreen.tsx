@@ -232,8 +232,8 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
       aria-label="Review sections"
       className={
         isDesktop
-          ? 'sticky top-0 z-10 mb-6 flex gap-1 border-b border-sheet-edge bg-desk pt-1'
-          : 'sticky top-0 z-10 -mx-4 mt-5 flex gap-1 overflow-x-auto border-b border-sheet-edge bg-desk px-4 sm:-mx-8 sm:px-8'
+          ? 'sticky top-0 z-10 mb-6 flex gap-1 border-b border-sheet-edge bg-desk pt-1 print-brief:hidden'
+          : 'sticky top-0 z-10 -mx-4 mt-5 flex gap-1 overflow-x-auto border-b border-sheet-edge bg-desk px-4 sm:-mx-8 sm:px-8 print-brief:hidden'
       }
     >
       {visibleTabs.map((t) => (
@@ -259,8 +259,8 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
   );
 
   return (
-    <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+    <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-6 sm:px-8 sm:pt-8 print-brief:p-0">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 print-brief:hidden">
         <div>
           <h1 ref={headingRef} tabIndex={-1} className="text-[2.1rem] leading-tight sm:text-[2.6rem]">
             {TYPE_LABEL[result.projectType]} request
@@ -284,7 +284,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
       </div>
 
       {result.notices.length > 0 && (
-        <ul className="mt-5 space-y-2" aria-label="Notices">
+        <ul className="mt-5 space-y-2 print-brief:hidden" aria-label="Notices">
           {result.notices.map((n) => (
             <li key={n} className="flex items-start gap-2.5 rounded-lg border border-warn-line/60 bg-warn-mark/35 px-4 py-2.5">
               <NoteIcon className="mt-0.5 size-5 shrink-0 text-warn-ink" />
@@ -296,13 +296,13 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
 
       {!isDesktop && tablist}
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-10">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-10 print-brief:mt-0 print-brief:block">
         <section
           id="panel-original"
           role={isDesktop ? undefined : 'tabpanel'}
           aria-labelledby={isDesktop ? 'original-heading' : 'tab-original'}
           hidden={!showOriginal}
-          className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-auto lg:rounded-lg"
+          className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-auto lg:rounded-lg print-brief:hidden"
         >
           {isDesktop && <div className="mb-4">{tally}</div>}
           <div className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">

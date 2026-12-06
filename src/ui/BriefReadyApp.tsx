@@ -120,7 +120,7 @@ export function BriefReadyApp() {
         {announcement}
       </div>
 
-      <header className="bg-shell text-shell-ink">
+      <header className="bg-shell text-shell-ink print-brief:hidden">
         <div className="mx-auto flex min-h-16 w-full max-w-[90rem] items-center gap-4 px-4 sm:px-8">
           <p className="flex items-center gap-2.5">
             <BrandMark className="size-7 text-shell-ink sm:size-8" />
@@ -198,7 +198,7 @@ export function BriefReadyApp() {
         }}
       />
 
-      <footer className="border-t border-sheet-edge bg-desk">
+      <footer className="border-t border-sheet-edge bg-desk print-brief:hidden">
         <div className="mx-auto flex w-full max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 text-[0.95rem] sm:px-8">
           {reviewing && (
             <p data-testid="engine-badge" className="flex items-center gap-2">

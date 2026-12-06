@@ -61,6 +61,24 @@ test.describe('Brief tab (spec M6)', () => {
   });
 });
 
+test('printing from the Brief tab prints only the brief and checklist (spec S5)', async ({ page }) => {
+  await sampleA(page);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('banner')).toBeVisible(); // other tabs print as they are
+  await page.emulateMedia({ media: 'screen' });
+  await page.getByRole('tab', { name: 'Brief' }).click();
+  await page.locator('#panel-brief').getByLabel('Your notes').fill('Call on Friday');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('banner')).toBeHidden();
+  await expect(page.getByRole('contentinfo')).toBeHidden();
+  await expect(page.getByRole('tablist')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Project brief' })).toBeVisible();
+  await expect(page.getByText('Draft — not agreed scope')).toBeVisible();
+  await expect(page.locator('#panel-brief')).toContainText('Call on Friday (Added by you)');
+  await expect(page.getByRole('heading', { name: 'Deliverables checklist' })).toBeVisible();
+});
+
 test.describe('Questions tab (spec M7, S3)', () => {
   test('ranked list with P1 first, live preview, edits, Hinglish and copy', async ({ page }) => {
     await sampleA(page);

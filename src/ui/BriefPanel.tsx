@@ -33,7 +33,7 @@ function SeeQuestion({ n, onSeeQuestion }: { n: number | null; onSeeQuestion: Pr
     <button
       type="button"
       onClick={() => onSeeQuestion(n)}
-      className="-my-2.5 inline-flex min-h-11 items-center rounded-md px-1.5 text-[0.95rem] font-semibold hover:bg-quote-bg"
+      className="-my-2.5 inline-flex min-h-11 items-center rounded-md px-1.5 text-[0.95rem] font-semibold hover:bg-quote-bg print-brief:hidden"
     >
       See question {n}
     </button>
@@ -122,20 +122,29 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 print-brief:hidden">
         <Segmented legend="Copy as" options={FORMATS} value={format} onChange={onFormat} />
-        <button
-          type="button"
-          onClick={() => void copy('brief')}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90"
-        >
-          <CopyIcon className="size-5" />
-          {copied === 'brief' ? 'Copied' : 'Copy brief'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex min-h-11 items-center rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg"
+          >
+            Print or save as PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => void copy('brief')}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90"
+          >
+            <CopyIcon className="size-5" />
+            {copied === 'brief' ? 'Copied' : 'Copy brief'}
+          </button>
+        </div>
       </div>
 
       {fallback && (
-        <div className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet">
+        <div className="overflow-hidden print-brief:hidden rounded-lg border border-sheet-edge bg-sheet">
           <p className="flex items-center gap-2 border-b border-sheet-edge px-5 py-3 font-semibold sm:px-6">
             <NoteIcon className="size-5 shrink-0" />
             Copy blocked by your browser. Press Ctrl+C to copy the selected text.
@@ -146,7 +155,7 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
         </div>
       )}
 
-      <article aria-labelledby="brief-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+      <article aria-labelledby="brief-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet print-brief:break-inside-auto print-brief:shadow-none">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sheet-edge px-5 py-4 sm:px-6">
           <h2 id="brief-heading" className="text-2xl">
             Project brief
@@ -168,11 +177,11 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
               </ul>
             </section>
           ))}
-          <div>
+          <div className={notes.trim() ? '' : 'print-brief:hidden'}>
             <label htmlFor={notesId} className="block font-display text-[1.25rem] leading-snug">
               Your notes
             </label>
-            <p id={`${notesId}-hint`} className="text-[0.95rem] text-ink-muted">
+            <p id={`${notesId}-hint`} className="text-[0.95rem] text-ink-muted print-brief:hidden">
               Labelled “Added by you” and copied with the brief.
             </p>
             <textarea
@@ -183,13 +192,21 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
               rows={3}
               maxLength={2000}
               placeholder="Anything you agreed on a call, one point per line"
-              className="mt-1.5 block w-full resize-y rounded-md border border-sheet-edge bg-sheet px-3 py-2 placeholder:text-ink-muted focus-visible:border-ink"
+              className="mt-1.5 block w-full resize-y rounded-md border border-sheet-edge bg-sheet px-3 py-2 placeholder:text-ink-muted focus-visible:border-ink print-brief:hidden"
             />
+            {/* The textarea can clip when printed; the notes print as lines, labelled as the user's. */}
+            <ul className="mt-1.5 hidden space-y-1 print-brief:block">
+              {notes.split(/\r?\n/u).map((n) => n.trim()).filter(Boolean).map((n, i) => (
+                <li key={`${i}:${n}`}>
+                  {n} <span className="text-[0.95rem] font-semibold text-ink-muted">({USER_LABEL.added})</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </article>
 
-      <section aria-labelledby="checklist-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+      <section aria-labelledby="checklist-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet print-brief:break-inside-avoid print-brief:shadow-none">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sheet-edge px-5 py-3 sm:px-6">
           <h2 id="checklist-heading" className="text-2xl">
             Deliverables checklist
@@ -197,7 +214,7 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
           <button
             type="button"
             onClick={() => void copy('checklist')}
-            className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-semibold hover:bg-quote-bg"
+            className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-semibold hover:bg-quote-bg print-brief:hidden"
           >
             <CopyIcon className="size-5" />
             {copied === 'checklist' ? 'Copied' : 'Copy checklist'}

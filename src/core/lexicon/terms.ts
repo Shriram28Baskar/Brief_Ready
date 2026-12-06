@@ -18,7 +18,11 @@ const RAW: Record<Lang, Partial<Record<LexiconCategory, string[]>>> = {
       'end of day', 'month end', 'end of the month', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday',
       'saturday', 'sunday'],
     size: ['~few', '~some', '~many', '~small', '~big', '~lots', '~a lot', 'all features', 'all critical parameters',
-      '~everything'],
+      '~everything',
+      // "all <qualifier> features" names no feature either (freelancer feedback, docs/USER_FEEDBACK.md §1)
+      'all the features', 'all necessary features', 'all the necessary features', 'all required features',
+      'all the required features', 'all needed features', 'all essential features', 'all basic features',
+      'all standard features', 'all the usual features'],
     budget: ['cheap', 'affordable', 'reasonable', 'flexible', 'low budget', 'best price', 'standard rate',
       'budget-friendly'],
     reference: ['this', 'it', 'the event', 'same as before', 'as discussed', 'attached', 'the pdf', 'like amazon',

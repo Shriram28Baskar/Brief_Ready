@@ -27,7 +27,7 @@ Footer **Simulate AI down** (or `?engine=rules`) shows the rules-only result. **
 | Missing recall | 100% (62/62) | 100% (62/62) |
 | Accepted quotes verbatim at their offsets | 100% (56/56) | 100% (39/39) |
 
-Last live Gemini run (`eval/results.live.json`, before the 2026-12-06 review fixes): 97.2% held-out accuracy, median AI latency ≈ 1.7 s per request, no AI failures. Full tables, per-field accuracy and method: [docs/EVALUATION.md](docs/EVALUATION.md).
+Live Gemini run (`eval/results.live.json`, 2026-12-06, current code): the same held-out accuracy (96.3%), median AI latency ≈ 2.2 s per request (held-out), no AI failures. Full tables, per-field accuracy and method: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 Honest caveats: labels are our own single-pass labels with no inter-rater check; samples are small. Held-out case `h06` was used to fix the injection quarantine (a spec bug), so it is no longer unseen; the pre-fix held-out accuracy was 95.3%. Held-out went from 97.2% to 96.3% when AI values that are only a pronoun ("We") stopped counting as facts: `h04` used to show "Content: We", which the lenient value match scored as correct; it is now Missing and asked as a question. On held-out, AI + rules produced 7 Confirmed items no label accounts for (each is the client's own words, but we did not label them).
 

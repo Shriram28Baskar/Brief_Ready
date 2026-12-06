@@ -1,6 +1,6 @@
 # Testing
 
-> Skeleton. See BUILD_SPEC.md §10.
+Plan: BUILD_SPEC.md §10. Latest full verification is at the end of this file.
 
 ## Commands
 - `pnpm check` — typecheck (`next typegen && tsc --noEmit`) + lint + unit tests.
@@ -75,6 +75,16 @@ Production, https://brief-ready-smoky.vercel.app/ (paste screen), Lighthouse 12,
 
 Not fixed yet, recorded as measured: main-thread JavaScript (TBT; ~108 KiB unused JS on first load) and, on desktop, a 0.288 layout shift from the paste screen's sheet panel (`form.grid … div.mt-6`). LCP element: the page heading.
 
+**After the font fix (2026-12-06, local `next build && next start`, `AI_MODE=replay`, Lighthouse 12):** the 0.288 shift was caused by web fonts swapping in ("Web font loaded" ×8 in the layout-shift audit). The five latin font files the first screen paints with are now preloaded from the root layout (`react-dom` `preload`, sent as an HTTP `Link` header); files moved to `public/fonts/` so their URLs are stable.
+
+| Profile | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| Desktop, before (same local build) | 52 | — | — | — | 0.8 s | 0.288 | 1,530 ms |
+| Desktop, after (2 runs) | 74 / 77 | 100 | 100 | 100 | 0.8 s | 0 | 650 / 540 ms |
+| Mobile, after | 84 | 100 | 100 | 100 | 3.2 s | 0 | 410 ms |
+
+Local numbers, not production; re-measure on the deployed URL after the next deploy. Remaining TBT: one ~450 ms style/layout task and ~280 ms evaluating the main client chunk (the pipeline ships to the browser for the rules-only fallback); not split, to keep the change small.
+
 Production smoke (same day): `/` and `/evidence` 200; an invented request through `/api/analyze` returned `engine: gemini`, `gemini-3.5-flash-lite`; sample A at 390×844 renders counts, the "Before you quote" callout and the tabs.
 
 ### Phase 3 redesign — verification (2026-12-05)
@@ -107,3 +117,10 @@ The committed suite runs in Chromium (desktop + 390 px). The same tests were run
 - **Firefox:** every functional test passes. Axe scans intermittently end in "Page crashed" inside Playwright's Firefox (the same scan passes on the next run; a trivial page never crashes); every scan that completed reported 0 violations.
 - With the default worker count, Firefox also timed out at random from resource pressure; 2 workers removed that.
 
+
+## Submission check (2026-12-06)
+- `pnpm check`: 29 files, 485 unit tests pass; typecheck and lint clean.
+- `pnpm e2e` with default settings: 90 passed, 2 skipped (desktop + 390×844). Before `workers: 2` was set in `playwright.config.ts`, the default worker count gave 14 timeouts from `next dev` compiling routes under load; with 2 workers, two full runs had no failures.
+- `pnpm eval:offline`: same numbers as committed (quote fidelity 100%, held-out status accuracy 96.3%, 11/11 reply checks); only timings changed, so the files were not re-committed.
+- `npx impeccable detect src/`: 0 anti-patterns across 62 files; the same 14 advisories as before.
+- Live site, by hand (Playwright MCP, live Gemini): an invented gym-app request with a phone and an email → 2 contacts masked, 4 Confirmed / 4 Unclear / 5 Missing, "around 50k?" Unclear (hedged), "before New Year" Unclear, 7 ranked questions; nonsense text ("asdf qwer 12345 ????") → "Nothing project-related found" notice, 0 Confirmed, every field Missing.

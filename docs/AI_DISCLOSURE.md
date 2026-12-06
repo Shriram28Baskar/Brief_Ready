@@ -17,7 +17,19 @@
 - `create-next-app@16.5.0` (App Router, TypeScript, Tailwind, ESLint, `src/`, pnpm). Includes the generated `AGENTS.md`.
 
 ## AI-generated components
-_To be listed per component as they land._
+Claude Code wrote most of the source under the developer's direction: the developer set the spec (`docs/BUILD_SPEC.md`), chose and reviewed each change, ran the checks and made every commit. By area:
+
+| Area | Files | How it was produced |
+|---|---|---|
+| Domain core (types, schemas, segmentation, masking, matching, rules, lexicon, checklists, status, questions, brief, ledger, risk) | `src/core/**` | Claude Code with test-driven development from the spec; tests written first (`tests/core/**`). |
+| AI adapter and prompts | `src/ai/**` | Claude Code; API usage checked against current AI SDK / Gemini docs (Context7). Prompts are versioned (`proposer-v1`, `verifier-v2`). |
+| API route | `src/app/api/analyze/**` | Claude Code; hardened after automated security reviews (DECISIONS.md). |
+| UI | `src/ui/**`, `src/app/**` | Claude Code with the Impeccable design skill, from the design direction in spec §4.2; reviewed with the Impeccable finish reviewer and axe. |
+| Tests, eval harness, scripts | `tests/**`, `e2e/**`, `eval/*.ts`, `scripts/**` | Claude Code. |
+| Eval labels | `eval/dev`, `eval/held-out`, `eval/replies` | See "Eval labels" below. |
+| Docs | `docs/**`, `README.md` | Drafted by Claude Code; numbers come only from scripts (`pnpm eval:offline`, `pnpm eval`). |
+
+The Gemini responses in `fixtures/ai/` are machine output from the product's own AI calls, not development assistance.
 
 ## Prior art (not used as code)
 - Google LangExtract — source-grounded extraction; cited as prior art only.

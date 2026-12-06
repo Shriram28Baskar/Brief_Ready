@@ -1,10 +1,10 @@
 # Contributions
 
-Solo build (see DECISIONS.md, 2026-12-05). From `git shortlog -sn` on 2026-12-06:
+Solo build (see DECISIONS.md, 2026-12-05). From `git shortlog -sn` on 2026-12-06 (before the submission-prep commits):
 
 | Author (git) | Commits |
 |---|---|
-| Shriram28Baskar | 64 |
+| Shriram28Baskar | 74 |
 | Shriram28 (same developer, second git identity) | 1 |
 
 Significant AI assistance (Claude Code) is disclosed in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).

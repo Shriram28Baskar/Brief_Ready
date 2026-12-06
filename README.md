@@ -8,6 +8,18 @@ Paste one client project request. BriefReady marks every point **Confirmed / Unc
 
 The AI (Gemini 3.5 Flash-Lite) can only point at words in the request: it returns `{field, segmentId, quote, value}`. Code checks that the words exist, that the client (not the freelancer) said them, and that nothing vague or injected slips through; code alone sets the status and writes the brief from templates. With the AI down, the same pipeline runs on rules alone.
 
+## For judges: where each criterion is shown
+
+| Criterion | Try this on the live site | Evidence in the repo |
+|---|---|---|
+| **Core workflow end to end (30)** | Paste *any* request (or a sample) → **Analyse** → Review (click a highlight) → edit / dismiss a note → **Brief** (copy) → **Questions** (copy WhatsApp / Email) → **Reply**. Then nonsense text, an empty box, 7,000 characters, and footer **Simulate AI down**: every case gives a usable screen, never a blank one. | e2e flows (1)–(8) in [TESTING.md](docs/TESTING.md), run on desktop and 390 × 844 |
+| **Technical depth and reliability (25)** | Any note's badge → **How checked** (per-layer trace). **Injection attempt** sample → **Trust panel**. | 4-layer verification in code ([ARCHITECTURE.md](docs/ARCHITECTURE.md)); 485 unit tests (29 files) and 90 e2e tests incl. fast-check property tests (no-invention brief, offset map-back, masking round-trip); eval with n on every number ([EVALUATION.md](docs/EVALUATION.md)); Gemini → rules-only fallback on timeout, bad JSON, 429 or 5xx |
+| **Progress against the plan (20)** | — | [Round 1 → Round 2](#round-1--round-2) and [Round 1 targets](#round-1-targets--measured) below; every deviation dated in [DECISIONS.md](docs/DECISIONS.md) |
+| **The three improvements (15)** | [See it in 60 seconds](#see-it-in-60-seconds) | One metric per improvement in that table |
+| **Usability so far (10)** | Open on a phone; tab through with the keyboard; switch the OS to dark mode | axe WCAG 2.2 AA in e2e (light + dark, every tab); Lighthouse Accessibility 100 and no layout shift (CLS 0) ([TESTING.md](docs/TESTING.md#lighthouse)); user sessions in [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) |
+
+Verify locally: `pnpm install && pnpm check && pnpm e2e && pnpm eval:offline` (no API key needed; AI responses are replayed from real recordings).
+
 ## See it in 60 seconds
 
 | Improvement (Round 1 §7) | Steps | Evidence |
@@ -46,7 +58,26 @@ Browser masks phones, emails and links → server segments the masked text, runs
 | Ledger in memory only | Still true; optional user-triggered session file export/import | Done |
 | 25 labelled requests (15/10) | 15 dev + 10 held-out + 5 scripted replies | Done |
 | Verified quotes, completeness checklist, client-reply re-run | All three, see above | Done |
-| User sessions (5+) | See [docs/USER_FEEDBACK.md](docs/USER_FEEDBACK.md) | _In progress_ |
+| User sessions (5+) | Protocol and recording sheet ready in [docs/USER_FEEDBACK.md](docs/USER_FEEDBACK.md) | Not done yet |
+
+### Plan items (spec §3.2 MoSCoW)
+
+| Priority | Delivered | Not delivered |
+|---|---|---|
+| MUST M1–M12 | All 12: paste screen, browser masking, pipeline, review with click-to-source, vague flags + Missing items, brief + checklist, ranked questions, edit/dismiss/downgrade, Simulate AI down, reply re-run, tests + eval, deploy + docs | — |
+| SHOULD S1–S7 | S1 trust panel, S2 evidence page, S3 Hinglish questions, S4 session file, S5 dark mode + print stylesheet + Ctrl+Enter in editors, S6 "How checked" trace | S7 Groq fallback (rules-only is the guaranteed fallback) |
+| COULD C1–C3 | — | Reply timeline, model A/B (Gemini 4 Hydrogen not found in Google's docs), quality label |
+| Beyond plan | "Before you quote" scope risks; "Scope boundaries" block in the brief; multi-currency money (€, £, AED…); injection quarantine as a code layer | — |
+
+### Round 1 targets → measured
+
+| Round 1 target | Result | Where |
+|---|---|---|
+| Accepted quotes found verbatim in source: 100% | **Met:** 100% on dev (72/72) and held-out (56/56), checked on every run | `pnpm eval:offline` hard assertion |
+| No unsupported Confirmed items on held-out | **Not proven:** 7 Confirmed items no label accounts for; each is verbatim client words, listed in EVALUATION.md for human review | [EVALUATION.md](docs/EVALUATION.md) |
+| Missing-item recall ≥ 80% | **Met:** 100% held-out (62/62), 98.2% dev (107/109) | eval |
+| Questions kept by users ≥ 70% | **Not yet measured:** needs the user sessions | [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) |
+| Paste → copyable questions < 30 s | Machine part met (median AI latency ≈ 2.2 s live); human time not yet measured | `eval/results.live.json`, user sessions |
 
 ## Run
 ```bash

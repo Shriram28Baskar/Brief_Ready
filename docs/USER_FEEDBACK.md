@@ -5,10 +5,11 @@ Spec §10.4. Invented requests only; no personal data.
 | Source | What it is | Status |
 |---|---|---|
 | [1. Expert usability review](#1-expert-usability-review-2026-12-06) | A structured heuristic evaluation of the live app (Nielsen's 10 heuristics + a first-10-seconds check), desktop and 390 px phone | Done: 9 findings, 4 fixed |
+| [1b. Persona walkthrough](#1b-persona-walkthrough-ai-simulated-not-user-testing) | Five AI-simulated freelancer personas (web, design, video, app, agency); each suggestion checked against the app | Done: 3 wording gaps fixed |
 | [2. Internal team testing](#2-internal-team-testing) | Sharvesh SS tested the prototype with many unclear client messages | Done (not timed or scored) |
 | [3. External user sessions](#3-external-user-sessions-protocol) | 10-minute sessions with freelancers / students / agency staff | **Not run yet**; protocol ready |
 
-**What this is not:** sections 1 and 2 are not sessions with outside users, so they do not measure the two Round 1 targets that need real users (questions kept ≥ 70%, paste → copied questions < 30 s). Those stay "not yet measured" until section 3 is run.
+**What this is not:** sections 1, 1b and 2 are not sessions with outside users, so they do not measure the two Round 1 targets that need real users (questions kept ≥ 70%, paste → copied questions < 30 s). Those stay "not yet measured" until section 3 is run.
 
 ---
 
@@ -40,6 +41,28 @@ Spec §10.4. Invented requests only; no personal data.
 
 ---
 
+## 1b. Persona walkthrough (AI-simulated, not user testing)
+
+**What it is.** The team generated five hypothetical freelancer personas with an AI assistant — a web developer (laptop, business website), a graphic designer (phone, logo), a video editor (phone, promo video), an app developer (laptop, mobile app) and an agency intern (phone, e-commerce site) — and wrote down what each might want changed. **These are not real participants:** nothing was timed or counted, nobody used the app, and none of it counts toward the Round 1 user targets. We used the personas only as a list of hypotheses, and checked each one against the app's actual behaviour and code.
+
+| Persona suggestion | What the app already does | Verdict |
+|---|---|---|
+| Make Confirmed / Unclear / Missing easier to tell apart | Word + icon + colour + marker style per status; counts bar; axe AA in light and dark | Already there |
+| Show the client's original words next to each point | Original text beside the review (Original tab on phones); every note quotes its words; click-to-source both ways | Already there |
+| Explain why something is Unclear / how it was confirmed | Every note has a reason ("'premium' is subjective…") and a "How checked" trace | Already there |
+| Put budget and deadline before minor questions | Questions ranked by impact on the quote; budget weighs most; P1 "Before you quote" first | Already there |
+| Short, conversational questions; copy straight to WhatsApp | One-line templates; WhatsApp / Email / Plain copy with a greeting and "Rough answers are fine" | Already there |
+| Hinglish and informal WhatsApp conversations | Hinglish lexicon and question toggle; WhatsApp exports auto-detected (F1) | Already there |
+| iOS / Android / both for apps; must-have vs optional features | Platform question for apps; "Which features are a must-have?" | Already there |
+| Clearer "what changed" after a client reply | "What changed" grouped by transition, with quotes, Undo and Undo all | Already there |
+| **Logo / branding: ask about colours, brand references** | A vague style word asked for "2–3 **websites** you like" — wrong for a logo | **Fixed:** creative projects ask for "2–3 designs you like, and any brand colours or fonts" |
+| **Video: ask who provides footage, script and music; length and aspect ratio** | The content question asked "Will you provide the text, images and **logo**?" — wrong for a logo or video | **Fixed:** "Will you send the footage, script, music or brand files, or should I arrange them?"; size asks for length, size and format with "30-second 9:16 video or A4 poster" examples |
+| **Apps: ask about login, payments, third-party services** | Generic "Any tools, hosting or technical setup?" | **Fixed:** mobile and web apps ask "Do users need to log in, and should it take payments or connect to any other services?"; app style question names apps |
+| Avoid questions that mean the same thing | One question per field by design | Already there |
+| Clearer link between the Reply tab and the original brief | Reply re-runs update the same ledger, brief and questions | Not changed; worth testing with real users (section 3) |
+
+---
+
 ## 2. Internal team testing
 
 Sharvesh SS tested the prototype the way a freelancer would: he pasted many unclear, real-world-style client messages (vague, incomplete and messy requests) and checked that the points were marked sensibly and that the site's features worked end to end. Issues he found were passed to the developer during the build. These runs were not timed and the individual messages and results were not recorded, so they are reported here as qualitative testing only.
@@ -64,7 +87,11 @@ Invented request cards:
 - "We want a website for our coaching classes, 6-7 pages, students should be able to register. Like Unacademy but simple. Can you share a quote"
 - "[10/12/26, 09:14:22] Riya: need an app for my salon booking / [10/12/26, 09:15:01] Riya: android first, ios later maybe / [10/12/26, 09:15:40] Riya: around 40k ok?" (one line per message)
 
-**Results:** none yet. External sessions did not fit in the Round 2 build window; the team prioritised fixing what the expert review and internal testing found (section 1). Each session will record: role, device, paste → copied-questions time, questions selected / edited / unticked, "would you send these unchanged?", three improvements, and hesitations observed.
+| # | Date | Role | Device | Paste → copied questions (s) | Selected / edited / unticked | Would send unchanged? | 3 improvements | Hesitations |
+|---|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | | |
+| 2 | | | | | | | | |
+| 3 | | | | | | | | |
 
 ---
 
@@ -75,3 +102,4 @@ Invented request cards:
 | WhatsApp exports switch chat mode on automatically; the paste screen names the speaker treated as the client | Expert review F1 | `core/text/segment.ts` `isWhatsAppChat`, `ui/BriefReadyApp.tsx`, `ui/PasteScreen.tsx`; DECISIONS.md |
 | Five Review tabs fit on a 390 px phone, so Reply is visible | Expert review F2 | `ui/ReviewScreen.tsx`; DECISIONS.md |
 | First-paint fonts preloaded: no layout shift | Expert review F3 | `app/layout.tsx`; DECISIONS.md |
+| Question wording fits logos, videos and apps (brand colours, footage/script/music, login/payments) | Persona walkthrough (1b) | `core/questions.ts`; DECISIONS.md |

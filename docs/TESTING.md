@@ -146,3 +146,8 @@ Pushed `main`; Vercel production live in ~40 s.
 
 Mobile TBT depends on the measuring machine's CPU (Lighthouse simulates throttling), so it varies between runs.
 - GitHub renders all 6 README diagrams and the ARCHITECTURE.md diagram (no "Unable to render rich display").
+
+## Question wording for logos, videos and apps (2026-12-06)
+- 5 new unit tests in `tests/core/questions.test.ts` (written first, failed, then passed). `pnpm check`: 29 files, 495 unit tests pass.
+- `pnpm e2e`: first full run 91 passed, 2 failed (`edits.spec.ts` editor tests, timeouts in a 4.4-minute run); `edits.spec.ts` alone 20/20; second full run 93 passed, 3 skipped.
+- `pnpm eval:offline`: numbers unchanged (11/11 reply checks). Measured engines per reply case in replay mode: before the change all five replayed; after it, `r02-unclear-stays-unclear` (logo) runs its reply as rules-only because the open-question context in its prompt changed. Re-record with `pnpm record` (needs `GEMINI_API_KEY` in `.env.local`).

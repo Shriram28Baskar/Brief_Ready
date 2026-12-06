@@ -69,7 +69,7 @@ You paste one request. BriefReady:
 | Criterion | Try this on the live site | Evidence in the repo |
 |---|---|---|
 | **Core workflow end to end (30)** | Paste *any* request — including a raw WhatsApp chat — (or a sample) → **Analyse** → Review (click a highlight) → edit / dismiss a note → **Brief** (copy) → **Questions** (copy WhatsApp / Email) → **Reply**. Then nonsense text, an empty box, over 6,000 characters, and footer **Simulate AI down**: every case gives a usable screen, never a blank one. | e2e flows (1)–(8) in [TESTING.md](docs/TESTING.md), run on desktop and 390 × 844 |
-| **Technical depth and reliability (25)** | Any note's badge → **How checked** (per-layer trace). **Injection attempt** sample → **Trust panel**. | [4-layer verification in code](#62-the-verification-pipeline); 490 unit tests (29 files) incl. fast-check property tests and 93 passing e2e tests; eval with *n* on every number ([EVALUATION.md](docs/EVALUATION.md)); Gemini → rules-only fallback on timeout, bad JSON, 429 or 5xx |
+| **Technical depth and reliability (25)** | Any note's badge → **How checked** (per-layer trace). **Injection attempt** sample → **Trust panel**. | [4-layer verification in code](#62-the-verification-pipeline); 495 unit tests (29 files) incl. fast-check property tests and 93 passing e2e tests; eval with *n* on every number ([EVALUATION.md](docs/EVALUATION.md)); Gemini → rules-only fallback on timeout, bad JSON, 429 or 5xx |
 | **Progress against the plan (20)** | — | [Section 13](#13-round-1--round-2-progress-against-the-plan): every Round 1 promise with Done / Changed / Not done, MoSCoW delivery, Round 1 targets measured; every deviation dated in [DECISIONS.md](docs/DECISIONS.md) |
 | **The three improvements (15)** | [Section 4](#4-the-three-improvements-in-60-seconds-each) | One metric per improvement |
 | **Usability so far (10)** | Open on a phone; tab through with the keyboard; switch the OS to dark mode | axe WCAG 2.2 AA in e2e (light + dark, every tab); Lighthouse Accessibility 100, CLS 0 ([TESTING.md](docs/TESTING.md#lighthouse)); expert usability review with fixes in [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) |
@@ -298,7 +298,7 @@ The labelled sets cover vague English, Hinglish, WhatsApp chats with two speaker
 
 | Layer | What | Count / result |
 |---|---|---|
-| Unit (Vitest) | Masking, segmentation, matching, rules, each layer, status precedence, questions, brief, reply merge, API route (errors, no logging, body cap, rate limit), AI adapter on a mock model | **490 tests, 29 files** |
+| Unit (Vitest) | Masking, segmentation, matching, rules, each layer, status precedence, questions, brief, reply merge, API route (errors, no logging, body cap, rate limit), AI adapter on a mock model | **495 tests, 29 files** |
 | Property (fast-check) | No-invention brief · offset map-back · masking round-trip · highlight runs | Inside the unit suite |
 | End to end (Playwright, replay mode) | Sample → review → click-to-source; paste → edit → copy (clipboard asserted); reply + undo; Simulate AI down; empty / too-long input; keyboard-only run; mobile tabs; masked-only server traffic; server failure → browser fallback | **93 passed, 3 skipped** (desktop + 390 × 844; skips are viewport-specific tests) |
 | Accessibility | axe WCAG 2.2 AA on every screen and tab, light and dark | 0 violations |

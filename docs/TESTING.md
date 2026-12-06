@@ -120,7 +120,8 @@ The committed suite runs in Chromium (desktop + 390 px). The same tests were run
 
 ## Submission check (2026-12-06)
 - `pnpm check`: 29 files, 485 unit tests pass; typecheck and lint clean.
-- `pnpm e2e` with default settings: 90 passed, 2 skipped (desktop + 390×844). Before `workers: 2` was set in `playwright.config.ts`, the default worker count gave 14 timeouts from `next dev` compiling routes under load; with 2 workers, two full runs had no failures.
+- `pnpm e2e` with default settings: 90 passed, 2 skipped (desktop + 390×844); after the mobile-tab test was added, 91 passed, 3 skipped. Before `workers: 2` was set in `playwright.config.ts`, the default worker count gave 14 timeouts from `next dev` compiling routes under load; with 2 workers, two full runs had no failures.
 - `pnpm eval:offline`: same numbers as committed (quote fidelity 100%, held-out status accuracy 96.3%, 11/11 reply checks); only timings changed, so the files were not re-committed.
 - `npx impeccable detect src/`: 0 anti-patterns across 62 files; the same 14 advisories as before.
+- Found while capturing README screenshots: at 390 px the Review tab bar overflowed by 89 px and hid the Reply tab. Fixed in `ReviewScreen.tsx`; new e2e test "mobile: all five tabs fit at 390 px" fails on the old deployed code (overflow 89 px) and passes on the fix.
 - Live site, by hand (Playwright MCP, live Gemini): an invented gym-app request with a phone and an email → 2 contacts masked, 4 Confirmed / 4 Unclear / 5 Missing, "around 50k?" Unclear (hedged), "before New Year" Unclear, 7 ranked questions; nonsense text ("asdf qwer 12345 ????") → "Nothing project-related found" notice, 0 Confirmed, every field Missing.

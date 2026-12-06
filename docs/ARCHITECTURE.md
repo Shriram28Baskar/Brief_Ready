@@ -8,34 +8,54 @@ Spec: [BUILD_SPEC.md](BUILD_SPEC.md) (§6 domain rules, §7 server and reply flo
 
 ```mermaid
 flowchart TD
-  subgraph Browser
-    P[Paste request] --> M["Mask phones, emails, links<br/>(money and dates protected)<br/>core/text/masking.ts"]
-    M -->|masked text only| API
-    MB["Map masked offsets back to the original<br/>core/mapback.ts"] --> R[Review: ledger, highlights, brief, questions, reply, trust panel]
-    RO["Rules-only fallback<br/>same core/pipeline.ts, no AI"] --> MB
+  subgraph BROWSER["Browser"]
+    P["Paste request"]
+    M["Mask phones, emails, links<br/>(money and dates protected)<br/>core/text/masking.ts"]
+    MB["Map masked offsets back to the original<br/>core/mapback.ts"]
+    R["Review: ledger, highlights, brief,<br/>questions, reply, trust panel"]
+    RO["Rules-only fallback<br/>same core/pipeline.ts, no AI"]
+    P --> M
+    MB --> R
+    RO --> MB
   end
 
-  subgraph Server["POST /api/analyze (masked text only, never logged)"]
-    API[Zod input guard, length cap, rate limit] --> SEG["Segment S1, S2… with speaker<br/>core/text/segment.ts"]
-    SEG --> Q{"Instruction-like segment?<br/>core/text/injection.ts"}
-    SEG --> RULES["Rule extractors (always run)<br/>core/rules/extractors.ts"]
-    SEG --> AI["Gemini proposer<br/>{field, segmentId, quote, value} only"]
+  subgraph SERVER["POST /api/analyze (masked text only, never logged)"]
+    API["Zod input guard, length cap, rate limit"]
+    SEG["Segment S1, S2, ... with speaker<br/>core/text/segment.ts"]
+    Q{"Instruction-like segment?<br/>core/text/injection.ts"}
+    RULES["Rule extractors (always run)<br/>core/rules/extractors.ts"]
+    AI["Gemini proposer<br/>returns field, segmentId, quote, value only"]
+    L1["Layer 1: find quote and value in the source,<br/>client speaker only, slice by offsets"]
+    REJ[("Rejections, shown in the trust panel")]
+    MERGE["Merge rule + AI candidates"]
+    L2A["Layer 2a: parse value as count, date, money or text"]
+    L2B["Layer 2b: one batched Gemini verifier call<br/>supported, partial or unsupported"]
+    L3["Layer 3: vague terms, hedges, relative dates,<br/>negation, references, conflicts"]
+    L4["Layer 4: status assigned in code only<br/>core/rules/status.ts"]
+    CL["Checklist Missing items per project type<br/>core/checklists/"]
+    QS["Questions: templates, ranked, max 7<br/>core/questions.ts"]
+    API --> SEG
+    SEG --> Q
+    SEG --> RULES
+    SEG --> AI
     RULES --> L1
-    AI --> L1["Layer 1: find quote and value in the source,<br/>client speaker only, slice by offsets"]
-    Q -->|quarantine| REJ[(Rejections → trust panel)]
-    L1 -->|not found / wrong speaker| REJ
-    L1 --> MERGE[Merge rule + AI candidates] --> L2A["Layer 2a: parse value → count / date / money / text"]
-    L2A --> L2B["Layer 2b: one batched Gemini verifier call<br/>supported / partial / unsupported"]
-    L2B -->|unsupported| REJ
-    L2B --> L3["Layer 3: vague terms, hedges, relative dates,<br/>negation, references, conflicts"]
-    L3 --> L4["Layer 4: status assigned in code only<br/>core/rules/status.ts"]
-    L4 --> CL["Checklist Missing items per project type<br/>core/checklists/"]
-    CL --> QS["Questions: templates, ranked, max 7<br/>core/questions.ts"]
+    AI --> L1
+    Q -->|"quarantine"| REJ
+    L1 -->|"not found or wrong speaker"| REJ
+    L1 --> MERGE
+    MERGE --> L2A
+    L2A --> L2B
+    L2B -->|"unsupported"| REJ
+    L2B --> L3
+    L3 --> L4
+    L4 --> CL
+    CL --> QS
   end
 
+  M -->|"masked text only"| API
   QS --> MB
-  API -.->|error, 429, bad response,<br/>Simulate AI down| RO
-  AI -.->|timeout / bad JSON| RULES
+  API -.->|"error, 429, bad response, Simulate AI down"| RO
+  AI -.->|"timeout or bad JSON"| RULES
 ```
 
 The browser keeps the original text and its index map. The server receives masked text and returns masked offsets; `core/mapback.ts` re-slices every quote and value from the original text, which a property test checks over 200 random runs.

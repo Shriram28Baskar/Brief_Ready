@@ -105,7 +105,7 @@ These are the three improvements named in our Round 1 submission (§7).
 flowchart LR
     A["Paste the client's<br/>request"] --> B["Review<br/>Confirmed · Unclear · Missing<br/>with the client's words"]
     B --> C["Fix what you know<br/>edit · dismiss · downgrade"]
-    C --> D["Brief + checklist<br/>Confirmed only;<br/>the rest: To be confirmed"]
+    C --> D["Brief + checklist<br/>Confirmed only,<br/>the rest: To be confirmed"]
     C --> E["Questions<br/>max 7, ranked by<br/>impact on your quote"]
     E -->|"copy as WhatsApp / Email"| F(["Client replies"])
     F -->|"paste the reply"| G["What changed<br/>with Undo"]
@@ -150,11 +150,15 @@ flowchart TB
 
     GEM[("Google Gemini<br/>3.5 Flash-Lite<br/>proposer + verifier")]
 
-    UI --> MASK -->|masked text only| GUARD --> PIPE
-    PIPE <-->|"segments in, {field, segmentId, quote, value} out"| GEM
+    UI --> MASK
+    MASK -->|"masked text only"| GUARD
+    GUARD --> PIPE
+    PIPE <-->|"segments in, field + segmentId + quote + value out"| GEM
     PIPE -->|"AnalysisResult (Zod-validated, masked offsets)"| MAP
-    MASK -.->|"network error · 429 · 5xx · bad response ·<br/>Simulate AI down"| LOCAL --> MAP
-    MAP --> OUT --> UI
+    MASK -.->|"network error, 429, 5xx, bad response, Simulate AI down"| LOCAL
+    LOCAL --> MAP
+    MAP --> OUT
+    OUT --> UI
 ```
 
 **`src/core` is pure TypeScript** — no React, Next.js or AI SDK imports (enforced by a test). The AI is injected through two small interfaces (`Proposer`, `Verifier` in `core/ports.ts`), so the same core runs on the server with Gemini, in the browser without it, and in tests and the eval with recorded responses.
@@ -167,23 +171,24 @@ Rules and the AI both propose candidates. Every candidate, whoever found it, goe
 flowchart TD
     IN["Masked request"] --> SEG["Segment into S1, S2, …<br/>with speaker (client / freelancer / system)"]
     SEG --> INJ{"Instruction to the tool?<br/>(SYSTEM:, ignore previous…)"}
-    INJ -->|yes| QUAR["Quarantined"]
+    INJ -->|"yes"| QUAR["Quarantined"]
     SEG --> RULES["Rule extractors<br/>(always run)"]
     SEG --> AI["Gemini proposer<br/>returns only field, segmentId,<br/>quote, value"]
     RULES --> L1
     AI --> L1
 
-    L1["<b>Layer 1 — source</b><br/>quote found in the cited segment?<br/>value inside the quote?<br/>said by the client?<br/>→ re-slice both by offsets"]
-    L1 --> L2A["<b>Layer 2a — type</b><br/>parse count / date / money / text"]
-    L2A --> L2B["<b>Layer 2b — support</b><br/>one batched Gemini verifier call:<br/>supported / partial / unsupported"]
-    L2B --> L3["<b>Layer 3 — context</b><br/>vague term · hedge · relative date ·<br/>missing currency · negation ·<br/>reference · conflict"]
-    L3 --> L4["<b>Layer 4 — status (code only)</b><br/>core/rules/status.ts"]
+    L1["Layer 1 — source<br/>quote found in the cited segment?<br/>value inside the quote?<br/>said by the client?<br/>→ re-slice both by offsets"]
+    L1 --> L2A["Layer 2a — type<br/>parse count / date / money / text"]
+    L2A --> L2B["Layer 2b — support<br/>one batched Gemini verifier call:<br/>supported / partial / unsupported"]
+    L2B --> L3["Layer 3 — context<br/>vague term · hedge · relative date ·<br/>missing currency · negation ·<br/>reference · conflict"]
+    L3 --> L4["Layer 4 — status (code only)<br/>core/rules/status.ts"]
     L4 --> CONF(["✅ Confirmed"])
     L4 --> UNC(["❓ Unclear + reason"])
-    L4 --> CHK["Checklist for the project type"] --> MISS(["⭕ Missing"])
+    L4 --> CHK["Checklist for the project type"]
+    CHK --> MISS(["⭕ Missing"])
 
     L1 -->|"not found / wrong speaker"| REJ[("Trust panel<br/>rejections by layer")]
-    L2B -->|unsupported| REJ
+    L2B -->|"unsupported"| REJ
     QUAR --> REJ
 ```
 
@@ -192,10 +197,10 @@ How status is decided (Layer 4, `core/rules/status.ts`):
 ```mermaid
 flowchart LR
     C["Candidate after<br/>Layers 1–3"] --> R{"Rejected in<br/>L1 / L2b / L3?"}
-    R -->|yes| T["Trust panel<br/>(never in the ledger)"]
-    R -->|no| F{"Any Layer 2 / 3<br/>flag?"}
-    F -->|yes| U["Unclear, one reason by priority:<br/>conflict › reference › vague ›<br/>hedged › relative date ›<br/>missing unit › partial › unparsed"]
-    F -->|no| OK["Confirmed"]
+    R -->|"yes"| T["Trust panel<br/>(never in the ledger)"]
+    R -->|"no"| F{"Any Layer 2 / 3<br/>flag?"}
+    F -->|"yes"| U["Unclear, one reason by priority:<br/>conflict › reference › vague ›<br/>hedged › relative date ›<br/>missing unit › partial › unparsed"]
+    F -->|"no"| OK["Confirmed"]
     E["Checklist field with<br/>no item at all"] --> M["Missing"]
 ```
 
@@ -250,9 +255,9 @@ stateDiagram-v2
     direction LR
     Missing --> Confirmed: reply states it
     Unclear --> Confirmed: reply states it plainly
-    Unclear --> Unclear: reply is still vague (new quote, new reason)
-    Confirmed --> Confirmed: reply says "actually / instead / make it…" (old one superseded)
-    Confirmed --> Unclear: reply gives a different value, no marker (conflict)
+    Unclear --> Unclear: reply is still vague, new quote and reason
+    Confirmed --> Confirmed: reply says actually, instead or make it, so the old one is superseded
+    Confirmed --> Unclear: different value and no marker, so a conflict
 ```
 
 Fields the reply doesn't mention stay as they were, and their questions stay open. Answered questions disappear; new ones appear.

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { detectChatSpeakers } from '@/core/text/segment';
+import { ConfirmDialog } from './ConfirmDialog';
 import { useEngineRulesParam } from './hooks';
 import { engineLabel } from './labels';
 import { ArrowLeftIcon, BrandMark } from './marks';
@@ -26,6 +27,9 @@ export function BriefReadyApp() {
   // space alternates so screen readers hear it again.
   const announce = (msg: string) => setAnnouncement((prev) => (prev === msg ? `${msg} ` : msg));
   const [trustRequest, setTrustRequest] = useState(0);
+  // Leaving Review loses the user's edits, replies and notes, so ask first (spec §9).
+  const [unsaved, setUnsaved] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState<'edit' | 'startOver' | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -66,11 +70,13 @@ export function BriefReadyApp() {
   };
 
   const backToPaste = () => {
+    setUnsaved(false);
     setPhase('paste');
     requestAnimationFrame(() => textareaRef.current?.focus());
   };
 
   const startOver = () => {
+    setUnsaved(false);
     setValues(EMPTY);
     setOutput(null);
     setError(null);
@@ -103,13 +109,13 @@ export function BriefReadyApp() {
             <nav aria-label="Review actions" className="ml-auto flex items-center gap-1 sm:gap-2">
               <button
                 type="button"
-                onClick={backToPaste}
+                onClick={() => (unsaved ? setConfirmLeave('edit') : backToPaste())}
                 className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-2 font-medium text-shell-ink hover:bg-white/10 sm:px-3"
               >
                 <ArrowLeftIcon className="size-5" />
                 Edit<span className="max-sm:sr-only"> request</span>
               </button>
-              <button type="button" onClick={startOver} className="min-h-11 whitespace-nowrap rounded-md border border-shell-muted/50 px-3 font-medium hover:bg-white/10">
+              <button type="button" onClick={() => (unsaved ? setConfirmLeave('startOver') : startOver())} className="min-h-11 whitespace-nowrap rounded-md border border-shell-muted/50 px-3 font-medium hover:bg-white/10">
                 Start over
               </button>
             </nav>
@@ -127,6 +133,7 @@ export function BriefReadyApp() {
             headingRef={headingRef}
             announce={announce}
             trustRequest={trustRequest}
+            onUnsavedChange={setUnsaved}
             onReply={(text, doc, openQuestions) => {
               // A reply is the client's own words (spec §7.5); it is read as a chat only if it is one.
               const chat = output.chat && detectChatSpeakers(text).length > 0;
@@ -151,6 +158,21 @@ export function BriefReadyApp() {
           />
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmLeave !== null}
+        title={confirmLeave === 'startOver' ? 'Start over and lose your edits?' : 'Edit the request and lose your edits?'}
+        body="Re-analysing replaces your edits. Use Reply to add the client’s answer instead."
+        cancelLabel="Keep my edits"
+        confirmLabel={confirmLeave === 'startOver' ? 'Start over' : 'Edit request'}
+        onCancel={() => setConfirmLeave(null)}
+        onConfirm={() => {
+          const what = confirmLeave;
+          setConfirmLeave(null);
+          if (what === 'startOver') startOver();
+          else backToPaste();
+        }}
+      />
 
       <footer className="border-t border-sheet-edge bg-desk">
         <div className="mx-auto flex w-full max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 text-[0.95rem] sm:px-8">

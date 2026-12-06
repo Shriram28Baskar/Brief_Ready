@@ -46,11 +46,13 @@ interface Props {
   onReply: (text: string, doc: DocId, openQuestions: readonly Question[]) => Promise<RunOutput>;
   /** Changes when the footer's Trust panel link is used. */
   trustRequest: number;
+  /** Told whether the user has work here (edits, replies, notes, own questions) that leaving would lose. */
+  onUnsavedChange: (hasChanges: boolean) => void;
 }
 
 const DISMISSED_ID = 'dismissed-notes';
 
-export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest }: Props) {
+export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest, onUnsavedChange }: Props) {
   const { result, maskedCount } = output;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [active, setActive] = useState<TabKey>('review');
@@ -66,6 +68,12 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
 
   const ledger = useLedger(result);
+  const hasChanges =
+    ledger.items.some((i) => i.userState !== undefined) ||
+    ledger.replies.length > 0 ||
+    notes.trim() !== '' ||
+    ledger.questions.some((q) => q.userText !== undefined);
+  useEffect(() => onUnsavedChange(hasChanges), [hasChanges, onUnsavedChange]);
   const items = ledger.active;
   const count = (s: Status) => items.filter((i) => i.status === s).length;
   const missingItems = items.filter((i) => i.status === 'missing');

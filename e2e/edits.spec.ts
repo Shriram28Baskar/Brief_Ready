@@ -108,3 +108,36 @@ test('an edited note cannot be downgraded (the edit would be hidden)', async ({ 
   await expect(card).toContainText('Edited by you: Landing page');
   await expect(card.getByRole('button', { name: 'Downgrade to Unclear' })).toHaveCount(0);
 });
+
+test('leaving Review with edits asks first (spec §9); without edits it does not', async ({ page }) => {
+  await sampleA(page);
+  await page.getByRole('button', { name: 'Edit request' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mark up a client’s request before you quote.');
+
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+  await page.getByRole('article', { name: 'Style: modern' }).getByRole('button', { name: 'Dismiss' }).click();
+
+  await page.getByRole('button', { name: 'Edit request' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit the request and lose your edits?' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Use Reply to add the client’s answer instead.');
+  await expect(dialog.getByRole('button', { name: 'Keep my edits' })).toBeFocused();
+  const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  expect(results.violations).toEqual([]);
+  await dialog.getByRole('button', { name: 'Keep my edits' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 1 Unclear · 8 Missing');
+
+  await page.getByRole('button', { name: 'Start over' }).click();
+  const startOver = page.getByRole('dialog', { name: 'Start over and lose your edits?' });
+  await expect(startOver).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(startOver).toBeHidden();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 1 Unclear · 8 Missing');
+
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await startOver.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mark up a client’s request before you quote.');
+  await expect(page.getByLabel('Client’s request')).toHaveValue('');
+});

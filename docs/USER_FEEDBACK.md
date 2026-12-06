@@ -64,11 +64,7 @@ Invented request cards:
 - "We want a website for our coaching classes, 6-7 pages, students should be able to register. Like Unacademy but simple. Can you share a quote"
 - "[10/12/26, 09:14:22] Riya: need an app for my salon booking / [10/12/26, 09:15:01] Riya: android first, ios later maybe / [10/12/26, 09:15:40] Riya: around 40k ok?" (one line per message)
 
-| # | Date | Role | Device | Paste → copied questions (s) | Selected / edited / unticked | Would send unchanged? | 3 improvements | Hesitations |
-|---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | |
-| 2 | | | | | | | | |
-| 3 | | | | | | | | |
+**Results:** none yet. External sessions did not fit in the Round 2 build window; the team prioritised fixing what the expert review and internal testing found (section 1). Each session will record: role, device, paste → copied-questions time, questions selected / edited / unticked, "would you send these unchanged?", three improvements, and hesitations observed.
 
 ---
 

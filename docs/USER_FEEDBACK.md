@@ -77,7 +77,7 @@ The five responses were consolidated into one priority list:
 | App developer | Android, iOS or cross-platform | "Should it be on iOS, Android or both?" | Covered |
 | App developer | Login, payments, APIs and user roles | Apps ask "Do users need to log in, and should it take payments or connect to any other services?" | Covered, except that user roles are not asked separately |
 | App developer | Separate must-have features from nice-to-haves | "Which features are a must-have?" | Covered |
-| Agency freelancer | Handle informal English and Hinglish chats | Hinglish vague-term list and a Hinglish question toggle; pasted WhatsApp exports are detected automatically (F1 below) | Covered; the Hinglish wording has not had a native-speaker review (F9) |
+| Agency freelancer | Handle informal English and Hinglish chats | Hinglish vague-term list and a Hinglish question toggle; pasted WhatsApp exports are detected automatically (F1 below) | Covered; the Hinglish wording was self-reviewed by the lead developer on 2026-12-07, with no independent or native-speaker review (F9) |
 | Agency freelancer | Show which open questions a later reply answered, and what changed | Reply tab: "What changed", grouped by change (e.g. Missing → Confirmed) with the client's quotes, Undo and Undo all; answered points leave the question list | Covered; whether it is clear enough needs the timed sessions |
 | Agency freelancer | Easy copying and sharing on a phone | All five Review tabs fit at 390 px (F2); WhatsApp, Email and Plain copy buttons | Covered; no native share sheet |
 
@@ -109,7 +109,7 @@ The five responses were consolidated into one priority list:
 | F6 | "Before you quote" does not warn when the budget is only hedged ("around 50k?") and the size is missing; the budget question is still ranked first. | Help users recognise problems | 1 | Open. The rule treats a hedged figure as a price anchor (DECISIONS.md, scope risks). |
 | F7 | Trace labels such as "rule-detected · how checked" and "Layer 1 · source check" use builder vocabulary. | Match between system and the real world | 1 | Open. Each opens a plain-language trace; kept for the "how it works" path. |
 | F8 | On a throttled mobile profile the first screen still blocks the main thread for ~410 ms, because the rules engine ships to the browser for the offline fallback. | Flexibility and efficiency | 1 | Open; measured in TESTING.md. |
-| F9 | The Hinglish question templates have had no native-speaker review. | Match with the real world | 2 | Open; listed in the README limitations. |
+| F9 | The Hinglish question templates have had no native-speaker or independent review. | Match with the real world | 2 | Partly addressed. Reviewed on 2026-12-07 by Shriram Baskaran, the lead developer, who also wrote the labels, so this is a self-review, not an independent or native-speaker review. Still open: an independent reviewer. |
 
 ### Checked and working
 - **First 10 seconds:** the heading ("Mark up a client's request before you quote."), a live-marked example line and the three-status legend explain the product before any input. Samples run instantly.
@@ -128,6 +128,14 @@ Sharvesh SS tested the prototype the way a freelancer would. He pasted many uncl
 ## 4. Timed user sessions
 
 **Status:** 3 sessions run on 2026-12-07 on the live site (https://brief-ready-smoky.vercel.app), each with one of the invented prompts below. **n = 3 is below the 5+ target in the Round 1 plan**, even though every Round 1 threshold was met on these 3 runs. More sessions are still wanted. These sessions measure the two Round 1 targets that need real users: questions kept ≥ 70% and paste → copyable questions in under 30 s.
+
+### How the sessions were timed
+
+- **Where:** the live deployed site, https://brief-ready-smoky.vercel.app, in the participant's own browser (production build, real Gemini calls), not a local or replay build.
+- **What was pasted:** one of the three invented request cards below, so no real client text was used. Each participant used a different card.
+- **What was timed:** from the start of pasting the card to pressing a Copy button on the Questions tab (protocol step 4). That is human time and includes reading the marks; the app's own analysis is about 1.8–2.0 s of it.
+- **How it was recorded:** BriefReady stores and logs nothing by design, so there is no automatic timing record or session trace to check. The times, the selected / edited / unticked counts and the comments in the table are the team's notes taken during each session.
+- **What this does and does not show:** the cards are short and were written by the team, and each participant ran one card once. The times show the flow can be done quickly on a short request, not how long a long real request would take.
 
 ### Protocol
 
@@ -175,7 +183,6 @@ Every hesitation led to a concrete bug or wording problem, listed in [Changes ma
 | e2e runs with 2 workers by default, so `pnpm e2e` passes on a laptop | Expert review F4 | `playwright.config.ts`; DECISIONS.md |
 | "All necessary features", "all the features", "all required features" and similar phrases are flagged as vague, like "all features" | Freelancer feedback, web developer (section 1) | `core/lexicon/terms.ts`; `tests/core/vague-feature-scope.test.ts`; DECISIONS.md |
 | Question wording fits logos, videos and apps (brand colours; footage, script and music; login and payments) | Team review of the question wording; the freelancers later asked for the same things (section 1) | `core/questions.ts`; DECISIONS.md |
-
 | `"I will provide the text, images, and logo."` is one Content span, and "logo" inside it is no longer a Deliverable | Session 2 | `core/rules/extractors.ts` (`CONTENT_LIST`, `LIST_GAP`); `tests/core/feedback-2026-12-07.test.ts`; DECISIONS.md. On the held-out set the same fix removed a false Confirmed Deliverable "logo" in `h07-posters` (client provides the logo) |
 | "Aesthetic" is a vague style word; explicit creative sizes (`30 seconds`, `1080 × 1920`, `9:16`, `MP4`, `A4`) are accepted as values and no longer overwrite one another in Reply | Session 1 | `core/lexicon/terms.ts`, `core/rules/parsers.ts` (`parseCreativeSpec`), `core/rules/layer2a.ts`, `core/ledger.ts` (`mergeReply`); tests; DECISIONS.md |
 | A hedge or vague word no longer reaches across a comma, semicolon or dash ("android first, ios later maybe": android Confirmed, ios Unclear); a budget question quotes a stated amount and asks only for the exact figure and currency | Session 3 | `core/rules/layer3.ts` (`CLAUSE_BREAK`), `core/questions.ts`; tests; DECISIONS.md |

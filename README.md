@@ -292,7 +292,7 @@ From `pnpm eval:offline` (committed in [`eval/results.json`](eval/results.json);
 
 The labelled sets cover vague English, Hinglish, WhatsApp chats with two speakers, a dashboard, a well-specified request, prompt injection, conflicts with and without "actually", and negation ("no login needed"). All texts are invented.
 
-**Honest caveats.** Labels are our own single-pass labels, with no inter-rater check; samples are small. Held-out case `h06` was used to fix the injection quarantine (a spec bug), so it is no longer unseen; before that fix held-out accuracy was 95.3%. Likewise `h07` was inspected on 2026-12-07 to check the "I will provide … logo" fix (a bug found in a user session, not tuned to the label): held-out accuracy rose from 96.3% to 98.1% as a side effect, so treat the held-out number as partly tuned. AI + rules produced 7 Confirmed items on held-out that no label accounts for — each is the client's own words, listed in [EVALUATION.md](docs/EVALUATION.md) for human review. Full tables, per-field accuracy and method: [EVALUATION.md](docs/EVALUATION.md).
+**Honest caveats.** Labels are our own single-pass labels, re-read on 2026-12-07 by their author (Shriram Baskaran) but with no independent inter-rater check; samples are small. Held-out case `h06` was used to fix the injection quarantine (a spec bug), so it is no longer unseen; before that fix held-out accuracy was 95.3%. Likewise `h07` was inspected on 2026-12-07 to check the "I will provide … logo" fix (a bug found in a user session, not tuned to the label): held-out accuracy rose from 96.3% to 98.1% as a side effect, so treat the held-out number as partly tuned. AI + rules produced 7 Confirmed items on held-out that no label accounts for — each is the client's own words, listed in [EVALUATION.md](docs/EVALUATION.md) for human review. Full tables, per-field accuracy and method: [EVALUATION.md](docs/EVALUATION.md).
 
 ## 8. Testing and quality
 
@@ -427,7 +427,7 @@ pnpm dev                       # http://localhost:3000
 ## 14. Limitations
 
 - Matching proves the words exist and were said by the client — not that our reading of them is right.
-- Hinglish, sarcasm and code-mixed spelling may be missed; the Hinglish question templates have not yet had a native-speaker review.
+- Hinglish, sarcasm and code-mixed spelling may be missed; the Hinglish question templates and the eval labels were reviewed on 2026-12-07 by Shriram Baskaran, the lead developer, who wrote both, so this is a self-review: there is still no independent or native-speaker review and no inter-rater check.
 - Missing items depend on our per-project-type checklists, and a request is given one project type.
 - Numeric dates are read day / month (Indian order); US month / day is not supported.
 - The rate limit is in memory, so it is approximate on serverless.

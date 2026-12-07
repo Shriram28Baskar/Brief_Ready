@@ -155,7 +155,7 @@ After the 2026-12-06 deploy, on https://brief-ready-smoky.vercel.app:
 ## Known issues and flakes
 
 - **First compile in `next dev`:** the first e2e tests can time out while the dev server compiles a route. `e2e/global-setup.ts` warms the server with one sample first, and Playwright runs 2 workers by default. With those, full runs pass; an occasional timeout in `edits.spec.ts` passes on re-run.
-- **Not covered by tests:** the timing of the pen-draw animation (not watched live), and the Hinglish wording (no native-speaker review yet).
+- **Not covered by tests:** the timing of the pen-draw animation (not watched live), and the Hinglish wording (self-reviewed by the lead developer on 2026-12-07; no independent or native-speaker review).
 - **The brief property test** has an explicit 20 s timeout: it takes ~1.2 s alone, but once went over Vitest's 5 s default with all files running in parallel.
 
 ## Verification log

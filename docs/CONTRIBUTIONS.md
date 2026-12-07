@@ -30,12 +30,24 @@ Shakthi worked on the design side of the frontend: how BriefReady looks and read
 - Worked on the visual design of the Paste and Review screens: an "annotated document" feel (warm paper, serif headings, mono quotes, marker highlights) that makes the Confirmed / Unclear / Missing marks readable at a glance.
 - Reviewed layouts, spacing and type on desktop and mobile, and gave design feedback that shaped the final screens.
 
+**Where this shows up in the repository** (checkable by opening the files):
+
+| Artefact | What it records |
+|---|---|
+| [`DESIGN.md`](../DESIGN.md) | The visual direction, "The Marked Answer Sheet": a ruled answer sheet in typewriter mono, a red margin rule, felt-tip highlights on values, margin notes in the order the user must act (doubts, gaps, facts). Colour, type and spacing tokens. |
+| [`.impeccable/design.json`](../.impeccable/design.json), `.impeccable/surfaces/` | The design system data and per-screen notes derived from that direction. |
+| `src/app/globals.css`, `src/ui/marks.tsx` | The paper, ruled-line and pen-mark styling and the Confirmed / Unclear / Missing marks. |
+
+Git authorship: these files were generated with the Impeccable design tool and committed by Shriram; Shakthi's part was the direction and the review feedback they record, which is not visible in commit history.
+
 ## Sharvesh SS — testing and quality
 
 Sharvesh tested the prototype the way a freelancer would use it.
 
 - Fed the app many unclear client messages (vague, incomplete and messy requests) and checked that each point was marked correctly and that the brief and questions made sense.
 - Checked the website's features end to end and reported what did not work as expected.
+
+**Where this shows up in the repository:** [`docs/USER_FEEDBACK.md` §3 (Internal team testing)](USER_FEEDBACK.md#3-internal-team-testing) records these runs. The messages and results of the individual runs were not written down, so the repository holds the description of the testing, not a per-message log; the fixes that came out of it are listed in DECISIONS.md and were made and committed by Shriram.
 
 ## Sherin Tiffany — documentation
 
@@ -44,8 +56,10 @@ Sherin worked on the project's written documentation.
 - Drafted and structured the Markdown documents in the repository: the README and the files in `docs/` that explain the architecture, decisions, evaluation, testing, services and AI use.
 - Shaped them for the judges: what the product does, how it works and where the evidence is.
 
+**Where this shows up in the repository:** the structure and prose of [`README.md`](../README.md) (16 numbered sections, the judge-criteria map in §3) and of the files in `docs/`: ARCHITECTURE.md, DECISIONS.md, EVALUATION.md, SERVICES.md, AI_DISCLOSURE.md, TESTING.md, USER_FEEDBACK.md and this file. Numbers in them are generated or copied from test and eval output and were later checked and updated by Shriram, with AI help ([AI_DISCLOSURE.md](AI_DISCLOSURE.md)).
+
 ## How the work shows up in the repository
 
-All commits were made from Shriram's GitHub account (`git shortlog -sn` on 2026-12-06: Shriram28Baskar 88, Shriram28 1). Design, testing and documentation work by Shakthi, Sharvesh and Sherin reached the repository through those commits, so it does not appear under their names in git history.
+All commits were made from Shriram's accounts. `git shortlog -sn --all` at commit `cc3a997` (2026-12-07, before the changes that update this file): **Shriram28Baskar 95, Shriram28 1, 96 in total**. `Shriram28` is an earlier git identity of the same person, not a fifth contributor. Run `git shortlog -sn --all` for the current count. Design, testing and documentation work by Shakthi, Sharvesh and Sherin reached the repository through those commits, so it does not appear under their names in git history.
 
 Significant AI assistance (Claude Code) was used for code, tests and documentation, and is disclosed in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).

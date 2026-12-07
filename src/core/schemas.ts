@@ -7,10 +7,10 @@
  * status, claim or speaker field — the AI only points; code decides.
  */
 import { z } from 'zod';
+import { MAX_INPUT_CHARS, MIN_INPUT_CHARS } from './limits';
 import { ENGINES, FIELD_KEYS, PROJECT_TYPES, REASON_CODES, STATUSES } from './types';
 
-export const MIN_INPUT_CHARS = 15;
-export const MAX_INPUT_CHARS = 6000;
+export { MAX_INPUT_CHARS, MIN_INPUT_CHARS };
 export const MAX_QUESTIONS = 7;
 
 /** Code-side limits applied to proposer output after parsing (§7.3). */

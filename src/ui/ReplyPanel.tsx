@@ -9,7 +9,7 @@ import type { ReplyChange } from '@/core/ledger';
 import type { DocId } from '@/core/types';
 import { STATUS_META } from './labels';
 import { LocateIcon, NoteIcon, StatusMark } from './marks';
-import { validateInput } from './run-analysis';
+import { validateInput } from './input-check';
 import type { ReplyRecord } from './use-ledger';
 
 export const replyLabel = (doc: DocId) => `Reply ${doc.slice('reply-'.length)}`;

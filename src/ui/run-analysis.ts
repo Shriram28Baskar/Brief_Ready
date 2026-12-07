@@ -5,7 +5,7 @@
  */
 import { mapBack } from '@/core/mapback';
 import { analyze } from '@/core/pipeline';
-import { AnalysisResultSchema, MAX_INPUT_CHARS, MIN_INPUT_CHARS, type AnalyzeRequest } from '@/core/schemas';
+import { AnalysisResultSchema, type AnalyzeRequest } from '@/core/schemas';
 import { askFor } from '@/core/questions';
 import { maskText } from '@/core/text/masking';
 import type { AnalysisResult, DocId, ProjectType, Question } from '@/core/types';
@@ -40,17 +40,7 @@ export const LOCAL_NOTICES = {
   rateLimited: 'Too many analyses just now, so these are rules-only results from your browser.',
 } as const;
 
-export type InputCheck = { ok: true } | { ok: false; code: 'empty' | 'too_short' | 'too_long'; message: string };
-
-export function validateInput(text: string): InputCheck {
-  const trimmed = text.trim();
-  if (!trimmed) return { ok: false, code: 'empty', message: 'Paste the client’s request first.' };
-  if (trimmed.length < MIN_INPUT_CHARS) return { ok: false, code: 'too_short', message: `That’s very short. Paste at least ${MIN_INPUT_CHARS} characters of the request.` };
-  if (text.length > MAX_INPUT_CHARS) {
-    return { ok: false, code: 'too_long', message: `That’s ${text.length.toLocaleString('en-IN')} characters. The limit is ${MAX_INPUT_CHARS.toLocaleString('en-IN')} — one request at a time works best.` };
-  }
-  return { ok: true };
-}
+export { validateInput, type InputCheck } from './input-check';
 
 export async function runAnalysis(input: RunInput, deps: RunDeps): Promise<RunOutput> {
   const doc = input.doc ?? 'request';

@@ -57,6 +57,12 @@ interface Props {
 const DISMISSED_ID = 'dismissed-notes';
 
 export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest, onUnsavedChange, initial }: Props) {
+  // The screen loads on demand and is keyed per analysis, so it mounts once per result: keyboard and
+  // screen-reader users land on its heading as soon as it exists.
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [headingRef]);
+
   const { result, maskedCount } = output;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [active, setActive] = useState<TabKey>('review');

@@ -1,16 +1,30 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { useRef, useState } from 'react';
 import { detectChatSpeakers, isWhatsAppChat } from '@/core/text/segment';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useEngineRulesParam } from './hooks';
 import { engineLabel } from './labels';
 import { ArrowLeftIcon, BrandMark } from './marks';
 import { PasteScreen, type PasteValues } from './PasteScreen';
-import { ReviewScreen } from './ReviewScreen';
-import { runAnalysis, validateInput, type InputCheck, type RunOutput } from './run-analysis';
+import { LOAD_FAILED, validateInput, type InputCheck } from './input-check';
+import type { RunOutput } from './run-analysis';
 import type { Sample } from './samples';
-import { MAX_SESSION_CHARS, parseSession, SESSION_ERRORS } from './session';
 import type { LedgerState } from './use-ledger';
+
+// The Review screen, the rules engine (run-analysis) and the session parser (zod) are only needed
+// after the user presses Analyse or opens a file, so they load on demand and keep the paste
+// screen's first load small. Typing, validation and the footer switch work before they arrive.
+const loadAnalysis = () => import('./run-analysis');
+const loadSession = () => import('./session');
+const loadReview = () => import('./ReviewScreen');
+const ReviewScreen = dynamic(() => loadReview().then((m) => m.ReviewScreen), {
+  loading: () => (
+    <div role="status" className="mx-auto w-full max-w-[90rem] px-4 py-10 sm:px-8">
+      <p className="font-display text-xl">Loading your review…</p>
+    </div>
+  ),
+});
 
 const EMPTY: PasteValues = { text: '', projectType: 'auto', chat: false, clientSpeaker: '' };
 
@@ -39,11 +53,14 @@ export function BriefReadyApp() {
   // unticks the box; read as plain text, a freelancer's price would count as the client's.
   const chatTouched = useRef(false);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
-
-  // Keyboard and screen-reader users land on the new screen's heading.
-  useEffect(() => {
-    if (phase === 'review') headingRef.current?.focus();
-  }, [phase, output]);
+  // On the first keystroke, fetch the engine and Review screen in the background so Analyse is quick.
+  // A failed prefetch is not reported here: Analyse loads the same modules again and reports its own failure.
+  const warmed = useRef(false);
+  const warm = () => {
+    if (warmed.current) return;
+    warmed.current = true;
+    for (const load of [loadAnalysis, loadReview]) load().then(undefined, (e: unknown) => console.warn('BriefReady: prefetch failed', e));
+  };
 
   const analyse = async (v: PasteValues = values) => {
     const check = validateInput(v.text);
@@ -56,6 +73,7 @@ export function BriefReadyApp() {
     setBusy(true);
     setAnnouncement('Analysing…');
     try {
+      const { runAnalysis } = await loadAnalysis();
       const run = await runAnalysis(
         { text: v.text, projectType: v.projectType, chat: v.chat, clientSpeaker: v.chat ? v.clientSpeaker || undefined : undefined, simulateAiDown },
         { fetch: (...a) => fetch(...a), now: () => new Date() },
@@ -64,6 +82,11 @@ export function BriefReadyApp() {
       setOutput((o) => ({ run, text: v.text, chat: v.chat, key: (o?.key ?? 0) + 1 }));
       setPhase('review');
       setAnnouncement(`Analysis complete: ${c('confirmed')} confirmed, ${c('unclear')} unclear, ${c('missing')} missing.`);
+    } catch (e) {
+      // runAnalysis handles network and server failures itself, so only a failed script load lands here.
+      console.error('BriefReady: could not load the analyser', e);
+      setError(LOAD_FAILED);
+      setAnnouncement(LOAD_FAILED.message);
     } finally {
       setBusy(false);
     }
@@ -76,6 +99,16 @@ export function BriefReadyApp() {
   };
 
   const openSession = async (file: File) => {
+    let session: Awaited<ReturnType<typeof loadSession>>;
+    try {
+      session = await loadSession();
+    } catch (e) {
+      console.error('BriefReady: could not load the session reader', e);
+      setSessionError(LOAD_FAILED.message);
+      setAnnouncement(LOAD_FAILED.message);
+      return;
+    }
+    const { MAX_SESSION_CHARS, parseSession, SESSION_ERRORS } = session;
     // UTF-8 is at most 4 bytes a character; checked before reading the file at all.
     const parsed = file.size > MAX_SESSION_CHARS * 4 ? { ok: false as const, error: SESSION_ERRORS.tooLarge } : parseSession(await file.text());
     if (!parsed.ok) {
@@ -160,9 +193,10 @@ export function BriefReadyApp() {
             trustRequest={trustRequest}
             onUnsavedChange={setUnsaved}
             {...(output.initial ? { initial: output.initial } : {})}
-            onReply={(text, doc, openQuestions) => {
+            onReply={async (text, doc, openQuestions) => {
               // A reply is the client's own words (spec §7.5); it is read as a chat only if it is one.
               const chat = output.chat && detectChatSpeakers(text).length > 0;
+              const { runAnalysis } = await loadAnalysis();
               return runAnalysis(
                 { text, doc, openQuestions, projectType: output.run.result.projectType, chat, clientSpeaker: chat ? values.clientSpeaker || undefined : undefined, simulateAiDown },
                 { fetch: (...a) => fetch(...a), now: () => new Date() },
@@ -173,6 +207,7 @@ export function BriefReadyApp() {
           <PasteScreen
             values={values}
             onChange={(patch) => {
+              warm();
               if (patch.chat !== undefined) chatTouched.current = true;
               else if (patch.text !== undefined && !chatTouched.current) patch = { ...patch, chat: isWhatsAppChat(patch.text) };
               setValues((v) => ({ ...v, ...patch }));

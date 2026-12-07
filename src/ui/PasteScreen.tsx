@@ -1,11 +1,11 @@
 'use client';
 import { useEffect, useId, useMemo } from 'react';
-import { MAX_INPUT_CHARS } from '@/core/schemas';
+import { MAX_INPUT_CHARS } from '@/core/limits';
 import { detectChatSpeakers } from '@/core/text/segment';
 import type { ProjectType } from '@/core/types';
 import { TYPE_CHIPS } from './labels';
 import { BlankMark, NoteIcon, QueryMark, TickMark } from './marks';
-import type { InputCheck } from './run-analysis';
+import type { InputCheck } from './input-check';
 import { SAMPLES, type Sample } from './samples';
 
 export interface PasteValues {

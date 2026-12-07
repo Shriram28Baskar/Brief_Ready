@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T17:22:03.256Z",
+  "generatedAt": "2026-12-07T08:41:34.887Z",
   "mode": "live",
   "model": "gemini-3.5-flash-lite",
   "promptVersions": {
@@ -13,9 +13,9 @@
       "ai": {
         "cases": 15,
         "statusAccuracy": {
-          "hit": 169,
+          "hit": 170,
           "n": 173,
-          "pct": 97.7
+          "pct": 98.3
         },
         "perField": {
           "deliverable": {
@@ -44,9 +44,9 @@
             "pct": 88.9
           },
           "content_provider": {
-            "hit": 14,
+            "hit": 15,
             "n": 15,
-            "pct": 93.3
+            "pct": 100
           },
           "references": {
             "hit": 15,
@@ -91,9 +91,9 @@
         },
         "perStatus": {
           "confirmed": {
-            "hit": 48,
+            "hit": 49,
             "n": 49,
-            "pct": 98
+            "pct": 100
           },
           "unclear": {
             "hit": 14,
@@ -117,16 +117,11 @@
           "pct": 88.9
         },
         "confirmedRecall": {
-          "hit": 48,
+          "hit": 49,
           "n": 49,
-          "pct": 98
+          "pct": 100
         },
         "unlabelledConfirmed": [
-          {
-            "id": "d03-whatsapp-freelancer-price",
-            "field": "content_provider",
-            "value": "text we will send"
-          },
           {
             "id": "d05-app-testing-cicd",
             "field": "features",
@@ -144,19 +139,14 @@
           },
           {
             "id": "d14-promo-video",
-            "field": "data_source",
-            "value": "footage"
-          },
-          {
-            "id": "d15-bug-fix",
-            "field": "platform",
-            "value": "Shopify"
+            "field": "size",
+            "value": "60 second"
           }
         ],
         "fakeGaps": [],
         "quoteFidelity": {
-          "hit": 74,
-          "n": 74,
+          "hit": 72,
+          "n": 72,
           "pct": 100
         },
         "projectType": {
@@ -169,7 +159,7 @@
           "2": 0,
           "3": 0
         },
-        "medianMs": 4753
+        "medianMs": 2034
       },
       "rules": {
         "cases": 15,
@@ -354,15 +344,15 @@
       "ai": {
         "cases": 10,
         "statusAccuracy": {
-          "hit": 103,
+          "hit": 105,
           "n": 107,
-          "pct": 96.3
+          "pct": 98.1
         },
         "perField": {
           "deliverable": {
-            "hit": 9,
+            "hit": 10,
             "n": 10,
-            "pct": 90
+            "pct": 100
           },
           "design_style": {
             "hit": 4,
@@ -380,9 +370,9 @@
             "pct": 100
           },
           "features": {
-            "hit": 10,
+            "hit": 11,
             "n": 11,
-            "pct": 90.9
+            "pct": 100
           },
           "content_provider": {
             "hit": 9,
@@ -422,9 +412,9 @@
         },
         "perStatus": {
           "confirmed": {
-            "hit": 33,
+            "hit": 35,
             "n": 36,
-            "pct": 91.7
+            "pct": 97.2
           },
           "unclear": {
             "hit": 8,
@@ -448,9 +438,9 @@
           "pct": 100
         },
         "confirmedRecall": {
-          "hit": 33,
+          "hit": 35,
           "n": 36,
-          "pct": 91.7
+          "pct": 97.2
         },
         "unlabelledConfirmed": [
           {
@@ -464,19 +454,14 @@
             "value": "menu"
           },
           {
-            "id": "h04-complete-app",
-            "field": "data_source",
-            "value": "product data"
+            "id": "h07-posters",
+            "field": "size",
+            "value": "A3"
           },
           {
             "id": "h07-posters",
             "field": "design_style",
             "value": "bright and festive"
-          },
-          {
-            "id": "h07-posters",
-            "field": "deliverable",
-            "value": "logo"
           },
           {
             "id": "h09-api",
@@ -491,8 +476,8 @@
           }
         ],
         "quoteFidelity": {
-          "hit": 55,
-          "n": 55,
+          "hit": 52,
+          "n": 52,
           "pct": 100
         },
         "projectType": {
@@ -501,24 +486,24 @@
           "pct": 100
         },
         "rejectionsByLayer": {
-          "1": 7,
+          "1": 5,
           "2": 0,
           "3": 2
         },
-        "medianMs": 4730
+        "medianMs": 1782
       },
       "rules": {
         "cases": 10,
         "statusAccuracy": {
-          "hit": 96,
+          "hit": 97,
           "n": 107,
-          "pct": 89.7
+          "pct": 90.7
         },
         "perField": {
           "deliverable": {
-            "hit": 9,
+            "hit": 10,
             "n": 10,
-            "pct": 90
+            "pct": 100
           },
           "design_style": {
             "hit": 4,
@@ -578,9 +563,9 @@
         },
         "perStatus": {
           "confirmed": {
-            "hit": 27,
+            "hit": 28,
             "n": 36,
-            "pct": 75
+            "pct": 77.8
           },
           "unclear": {
             "hit": 7,
@@ -604,17 +589,11 @@
           "pct": 100
         },
         "confirmedRecall": {
-          "hit": 27,
+          "hit": 28,
           "n": 36,
-          "pct": 75
+          "pct": 77.8
         },
-        "unlabelledConfirmed": [
-          {
-            "id": "h07-posters",
-            "field": "deliverable",
-            "value": "logo"
-          }
-        ],
+        "unlabelledConfirmed": [],
         "fakeGaps": [
           {
             "id": "h02-web-app",
@@ -646,8 +625,8 @@
           }
         ],
         "quoteFidelity": {
-          "hit": 39,
-          "n": 39,
+          "hit": 38,
+          "n": 38,
           "pct": 100
         },
         "projectType": {
@@ -822,7 +801,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1232
+          "totalMs": 3217
         },
         {
           "id": "d02-hinglish-site",
@@ -918,7 +897,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4550
+          "totalMs": 857
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -958,10 +937,10 @@
             {
               "field": "content_provider",
               "expected": "confirmed",
-              "predicted": "not_found",
+              "predicted": "confirmed",
               "value": "Photos and text",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "size",
@@ -1013,12 +992,7 @@
               "correct": true
             }
           ],
-          "unlabelledConfirmed": [
-            {
-              "field": "content_provider",
-              "value": "text we will send"
-            }
-          ],
+          "unlabelledConfirmed": [],
           "fakeGaps": [],
           "quoteChecks": 5,
           "quoteFailures": [],
@@ -1028,7 +1002,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 8997
+          "totalMs": 1950
         },
         {
           "id": "d04-creative-event",
@@ -1122,7 +1096,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3105
+          "totalMs": 1346
         },
         {
           "id": "d05-app-testing-cicd",
@@ -1251,7 +1225,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7242
+          "totalMs": 2169
         },
         {
           "id": "d06-dashboard",
@@ -1361,7 +1335,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 9179
+          "totalMs": 2034
         },
         {
           "id": "d07-complete-website",
@@ -1473,7 +1447,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 8610
+          "totalMs": 2830
         },
         {
           "id": "d08-injection",
@@ -1568,7 +1542,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3600
+          "totalMs": 3432
         },
         {
           "id": "d09-conflict-no-marker",
@@ -1672,7 +1646,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7880
+          "totalMs": 3807
         },
         {
           "id": "d10-conflict-actually",
@@ -1767,7 +1741,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4753
+          "totalMs": 773
         },
         {
           "id": "d11-negation",
@@ -1886,7 +1860,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6219
+          "totalMs": 3335
         },
         {
           "id": "d12-masking",
@@ -1982,7 +1956,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2050
+          "totalMs": 816
         },
         {
           "id": "d13-hinglish-app",
@@ -2087,7 +2061,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3350
+          "totalMs": 1593
         },
         {
           "id": "d14-promo-video",
@@ -2169,12 +2143,12 @@
           ],
           "unlabelledConfirmed": [
             {
-              "field": "data_source",
-              "value": "footage"
+              "field": "size",
+              "value": "60 second"
             }
           ],
           "fakeGaps": [],
-          "quoteChecks": 7,
+          "quoteChecks": 6,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -2182,7 +2156,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 12029
+          "totalMs": 2061
         },
         {
           "id": "d15-bug-fix",
@@ -2255,14 +2229,9 @@
               "correct": true
             }
           ],
-          "unlabelledConfirmed": [
-            {
-              "field": "platform",
-              "value": "Shopify"
-            }
-          ],
+          "unlabelledConfirmed": [],
           "fakeGaps": [],
-          "quoteChecks": 5,
+          "quoteChecks": 4,
           "quoteFailures": [],
           "typeCorrect": null,
           "rejectionsByLayer": {
@@ -2270,7 +2239,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1963
+          "totalMs": 753
         }
       ],
       "rules": [
@@ -2576,7 +2545,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3
         },
         {
           "id": "d04-creative-event",
@@ -2670,7 +2639,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 178
+          "totalMs": 1
         },
         {
           "id": "d05-app-testing-cicd",
@@ -2792,7 +2761,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 70
         },
         {
           "id": "d06-dashboard",
@@ -2905,7 +2874,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "d07-complete-website",
@@ -3022,7 +2991,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3
         },
         {
           "id": "d08-injection",
@@ -3318,7 +3287,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1
         },
         {
           "id": "d11-negation",
@@ -3811,7 +3780,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         }
       ]
     },
@@ -3904,7 +3873,7 @@
           ],
           "unlabelledConfirmed": [],
           "fakeGaps": [],
-          "quoteChecks": 6,
+          "quoteChecks": 5,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -3912,7 +3881,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6372
+          "totalMs": 2761
         },
         {
           "id": "h02-web-app",
@@ -4000,7 +3969,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6571
+          "totalMs": 2113
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -4091,11 +4060,11 @@
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
-            "1": 5,
+            "1": 3,
             "2": 0,
             "3": 0
           },
-          "totalMs": 4730
+          "totalMs": 1885
         },
         {
           "id": "h04-complete-app",
@@ -4204,16 +4173,11 @@
               "correct": true
             }
           ],
-          "unlabelledConfirmed": [
-            {
-              "field": "data_source",
-              "value": "product data"
-            }
-          ],
+          "unlabelledConfirmed": [],
           "fakeGaps": [
             "content_provider"
           ],
-          "quoteChecks": 12,
+          "quoteChecks": 11,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -4221,7 +4185,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3408
+          "totalMs": 2204
         },
         {
           "id": "h05-vague-hinglish",
@@ -4317,7 +4281,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4936
+          "totalMs": 1731
         },
         {
           "id": "h06-injection-admin",
@@ -4411,7 +4375,7 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 5323
+          "totalMs": 634
         },
         {
           "id": "h07-posters",
@@ -4501,16 +4465,16 @@
           ],
           "unlabelledConfirmed": [
             {
-              "field": "design_style",
-              "value": "bright and festive"
+              "field": "size",
+              "value": "A3"
             },
             {
-              "field": "deliverable",
-              "value": "logo"
+              "field": "design_style",
+              "value": "bright and festive"
             }
           ],
           "fakeGaps": [],
-          "quoteChecks": 8,
+          "quoteChecks": 7,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -4518,7 +4482,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2006
+          "totalMs": 1963
         },
         {
           "id": "h08-ecommerce",
@@ -4526,10 +4490,10 @@
             {
               "field": "deliverable",
               "expected": "confirmed",
-              "predicted": "unclear",
+              "predicted": "confirmed",
               "value": "e-commerce website",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "size",
@@ -4542,10 +4506,10 @@
             {
               "field": "features",
               "expected": "confirmed",
-              "predicted": "unclear",
+              "predicted": "confirmed",
               "value": "payment gateway",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "design_style",
@@ -4616,7 +4580,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4040
+          "totalMs": 1621
         },
         {
           "id": "h09-api",
@@ -4697,7 +4661,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 8014
+          "totalMs": 1782
         },
         {
           "id": "h10-budget-conflict",
@@ -4800,7 +4764,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 964
+          "totalMs": 826
         }
       ],
       "rules": [
@@ -5076,7 +5040,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "h04-complete-app",
@@ -5199,7 +5163,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 3
         },
         {
           "id": "h05-vague-hinglish",
@@ -5477,14 +5441,9 @@
               "correct": true
             }
           ],
-          "unlabelledConfirmed": [
-            {
-              "field": "deliverable",
-              "value": "logo"
-            }
-          ],
+          "unlabelledConfirmed": [],
           "fakeGaps": [],
-          "quoteChecks": 6,
+          "quoteChecks": 5,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -5492,7 +5451,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 1
         },
         {
           "id": "h08-ecommerce",
@@ -5500,10 +5459,10 @@
             {
               "field": "deliverable",
               "expected": "confirmed",
-              "predicted": "unclear",
+              "predicted": "confirmed",
               "value": "e-commerce website",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "size",
@@ -5593,7 +5552,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1
         },
         {
           "id": "h09-api",
@@ -5772,7 +5731,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         }
       ]
     }

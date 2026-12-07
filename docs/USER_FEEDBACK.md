@@ -9,9 +9,9 @@ This page collects every piece of feedback BriefReady has had so far, what we di
 | [1](#1-freelancer-feedback) | **Freelancer feedback** | Written feedback from five working freelancers (web, design, video, app, agency), contacted by the team over WhatsApp and Instagram | 16 suggestions: 15 already covered by the app, 1 gap found and fixed |
 | [2](#2-expert-usability-review-ai-run) | **Expert usability review (AI-run)** | A structured heuristic review, run by the AI assistant that helped build the app, of the live app (Nielsen's 10 heuristics + a first-10-seconds check) on desktop and a 390 px phone | 9 findings: 4 fixed, including one critical bug |
 | [3](#3-internal-team-testing) | **Internal team testing** | A team member tested the prototype with many unclear client messages | Issues reported and fixed during the build (not timed or scored) |
-| [4](#4-external-user-sessions-protocol) | **Timed user sessions** | 10-minute sessions in which freelancers use the app unaided | **Not run yet**; protocol ready |
+| [4](#4-timed-user-sessions) | **Timed user sessions** | Sessions in which freelancers and students use the app unaided, with the invented prompts below | **3 timed sessions run (2026-12-07): median 9.8 s (8.4–10.1 s); 20/20 questions selected (18/20 = 90% unedited)**; 5 issues found and fixed (n = 3, below the 5+ target) |
 
-**What is not measured yet.** Two Round 1 targets need people using the app under observation: *questions kept ≥ 70%* and *paste → copied questions in under 30 s*. Sources 1–3 do not measure either: the freelancer feedback is written and nothing was timed or counted, the expert review was not done by an outside user, and the team testing was not timed. Both targets stay "not yet measured" until the sessions in section 4 are run.
+**What is measured, and how little.** Two Round 1 targets need people using the app under observation: *questions kept ≥ 70%* and *paste → copied questions in under 30 s*. Sources 1–3 do not measure either (written feedback, an AI-run review, untimed team testing). Section 4 does, on **3 sessions (n = 3)**: both thresholds were met on those 3 runs, but the Round 1 plan asked for 5 or more, so this is a small-sample result, not proof. One participant was a student rather than a working freelancer, and all three used our invented prompts rather than their own requests.
 
 ---
 
@@ -85,7 +85,7 @@ The five responses were consolidated into one priority list:
 - **15 of 16 suggestions are already covered.** Several are covered by the question-wording changes of 2026-12-06 (logos, videos, apps).
 - **1 gap was found and fixed:** phrasing like "all necessary features" was not flagged as vague; now it is.
 - **Smaller additions** (naming voiceover, asking about user roles, a native share sheet) should be confirmed in the timed sessions before anyone builds them.
-- **Next step:** the same five freelancers are the natural first participants for the timed sessions in section 4, which would test their P1 points (phone use, reply tracking) and measure the two Round 1 targets.
+- **Next step:** the timed sessions in section 4 have started (3 run); the five freelancers above are still the natural participants to test their P1 points (phone use, reply tracking) on their own devices.
 
 ---
 
@@ -125,9 +125,11 @@ Sharvesh SS tested the prototype the way a freelancer would. He pasted many uncl
 
 ---
 
-## 4. External user sessions (protocol)
+## 4. Timed user sessions
 
-**Status:** not run yet. These sessions measure the two Round 1 targets that need real users: questions kept ≥ 70% (5+ sessions) and paste → copyable questions in under 30 s.
+**Status:** 3 sessions run on 2026-12-07 on the live site (https://brief-ready-smoky.vercel.app), each with one of the invented prompts below. **n = 3 is below the 5+ target in the Round 1 plan**, even though every Round 1 threshold was met on these 3 runs. More sessions are still wanted. These sessions measure the two Round 1 targets that need real users: questions kept ≥ 70% and paste → copyable questions in under 30 s.
+
+### Protocol
 
 1. **Who:** freelancers, students doing paid gigs, or agency staff who reply to client requests. Aim for 5 or more.
 2. **Setup:** they open https://brief-ready-smoky.vercel.app on their own phone or laptop. Give no tour.
@@ -143,11 +145,23 @@ Invented request cards:
 - "We want a website for our coaching classes, 6-7 pages, students should be able to register. Like Unacademy but simple. Can you share a quote"
 - "[10/12/26, 09:14:22] Riya: need an app for my salon booking / [10/12/26, 09:15:01] Riya: android first, ios later maybe / [10/12/26, 09:15:40] Riya: around 40k ok?" (one line per message)
 
-| # | Date | Role | Device | Paste → copied questions (s) | Selected / edited / unticked | Would send unchanged? | 3 improvements | Hesitations |
-|---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | |
-| 2 | | | | | | | | |
-| 3 | | | | | | | | |
+### Results (all dated 2026-12-07, live site)
+
+| # | Role | Device | Prompt | Paste → copied questions (s) | Selected / edited / unticked | Would send unchanged? | Improvements and hesitations |
+|---|---|---|---|---|---|---|---|
+| 1 | Student freelancer | Android phone | 1 (cafe logo + posts) | 8.4 | 7 / 1 / 0 | Yes, with 1 minor edit | "Aesthetic" should be flagged Unclear; creative size details (`30 seconds`, `1080 × 1920`, `9:16`, `MP4`) should not turn Unclear or overwrite each other in Reply |
+| 2 | Freelancer | Laptop | 2 (coaching website) | 9.8 | 6 / 1 / 0 | With edits | Asked why Deadline stayed ticked after using Add answer; "I will provide the text, images, and logo" wrongly created Deliverable: Logo and cut Content short; duplicate "Budget — Budget:" label in Reply |
+| 3 | Student | Laptop | 3 (salon app chat) | 10.1 | 7 / 0 / 0 | Yes | Confused why "android first" became Unclear in "android first, ios later maybe"; the "40k" budget question should acknowledge the stated "40k" instead of asking "what budget do you have in mind?" |
+
+### What the 3 sessions show
+
+| Round 1 target | Result on n = 3 | Caveat |
+|---|---|---|
+| Paste → copyable questions < 30 s | **Met:** median **9.8 s** (8.4–10.1 s) | n = 3; the prompts were short invented ones, so a long real request may take longer |
+| Questions kept by users ≥ 70% | **Met:** **20 of 20** questions selected (100% kept), **18 of 20 (90%) unedited** (2 edited, 0 unticked) | n = 3, below the 5+ target |
+| Would send unchanged | 2 yes (one with a minor edit), 1 "with edits", 0 no | Self-reported |
+
+Every hesitation led to a concrete bug or wording problem, listed in [Changes made from feedback](#changes-made-from-feedback). None was a failure to understand the screens.
 
 ---
 
@@ -162,4 +176,10 @@ Invented request cards:
 | "All necessary features", "all the features", "all required features" and similar phrases are flagged as vague, like "all features" | Freelancer feedback, web developer (section 1) | `core/lexicon/terms.ts`; `tests/core/vague-feature-scope.test.ts`; DECISIONS.md |
 | Question wording fits logos, videos and apps (brand colours; footage, script and music; login and payments) | Team review of the question wording; the freelancers later asked for the same things (section 1) | `core/questions.ts`; DECISIONS.md |
 
-**Open, from feedback:** F5–F9 (section 2); naming voiceover, asking about user roles and a native share sheet (section 1), pending the timed sessions.
+| `"I will provide the text, images, and logo."` is one Content span, and "logo" inside it is no longer a Deliverable | Session 2 | `core/rules/extractors.ts` (`CONTENT_LIST`, `LIST_GAP`); `tests/core/feedback-2026-12-07.test.ts`; DECISIONS.md. On the held-out set the same fix removed a false Confirmed Deliverable "logo" in `h07-posters` (client provides the logo) |
+| "Aesthetic" is a vague style word; explicit creative sizes (`30 seconds`, `1080 × 1920`, `9:16`, `MP4`, `A4`) are accepted as values and no longer overwrite one another in Reply | Session 1 | `core/lexicon/terms.ts`, `core/rules/parsers.ts` (`parseCreativeSpec`), `core/rules/layer2a.ts`, `core/ledger.ts` (`mergeReply`); tests; DECISIONS.md |
+| A hedge or vague word no longer reaches across a comma, semicolon or dash ("android first, ios later maybe": android Confirmed, ios Unclear); a budget question quotes a stated amount and asks only for the exact figure and currency | Session 3 | `core/rules/layer3.ts` (`CLAUSE_BREAK`), `core/questions.ts`; tests; DECISIONS.md |
+| Saving "Add answer" or "Edit" unticks that field's question, with a one-line note on the row; the note goes away when the user ticks it again. The item still never becomes Confirmed (DECISIONS #47) | Session 2 | `ui/use-ledger.ts`, `ui/QuestionsPanel.tsx`, `ui/ReviewScreen.tsx`; e2e test in `e2e/edits.spec.ts` |
+| Reply rows print the value once ("Budget — ₹6,000 INR", not "Budget — Budget: ₹6,000 INR") | Session 2 | `core/display.ts` (`withoutFieldLabel`), `ui/ReplyPanel.tsx`; tests |
+
+**Open, from feedback:** F5–F9 (section 2); naming voiceover, asking about user roles and a native share sheet (section 1), pending further timed sessions (only 3 have been run).

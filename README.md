@@ -279,28 +279,28 @@ From `pnpm eval:offline` (committed in [`eval/results.json`](eval/results.json);
 
 | Held-out set: n = 10 requests, 107 labelled points | AI + rules | Rules only |
 |---|---|---|
-| Status accuracy | **96.3%** (103/107) | 89.7% (96/107) |
-| Confirmed recall | **91.7%** (33/36) | 75% (27/36) |
+| Status accuracy | **98.1%** (105/107) | 90.7% (97/107) |
+| Confirmed recall | **97.2%** (35/36) | 77.8% (28/36) |
 | Missing recall | **100%** (62/62) | 100% (62/62) |
-| Accepted quotes verbatim at their offsets | **100%** (56/56) | 100% (39/39) |
+| Accepted quotes verbatim at their offsets | **100%** (55/55) | 100% (38/38) |
 
 | Other sets | Result |
 |---|---|
-| Dev set (n = 15 requests, 173 points) | Status accuracy 97.7% AI + rules vs 90.2% rules only |
+| Dev set (n = 15 requests, 173 points) | Status accuracy 97.7% AI + rules vs 90.2% rules only (live run: 98.3%) |
 | Scripted client replies (n = 5) | 11/11 transition checks pass |
-| Live Gemini run (`eval/results.live.json`, re-run on the final code) | Same accuracy as offline (held-out 96.3%, dev 97.7%), quote fidelity 100%, median ≈ 4.8 s (dev) / 4.7 s (held-out) per request for both AI calls; no AI call fell back to rules (latest run, 2026-12-06) |
+| Live Gemini run (`eval/results.live.json`, re-run on the final code) | Held-out 98.1% (same as offline), dev 98.3% (offline 97.7%), quote fidelity 100%, median ≈ 2.0 s (dev) / 1.8 s (held-out) per request for both AI calls; no AI call fell back to rules (latest run, 2026-12-07) |
 
 The labelled sets cover vague English, Hinglish, WhatsApp chats with two speakers, a dashboard, a well-specified request, prompt injection, conflicts with and without "actually", and negation ("no login needed"). All texts are invented.
 
-**Honest caveats.** Labels are our own single-pass labels, with no inter-rater check; samples are small. Held-out case `h06` was used to fix the injection quarantine (a spec bug), so it is no longer unseen; before that fix held-out accuracy was 95.3%. AI + rules produced 7 Confirmed items on held-out that no label accounts for — each is the client's own words, listed in [EVALUATION.md](docs/EVALUATION.md) for human review. Full tables, per-field accuracy and method: [EVALUATION.md](docs/EVALUATION.md).
+**Honest caveats.** Labels are our own single-pass labels, with no inter-rater check; samples are small. Held-out case `h06` was used to fix the injection quarantine (a spec bug), so it is no longer unseen; before that fix held-out accuracy was 95.3%. Likewise `h07` was inspected on 2026-12-07 to check the "I will provide … logo" fix (a bug found in a user session, not tuned to the label): held-out accuracy rose from 96.3% to 98.1% as a side effect, so treat the held-out number as partly tuned. AI + rules produced 7 Confirmed items on held-out that no label accounts for — each is the client's own words, listed in [EVALUATION.md](docs/EVALUATION.md) for human review. Full tables, per-field accuracy and method: [EVALUATION.md](docs/EVALUATION.md).
 
 ## 8. Testing and quality
 
 | Layer | What | Count / result |
 |---|---|---|
-| Unit (Vitest) | Masking, segmentation, matching, rules, each layer, status precedence, questions, brief, reply merge, API route (errors, no logging, body cap, rate limit), AI adapter on a mock model | **508 tests, 30 files** |
+| Unit (Vitest) | Masking, segmentation, matching, rules, each layer, status precedence, questions, brief, reply merge, API route (errors, no logging, body cap, rate limit), AI adapter on a mock model | **536 tests, 31 files** |
 | Property (fast-check) | No-invention brief · offset map-back · masking round-trip · highlight runs | Inside the unit suite |
-| End to end (Playwright, replay mode) | Sample → review → click-to-source; paste → edit → copy (clipboard asserted); reply + undo; Simulate AI down; empty / too-long input; keyboard-only run; mobile tabs; masked-only server traffic; server failure → browser fallback | **93 passed, 3 skipped** (desktop + 390 × 844; skips are viewport-specific tests) |
+| End to end (Playwright, replay mode) | Sample → review → click-to-source; paste → edit → copy (clipboard asserted); reply + undo; Simulate AI down; empty / too-long input; keyboard-only run; mobile tabs; masked-only server traffic; server failure → browser fallback | **95 passed, 3 skipped** (desktop + 390 × 844; skips are viewport-specific tests) |
 | Accessibility | axe WCAG 2.2 AA on every screen and tab, light and dark | 0 violations |
 | Lighthouse | Accessibility, Best Practices, SEO | 100 / 100 / 100, CLS 0 |
 | Evaluation | `pnpm eval:offline` and `pnpm eval` (live) | [Section 7](#7-results) |
@@ -403,7 +403,7 @@ pnpm dev                       # http://localhost:3000
 | Ledger in memory only | Still true; optional user-triggered session file save / open | Done |
 | 25 labelled requests (15 / 10) | 15 dev + 10 held-out + 5 scripted replies | Done |
 | Verified quotes, completeness checklist, client-reply re-run | All three ([Section 4](#4-the-three-improvements-in-60-seconds-each)) | Done |
-| User sessions (5+) | Written feedback from five freelancers (16 suggestions: 15 already covered, 1 gap found and fixed), an expert usability review (9 findings, 4 fixed, incl. a critical chat-detection bug) and internal team testing; timed sessions not run yet, protocol ready ([USER_FEEDBACK.md](docs/USER_FEEDBACK.md)) | Partly done |
+| User sessions (5+) | Written feedback from five freelancers (16 suggestions: 15 already covered, 1 gap found and fixed), an expert usability review (9 findings, 4 fixed, incl. a critical chat-detection bug), internal team testing, and **3 timed sessions on the live site (2026-12-07; n = 3, below the 5+ target)**: median 9.8 s from paste to copied questions, 20/20 questions kept (18/20 = 90% unedited), 5 issues found and fixed ([USER_FEEDBACK.md](docs/USER_FEEDBACK.md)) | Partly done (3 of 5+ sessions) |
 
 ### Plan items delivered (spec §3.2, MoSCoW)
 
@@ -418,11 +418,11 @@ pnpm dev                       # http://localhost:3000
 
 | Round 1 target | Result | Where |
 |---|---|---|
-| Accepted quotes found verbatim in the source: 100% | **Met:** 100% on dev (72/72) and held-out (56/56), checked on every run | `pnpm eval:offline` hard assertion |
-| No unsupported Confirmed items on held-out | **Not proven:** 7 Confirmed items no label accounts for; each is verbatim client words, listed for human review | [EVALUATION.md](docs/EVALUATION.md) |
+| Accepted quotes found verbatim in the source: 100% | **Met:** 100% on dev (72/72) and held-out (55/55), checked on every run | `pnpm eval:offline` hard assertion |
+| No unsupported Confirmed items on held-out | **Not proven:** 7 Confirmed items no label accounts for (offline; 5 in the live run); each is verbatim client words, listed for human review | [EVALUATION.md](docs/EVALUATION.md) |
 | Missing-item recall ≥ 80% | **Met:** 100% held-out (62/62), 98.2% dev (107/109) | eval |
-| Questions kept by users ≥ 70% | **Not yet measured:** needs the user sessions | [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) |
-| Paste → copyable questions < 30 s | Machine part met (median AI time 4.7–4.8 s per request live); human time not yet measured | `eval/results.live.json`, user sessions |
+| Questions kept by users ≥ 70% | **Met on n = 3:** 20/20 questions kept (100%), 18/20 (90%) unedited. Below the 5+ session target, so a small-sample result | [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) §4 |
+| Paste → copyable questions < 30 s | **Met on n = 3:** median **9.8 s** human time (8.4–10.1 s, on the live site, invented short prompts); machine part ≈ 1.8–2.0 s median AI time per request live | `eval/results.live.json`, [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) §4 |
 
 ## 14. Limitations
 

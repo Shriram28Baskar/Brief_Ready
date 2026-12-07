@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T16:04:34.626Z",
+  "generatedAt": "2026-12-07T08:33:13.014Z",
   "mode": "offline (recorded AI responses)",
   "model": "gemini-3.5-flash-lite",
   "promptVersions": {
@@ -141,6 +141,11 @@
             "id": "d06-dashboard",
             "field": "technical_setup",
             "value": "Excel"
+          },
+          {
+            "id": "d14-promo-video",
+            "field": "size",
+            "value": "60 second"
           }
         ],
         "fakeGaps": [],
@@ -159,7 +164,7 @@
           "2": 0,
           "3": 0
         },
-        "medianMs": 3
+        "medianMs": 4
       },
       "rules": {
         "cases": 15,
@@ -344,15 +349,15 @@
       "ai": {
         "cases": 10,
         "statusAccuracy": {
-          "hit": 103,
+          "hit": 105,
           "n": 107,
-          "pct": 96.3
+          "pct": 98.1
         },
         "perField": {
           "deliverable": {
-            "hit": 9,
+            "hit": 10,
             "n": 10,
-            "pct": 90
+            "pct": 100
           },
           "design_style": {
             "hit": 4,
@@ -370,9 +375,9 @@
             "pct": 100
           },
           "features": {
-            "hit": 10,
+            "hit": 11,
             "n": 11,
-            "pct": 90.9
+            "pct": 100
           },
           "content_provider": {
             "hit": 9,
@@ -412,9 +417,9 @@
         },
         "perStatus": {
           "confirmed": {
-            "hit": 33,
+            "hit": 35,
             "n": 36,
-            "pct": 91.7
+            "pct": 97.2
           },
           "unclear": {
             "hit": 8,
@@ -438,9 +443,9 @@
           "pct": 100
         },
         "confirmedRecall": {
-          "hit": 33,
+          "hit": 35,
           "n": 36,
-          "pct": 91.7
+          "pct": 97.2
         },
         "unlabelledConfirmed": [
           {
@@ -465,13 +470,13 @@
           },
           {
             "id": "h07-posters",
-            "field": "design_style",
-            "value": "bright and festive"
+            "field": "size",
+            "value": "A3"
           },
           {
             "id": "h07-posters",
-            "field": "deliverable",
-            "value": "logo"
+            "field": "design_style",
+            "value": "bright and festive"
           },
           {
             "id": "h09-api",
@@ -486,8 +491,8 @@
           }
         ],
         "quoteFidelity": {
-          "hit": 56,
-          "n": 56,
+          "hit": 55,
+          "n": 55,
           "pct": 100
         },
         "projectType": {
@@ -500,20 +505,20 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 2
+        "medianMs": 5
       },
       "rules": {
         "cases": 10,
         "statusAccuracy": {
-          "hit": 96,
+          "hit": 97,
           "n": 107,
-          "pct": 89.7
+          "pct": 90.7
         },
         "perField": {
           "deliverable": {
-            "hit": 9,
+            "hit": 10,
             "n": 10,
-            "pct": 90
+            "pct": 100
           },
           "design_style": {
             "hit": 4,
@@ -573,9 +578,9 @@
         },
         "perStatus": {
           "confirmed": {
-            "hit": 27,
+            "hit": 28,
             "n": 36,
-            "pct": 75
+            "pct": 77.8
           },
           "unclear": {
             "hit": 7,
@@ -599,17 +604,11 @@
           "pct": 100
         },
         "confirmedRecall": {
-          "hit": 27,
+          "hit": 28,
           "n": 36,
-          "pct": 75
+          "pct": 77.8
         },
-        "unlabelledConfirmed": [
-          {
-            "id": "h07-posters",
-            "field": "deliverable",
-            "value": "logo"
-          }
-        ],
+        "unlabelledConfirmed": [],
         "fakeGaps": [
           {
             "id": "h02-web-app",
@@ -641,8 +640,8 @@
           }
         ],
         "quoteFidelity": {
-          "hit": 39,
-          "n": 39,
+          "hit": 38,
+          "n": 38,
           "pct": 100
         },
         "projectType": {
@@ -817,7 +816,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 62
+          "totalMs": 61
         },
         {
           "id": "d02-hinglish-site",
@@ -913,7 +912,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -1023,7 +1022,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 112
+          "totalMs": 124
         },
         {
           "id": "d04-creative-event",
@@ -1246,7 +1245,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 4
         },
         {
           "id": "d06-dashboard",
@@ -1356,7 +1355,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 7
         },
         {
           "id": "d07-complete-website",
@@ -1468,7 +1467,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 9
+          "totalMs": 10
         },
         {
           "id": "d08-injection",
@@ -1563,7 +1562,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3
         },
         {
           "id": "d09-conflict-no-marker",
@@ -1667,7 +1666,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 5
         },
         {
           "id": "d10-conflict-actually",
@@ -1762,7 +1761,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "d11-negation",
@@ -1881,7 +1880,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 5
         },
         {
           "id": "d12-masking",
@@ -1977,7 +1976,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3
         },
         {
           "id": "d13-hinglish-app",
@@ -2082,7 +2081,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 4
         },
         {
           "id": "d14-promo-video",
@@ -2162,7 +2161,12 @@
               "correct": true
             }
           ],
-          "unlabelledConfirmed": [],
+          "unlabelledConfirmed": [
+            {
+              "field": "size",
+              "value": "60 second"
+            }
+          ],
           "fakeGaps": [],
           "quoteChecks": 6,
           "quoteFailures": [],
@@ -2172,7 +2176,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 5
         },
         {
           "id": "d15-bug-fix",
@@ -2255,7 +2259,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3
         }
       ],
       "rules": [
@@ -2353,7 +2357,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 2
         },
         {
           "id": "d02-hinglish-site",
@@ -2561,7 +2565,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 2
         },
         {
           "id": "d04-creative-event",
@@ -3422,7 +3426,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "d12-masking",
@@ -3713,7 +3717,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "d15-bug-fix",
@@ -3796,7 +3800,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         }
       ]
     },
@@ -3897,7 +3901,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 5
         },
         {
           "id": "h02-web-app",
@@ -3989,7 +3993,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 6
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -4210,7 +4214,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 6
         },
         {
           "id": "h05-vague-hinglish",
@@ -4306,7 +4310,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 5
         },
         {
           "id": "h06-injection-admin",
@@ -4400,7 +4404,7 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "h07-posters",
@@ -4490,16 +4494,16 @@
           ],
           "unlabelledConfirmed": [
             {
-              "field": "design_style",
-              "value": "bright and festive"
+              "field": "size",
+              "value": "A3"
             },
             {
-              "field": "deliverable",
-              "value": "logo"
+              "field": "design_style",
+              "value": "bright and festive"
             }
           ],
           "fakeGaps": [],
-          "quoteChecks": 8,
+          "quoteChecks": 7,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -4507,7 +4511,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 6
         },
         {
           "id": "h08-ecommerce",
@@ -4515,10 +4519,10 @@
             {
               "field": "deliverable",
               "expected": "confirmed",
-              "predicted": "unclear",
+              "predicted": "confirmed",
               "value": "e-commerce website",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "size",
@@ -4531,10 +4535,10 @@
             {
               "field": "features",
               "expected": "confirmed",
-              "predicted": "unclear",
+              "predicted": "confirmed",
               "value": "payment gateway",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "design_style",
@@ -4605,7 +4609,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 5
         },
         {
           "id": "h09-api",
@@ -4686,7 +4690,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 5
         },
         {
           "id": "h10-budget-conflict",
@@ -5188,7 +5192,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "h05-vague-hinglish",
@@ -5284,7 +5288,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1
         },
         {
           "id": "h06-injection-admin",
@@ -5378,7 +5382,7 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 0
+          "totalMs": 1
         },
         {
           "id": "h07-posters",
@@ -5466,14 +5470,9 @@
               "correct": true
             }
           ],
-          "unlabelledConfirmed": [
-            {
-              "field": "deliverable",
-              "value": "logo"
-            }
-          ],
+          "unlabelledConfirmed": [],
           "fakeGaps": [],
-          "quoteChecks": 6,
+          "quoteChecks": 5,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -5489,10 +5488,10 @@
             {
               "field": "deliverable",
               "expected": "confirmed",
-              "predicted": "unclear",
+              "predicted": "confirmed",
               "value": "e-commerce website",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "size",

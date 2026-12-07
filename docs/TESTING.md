@@ -6,11 +6,11 @@ How BriefReady is tested, what the latest runs showed, and what is still not cov
 
 | Check | Command | Latest result |
 |---|---|---|
-| Typecheck, lint, unit tests | `pnpm check` | **508 tests in 30 files pass**; typecheck and lint clean (2026-12-06) |
-| End-to-end, desktop + 390 px phone | `pnpm e2e` | **93 passed, 3 skipped** (the skips are viewport-specific tests) (2026-12-06) |
+| Typecheck, lint, unit tests | `pnpm check` | **536 tests in 31 files pass**; typecheck and lint clean (2026-12-07) |
+| End-to-end, desktop + 390 px phone | `pnpm e2e` | **95 passed, 3 skipped** (the skips are viewport-specific tests) (2026-12-07) |
 | Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark |
-| Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **96.3%**; reply checks **11/11** |
-| Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **96.3%**, dev **97.7%**, quote fidelity **100%**; median **4.8 s** (dev) / **4.7 s** (held-out) per request; no AI fallbacks |
+| Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **98.1%**; reply checks **11/11** |
+| Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07) |
 | Lighthouse, production | `npx lighthouse` | Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0** |
 | Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 62 files |
 | Firefox and WebKit | Playwright, manual run | All functional tests pass; one bug found and fixed (see [Cross-browser](#cross-browser-run)) |
@@ -146,6 +146,12 @@ After the 2026-12-06 deploy, on https://brief-ready-smoky.vercel.app:
 | Masking leaked digits in "+91 98765 43210 rs" | Automated security review | Phone detectors share one grammar; regression tests in `masking.test.ts` |
 | Code-review findings in Phase 4 (4 important, e.g. a dismissed note hiding that a field is unknown, an edited "Not wanted" item entering the checklist) | Whole-branch code review | Each fixed with a failing test first; see DECISIONS.md |
 
+| Two creative size specs ("1080 × 1920", "9:16") replaced each other in Reply; "30 seconds" and "MP4" were Unclear | Timed session 1 (2026-12-07) | `parseCreativeSpec`, `mergeReply`; unit tests written first |
+| "I will provide the text, images, and logo" made Deliverable: Logo Confirmed and cut Content short | Timed session 2 | `extractors.ts`; unit tests written first; also removed a false Confirmed "logo" in held-out `h07-posters` |
+| "android first, ios later maybe" flagged android Unclear | Timed session 3 | `layer3.ts` clause boundary; unit tests written first |
+| Add answer left its question ticked; "Budget — Budget:" label repeated | Timed session 2 | `use-ledger.ts`, `QuestionsPanel.tsx`, `ReplyPanel.tsx`; e2e test and unit tests |
+| `pnpm e2e` silently ran only `edits.spec.ts` (22 of 98 tests) when the other spec files were OneDrive cloud placeholders (reparse points), which Playwright skips | Found while running the suite on 2026-12-07 | Not a code bug: the files were re-saved byte-for-byte so they are real files; the full run then found all 98 tests. If `pnpm e2e` reports far fewer than 98 tests on a OneDrive folder, check `Get-ChildItem e2e` for `ReparsePoint` |
+
 ## Known issues and flakes
 
 - **First compile in `next dev`:** the first e2e tests can time out while the dev server compiles a route. `e2e/global-setup.ts` warms the server with one sample first, and Playwright runs 2 workers by default. With those, full runs pass; an occasional timeout in `edits.spec.ts` passes on re-run.
@@ -170,4 +176,5 @@ The checks run at each build phase, oldest first. Counts are as they were at the
 | 2026-12-06 | Production check after deploy | Production e2e subset 7 passed, 1 skipped; Lighthouse table above |
 | 2026-12-06 | Question wording for logos, videos and apps | 5 new unit tests (written first); 495 unit tests; e2e 93 passed, 3 skipped. One reply case (`r02`) was re-recorded with 1 live call; offline numbers unchanged; live eval re-run on the final code (one verifier fallback, `d11-negation`) |
 | 2026-12-06 | "All necessary features" flagged as vague (freelancer feedback) | 13 new unit tests (written first, 12 failed, then passed); 508 unit tests in 30 files; `pnpm eval:offline`: numbers unchanged (no eval text uses these phrases), only timings moved, so the results were not re-committed |
+| 2026-12-07 | Fixes from the 3 timed user sessions (5 issues) | 28 new unit tests in `tests/core/feedback-2026-12-07.test.ts`, written first: 21 failed for the expected reasons, then all passed; 1 new e2e test (Add answer unticks the question). `pnpm check`: 536 tests in 31 files pass, typecheck and lint clean. `pnpm e2e`: 95 passed, 3 skipped (98 tests; see the OneDrive note above). `pnpm eval:offline`: held-out 98.1% (was 96.3%), dev 97.7% (unchanged), reply checks 11/11, quote fidelity 100%. Two new Confirmed items no label accounts for, both real stated values: dev `d14` Size "60 second", held-out `h07` Size "A3" (labels not edited). One false Confirmed removed (`h07` Deliverable "logo"). `pnpm eval` re-run: held-out 98.1%, dev 98.3%, quote fidelity 100%, replies 11/11, no AI fallbacks |
 | 2026-12-06 | Live eval re-run after the lexicon change | `pnpm eval`: held-out 96.3%, dev 97.7% (both unchanged), quote fidelity 100%, replies 11/11, no AI fallbacks (the previous run had one, `d11-negation`). Median time per request rose to 4.8 s (dev) / 4.7 s (held-out) from 2.9 s / 3.8 s; the AI code path did not change, so this is most likely Gemini latency varying between runs. Per-field results moved within dev (content 15→14, audience 2→3 of their sets) from run-to-run model variance |

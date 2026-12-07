@@ -78,7 +78,13 @@ export function useLedger(result: AnalysisResult, initial?: LedgerState): Ledger
     dismissed: items.filter((i) => !isActive(i)),
     questions,
     setQuestion: (id, patch) => setChoices((prev) => rememberChoice(prev, questions, id, patch)),
-    edit: (id, text) => apply(id, (i) => editItem(i, text, nowIso())),
+    edit: (id, text) => {
+      const field = current.find((i) => i.id === id)?.field;
+      const r = apply(id, (i) => editItem(i, text, nowIso()));
+      // The user has answered this point themselves: leave its question out until they tick it again.
+      if (r.ok && field) setChoices((prev) => rememberChoice(prev, questions, `q:${field}`, { selected: false }));
+      return r;
+    },
     dismiss: (id) => void apply(id, (i) => dismissItem(i, nowIso())),
     downgrade: (id) => void apply(id, (i) => downgradeItem(i, nowIso())),
     restore: (id) => void apply(id, (i) => ({ ok: true, item: restoreItem(i, nowIso()) })),

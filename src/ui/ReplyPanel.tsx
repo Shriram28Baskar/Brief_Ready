@@ -4,7 +4,7 @@
  * transition, with Undo per change and Undo all. The merge itself is core/ledger.ts.
  */
 import { useId, useState } from 'react';
-import { FIELD_LABELS } from '@/core/display';
+import { FIELD_LABELS, withoutFieldLabel } from '@/core/display';
 import type { ReplyChange } from '@/core/ledger';
 import type { DocId } from '@/core/types';
 import { STATUS_META } from './labels';
@@ -142,7 +142,7 @@ function ReplyChanges({ reply, onUndo, onUndoAll, onShowInText }: { reply: Reply
                       <StatusMark status={now.status} className={`mt-0.5 size-6 shrink-0 ${now.status === 'confirmed' ? 'text-ok-ink' : 'text-warn-ink'}`} />
                       <div className="min-w-0 flex-1">
                         <p className={undone ? 'line-through decoration-ink-muted/70' : ''}>
-                          <span className="font-semibold">{FIELD_LABELS[c.field]}</span> — {now.display}{' '}
+                          <span className="font-semibold">{FIELD_LABELS[c.field]}</span> — {withoutFieldLabel(c.field, now.display)}{' '}
                           <span className="text-ink-muted">({STATUS_META[now.status].label})</span>
                         </p>
                         {now.quote && (

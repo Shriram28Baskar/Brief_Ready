@@ -398,6 +398,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
             {rightTab === 'questions' && (
               <QuestionsPanel
                 questions={ledger.questions}
+                answeredFields={new Set(ledger.active.filter((i) => i.userText !== undefined).map((i) => i.field))}
                 onChange={ledger.setQuestion}
                 announce={announce}
                 format={questionFormat}

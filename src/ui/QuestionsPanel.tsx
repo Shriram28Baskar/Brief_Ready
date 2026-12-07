@@ -1,7 +1,7 @@
 'use client';
 import { useId, useRef, useState } from 'react';
 import { formatQuestions, type CopyFormat, type Lang } from '@/core/questions';
-import type { Question } from '@/core/types';
+import type { FieldKey, Question } from '@/core/types';
 import { copyText, selectText } from './copy';
 import { PencilNote } from './ItemCard';
 import { CopyIcon, NoteIcon } from './marks';
@@ -29,7 +29,7 @@ const MAX_QUESTION_TEXT = 300;
 export const questionId = (n: number) => `question-${n}`;
 
 /** `n` is the number in the copied message (selected questions only); null when left out. */
-function QuestionRow({ q, n, lang, onChange }: { q: Question; n: number | null; lang: Lang; onChange: (patch: QuestionPatch) => void }) {
+function QuestionRow({ q, n, lang, answered, onChange }: { q: Question; n: number | null; lang: Lang; answered: boolean; onChange: (patch: QuestionPatch) => void }) {
   const which = n ? `question ${n}` : 'this question';
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
@@ -132,6 +132,11 @@ function QuestionRow({ q, n, lang, onChange }: { q: Question; n: number | null; 
             )}
             <div className="-my-1 flex flex-wrap items-center gap-x-1">
               <p className="mr-1 text-[0.95rem] text-ink-muted">{WHY[q.why]}</p>
+              {answered && !q.selected && (
+                <p data-testid="unticked-note" className="basis-full text-[0.95rem] text-ink-muted">
+                  Unticked because you added an answer — tick it if you want the client to confirm in writing.
+                </p>
+              )}
               <button
                 ref={openerRef}
                 type="button"
@@ -162,6 +167,8 @@ function QuestionRow({ q, n, lang, onChange }: { q: Question; n: number | null; 
 
 interface Props {
   questions: readonly Question[];
+  /** Fields where the user typed their own answer (Added/Edited by you). */
+  answeredFields: ReadonlySet<FieldKey>;
   onChange: (id: string, patch: QuestionPatch) => void;
   announce: (message: string) => void;
   /** Held by the Review screen so they survive tab switches. */
@@ -175,7 +182,7 @@ interface Props {
  * The question paper: ranked questions in two groups, each one tickable and editable, and the
  * exact message that will be copied, rebuilt live underneath.
  */
-export function QuestionsPanel({ questions, onChange, announce, format, onFormat, lang, onLang }: Props) {
+export function QuestionsPanel({ questions, answeredFields, onChange, announce, format, onFormat, lang, onLang }: Props) {
   const [copied, setCopied] = useState(false);
   const previewRef = useRef<HTMLPreElement | null>(null);
   const message = formatQuestions(questions, format, lang);
@@ -227,7 +234,7 @@ export function QuestionsPanel({ questions, onChange, announce, format, onFormat
             {g.qs.map((q) => {
               const k = selectedQs.indexOf(q);
               const n = k >= 0 ? k + 1 : null;
-              return <QuestionRow key={q.id} q={q} n={n} lang={lang} onChange={(patch) => onChange(q.id, patch)} />;
+              return <QuestionRow key={q.id} q={q} n={n} lang={lang} answered={answeredFields.has(q.field)} onChange={(patch) => onChange(q.id, patch)} />;
             })}
           </ol>
         </section>

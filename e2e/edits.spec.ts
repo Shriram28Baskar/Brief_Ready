@@ -56,6 +56,22 @@ test.describe('flow — edit, dismiss, downgrade (spec M8)', () => {
     await expect(card).not.toContainText('Added by you');
   });
 
+  test('adding an answer unticks that question and says why; ticking it again clears the note', async ({ page }) => {
+    await sampleA(page);
+    const card = page.getByRole('article', { name: 'Budget: To be confirmed' });
+    await card.getByRole('button', { name: 'Add answer' }).click();
+    await card.getByLabel('What did the client say?').fill('₹30k');
+    await card.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    const row = page.locator('#panel-questions li', { hasText: 'budget' }).first();
+    await expect(row.getByRole('checkbox')).not.toBeChecked();
+    await expect(row.getByTestId('unticked-note')).toHaveText('Unticked because you added an answer — tick it if you want the client to confirm in writing.');
+    await expect(page.getByTestId('message-preview')).not.toContainText('budget');
+    await row.getByRole('checkbox').check();
+    await expect(row.getByTestId('unticked-note')).toHaveCount(0);
+    await expect(page.getByTestId('message-preview')).toContainText('budget');
+  });
+
   test('edit a Confirmed note: user words are labelled, client words stay', async ({ page }) => {
     await sampleA(page);
     const card = page.getByRole('article', { name: 'Deliverable: Website' });

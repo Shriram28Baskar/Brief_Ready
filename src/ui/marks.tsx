@@ -109,6 +109,17 @@ export function PencilIcon(p: MarkProps) {
   );
 }
 
+/** Share: an arrow leaving a tray. */
+export function ShareIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <path d="M12 15V4" />
+      <path d="M8 8l4-4 4 4" />
+      <path d="M5 13v6.5h14V13" />
+    </Svg>
+  );
+}
+
 /** Copy: two stacked sheets. */
 export function CopyIcon(p: MarkProps) {
   return (

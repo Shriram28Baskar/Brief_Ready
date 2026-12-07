@@ -1,5 +1,6 @@
 'use client';
 import { useSyncExternalStore } from 'react';
+import { canShare } from './copy';
 
 /** Media query as external state (SSR snapshot = false, so the server renders mobile-first). */
 export function useMediaQuery(query: string): boolean {
@@ -21,6 +22,11 @@ export function useEngineRulesParam(): boolean {
     () => new URLSearchParams(window.location.search).get('engine') === 'rules',
     () => false,
   );
+}
+
+/** Whether to offer a Share button (SSR snapshot = false, so server and first client render agree). */
+export function useCanShare(): boolean {
+  return useSyncExternalStore(() => () => {}, canShare, () => false);
 }
 
 export function prefersReducedMotion(): boolean {

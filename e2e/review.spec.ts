@@ -199,7 +199,7 @@ test('How checked opens a per-note trace of the checks (spec S6)', async ({ page
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const trace = card.getByRole('list');
   await expect(trace).toContainText('Speaker: client — set by code from the text, never by the AI');
-  await expect(trace).toContainText('Layer 3 · context: Vague word: “modern”');
+  await expect(trace).toContainText('Context check: Vague word: “modern”');
   await expect(trace).toContainText('Status: Unclear');
   const results = await new AxeBuilder({ page }).include('#' + (await card.getAttribute('id'))).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations).toEqual([]);

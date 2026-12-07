@@ -47,7 +47,12 @@ describe('scopeRisks: factual compound observations, never a verdict', () => {
     for (const r of ['missing_unit', 'vague_term', 'unparsed_value'] as const) {
       expect(ids([item('budget', 'unclear', r), item('size', 'unclear', 'conflict')])).toEqual(['no_price_anchor']);
     }
-    expect(ids([item('budget', 'unclear', 'hedged'), item('size', 'missing')])).toEqual([]);
+    // F6 (2026-12-07): a hedged figure ("around 50k?") is not a confirmed price, so it does not anchor a quote.
+    expect(ids([item('budget', 'unclear', 'hedged'), item('size', 'missing')])).toEqual(['no_price_anchor']);
+    expect(ids([item('budget', 'unclear', 'hedged'), item('size', 'unclear', 'vague_term')])).toEqual(['no_price_anchor']);
+    // ... but a conflict, or a size the client did state, still does not trigger it.
+    expect(ids([item('budget', 'unclear', 'conflict'), item('size', 'missing')])).toEqual([]);
+    expect(ids([item('budget', 'unclear', 'hedged'), item('size', 'confirmed')])).toEqual([]);
     expect(ids([item('budget', 'missing'), item('size', 'confirmed')])).toEqual([]);
   });
 

@@ -2,9 +2,10 @@
 import { useId, useRef, useState } from 'react';
 import { formatQuestions, type CopyFormat, type Lang } from '@/core/questions';
 import type { FieldKey, Question } from '@/core/types';
-import { copyText, selectText } from './copy';
+import { copyText, selectText, shareText } from './copy';
+import { useCanShare } from './hooks';
 import { PencilNote } from './ItemCard';
-import { CopyIcon, NoteIcon } from './marks';
+import { CopyIcon, NoteIcon, ShareIcon } from './marks';
 import { Segmented } from './Segmented';
 import type { QuestionPatch } from './use-ledger';
 
@@ -189,6 +190,14 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
   const selectedQs = questions.filter((q) => q.selected);
   const selected = selectedQs.length;
   const hintId = useId();
+  const canShareNow = useCanShare();
+
+  const share = async () => {
+    if (!message) return;
+    const r = await shareText(message);
+    if (r === 'shared') announce(`Opened the share sheet with the ${FORMAT_NAME[format]}.`);
+    else if (r === 'failed') announce('Sharing did not work. Use Copy message instead.');
+  };
 
   const copy = async () => {
     if (!message) return;
@@ -261,8 +270,9 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
         </pre>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sheet-edge px-5 py-3 sm:px-6">
           <p id={hintId} className="text-[0.95rem] text-ink-muted">
-            {message ? 'Nothing is sent from here. You paste it yourself.' : 'Copy is off until a question is selected.'}
+            {message ? (canShareNow ? 'Nothing is sent from here. You paste or share it yourself.' : 'Nothing is sent from here. You paste it yourself.') : 'Copy is off until a question is selected.'}
           </p>
+          <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => void copy()}
@@ -273,6 +283,19 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
             <CopyIcon className="size-5" />
             {copied ? 'Copied' : 'Copy message'}
           </button>
+          {canShareNow && (
+            <button
+              type="button"
+              onClick={() => void share()}
+              disabled={!message}
+              aria-describedby={hintId}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <ShareIcon className="size-5" />
+              Share…
+            </button>
+          )}
+          </div>
         </div>
       </section>
     </div>

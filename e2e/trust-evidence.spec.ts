@@ -15,7 +15,7 @@ test('trust panel: the freelancer’s price is listed as rejected, with its laye
   const panel = page.getByTestId('trust-panel');
   await expect(panel).toBeFocused();
   await expect(panel).toContainText('₹15k');
-  await expect(panel).toContainText('Layer 1 · source check');
+  await expect(panel).toContainText('Not the client’s words · layer 1');
   await expect(panel).toContainText('Said by Arjun, not the client');
 
   // The rejected value is not a margin note anywhere.

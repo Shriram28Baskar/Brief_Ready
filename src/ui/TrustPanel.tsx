@@ -5,15 +5,10 @@
  */
 import { FIELD_LABELS } from '@/core/display';
 import type { DocId, FieldKey, LedgerItem, Rejection } from '@/core/types';
+import { layerLabel } from './labels';
 import { replyLabel } from './ReplyPanel';
 
 export const TRUST_ID = 'trust-panel';
-
-const LAYER: Record<Rejection['layer'], string> = {
-  1: 'Layer 1 · source check',
-  2: 'Layer 2 · support check',
-  3: 'Layer 3 · context check',
-};
 
 const fieldLabel = (f: string) => FIELD_LABELS[f as FieldKey] ?? f;
 
@@ -51,7 +46,7 @@ export function TrustPanel({ sources, items, aiUsed }: Props) {
                   <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="font-semibold">{fieldLabel(r.field)}</span>
                     {r.value && <span className="font-mono">“{r.value}”</span>}
-                    <span className="ml-auto rounded-md border border-sheet-edge px-2 py-0.5 text-sm text-ink-muted">{LAYER[r.layer]}</span>
+                    <span className="ml-auto rounded-md border border-sheet-edge px-2 py-0.5 text-sm text-ink-muted">{layerLabel(r.layer)}</span>
                   </p>
                   <p className="text-[0.95rem]">
                     <span className="font-semibold">Rejected:</span> {r.reason}

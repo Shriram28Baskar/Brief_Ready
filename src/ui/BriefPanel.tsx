@@ -4,8 +4,9 @@ import {
   buildBrief, buildChecklist, formatBrief, formatChecklist, formatScopeBoundaries, SCOPE_BOUNDARIES, USER_LABEL, type BriefFormat, type BriefLine,
 } from '@/core/brief';
 import type { LedgerItem, ProjectType, Question } from '@/core/types';
-import { copyText, selectText } from './copy';
-import { CopyIcon, NoteIcon, PencilIcon, TickMark } from './marks';
+import { copyText, selectText, shareText } from './copy';
+import { useCanShare } from './hooks';
+import { CopyIcon, NoteIcon, PencilIcon, ShareIcon, TickMark } from './marks';
 import { Segmented } from './Segmented';
 
 const FORMATS: readonly { value: BriefFormat; label: string }[] = [
@@ -103,12 +104,19 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
   const brief = useMemo(() => buildBrief(items, projectType, questions), [items, projectType, questions]);
   const checklist = useMemo(() => buildChecklist(items, projectType), [items, projectType]);
   const notesId = useId();
+  const canShareNow = useCanShare();
   // When the clipboard is blocked, show the exact text that would have been copied, selected.
   const [fallback, setFallback] = useState<string | null>(null);
   const fallbackRef = useRef<HTMLPreElement | null>(null);
   useEffect(() => {
     if (fallback) selectText(fallbackRef.current);
   }, [fallback]);
+
+  const share = async () => {
+    const r = await shareText(formatBrief(brief, format, notes));
+    if (r === 'shared') announce(`Opened the share sheet with the brief as ${FORMAT_NAME[format]}.`);
+    else if (r === 'failed') announce('Sharing did not work. Use Copy brief instead.');
+  };
 
   const copy = async (what: CopyTarget) => {
     const text =
@@ -148,6 +156,16 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
             <CopyIcon className="size-5" />
             {copied === 'brief' ? 'Copied' : 'Copy brief'}
           </button>
+          {canShareNow && (
+            <button
+              type="button"
+              onClick={() => void share()}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg"
+            >
+              <ShareIcon className="size-5" />
+              Share…
+            </button>
+          )}
         </div>
       </div>
 

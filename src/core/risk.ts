@@ -16,7 +16,7 @@ export const RISK_TEXT: Record<RiskId, string> = {
 };
 
 const VAGUE: readonly ReasonCode[] = ['vague_term', 'hedged'];
-const NO_PRICE: readonly ReasonCode[] = ['missing_unit', 'vague_term', 'unparsed_value'];
+const NO_PRICE: readonly ReasonCode[] = ['missing_unit', 'vague_term', 'unparsed_value', 'hedged'];
 
 /** Dismissed notes are out; a dismissed Missing item means the field is not needed. */
 const activeOf = (items: readonly LedgerItem[], field: FieldKey) =>

@@ -19,3 +19,24 @@ export function selectText(el: HTMLElement | null): void {
   sel?.addRange(range);
   el.focus();
 }
+
+/** True when the browser offers the OS share sheet (phones, some desktops). */
+export function canShare(): boolean {
+  return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+}
+
+export type ShareResult = 'shared' | 'cancelled' | 'unsupported' | 'failed';
+
+/**
+ * Hands the text to the OS share sheet; the user picks the app and the person, nothing is sent from here.
+ * Only the text is passed (no title, no link). Closing the sheet is "cancelled", not an error.
+ */
+export async function shareText(text: string): Promise<ShareResult> {
+  if (!canShare()) return 'unsupported';
+  try {
+    await navigator.share({ text });
+    return 'shared';
+  } catch (e) {
+    return e instanceof DOMException && e.name === 'AbortError' ? 'cancelled' : 'failed';
+  }
+}

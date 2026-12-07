@@ -68,11 +68,11 @@ export function howChecked(item: LedgerItem): CheckStep[] {
     steps.push(
       { label: 'Speaker', result: `${item.speaker ?? 'unknown'} — set by code from the text, never by the AI`, ok: null },
       { label: 'Found by', result: FOUND_BY(item.foundBy), ok: null },
-      { label: 'Layer 1 · source', result: SOURCE[v.layer1], ok: v.layer1 !== 'n/a' },
-      { label: 'Layer 2 · support', result: SUPPORT[v.layer2], ok: v.layer2 === 'partial' ? false : v.layer2 === 'skipped' ? null : true },
+      { label: 'Source check', result: SOURCE[v.layer1], ok: v.layer1 !== 'n/a' },
+      { label: 'Support check', result: SUPPORT[v.layer2], ok: v.layer2 === 'partial' ? false : v.layer2 === 'skipped' ? null : true },
       context.length > 0
-        ? { label: 'Layer 3 · context', result: context.join('; '), ok: false }
-        : { label: 'Layer 3 · context', result: 'No vague, hedged or conflicting wording', ok: true },
+        ? { label: 'Context check', result: context.join('; '), ok: false }
+        : { label: 'Context check', result: 'No vague, hedged or conflicting wording', ok: true },
       status,
     );
   }

@@ -187,6 +187,57 @@ test.describe('review fixes', () => {
   });
 });
 
+test.describe('Share sheet (phones)', () => {
+  test('no share button when the browser has no share sheet', async ({ page }) => {
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    await expect(page.getByRole('button', { name: 'Copy message' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Share/ })).toHaveCount(0);
+  });
+
+  test('Share hands the same message text to the share sheet; nothing else', async ({ page }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { shared: unknown[] }).shared = [];
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: (data: unknown) => { (window as unknown as { shared: unknown[] }).shared.push(data); return Promise.resolve(); },
+      });
+    });
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    const preview = page.getByTestId('message-preview');
+    await page.getByRole('radio', { name: 'WhatsApp' }).check();
+    const shown = (await preview.innerText()).replace(/\r\n/gu, '\n');
+    await page.getByRole('button', { name: /^Share/ }).click();
+    await expect(page.getByTestId('announcer')).toHaveText('Opened the share sheet with the WhatsApp message.');
+    const shared = await page.evaluate(() => (window as unknown as { shared: { text?: string }[] }).shared);
+    expect(shared).toHaveLength(1);
+    expect(Object.keys(shared[0])).toEqual(['text']);
+    expect(shared[0].text).toBe(shown);
+
+    await page.getByRole('tab', { name: 'Brief' }).click();
+    await page.getByRole('button', { name: /^Share/ }).click();
+    const after = await page.evaluate(() => (window as unknown as { shared: { text?: string }[] }).shared);
+    expect(after).toHaveLength(2);
+    expect(after[1].text).toContain('Draft — not agreed scope');
+    const axe = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    expect(axe.violations).toEqual([]);
+  });
+
+  test('closing the share sheet is silent', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: () => Promise.reject(new DOMException('closed', 'AbortError')) });
+    });
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    await page.getByRole('button', { name: /^Share/ }).click();
+    // Cancelling adds no announcement or error: the announcer still holds the earlier "Analysis complete" message.
+    await expect(page.getByTestId('announcer')).toHaveText(/^Analysis complete/u);
+    await expect(page.getByRole('button', { name: /^Share/ })).toBeEnabled();
+  });
+});
+
 test.describe('Before you quote and scope boundaries', () => {
   test('sample A: one factual risk at the top of Review; a well-specified request shows none', async ({ page }) => {
     await sampleA(page);

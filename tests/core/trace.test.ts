@@ -12,7 +12,7 @@ const byField = (items: LedgerItem[], f: string) => items.find((i) => i.field ==
 describe('howChecked (spec S6)', () => {
   it('a rule-detected Confirmed item: speaker, finder, source, support, context, status', () => {
     const steps = howChecked(byField(A.items, 'deliverable'));
-    expect(steps.map((s) => s.label)).toEqual(['Speaker', 'Found by', 'Layer 1 · source', 'Layer 2 · support', 'Layer 3 · context', 'Status']);
+    expect(steps.map((s) => s.label)).toEqual(['Speaker', 'Found by', 'Source check', 'Support check', 'Context check', 'Status']);
     expect(steps[0].result).toBe('client — set by code from the text, never by the AI');
     expect(steps[1].result).toBe('A rule');
     expect(steps[2]).toMatchObject({ ok: true, result: 'Quote found word for word; the value is inside it' });
@@ -23,7 +23,7 @@ describe('howChecked (spec S6)', () => {
 
   it('an Unclear item names the client words that made it unclear', () => {
     const steps = howChecked(byField(A.items, 'design_style'));
-    const ctx = steps.find((s) => s.label === 'Layer 3 · context')!;
+    const ctx = steps.find((s) => s.label === 'Context check')!;
     expect(ctx).toMatchObject({ ok: false });
     expect(ctx.result).toContain('Vague word: “modern”');
     expect(steps.at(-1)!.result.startsWith('Unclear — ')).toBe(true);
@@ -31,7 +31,7 @@ describe('howChecked (spec S6)', () => {
 
   it('a count range is named as a range', async () => {
     const r = await run('Need a website with 5-6 pages.');
-    const ctx = howChecked(byField(r.items, 'size')).find((s) => s.label === 'Layer 3 · context')!;
+    const ctx = howChecked(byField(r.items, 'size')).find((s) => s.label === 'Context check')!;
     expect(ctx.result).toContain('Range: “5-6 pages”');
   });
 

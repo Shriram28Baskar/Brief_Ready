@@ -6,7 +6,7 @@ How BriefReady is tested, what the latest runs showed, and what is still not cov
 
 | Check | Command | Latest result |
 |---|---|---|
-| Typecheck, lint, unit tests | `pnpm check` | **536 tests in 31 files pass**; typecheck and lint clean (2026-12-07) |
+| Typecheck, lint, unit tests | `pnpm check` | **537 tests in 32 files pass**; typecheck and lint clean (2026-12-07) |
 | End-to-end, desktop + 390 px phone | `pnpm e2e` | **95 passed, 3 skipped** (the skips are viewport-specific tests) (2026-12-07) |
 | Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark |
 | Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **98.1%**; reply checks **11/11** |
@@ -61,7 +61,9 @@ Unit tests and e2e never reach the network: every AI call replays a real recorde
 | Built-in samples | `tests/ui/samples.test.ts` | 2 |
 | Eval metrics: matching, scoring, fidelity check | `tests/eval/metrics.test.ts` | 4 |
 | Vague feature scope ("all necessary features" and similar), from freelancer feedback | `tests/core/vague-feature-scope.test.ts` | 13 |
-| **Total** | **30 files** | **508** |
+| Fixes from the 3 timed user sessions (2026-12-07) | `tests/core/feedback-2026-12-07.test.ts` | 28 |
+| Guard: the paste screen does not statically import the rules engine, zod or Review screen | `tests/ui/first-load.test.ts` | 1 |
+| **Total** | **32 files** | **537** |
 
 The property tests use fast-check, so a failure shrinks to the smallest counterexample. The map-back property runs 200 random cases.
 
@@ -84,16 +86,17 @@ Playwright, projects `desktop` and `mobile` (390 × 844), on the dev server with
 | Extra: trust panel lists rejected AI suggestions; evidence page shows the eval numbers | `e2e/trust-evidence.spec.ts` |
 | Extra: brief, checklist, questions, copy formats, blocked clipboard, print, session save/open | `e2e/outputs.spec.ts`, `e2e/edits.spec.ts` |
 
-| File | Tests |
+| File | Tests (desktop + mobile) |
 |---|---|
-| `e2e/review.spec.ts` | 16 |
-| `e2e/outputs.spec.ts` | 14 (axe runs in light and dark) |
-| `e2e/edits.spec.ts` | 10 |
-| `e2e/trust-evidence.spec.ts` | 4 |
-| `e2e/reply.spec.ts` | 2 |
-| `e2e/smoke.spec.ts` | 1 |
+| `e2e/review.spec.ts` | 32 |
+| `e2e/outputs.spec.ts` | 30 (axe runs in light and dark) |
+| `e2e/edits.spec.ts` | 22 |
+| `e2e/trust-evidence.spec.ts` | 8 |
+| `e2e/reply.spec.ts` | 4 |
+| `e2e/smoke.spec.ts` | 2 |
+| **Total** | **98** (95 passed, 3 skipped) |
 
-Each test runs on both projects; viewport-specific tests skip on the other one.
+Each test is listed once per project (`pnpm exec playwright test --list` reports 98 in 6 files); viewport-specific tests skip on the other one.
 
 ## Accessibility
 
@@ -190,9 +193,9 @@ The checks run at each build phase, oldest first. Counts are as they were at the
 | 2026-12-06 | "Before you quote", scope boundaries | Detector 0 anti-patterns across 62 files; e2e 90 passed, 2 skipped |
 | 2026-12-06 | Submission check | 485 unit tests in 29 files; e2e 91 passed, 3 skipped; offline eval unchanged |
 | 2026-12-06 | Expert-review fixes | 490 unit tests; e2e 93 passed, 3 skipped |
-| 2026-12-07 | On-demand loading of Review, rules engine and session parser; docs fixes | `pnpm check`: 537 tests in 32 files pass; `pnpm e2e`: 95 passed, 3 skipped; `pnpm eval:offline`: numbers unchanged (only timings moved, not re-committed). Production Lighthouse: see the table above |
 | 2026-12-06 | Production check after deploy | Production e2e subset 7 passed, 1 skipped; Lighthouse table above |
 | 2026-12-06 | Question wording for logos, videos and apps | 5 new unit tests (written first); 495 unit tests; e2e 93 passed, 3 skipped. One reply case (`r02`) was re-recorded with 1 live call; offline numbers unchanged; live eval re-run on the final code (one verifier fallback, `d11-negation`) |
 | 2026-12-06 | "All necessary features" flagged as vague (freelancer feedback) | 13 new unit tests (written first, 12 failed, then passed); 508 unit tests in 30 files; `pnpm eval:offline`: numbers unchanged (no eval text uses these phrases), only timings moved, so the results were not re-committed |
-| 2026-12-07 | Fixes from the 3 timed user sessions (5 issues) | 28 new unit tests in `tests/core/feedback-2026-12-07.test.ts`, written first: 21 failed for the expected reasons, then all passed; 1 new e2e test (Add answer unticks the question). `pnpm check`: 536 tests in 31 files pass, typecheck and lint clean. `pnpm e2e`: 95 passed, 3 skipped (98 tests; see the OneDrive note above). `pnpm eval:offline`: held-out 98.1% (was 96.3%), dev 97.7% (unchanged), reply checks 11/11, quote fidelity 100%. Two new Confirmed items no label accounts for, both real stated values: dev `d14` Size "60 second", held-out `h07` Size "A3" (labels not edited). One false Confirmed removed (`h07` Deliverable "logo"). `pnpm eval` re-run: held-out 98.1%, dev 98.3%, quote fidelity 100%, replies 11/11, no AI fallbacks |
 | 2026-12-06 | Live eval re-run after the lexicon change | `pnpm eval`: held-out 96.3%, dev 97.7% (both unchanged), quote fidelity 100%, replies 11/11, no AI fallbacks (the previous run had one, `d11-negation`). Median time per request rose to 4.8 s (dev) / 4.7 s (held-out) from 2.9 s / 3.8 s; the AI code path did not change, so this is most likely Gemini latency varying between runs. Per-field results moved within dev (content 15→14, audience 2→3 of their sets) from run-to-run model variance |
+| 2026-12-07 | Fixes from the 3 timed user sessions (5 issues) | 28 new unit tests in `tests/core/feedback-2026-12-07.test.ts`, written first: 21 failed for the expected reasons, then all passed; 1 new e2e test (Add answer unticks the question). `pnpm check`: 536 tests in 31 files pass, typecheck and lint clean. `pnpm e2e`: 95 passed, 3 skipped (98 tests; see the OneDrive note above). `pnpm eval:offline`: held-out 98.1% (was 96.3%), dev 97.7% (unchanged), reply checks 11/11, quote fidelity 100%. Two new Confirmed items no label accounts for, both real stated values: dev `d14` Size "60 second", held-out `h07` Size "A3" (labels not edited). One false Confirmed removed (`h07` Deliverable "logo"). `pnpm eval` re-run: held-out 98.1%, dev 98.3%, quote fidelity 100%, replies 11/11, no AI fallbacks |
+| 2026-12-07 | On-demand loading of Review, rules engine and session parser; docs fixes | `pnpm check`: 537 tests in 32 files pass; `pnpm e2e`: 95 passed, 3 skipped; `pnpm eval:offline`: numbers unchanged (only timings moved, not re-committed). Production Lighthouse: see the table above |

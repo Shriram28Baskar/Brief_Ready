@@ -49,8 +49,8 @@ The five responses were consolidated into one priority list:
 | P0 | More relevant questions | Generic questions make the tool less useful | Questions are ranked by impact on the quote and worded per project type (website, app, logo, video) |
 | P0 | Keep every point traceable to the source | It is why they would trust the tool | Built in: every Confirmed point is the client's own words at their exact place in the text; click-to-source both ways |
 | P1 | Project-specific checklists | A logo, a video and an app need different things | One checklist per project type; creative and app wording improved 2026-12-06 |
-| P1 | A good phone experience | Their client conversations happen on WhatsApp, on the phone | Works at 390 px with all five tabs visible; WhatsApp copy format; axe-clean. Not yet tested with them on their own phones |
-| P1 | Better reply tracking | Client requirements change during the conversation | Reply tab shows "What changed" with Undo. Not yet tested with them |
+| P1 | A good phone experience | Their client conversations happen on WhatsApp, on the phone | Works at 390 px with all five tabs visible; WhatsApp copy format; axe-clean. Not yet tested with them on their own phones (with those specific five; see §4 for n = 3 timed sessions incl. Android phone) |
+| P1 | Better reply tracking | Client requirements change during the conversation | Reply tab shows "What changed" with Undo. Not yet tested with them (with those specific five; see §4 for n = 3 timed sessions incl. Android phone) |
 | P2 | Questions worded so they can be sent as they are | Saves rewriting | One-line questions with a WhatsApp greeting; a Hinglish option |
 | P2 | Important commercial points first | Budget and deadline decide whether to take the job | Budget weighs most; "Before you quote" flags open scope at the top of Review |
 

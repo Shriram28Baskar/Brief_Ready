@@ -39,7 +39,7 @@ None of these run in the deployed product.
 | API route | `src/app/api/analyze/**` | Claude Code; hardened after automated security reviews (see DECISIONS.md). |
 | UI | `src/ui/**`, `src/app/**` | Claude Code with the Impeccable skill, from the spec's design direction and design input from Shakthi R; checked with Impeccable finish reviews and axe. |
 | Tests, eval harness, scripts | `tests/**`, `e2e/**`, `eval/*.ts`, `scripts/**` | Claude Code. |
-| Eval labels | `eval/dev`, `eval/held-out`, `eval/replies` | Drafted by Claude Code under the developer's direction, **before any AI run**, so the AI's answers could not shape them. They still need a review by the team (DECISIONS.md). |
+| Eval labels | `eval/dev`, `eval/held-out`, `eval/replies` | Drafted by Claude Code under the developer's direction, **before any AI run**, so the AI's answers could not shape them. Re-read on 2026-12-07 by Shriram Baskaran, the lead developer, who also wrote them (DECISIONS.md, 2026-12-07): a self-review. There is still no independent second rater. |
 | Docs | `docs/**`, `README.md` | Drafted and structured by Sherin Tiffany with Claude Code. Every number comes from a script (`pnpm eval:offline`, `pnpm eval`) or a recorded test run. |
 
 ## Reviews and feedback

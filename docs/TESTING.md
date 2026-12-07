@@ -11,7 +11,7 @@ How BriefReady is tested, what the latest runs showed, and what is still not cov
 | Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark |
 | Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **98.1%**; reply checks **11/11** |
 | Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07) |
-| Lighthouse, production | `npx lighthouse` | Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0** |
+| Lighthouse, production | `npx lighthouse` | Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **93** mobile (runs 68–99), **100** desktop (2026-12-07, 3 runs each) |
 | Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 62 files |
 | Firefox and WebKit | Playwright, manual run | All functional tests pass; one bug found and fixed (see [Cross-browser](#cross-browser-run)) |
 
@@ -114,7 +114,24 @@ Production, https://brief-ready-smoky.vercel.app/ (paste screen), Lighthouse 12,
 | Mobile (throttled), after | 66 | 100 | 100 | 100 | 2.9 s | 0 | 2,310 ms |
 
 - **Cause of the layout shift:** web fonts swapping in. The five latin font files used on first paint are now preloaded from the root layout.
-- **Still open:** main-thread time on mobile. The rules engine ships to the browser so that the rules-only fallback works offline; it was not split, to keep the change small. Lighthouse simulates mobile throttling, so mobile TBT varies with the measuring machine's CPU.
+- **Then (2026-12-07): on-demand loading.** `ReviewScreen`, the rules engine and the session parser (zod) no longer ship with the first load; they download after the first keystroke or on Analyse (DECISIONS.md, 2026-12-07). The rules-only fallback still runs in the browser, it just loads later.
+
+Production commit `8d962a9`, Lighthouse 13.7.0 (`npx lighthouse`, default throttling), 2026-12-07, https://brief-ready-smoky.vercel.app/, three runs per profile, all runs shown:
+
+| Profile | Run | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|---|
+| Mobile (throttled) | 1 | 68 | 100 | 100 | 100 | 1.7 s | 0 | 2,534 ms |
+| Mobile (throttled) | 2 | 99 | 100 | 100 | 100 | 1.3 s | 0 | 100 ms |
+| Mobile (throttled) | 3 | 93 | 100 | 100 | 100 | 1.1 s | 0 | 314 ms |
+| **Mobile median** | | **93** | 100 | 100 | 100 | 1.3 s | 0 | **314 ms** |
+| Desktop | 1 | 100 | 100 | 100 | 100 | 0.30 s | 0 | 46 ms |
+| Desktop | 2 | 100 | 100 | 100 | 100 | 0.27 s | 0 | 60 ms |
+| Desktop | 3 | 98 | 100 | 100 | 100 | 0.55 s | 0 | 100 ms |
+| **Desktop median** | | **100** | 100 | 100 | 100 | 0.30 s | 0 | **60 ms** |
+
+- **How to read this:** the median mobile score rose from 66 to 93 and TBT fell from 2,310 ms to 314 ms; desktop rose from 75 to 100 (TBT 590 → 60 ms). The earlier table used Lighthouse 12 and an earlier measuring session, and this one used Lighthouse 13.7.0, so the two are not a perfectly controlled before/after.
+- **Mobile is noisy:** the three mobile runs ranged from 68 to 99 (TBT 100–2,534 ms) on the same deployment. Run 1 was the first request after the deploy and may have hit a cold edge cache; we did not repeat it to confirm. Do not quote 99 as typical: the median of 93 is the fair figure, and a bad run can still score the high 60s.
+- **Not re-measured:** a real phone on a mobile network; only Lighthouse's simulated throttling.
 
 ## Design checks
 
@@ -173,6 +190,7 @@ The checks run at each build phase, oldest first. Counts are as they were at the
 | 2026-12-06 | "Before you quote", scope boundaries | Detector 0 anti-patterns across 62 files; e2e 90 passed, 2 skipped |
 | 2026-12-06 | Submission check | 485 unit tests in 29 files; e2e 91 passed, 3 skipped; offline eval unchanged |
 | 2026-12-06 | Expert-review fixes | 490 unit tests; e2e 93 passed, 3 skipped |
+| 2026-12-07 | On-demand loading of Review, rules engine and session parser; docs fixes | `pnpm check`: 537 tests in 32 files pass; `pnpm e2e`: 95 passed, 3 skipped; `pnpm eval:offline`: numbers unchanged (only timings moved, not re-committed). Production Lighthouse: see the table above |
 | 2026-12-06 | Production check after deploy | Production e2e subset 7 passed, 1 skipped; Lighthouse table above |
 | 2026-12-06 | Question wording for logos, videos and apps | 5 new unit tests (written first); 495 unit tests; e2e 93 passed, 3 skipped. One reply case (`r02`) was re-recorded with 1 live call; offline numbers unchanged; live eval re-run on the final code (one verifier fallback, `d11-negation`) |
 | 2026-12-06 | "All necessary features" flagged as vague (freelancer feedback) | 13 new unit tests (written first, 12 failed, then passed); 508 unit tests in 30 files; `pnpm eval:offline`: numbers unchanged (no eval text uses these phrases), only timings moved, so the results were not re-committed |

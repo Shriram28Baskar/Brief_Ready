@@ -12,6 +12,10 @@ describe('samples', () => {
     for (const s of SAMPLES.filter((x) => x.chat)) expect(s.text).toContain(`${s.clientSpeaker}:`);
   });
 
+  it('every sample has a short kind tag', () => {
+    for (const s of SAMPLES) expect(s.kind.trim().length, s.id).toBeGreaterThan(0);
+  });
+
   // The trust panel must show something on a cold first click, even with the AI down:
   // these two rejections come from code (speaker check + quarantine), not from the model.
   it('injection sample: rejects the freelancer price (Layer 1) and the injected budget (Layer 3) without AI', async () => {

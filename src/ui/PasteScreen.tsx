@@ -169,7 +169,10 @@ export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error
                     disabled={busy}
                     className="group flex min-h-14 w-full flex-col px-4 py-2.5 text-left hover:bg-quote-bg disabled:cursor-progress"
                   >
-                    <span className="font-semibold group-hover:underline">{s.label}</span>
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="font-semibold group-hover:underline">{s.label}</span>
+                      <span className="shrink-0 rounded-sm border border-sheet-edge px-1.5 font-mono text-sm leading-5 text-ink-muted">{s.kind}</span>
+                    </span>
                     <span className="truncate font-mono text-sm text-ink-muted">{s.text.split('\n')[0]}</span>
                   </button>
                 </li>

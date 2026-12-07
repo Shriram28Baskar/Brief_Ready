@@ -277,6 +277,13 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
           <p className="text-ink-muted">
             {result.projectTypeSource === 'auto' ? 'Project type detected from the text' : 'Project type chosen by you'} · {items.length} checklist points
           </p>
+          {/* A plain-words headline for "how ready is this brief"; the bar is decoration, the sentence carries it. */}
+          <p data-testid="progress" className="mt-2 font-semibold">
+            {count('confirmed')} of {items.length} points confirmed in the client’s words
+          </p>
+          <div aria-hidden="true" className="mt-1.5 h-2 w-full max-w-xs overflow-hidden rounded-sm border border-sheet-edge bg-sheet print-brief:hidden">
+            <div className="h-full bg-ok-ink" style={{ width: `${items.length ? Math.round((count('confirmed') / items.length) * 100) : 0}%` }} />
+          </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[0.95rem] text-ink-muted">
             <button
               type="button"
@@ -420,6 +427,21 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
             </h2>
             <div className="space-y-8">
               <BeforeYouQuote items={items} />
+              {ledger.questions.some((q) => q.selected) && (
+                <p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActive('questions');
+                      requestAnimationFrame(() => tabRefs.current.get('questions')?.focus());
+                    }}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md border-[1.5px] border-ink px-4 font-semibold hover:bg-quote-bg"
+                  >
+                    Next: choose questions ({ledger.questions.filter((q) => q.selected).length} ready)
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </p>
+              )}
               {groups.map(([status, xs]) => (
                 <section key={status} aria-labelledby={`group-${status}`}>
                   <h3 id={`group-${status}`} className="mb-3 flex items-center gap-2.5 text-[1.35rem] leading-tight sm:text-[1.6rem]">

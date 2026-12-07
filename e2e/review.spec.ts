@@ -225,3 +225,19 @@ test('text typed before the page finishes loading is kept (slow hydration)', asy
   await page.getByRole('button', { name: 'Analyse' }).click();
   await expect(page.getByTestId('counts')).toHaveText('3 Confirmed · 0 Unclear · 8 Missing');
 });
+
+test('Review headline says how many points are confirmed, and "Next" leads to the questions', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  await expect(page.getByTestId('progress')).toHaveText('1 of 11 points confirmed in the client’s words');
+  await page.getByRole('button', { name: /Next: choose questions/ }).click();
+  const tab = page.getByRole('tab', { name: 'Questions' });
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  await expect(tab).toBeFocused();
+});
+
+test('sample cards carry a kind tag', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /Hinglish.*Mixed language/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Injection attempt.*Trust test/ })).toBeVisible();
+});

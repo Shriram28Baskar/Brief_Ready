@@ -109,6 +109,14 @@ function questionText(field: FieldKey, type: ProjectType, items: readonly Ledger
   const unclear = items.filter((i) => i.status === 'unclear' && i.value);
   const values = [...new Set(unclear.map((i) => i.value!))];
   if (values.length === 0 || values.some((v) => PLACEHOLDER.test(v))) return ask;
+  // An amount was given ("40k"): acknowledge it and ask only for what is missing, the exact figure and currency.
+  const stated = field === 'budget' ? unclear.find((i) => i.norm?.kind === 'money') : undefined;
+  if (stated && values.length === 1) {
+    return {
+      en: `You said "${stated.value}" — can you confirm the exact amount and currency (₹ or $)?`,
+      hinglish: `Aapne "${stated.value}" likha — kya aap exact amount aur currency (₹ ya $) confirm kar sakte hain?`,
+    };
+  }
   const tail = unclear.every((i) => i.reasonCode === 'unresolved_reference') ? REFERENCE_ASK : { en: lowerFirst(ask.en), hinglish: lowerFirst(ask.hinglish) };
   if (values.length > 1) {
     const [a, b] = values;

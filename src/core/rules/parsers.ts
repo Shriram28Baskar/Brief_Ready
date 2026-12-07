@@ -161,6 +161,34 @@ export function parseMoney(value: string): Money | null {
   return bare ? money(bare[1], undefined, null) : null;
 }
 
+// ---------- creative size specs ----------
+
+export type CreativeSpec = { kind: 'duration'; n: number; unit: 'second' | 'minute' } | { kind: 'label'; text: string };
+
+/** Words around a spec that add no information: "vertical 9:16 aspect ratio", "MP4 format", "1080 × 1920 resolution". */
+const SPEC_FILLER = new RegExp(`${B}(?:vertical|horizontal|landscape|portrait|square|resolution|aspect|ratio|format|file|px|pixels?|video|length|duration|long|size)${A}`, 'giu');
+const DURATION = /^(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?|m)$/iu;
+const DIMENSIONS = /^(\d{3,5})\s*[x×*]\s*(\d{3,5})$/iu;
+const RATIO = /^(\d{1,2})\s*:\s*(\d{1,2})$/u;
+const FORMAT = /^(mp4|mov|webm|gif|png|jpe?g|svg|pdf|a[0-6])$/iu;
+
+/**
+ * An explicit creative size: a duration ("30 seconds"), pixel dimensions ("1080 × 1920"), an
+ * aspect ratio ("9:16") or a file format / paper size ("MP4", "A4"). Whole-value match only, so
+ * "something big" stays unparsed. Each kind is its own norm, so they never replace one another.
+ */
+export function parseCreativeSpec(value: string): CreativeSpec | null {
+  const core = value.replace(SPEC_FILLER, ' ').replace(/\s+/gu, ' ').trim();
+  const d = core.match(DURATION);
+  if (d) return { kind: 'duration', n: Number(d[1]), unit: /^m(in|inutes?)?$/iu.test(d[2]) ? 'minute' : 'second' };
+  const px = core.match(DIMENSIONS);
+  if (px) return { kind: 'label', text: `${px[1]}x${px[2]}` };
+  const r = core.match(RATIO);
+  if (r) return { kind: 'label', text: `${r[1]}:${r[2]}` };
+  const f = core.match(FORMAT);
+  return f ? { kind: 'label', text: f[1].toLowerCase() } : null;
+}
+
 // ---------- assertions ----------
 
 /** Every digit sequence in the value must appear in the quote (spec §6.2 L2a). */

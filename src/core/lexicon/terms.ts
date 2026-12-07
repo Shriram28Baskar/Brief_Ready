@@ -10,7 +10,7 @@ type Lang = LexiconEntry['lang'];
 const RAW: Record<Lang, Partial<Record<LexiconCategory, string[]>>> = {
   en: {
     style: ['modern', 'simple', 'clean', '~nice', 'attractive', 'creative', 'professional', 'premium', 'minimal',
-      'minimalist', 'sleek', 'elegant', 'catchy', 'make it pop', 'stylish', 'trendy', 'beautiful', 'fancy'],
+      'minimalist', 'sleek', 'elegant', 'catchy', 'make it pop', 'stylish', 'trendy', 'beautiful', 'fancy', 'aesthetic'],
     usability: ['user-friendly', 'easy to use', 'easy to understand', '~easy', 'intuitive', 'engaging'],
     urgency: ['asap', 'urgent', 'urgently', 'quickly', 'soon', '~fast', 'at the earliest', 'as soon as possible',
       'immediately', 'right away'],

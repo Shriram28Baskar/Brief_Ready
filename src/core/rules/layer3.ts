@@ -12,6 +12,8 @@ const NEAR = 3;
 /** Hindi/Hinglish negations follow the word they negate ("logo nahi chahiye"). */
 const POSTPOSITIVE = new Set(['nahi', 'nahin', 'mat', 'नहीं']);
 const POST_NEAR = 2;
+/** A comma, semicolon or dash ends the clause a hedge or vague word can reach. */
+const CLAUSE_BREAK = /[,;—–]/u;
 /** "no more than 5", "not only", "no problem" are not negations of the value. */
 const NOT_A_NEGATION_AFTER = /^\s+(more|less|later|earlier|fewer|than|only|just|problem|issue|worries|sure)(?![\p{L}\p{M}\p{N}])/iu;
 
@@ -26,7 +28,9 @@ const overlaps = (a: Found, b: Found) => a.start < b.end && b.start < a.end;
 
 export function contextChecks(field: FieldKey, valueSpan: Found, quoteSpan: Found, docText: string): ContextResult {
   const tokens = tokenize(docText.slice(0, quoteSpan.end)).filter((t) => t.start >= quoteSpan.start);
-  const near = (h: Found, limit = NEAR) => overlaps(h, valueSpan) || tokensBetween(tokens, h, valueSpan) <= limit;
+  // A hedge or vague word belongs to its own clause: "android first, ios later maybe" hedges ios, not android.
+  const sameClause = (h: Found) => !CLAUSE_BREAK.test(docText.slice(Math.min(h.end, valueSpan.end), Math.max(h.start, valueSpan.start)));
+  const near = (h: Found, limit = NEAR) => overlaps(h, valueSpan) || (tokensBetween(tokens, h, valueSpan) <= limit && sameClause(h));
   const flags: Flag[] = [];
   const consumed: Found[] = [];
 

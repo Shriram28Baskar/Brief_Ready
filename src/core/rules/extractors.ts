@@ -17,11 +17,16 @@ const NOT_A_DELIVERABLE_AFTER = /^\s+(store|stores)(?![\p{L}\p{M}\p{N}])/iu; // 
 
 function deliverables(text: string): LocalHit[] {
   const tokens = tokenize(text);
+  const provided = responsibilities(text);
   return findTermHits(text, DELIVERABLE_WORDS)
     .filter((h) => {
       if (NOT_A_DELIVERABLE_AFTER.test(text.slice(h.end))) return false;
-      const before = tokens.filter((t) => t.end <= h.start).slice(-3);
-      return !before.some((t) => PROVIDE_VERB.test(text.slice(t.start, t.end)));
+      // Inside "I will provide the text, images and logo": the client supplies it, nobody asked for it.
+      if (provided.some((p) => p.start < h.end && h.start < p.end)) return false;
+      const before = tokens.filter((t) => t.end <= h.start);
+      if (before.slice(-3).some((t) => PROVIDE_VERB.test(text.slice(t.start, t.end)))) return false;
+      const verb = before.filter((t) => PROVIDE_VERB.test(text.slice(t.start, t.end))).at(-1);
+      return !(verb && LIST_GAP.test(text.slice(verb.end, h.start)));
     })
     .map((h) => ({ field: 'deliverable', start: h.start, end: h.end }));
 }
@@ -68,8 +73,13 @@ const DETERMINER = '(?:the|all|our|my)\\s+';
 const NOT_A_MODIFIER = '(?:on|for|to|of|about|with|by|in|at|from|a|an|no|not|and|or|the|all|our|my|your|you|some|any)';
 // Up to two plain words before the content noun: "the product images", "our brand logo", "website copy".
 const MODIFIER = `(?!${NOT_A_MODIFIER}(?![\\p{L}\\p{M}\\p{N}]))\\p{L}+\\s+`;
+/** One content noun with its determiner and modifiers, then any further ", images and logo" in the same list. */
+const CONTENT_ITEM = `(?:${DETERMINER}){0,2}(?:${MODIFIER}){0,2}${CONTENT}(?![\\p{L}\\p{M}\\p{N}])`;
+const CONTENT_LIST = `${CONTENT_ITEM}(?:\\s*,\\s*(?:and\\s+)?${CONTENT_ITEM}|\\s+and\\s+${CONTENT_ITEM})*`;
+/** Words that may sit between a provide-verb and a content noun in one list: "provide the text, images and a logo". */
+const LIST_GAP = new RegExp(`^(?:[\\s,&]|(?:and|the|a|an|all|our|my|your|you|some)(?![\\p{L}\\p{M}\\p{N}])|${CONTENT}(?![\\p{L}\\p{M}\\p{N}]))*$`, 'iu');
 const RESPONSIBILITY_RES: { re: RegExp; field: (m: RegExpMatchArray) => FieldKey }[] = [
-  { re: new RegExp(`${W}(?:i|we)(?:'ll|’ll|\\s+will|\\s+shall|\\s+can)?\\s+(?:provide|send|share|give)\\s+(?:you\\s+)?(?:${DETERMINER}){0,2}(?:${MODIFIER}){0,2}${CONTENT}${W.replace('<!', '!')}`, 'giu'), field: () => 'content_provider' },
+  { re: new RegExp(`${W}(?:i|we)(?:'ll|’ll|\\s+will|\\s+shall|\\s+can)?\\s+(?:provide|send|share|give)\\s+(?:you\\s+)?${CONTENT_LIST}`, 'giu'), field: () => 'content_provider' },
   { re: new RegExp(`${W}${CONTENT}\\s+(?:i|we)(?:'ll|’ll|\\s+will|\\s+shall)\\s+(?:send|provide|share|give)`, 'giu'), field: () => 'content_provider' },
   { re: new RegExp(`${W}(?:main|mai|hum|ham)\\s+(?:de|bhej)\\s*(?:dunga|dungi|denge|denge)\\s+${CONTENT}`, 'giu'), field: () => 'content_provider' },
   { re: new RegExp(`${W}${CONTENT}\\s+(?:main|mai|hum|ham)\\s+(?:de|bhej)\\s*(?:dunga|dungi|denge)`, 'giu'), field: () => 'content_provider' },

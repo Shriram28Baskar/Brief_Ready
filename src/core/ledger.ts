@@ -121,7 +121,7 @@ export function mergeReply(
     }
 
     const missing = same.filter((i) => i.status === 'missing');
-    const unclear = same.filter((i) => i.status === 'unclear' && i.source !== 'user');
+    const unclear = same.filter((i) => i.status === 'unclear' && i.source !== 'user' && i.quoteSpan?.doc !== doc);
     const confirmed = same.filter((i) => i.status === 'confirmed');
 
     if (missing.length > 0 || unclear.length > 0) {

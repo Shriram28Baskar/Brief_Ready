@@ -40,6 +40,13 @@ const UNIT_LABELS: Record<string, string> = {
 };
 const SIZE_LABEL_BY_TYPE: Partial<Record<ProjectType, string>> = { website: 'Pages', mobile_app: 'Screens' };
 
+/** The display without its leading "Label: ", for rows that already print the field label. */
+export function withoutFieldLabel(field: FieldKey, display: string): string {
+  const labels = field === 'size' ? [FIELD_LABELS.size, ...Object.values(UNIT_LABELS)] : [FIELD_LABELS[field]];
+  const prefix = labels.map((l) => `${l}: `).find((p) => display.startsWith(p));
+  return prefix ? display.slice(prefix.length) : display;
+}
+
 export function displayFor(field: FieldKey, value: string, norm: Norm | null, polarity: 'required' | 'excluded'): string {
   if (polarity === 'excluded') return `Not wanted: ${value}`;
   if (field === 'deliverable') return `${FIELD_LABELS.deliverable}: ${canonicalDeliverable(value) ?? value}`;

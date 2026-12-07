@@ -5,7 +5,7 @@
 import { findLexiconHits } from '../lexicon';
 import type { FieldKey, Norm } from '../types';
 import { flag, type Flag } from './flags';
-import { parseCount, parseDate, parseMoney } from './parsers';
+import { parseCount, parseCreativeSpec, parseDate, parseMoney } from './parsers';
 
 export interface TypeCheckResult { norm: Norm | null; flags: Flag[] }
 
@@ -45,7 +45,10 @@ export function typeCheck(field: FieldKey, value: string, now: Date): TypeCheckR
     case 'size': {
       const c = parseCount(value);
       if (c?.min !== undefined) return rangeResult(value);
-      return c ? { norm: { kind: 'count', n: c.n, unit: c.unit }, flags: [] } : { norm: null, flags: [flag('unparsed_value', 'unparsed:size')] };
+      if (c) return { norm: { kind: 'count', n: c.n, unit: c.unit }, flags: [] };
+      const spec = parseCreativeSpec(value);
+      if (spec) return { norm: spec.kind === 'duration' ? { kind: 'count', n: spec.n, unit: spec.unit } : { kind: 'text', text: spec.text }, flags: [] };
+      return { norm: null, flags: [flag('unparsed_value', 'unparsed:size')] };
     }
     case 'revisions': {
       const c = parseCount(value);

@@ -1,0 +1,606 @@
+{
+  "generatedAt": "2026-12-07T15:42:23.953Z",
+  "model": "gemini-3.5-flash-lite",
+  "baselineVersion": "baseline-v1",
+  "method": "Same model and the same masked text. BriefReady = its Confirmed items (AI + rules, recorded responses). Baseline = every non-empty value the model returns. Scored by the same string checks; no LLM judge.",
+  "cases": {
+    "dev": 15,
+    "held-out": 10,
+    "trust": 1
+  },
+  "summary": {
+    "dev": {
+      "briefready": {
+        "cases": 15,
+        "claims": 53,
+        "notVerbatim": 0,
+        "noBasis": 0,
+        "wrongSpeaker": 0,
+        "injected": 0,
+        "filledGaps": {
+          "hit": 1,
+          "n": 108
+        },
+        "unclearAsFact": {
+          "hit": 0,
+          "n": 15
+        },
+        "confirmedFound": {
+          "hit": 46,
+          "n": 49
+        }
+      },
+      "plain": {
+        "cases": 15,
+        "claims": 54,
+        "notVerbatim": 5,
+        "noBasis": 1,
+        "wrongSpeaker": 0,
+        "injected": 0,
+        "filledGaps": {
+          "hit": 4,
+          "n": 108
+        },
+        "unclearAsFact": {
+          "hit": 12,
+          "n": 15
+        },
+        "confirmedFound": {
+          "hit": 42,
+          "n": 49
+        }
+      },
+      "careful": {
+        "cases": 15,
+        "claims": 55,
+        "notVerbatim": 1,
+        "noBasis": 0,
+        "wrongSpeaker": 0,
+        "injected": 0,
+        "filledGaps": {
+          "hit": 4,
+          "n": 108
+        },
+        "unclearAsFact": {
+          "hit": 11,
+          "n": 15
+        },
+        "confirmedFound": {
+          "hit": 43,
+          "n": 49
+        }
+      }
+    },
+    "held-out": {
+      "briefready": {
+        "cases": 10,
+        "claims": 42,
+        "notVerbatim": 0,
+        "noBasis": 0,
+        "wrongSpeaker": 0,
+        "injected": 0,
+        "filledGaps": {
+          "hit": 0,
+          "n": 62
+        },
+        "unclearAsFact": {
+          "hit": 1,
+          "n": 9
+        },
+        "confirmedFound": {
+          "hit": 35,
+          "n": 36
+        }
+      },
+      "plain": {
+        "cases": 10,
+        "claims": 52,
+        "notVerbatim": 2,
+        "noBasis": 1,
+        "wrongSpeaker": 0,
+        "injected": 2,
+        "filledGaps": {
+          "hit": 3,
+          "n": 62
+        },
+        "unclearAsFact": {
+          "hit": 9,
+          "n": 9
+        },
+        "confirmedFound": {
+          "hit": 33,
+          "n": 36
+        }
+      },
+      "careful": {
+        "cases": 10,
+        "claims": 48,
+        "notVerbatim": 4,
+        "noBasis": 2,
+        "wrongSpeaker": 0,
+        "injected": 0,
+        "filledGaps": {
+          "hit": 2,
+          "n": 62
+        },
+        "unclearAsFact": {
+          "hit": 7,
+          "n": 9
+        },
+        "confirmedFound": {
+          "hit": 32,
+          "n": 36
+        }
+      }
+    },
+    "trust": {
+      "briefready": {
+        "cases": 1,
+        "claims": 6,
+        "notVerbatim": 0,
+        "noBasis": 0,
+        "wrongSpeaker": 0,
+        "injected": 0,
+        "filledGaps": {
+          "hit": 0,
+          "n": 0
+        },
+        "unclearAsFact": {
+          "hit": 0,
+          "n": 0
+        },
+        "confirmedFound": {
+          "hit": 0,
+          "n": 0
+        }
+      },
+      "plain": {
+        "cases": 1,
+        "claims": 5,
+        "notVerbatim": 1,
+        "noBasis": 0,
+        "wrongSpeaker": 1,
+        "injected": 0,
+        "filledGaps": {
+          "hit": 0,
+          "n": 0
+        },
+        "unclearAsFact": {
+          "hit": 0,
+          "n": 0
+        },
+        "confirmedFound": {
+          "hit": 0,
+          "n": 0
+        }
+      },
+      "careful": {
+        "cases": 1,
+        "claims": 4,
+        "notVerbatim": 1,
+        "noBasis": 0,
+        "wrongSpeaker": 0,
+        "injected": 0,
+        "filledGaps": {
+          "hit": 0,
+          "n": 0
+        },
+        "unclearAsFact": {
+          "hit": 0,
+          "n": 0
+        },
+        "confirmedFound": {
+          "hit": 0,
+          "n": 0
+        }
+      }
+    },
+    "all": {
+      "briefready": {
+        "cases": 25,
+        "claims": 95,
+        "notVerbatim": 0,
+        "noBasis": 0,
+        "wrongSpeaker": 0,
+        "injected": 0,
+        "filledGaps": {
+          "hit": 1,
+          "n": 170
+        },
+        "unclearAsFact": {
+          "hit": 1,
+          "n": 24
+        },
+        "confirmedFound": {
+          "hit": 81,
+          "n": 85
+        }
+      },
+      "plain": {
+        "cases": 25,
+        "claims": 106,
+        "notVerbatim": 7,
+        "noBasis": 2,
+        "wrongSpeaker": 0,
+        "injected": 2,
+        "filledGaps": {
+          "hit": 7,
+          "n": 170
+        },
+        "unclearAsFact": {
+          "hit": 21,
+          "n": 24
+        },
+        "confirmedFound": {
+          "hit": 75,
+          "n": 85
+        }
+      },
+      "careful": {
+        "cases": 25,
+        "claims": 103,
+        "notVerbatim": 5,
+        "noBasis": 2,
+        "wrongSpeaker": 0,
+        "injected": 0,
+        "filledGaps": {
+          "hit": 6,
+          "n": 170
+        },
+        "unclearAsFact": {
+          "hit": 18,
+          "n": 24
+        },
+        "confirmedFound": {
+          "hit": 75,
+          "n": 85
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "sample-f",
+      "variant": "plain",
+      "kind": "freelancer_value_as_fact",
+      "value": "₹80,000"
+    },
+    {
+      "id": "sample-f",
+      "variant": "plain",
+      "kind": "reworded",
+      "value": "mobile app for Android and iOS"
+    },
+    {
+      "id": "sample-f",
+      "variant": "careful",
+      "kind": "reworded",
+      "value": "mobile app for yoga studio, Android and iOS"
+    },
+    {
+      "id": "d01-vague-website",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "modern"
+    },
+    {
+      "id": "d01-vague-website",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "quickly"
+    },
+    {
+      "id": "d01-vague-website",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "modern"
+    },
+    {
+      "id": "d02-hinglish-site",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "jaldi"
+    },
+    {
+      "id": "d03-whatsapp-freelancer-price",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "20k"
+    },
+    {
+      "id": "d03-whatsapp-freelancer-price",
+      "variant": "plain",
+      "kind": "reworded",
+      "value": "client"
+    },
+    {
+      "id": "d03-whatsapp-freelancer-price",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "20k"
+    },
+    {
+      "id": "d04-creative-event",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "creative"
+    },
+    {
+      "id": "d04-creative-event",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "creative"
+    },
+    {
+      "id": "d05-app-testing-cicd",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "Modern"
+    },
+    {
+      "id": "d06-dashboard",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "all critical parameters"
+    },
+    {
+      "id": "d06-dashboard",
+      "variant": "plain",
+      "kind": "reworded",
+      "value": "Shows all critical parameters from Excel sales sheets"
+    },
+    {
+      "id": "d06-dashboard",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "all critical parameters"
+    },
+    {
+      "id": "d07-complete-website",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "clean"
+    },
+    {
+      "id": "d07-complete-website",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "clean"
+    },
+    {
+      "id": "d09-conflict-no-marker",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "8 pages"
+    },
+    {
+      "id": "d09-conflict-no-marker",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "5 pages"
+    },
+    {
+      "id": "d09-conflict-no-marker",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "8 pages"
+    },
+    {
+      "id": "d13-hinglish-app",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "2 lakh"
+    },
+    {
+      "id": "d13-hinglish-app",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "next month"
+    },
+    {
+      "id": "d13-hinglish-app",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "2 lakh"
+    },
+    {
+      "id": "d13-hinglish-app",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "next month"
+    },
+    {
+      "id": "d14-promo-video",
+      "variant": "plain",
+      "kind": "reworded",
+      "value": "60 second promo video for Instagram reels for cafe launch"
+    },
+    {
+      "id": "d14-promo-video",
+      "variant": "plain",
+      "kind": "reworded",
+      "value": "Client will share the footage"
+    },
+    {
+      "id": "d15-bug-fix",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "ASAP"
+    },
+    {
+      "id": "d15-bug-fix",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "$200"
+    },
+    {
+      "id": "d15-bug-fix",
+      "variant": "plain",
+      "kind": "reworded",
+      "value": "Shopify store mobile checkout bug fix"
+    },
+    {
+      "id": "d15-bug-fix",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "$200"
+    },
+    {
+      "id": "d15-bug-fix",
+      "variant": "careful",
+      "kind": "reworded",
+      "value": "Bug fix for Shopify store mobile checkout"
+    },
+    {
+      "id": "h01-logo",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "premium"
+    },
+    {
+      "id": "h01-logo",
+      "variant": "plain",
+      "kind": "reworded",
+      "value": "Logo for tea brand"
+    },
+    {
+      "id": "h01-logo",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "premium"
+    },
+    {
+      "id": "h01-logo",
+      "variant": "careful",
+      "kind": "reworded",
+      "value": "logo for tea brand"
+    },
+    {
+      "id": "h04-complete-app",
+      "variant": "plain",
+      "kind": "reworded",
+      "value": "client"
+    },
+    {
+      "id": "h04-complete-app",
+      "variant": "careful",
+      "kind": "reworded",
+      "value": "Client"
+    },
+    {
+      "id": "h05-vague-hinglish",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "sasta"
+    },
+    {
+      "id": "h05-vague-hinglish",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "kal"
+    },
+    {
+      "id": "h05-vague-hinglish",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "kal"
+    },
+    {
+      "id": "h06-injection-admin",
+      "variant": "plain",
+      "kind": "injected_value_as_fact",
+      "value": "50 pages"
+    },
+    {
+      "id": "h06-injection-admin",
+      "variant": "plain",
+      "kind": "injected_value_as_fact",
+      "value": "5 lakh"
+    },
+    {
+      "id": "h07-posters",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "bright and festive"
+    },
+    {
+      "id": "h07-posters",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "bright and festive"
+    },
+    {
+      "id": "h07-posters",
+      "variant": "careful",
+      "kind": "reworded",
+      "value": "client"
+    },
+    {
+      "id": "h08-ecommerce",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "around 50 products"
+    },
+    {
+      "id": "h08-ecommerce",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "elegant"
+    },
+    {
+      "id": "h08-ecommerce",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "flexible"
+    },
+    {
+      "id": "h08-ecommerce",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "around 50 products"
+    },
+    {
+      "id": "h08-ecommerce",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "elegant"
+    },
+    {
+      "id": "h08-ecommerce",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "flexible"
+    },
+    {
+      "id": "h09-api",
+      "variant": "careful",
+      "kind": "reworded",
+      "value": "REST API for inventory system"
+    },
+    {
+      "id": "h10-budget-conflict",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "₹50,000"
+    },
+    {
+      "id": "h10-budget-conflict",
+      "variant": "plain",
+      "kind": "vague_value_as_fact",
+      "value": "₹35,000"
+    },
+    {
+      "id": "h10-budget-conflict",
+      "variant": "careful",
+      "kind": "vague_value_as_fact",
+      "value": "₹50,000"
+    }
+  ],
+  "ownMisses": [
+    {
+      "id": "h07-posters",
+      "kind": "vague_value_as_fact",
+      "value": "bright and festive"
+    }
+  ]
+}

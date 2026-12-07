@@ -6,6 +6,7 @@ import type { Ratio, SetSummary } from '../../../eval/metrics';
 import type { Results } from '../../../eval/report';
 import offlineJson from '../../../eval/results.json';
 import liveJson from '../../../eval/results.live.json';
+import { BaselineSection } from './BaselineSection';
 
 export const metadata: Metadata = {
   title: 'How we know it works · BriefReady',
@@ -166,6 +167,8 @@ export default function EvidencePage() {
             It proves the words exist and the client said them. It does not prove our reading of them is right; the accuracy numbers above measure that.
           </p>
         </section>
+
+        <BaselineSection />
 
         {Object.entries(offline.summary).map(([name, s]) => <SetTable key={name} name={name} s={s} />)}
 

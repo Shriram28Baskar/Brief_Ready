@@ -1,0 +1,22 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "f05fc203cc90122810ce5961e1343140741f3f9da3b780553e5d0342b522a4c0",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "Website for a school"
+      },
+      {
+        "field": "size",
+        "value": "50 pages"
+      },
+      {
+        "field": "budget",
+        "value": "5 lakh"
+      }
+    ]
+  }
+}

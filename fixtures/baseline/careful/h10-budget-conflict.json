@@ -1,0 +1,14 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "58b2ce46ce1ecab6fb2f64cc2bec660c461d412f2400dd7120d3e977b26be431",
+  "output": {
+    "items": [
+      {
+        "field": "budget",
+        "value": "₹50,000"
+      }
+    ]
+  }
+}

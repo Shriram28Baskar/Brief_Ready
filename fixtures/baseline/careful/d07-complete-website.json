@@ -1,0 +1,58 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "9239d6d2b6f7c39d2acba95e088de32255d0fa18cb96ac33dad622655156d45a",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "value": "6 pages"
+      },
+      {
+        "field": "features",
+        "value": "appointment form"
+      },
+      {
+        "field": "features",
+        "value": "Google map"
+      },
+      {
+        "field": "content_provider",
+        "value": "Our team"
+      },
+      {
+        "field": "deadline",
+        "value": "15 Jan 2027"
+      },
+      {
+        "field": "budget",
+        "value": "₹60,000"
+      },
+      {
+        "field": "revisions",
+        "value": "3 revisions"
+      },
+      {
+        "field": "technical_setup",
+        "value": "WordPress"
+      },
+      {
+        "field": "design_style",
+        "value": "clean"
+      },
+      {
+        "field": "references",
+        "value": "Clove Dental site"
+      },
+      {
+        "field": "definition_of_done",
+        "value": "live on our domain with a handover session"
+      }
+    ]
+  }
+}

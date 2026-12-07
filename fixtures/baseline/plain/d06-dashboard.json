@@ -1,0 +1,18 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "c7d439c3bd33b479af99bee98f95c4da14f68d8bd1069b833355becc4ac7695c",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "Power BI dashboard"
+      },
+      {
+        "field": "features",
+        "value": "Shows all critical parameters from Excel sales sheets"
+      }
+    ]
+  }
+}

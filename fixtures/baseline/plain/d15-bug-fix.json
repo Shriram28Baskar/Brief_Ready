@@ -1,0 +1,26 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "eecfc35f124b138cf5f75cf07b2b2626ec184f114879a1f6d8541b758b3b1abd",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "Shopify store mobile checkout bug fix"
+      },
+      {
+        "field": "deadline",
+        "value": "ASAP"
+      },
+      {
+        "field": "budget",
+        "value": "$200"
+      },
+      {
+        "field": "technical_setup",
+        "value": "Shopify"
+      }
+    ]
+  }
+}

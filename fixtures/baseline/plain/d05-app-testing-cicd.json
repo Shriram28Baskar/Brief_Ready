@@ -1,0 +1,58 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "8b2a0de057e83613d3f9c07c2c1a1992eb9c5933f3a2dcddcf7955e488a63e97",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "Modern application"
+      },
+      {
+        "field": "features",
+        "value": "test automation"
+      },
+      {
+        "field": "features",
+        "value": "CI CD pipeline"
+      },
+      {
+        "field": "technical_setup",
+        "value": "Must run on Azure"
+      },
+      {
+        "field": "content_provider",
+        "value": ""
+      },
+      {
+        "field": "size",
+        "value": ""
+      },
+      {
+        "field": "design_style",
+        "value": ""
+      },
+      {
+        "field": "references",
+        "value": ""
+      },
+      {
+        "field": "deadline",
+        "value": ""
+      },
+      {
+        "field": "budget",
+        "value": ""
+      },
+      {
+        "field": "revisions",
+        "value": ""
+      },
+      {
+        "field": "definition_of_done",
+        "value": ""
+      }
+    ]
+  }
+}

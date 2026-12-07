@@ -1,0 +1,14 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "c9e1b4833bc31cd19e86729469e3cd6afb90ada6a2587f755eea60555c8ebef0",
+  "output": {
+    "items": [
+      {
+        "field": "size",
+        "value": "8 pages"
+      }
+    ]
+  }
+}

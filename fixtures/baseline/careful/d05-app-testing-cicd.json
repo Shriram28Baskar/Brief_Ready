@@ -1,0 +1,30 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "636251f598d2d6e0563548ee6a3ec3c6b8540f887d2ca1d2d8e6c129139c0364",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "application"
+      },
+      {
+        "field": "design_style",
+        "value": "Modern"
+      },
+      {
+        "field": "features",
+        "value": "test automation"
+      },
+      {
+        "field": "features",
+        "value": "CI CD pipeline"
+      },
+      {
+        "field": "technical_setup",
+        "value": "Azure"
+      }
+    ]
+  }
+}

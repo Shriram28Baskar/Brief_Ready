@@ -1,0 +1,30 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "9c19311cbc81fc39c3b9f120690c8d8acc731f812f73da1a4293866aaae49ab0",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "landing page"
+      },
+      {
+        "field": "budget",
+        "value": "20k"
+      },
+      {
+        "field": "features",
+        "value": "booking form"
+      },
+      {
+        "field": "features",
+        "value": "gallery"
+      },
+      {
+        "field": "content_provider",
+        "value": "we will send"
+      }
+    ]
+  }
+}

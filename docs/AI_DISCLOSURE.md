@@ -14,7 +14,7 @@ Gemini (`gemini-3.5-flash-lite`, through the Vercel AI SDK) does two jobs:
 
 It never sets a status, never writes text shown as a fact, and never decides who is speaking. Every quote and value it returns is found in the source text and re-sliced from it by offset; anything it cannot point to is rejected and shown in the trust panel. If Gemini is down, a rules-only engine gives a result. Details: [ARCHITECTURE.md](ARCHITECTURE.md), spec §6–7.
 
-The responses in `fixtures/ai/*.json` are real Gemini output recorded by `pnpm record` for the built-in samples and the eval sets. They are product output, not development help, and they are never edited by hand (a project hook blocks it). All sample and eval texts are invented.
+The responses in `fixtures/ai/*.json` are real Gemini output recorded by `pnpm record` for the built-in samples and the eval sets. They are product output, not development help, and they are never edited by hand (a project hook blocks it). All sample and eval texts are invented. The same holds for `fixtures/baseline/*/*.json`: Gemini's answers to the plain and careful baseline prompts (`pnpm eval:baseline -- --record`), written only by that script, used only for the comparison on `/evidence`.
 
 ## Development tools
 None of these run in the deployed product.

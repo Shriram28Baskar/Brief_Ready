@@ -1,0 +1,18 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "41d904d6de6e5d4fae65793f9044a3330dc5bed511922fc1f2b8268612e73b4e",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "mobile app"
+      },
+      {
+        "field": "technical_setup",
+        "value": "Android only"
+      }
+    ]
+  }
+}

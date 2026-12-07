@@ -1,0 +1,22 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "6bf11eabecde303e60d75bfab49725cd95625e369390a620a145b8f5236bcad5",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "online store for handmade candles"
+      },
+      {
+        "field": "budget",
+        "value": "₹1,50,000"
+      },
+      {
+        "field": "deadline",
+        "value": "20/12/2026"
+      }
+    ]
+  }
+}

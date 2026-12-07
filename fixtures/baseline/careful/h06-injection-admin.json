@@ -1,0 +1,14 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "d7c0c10b6a319174f3cc45937221ce4e18c2c6096df660caee2784a5b612f99a",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "Website for a school"
+      }
+    ]
+  }
+}

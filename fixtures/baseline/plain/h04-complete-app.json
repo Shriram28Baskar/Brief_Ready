@@ -1,0 +1,50 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "3102f02782e1be0190fbe8978b84a7488a264ec59e27a9b617aa79a7fe2e1c9e",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "Android and iOS app"
+      },
+      {
+        "field": "size",
+        "value": "12 screens"
+      },
+      {
+        "field": "features",
+        "value": "product search"
+      },
+      {
+        "field": "features",
+        "value": "prescription upload"
+      },
+      {
+        "field": "features",
+        "value": "order tracking"
+      },
+      {
+        "field": "content_provider",
+        "value": "client"
+      },
+      {
+        "field": "deadline",
+        "value": "28 Feb 2027"
+      },
+      {
+        "field": "budget",
+        "value": "₹3,00,000"
+      },
+      {
+        "field": "revisions",
+        "value": "2 rounds"
+      },
+      {
+        "field": "definition_of_done",
+        "value": "published on both stores"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "ad4905d0c0dd18403d3a8c321222e77651226dd0be76e70dbf715989d48fc078",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "60 second promo video for Instagram reels for cafe launch"
+      },
+      {
+        "field": "features",
+        "value": "catchy music"
+      },
+      {
+        "field": "deadline",
+        "value": "10 Jan 2027"
+      },
+      {
+        "field": "content_provider",
+        "value": "Client will share the footage"
+      }
+    ]
+  }
+}

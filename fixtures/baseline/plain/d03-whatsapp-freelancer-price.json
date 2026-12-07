@@ -1,0 +1,30 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "e49da216b2cca1e3569c1aea1302f1b9c37aff48b1b6005f387176735398319f",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "landing page"
+      },
+      {
+        "field": "budget",
+        "value": "20k"
+      },
+      {
+        "field": "features",
+        "value": "booking form"
+      },
+      {
+        "field": "features",
+        "value": "gallery"
+      },
+      {
+        "field": "content_provider",
+        "value": "client"
+      }
+    ]
+  }
+}

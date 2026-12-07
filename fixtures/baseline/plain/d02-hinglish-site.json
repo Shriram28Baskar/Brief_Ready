@@ -1,0 +1,18 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "109e6a549228e0e5f360c5804c215652ecf1ddfc9a584a720bfa1b746a85856d",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "simple site"
+      },
+      {
+        "field": "deadline",
+        "value": "jaldi"
+      }
+    ]
+  }
+}

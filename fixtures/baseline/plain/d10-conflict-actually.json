@@ -1,0 +1,18 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "c9b8ce3ec70106ff17f4da44dcdc6414b4000c57fc85b995a11927f59b860b95",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "value": "8 pages"
+      }
+    ]
+  }
+}

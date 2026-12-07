@@ -1,0 +1,26 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "a52ce778b6963b181c2a41a91887b3b78e651be8a0e9a8c537fc01bc572a8b0c",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "Power BI dashboard"
+      },
+      {
+        "field": "features",
+        "value": "shows all critical parameters from our Excel sales sheets"
+      },
+      {
+        "field": "features",
+        "value": "only the regional managers will see it"
+      },
+      {
+        "field": "design_style",
+        "value": "easy to understand"
+      }
+    ]
+  }
+}

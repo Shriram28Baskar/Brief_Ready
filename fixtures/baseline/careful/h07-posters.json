@@ -1,0 +1,34 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "3107be579c0af485e01efe8afca5c1bcce234c0bab9a8c8b40cd5ebc611ecc48",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "2 posters"
+      },
+      {
+        "field": "size",
+        "value": "A3"
+      },
+      {
+        "field": "features",
+        "value": "Diwali sale"
+      },
+      {
+        "field": "design_style",
+        "value": "bright and festive"
+      },
+      {
+        "field": "content_provider",
+        "value": "client"
+      },
+      {
+        "field": "deadline",
+        "value": "25 Oct 2027"
+      }
+    ]
+  }
+}

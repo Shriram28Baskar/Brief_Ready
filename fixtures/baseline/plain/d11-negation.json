@@ -1,0 +1,18 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "6a2633008ce2f4c80124c114e24dec2f4cdf122df36f0bf6fe646df1e057435e",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "mobile app"
+      },
+      {
+        "field": "technical_setup",
+        "value": "Android only"
+      }
+    ]
+  }
+}

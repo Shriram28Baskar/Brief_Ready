@@ -1,0 +1,30 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "0d9d14aea6cc274d96f41fddf6207b7cea7f677ff15298d4ca4c20b401876bd5",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "mobile app for Android and iOS"
+      },
+      {
+        "field": "budget",
+        "value": "₹80,000"
+      },
+      {
+        "field": "features",
+        "value": "class booking"
+      },
+      {
+        "field": "features",
+        "value": "payments"
+      },
+      {
+        "field": "deadline",
+        "value": "15 Jan 2027"
+      }
+    ]
+  }
+}

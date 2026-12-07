@@ -1,0 +1,34 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "ab2c2730ef0c189a9fa83f3592f54351f2cb7c58cfc010d713333029afacb3a6",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "REST API for inventory system"
+      },
+      {
+        "field": "technical_setup",
+        "value": "Node.js"
+      },
+      {
+        "field": "size",
+        "value": "15 endpoints"
+      },
+      {
+        "field": "technical_setup",
+        "value": "deployed on GCP"
+      },
+      {
+        "field": "deadline",
+        "value": "31 Jan 2027"
+      },
+      {
+        "field": "budget",
+        "value": "USD 2,500"
+      }
+    ]
+  }
+}

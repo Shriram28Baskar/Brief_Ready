@@ -1,0 +1,26 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "c5bcfd9ecebd8d0249286d57e064b2ddd8f88fb1ec6d48d71f9e4d199f9da5a8",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "delivery app"
+      },
+      {
+        "field": "technical_setup",
+        "value": "Android aur iOS"
+      },
+      {
+        "field": "budget",
+        "value": "2 lakh"
+      },
+      {
+        "field": "deadline",
+        "value": "next month"
+      }
+    ]
+  }
+}

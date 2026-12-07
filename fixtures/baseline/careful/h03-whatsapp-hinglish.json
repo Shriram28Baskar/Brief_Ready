@@ -1,0 +1,30 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "c79ffdc4156e2f37cdfcaf66c304e612f929d31caf184cd438a869ef034da4f7",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "value": "4 pages"
+      },
+      {
+        "field": "features",
+        "value": "menu"
+      },
+      {
+        "field": "features",
+        "value": "contact form"
+      },
+      {
+        "field": "content_provider",
+        "value": "Sameer"
+      }
+    ]
+  }
+}

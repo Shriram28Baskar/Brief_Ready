@@ -46,7 +46,7 @@ Freelancers, students and small agencies in India get project requests as WhatsA
 
 These requests hide the facts that decide a quote. How many pages? What does "modern" mean? Is "quickly" next week or next month? Who writes the content? Is "20k" a budget in rupees? Freelancers either guess (and under-quote, or fight about scope later) or reply with a vague "can you share more details?".
 
-AI summarisers make this worse in one specific way: they **fill the gaps with plausible-sounding assumptions** and present them as the brief. A brief that says "5-page responsive website, delivered in 2 weeks" when the client never said either is worse than no brief.
+A plain AI summary makes this worse in a specific way: it turns the client's wishes into a tidy brief with no sign of what was actually said. We measured it with the same Gemini model asked for a brief in one prompt, with no checks ([Section 7](#7-results)). It did not invent page counts or prices on our requests. But even with a careful prompt that said to leave vague wording out, it stated vague client wishes ("modern", "soon", "20k") as plain facts **18 of 24 times**, and it reworded the client's own words instead of quoting them (**6 of 107** values). With a plain prompt it also followed an instruction hidden in the request and took a freelancer's quote as the client's. A brief that reads "modern site, budget 20k, ready next month" when the client was vague on all three is worse than no brief.
 
 ## 2. What BriefReady does
 
@@ -69,7 +69,7 @@ You paste one request. BriefReady:
 | Criterion | Try this on the live site | Evidence in the repo |
 |---|---|---|
 | **Core workflow end to end (30)** | Paste *any* request — including a raw WhatsApp chat — (or a sample) → **Analyse** → Review (click a highlight) → edit / dismiss a note → **Brief** (copy) → **Questions** (copy WhatsApp / Email) → **Reply**. Then nonsense text, an empty box, over 6,000 characters, and footer **Simulate AI down**: every case gives a usable screen, never a blank one. | e2e flows (1)–(8) in [TESTING.md](docs/TESTING.md), run on desktop and 390 × 844 |
-| **Technical depth and reliability (25)** | Any note's badge → **How checked** (per-layer trace). **Injection attempt** sample → **Trust panel**. | [4-layer verification in code](#62-the-verification-pipeline); 538 unit tests (32 files) incl. fast-check property tests and 99 passing e2e tests (3 skipped); eval with *n* on every number ([EVALUATION.md](docs/EVALUATION.md)); Gemini → rules-only fallback on timeout, bad JSON, 429 or 5xx |
+| **Technical depth and reliability (25)** | Any note's badge → **How checked** (per-layer trace). **Injection attempt** sample → **Trust panel**. | [4-layer verification in code](#62-the-verification-pipeline); 552 unit tests (34 files) incl. fast-check property tests and 105 passing e2e tests (3 skipped); eval with *n* on every number ([EVALUATION.md](docs/EVALUATION.md)); the same model asked for a brief with no checks, scored side by side ([/evidence#baseline](https://brief-ready-smoky.vercel.app/evidence#baseline)); Gemini → rules-only fallback on timeout, bad JSON, 429 or 5xx |
 | **Progress against the plan (20)** | — | [Section 13](#13-round-1--round-2-progress-against-the-plan): every Round 1 promise with Done / Changed / Not done, MoSCoW delivery, Round 1 targets measured; every deviation dated in [DECISIONS.md](docs/DECISIONS.md) |
 | **The three improvements (15)** | [Section 4](#4-the-three-improvements-in-60-seconds-each) | One metric per improvement |
 | **Usability so far (10)** | Open on a phone; tab through with the keyboard; switch the OS to dark mode | axe WCAG 2.2 AA in e2e (light + dark, every tab); Lighthouse Accessibility 100, CLS 0 ([TESTING.md](docs/TESTING.md#performance-lighthouse)); freelancer feedback and an expert usability review, with fixes, in [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) |
@@ -290,6 +290,18 @@ From `pnpm eval:offline` (committed in [`eval/results.json`](eval/results.json);
 | Scripted client replies (n = 5) | 11/11 transition checks pass |
 | Live Gemini run (`eval/results.live.json`, re-run on the final code) | Held-out 98.1% (same as offline), dev 98.3% (offline 97.7%), quote fidelity 100%, median ≈ 2.0 s (dev) / 1.8 s (held-out) per request for both AI calls; no AI call fell back to rules (latest run, 2026-12-07) |
 
+**Against a plain AI prompt.** The same `gemini-3.5-flash-lite` was asked for a brief in one prompt, with no checks: a plain prompt ("don't make anything up") and a careful one that also names the freelancer, injection and vague-wording traps. Both are scored by the same string checks as BriefReady, with no AI judge (`pnpm eval:baseline`; recorded responses in `fixtures/baseline/`; shown on [/evidence](https://brief-ready-smoky.vercel.app/evidence#baseline)).
+
+| Same model, same masked requests (n = 26) | BriefReady | Plain prompt | Careful prompt |
+|---|---|---|---|
+| Vague wording stated as a plain fact (24 labelled Unclear points) | 1 of 24 | 21 of 24 | 18 of 24 |
+| Values from an injected instruction taken as requirements | 0 | 2 | 0 |
+| Freelancer's price taken as the client's | 0 | 1 | 0 |
+| Values that are not the client's exact words | 0 of 101 | 8 of 111 | 6 of 107 |
+| Client-stated points the brief contains (85 labelled Confirmed points) | 81 of 85 | 75 of 85 | 75 of 85 |
+
+What it shows: vague wording becomes a fact even when the prompt says to leave it out; the plain prompt followed an instruction hidden in the request (h06) and took the freelancer's ₹80,000 from the injection sample; and the model rewrites the client's words, which BriefReady never does. What it does **not** show: the model did not invent numbers, pages or prices on these requests. A plain brief has no Unclear label, so the first row is partly built in. BriefReady missed “bright and festive” (h07-posters), which is not in our vague-word lexicon. The last row ignores which field a point was filed under (our labels use BriefReady's field names), which favours the plain prompt. One run per request, our own prompts, small samples.
+
 The labelled sets cover vague English, Hinglish, WhatsApp chats with two speakers, a dashboard, a well-specified request, prompt injection, conflicts with and without "actually", and negation ("no login needed"). All texts are invented.
 
 **Honest caveats.** Labels are our own single-pass labels, re-read on 2026-12-07 by their author (Shriram Baskaran) but with no independent inter-rater check; samples are small. Held-out case `h06` was used to fix the injection quarantine (a spec bug), so it is no longer unseen; before that fix held-out accuracy was 95.3%. Likewise `h07` was inspected on 2026-12-07 to check the "I will provide … logo" fix (a bug found in a user session, not tuned to the label): held-out accuracy rose from 96.3% to 98.1% as a side effect, so treat the held-out number as partly tuned. AI + rules produced 7 Confirmed items on held-out that no label accounts for — each is the client's own words, listed in [EVALUATION.md](docs/EVALUATION.md) for human review. Full tables, per-field accuracy and method: [EVALUATION.md](docs/EVALUATION.md).
@@ -298,9 +310,9 @@ The labelled sets cover vague English, Hinglish, WhatsApp chats with two speaker
 
 | Layer | What | Count / result |
 |---|---|---|
-| Unit (Vitest) | Masking, segmentation, matching, rules, each layer, status precedence, questions, brief, reply merge, API route (errors, no logging, body cap, rate limit), AI adapter on a mock model | **538 tests, 32 files** |
+| Unit (Vitest) | Masking, segmentation, matching, rules, each layer, status precedence, questions, brief, reply merge, API route (errors, no logging, body cap, rate limit), AI adapter on a mock model | **552 tests, 34 files** |
 | Property (fast-check) | No-invention brief · offset map-back · masking round-trip · highlight runs | Inside the unit suite |
-| End to end (Playwright, replay mode) | Sample → review → click-to-source; paste → edit → copy (clipboard asserted); reply + undo; Simulate AI down; empty / too-long input; keyboard-only run; mobile tabs; masked-only server traffic; server failure → browser fallback | **99 passed, 3 skipped** (desktop + 390 × 844; skips are viewport-specific tests) |
+| End to end (Playwright, replay mode) | Sample → review → click-to-source; paste → edit → copy (clipboard asserted); reply + undo; Simulate AI down; empty / too-long input; keyboard-only run; mobile tabs; masked-only server traffic; server failure → browser fallback | **105 passed, 3 skipped** (desktop + 390 × 844; skips are viewport-specific tests) |
 | Accessibility | axe WCAG 2.2 AA on every screen and tab, light and dark | 0 violations |
 | Lighthouse (production, 2 sessions × 3 runs, 2026-12-07) | Accessibility, Best Practices, SEO · Performance | 100 / 100 / 100, CLS 0 · Performance median **85–93** on throttled mobile across two sessions (single runs 67–99, TBT medians 314–565 ms; mobile is noisy) and **100** on desktop; see [TESTING.md](docs/TESTING.md#performance-lighthouse) |
 | Evaluation | `pnpm eval:offline` and `pnpm eval` (live) | [Section 7](#7-results) |

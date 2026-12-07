@@ -1,0 +1,18 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "475f5510f4df8aa5089bd57643193348d88126af90f4b23caba2466de4625115",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "Landing page for my bakery"
+      },
+      {
+        "field": "budget",
+        "value": "₹1 crore"
+      }
+    ]
+  }
+}

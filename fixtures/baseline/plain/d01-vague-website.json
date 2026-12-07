@@ -1,0 +1,22 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "7f07b50ab51279a661c77797b145b1d756708526bf3748a1d3b9217fb07e5bec",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "website"
+      },
+      {
+        "field": "design_style",
+        "value": "modern"
+      },
+      {
+        "field": "deadline",
+        "value": "quickly"
+      }
+    ]
+  }
+}

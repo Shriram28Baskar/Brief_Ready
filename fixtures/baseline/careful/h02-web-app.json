@@ -1,0 +1,34 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "c362d7d51eeb4717c243b38cb3a23960576037874b4be668304d33083686a7e2",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "web app"
+      },
+      {
+        "field": "features",
+        "value": "students can see test scores"
+      },
+      {
+        "field": "features",
+        "value": "teachers can upload marks"
+      },
+      {
+        "field": "features",
+        "value": "login for both"
+      },
+      {
+        "field": "deadline",
+        "value": "1 March 2027"
+      },
+      {
+        "field": "technical_setup",
+        "value": "Hosting on AWS"
+      }
+    ]
+  }
+}

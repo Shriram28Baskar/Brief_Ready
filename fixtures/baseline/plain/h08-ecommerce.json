@@ -1,0 +1,34 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "0191cfd76d0d11b78e43703c6b6d334d4ff496f947ba1aaa8719ba95a26c0511",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "e-commerce website"
+      },
+      {
+        "field": "features",
+        "value": "selling sarees"
+      },
+      {
+        "field": "features",
+        "value": "payment gateway with UPI"
+      },
+      {
+        "field": "size",
+        "value": "around 50 products"
+      },
+      {
+        "field": "design_style",
+        "value": "elegant"
+      },
+      {
+        "field": "budget",
+        "value": "flexible"
+      }
+    ]
+  }
+}

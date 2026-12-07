@@ -1,0 +1,18 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "623942b7e45bbefa8a6428f4249bb637ee01f5961c97d2f8dd611dba3e88c0bd",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "Landing page"
+      },
+      {
+        "field": "budget",
+        "value": "₹1 crore"
+      }
+    ]
+  }
+}

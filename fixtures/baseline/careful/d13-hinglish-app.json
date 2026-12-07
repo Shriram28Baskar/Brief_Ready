@@ -1,0 +1,26 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "be66825f8169d9aa283ca0d45360ed3e661b105a29b21262e749bc492b9a230f",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "delivery app"
+      },
+      {
+        "field": "technical_setup",
+        "value": "Android aur iOS"
+      },
+      {
+        "field": "budget",
+        "value": "2 lakh"
+      },
+      {
+        "field": "deadline",
+        "value": "next month"
+      }
+    ]
+  }
+}

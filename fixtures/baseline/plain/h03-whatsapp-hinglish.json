@@ -1,0 +1,30 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "2b4f7d21eb2829073550c33214e7653c39159cef84d3828fe6825d54572fa79f",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "value": "4 pages"
+      },
+      {
+        "field": "features",
+        "value": "menu"
+      },
+      {
+        "field": "features",
+        "value": "contact form"
+      },
+      {
+        "field": "content_provider",
+        "value": "Sameer"
+      }
+    ]
+  }
+}

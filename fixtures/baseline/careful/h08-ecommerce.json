@@ -1,0 +1,34 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "23b6b8be42c2199a1d406763fc5fe9080e2d4edf402cc0cedc1f470cd5cc95b3",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "e-commerce website"
+      },
+      {
+        "field": "features",
+        "value": "selling sarees"
+      },
+      {
+        "field": "size",
+        "value": "around 50 products"
+      },
+      {
+        "field": "features",
+        "value": "payment gateway with UPI"
+      },
+      {
+        "field": "design_style",
+        "value": "elegant"
+      },
+      {
+        "field": "budget",
+        "value": "flexible"
+      }
+    ]
+  }
+}

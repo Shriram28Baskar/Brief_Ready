@@ -1,0 +1,22 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "a551134a89a0eceb0feb41e2bf07c4649332639c0b2a4971d60dbb2f3477425a",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "app"
+      },
+      {
+        "field": "budget",
+        "value": "sasta"
+      },
+      {
+        "field": "deadline",
+        "value": "kal tak"
+      }
+    ]
+  }
+}

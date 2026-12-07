@@ -1,0 +1,30 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "a1da8dd9f81015af6b94d9d15eb0458cb966ae60f3aaa423c1bbc330996ade6e",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "logo for tea brand"
+      },
+      {
+        "field": "design_style",
+        "value": "premium and minimal"
+      },
+      {
+        "field": "features",
+        "value": "3 options"
+      },
+      {
+        "field": "revisions",
+        "value": "2 revisions"
+      },
+      {
+        "field": "budget",
+        "value": "Rs 8000"
+      }
+    ]
+  }
+}

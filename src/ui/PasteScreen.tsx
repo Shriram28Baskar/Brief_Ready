@@ -178,7 +178,13 @@ export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error
                 </li>
               ))}
             </ul>
-            <p className="mt-3">
+            <p className="mt-3 text-[0.95rem] text-ink-muted">
+              Why not just ask an AI chat?{' '}
+              <a href="/evidence#baseline" className="inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-ink underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg">
+                See the side-by-side
+              </a>
+            </p>
+            <p className="mt-1">
               <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-1 font-semibold underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
                 Open a saved session
                 <input

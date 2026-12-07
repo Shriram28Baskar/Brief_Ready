@@ -1,0 +1,30 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "00e647cf1228dddbf3fb0a32e661130a48ff6e2bdfabfb5d7b9de026ab6f6507",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "60 second promo video"
+      },
+      {
+        "field": "size",
+        "value": "Instagram reels"
+      },
+      {
+        "field": "features",
+        "value": "catchy music"
+      },
+      {
+        "field": "deadline",
+        "value": "10 Jan 2027"
+      },
+      {
+        "field": "content_provider",
+        "value": "We'll share the footage"
+      }
+    ]
+  }
+}

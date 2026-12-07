@@ -1,0 +1,14 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "1db7a27e299039dac4a5902aa5d0366f2d3cd84b8a0bb6daf5cd6113258e8be0",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "site"
+      }
+    ]
+  }
+}

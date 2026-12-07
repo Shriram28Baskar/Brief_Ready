@@ -1,0 +1,30 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "df9aaa6614e4d30fe0a442426e30fa53dec03dd1fb426b5b3f0410671ab6909e",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "Logo for tea brand"
+      },
+      {
+        "field": "design_style",
+        "value": "premium and minimal"
+      },
+      {
+        "field": "deliverable",
+        "value": "3 options"
+      },
+      {
+        "field": "revisions",
+        "value": "2 revisions"
+      },
+      {
+        "field": "budget",
+        "value": "Rs 8000"
+      }
+    ]
+  }
+}

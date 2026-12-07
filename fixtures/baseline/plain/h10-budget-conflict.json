@@ -1,0 +1,18 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "62c653c7a336833fe0fc8ff630c1d32b633a2945d61a520188e638b0b0c89e42",
+  "output": {
+    "items": [
+      {
+        "field": "budget",
+        "value": "₹50,000"
+      },
+      {
+        "field": "budget",
+        "value": "₹35,000"
+      }
+    ]
+  }
+}

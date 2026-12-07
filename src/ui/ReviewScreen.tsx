@@ -16,6 +16,7 @@ import { markId, SourceText } from './SourceText';
 import { replyLabel, ReplyPanel } from './ReplyPanel';
 import { Segmented } from './Segmented';
 import { TRUST_ID, TrustPanel } from './TrustPanel';
+import { TrustBanner } from './TrustBanner';
 import { serializeSession, SESSION_VERSION, sessionFileName } from './session';
 import { useLedger, type LedgerState } from './use-ledger';
 
@@ -427,6 +428,10 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
             </h2>
             <div className="space-y-8">
               <BeforeYouQuote items={items} />
+              <TrustBanner
+                rejections={[...result.rejections, ...ledger.replies.flatMap((r) => r.result.rejections)]}
+                onJump={() => setPending((p) => ({ target: 'trust', id: TRUST_ID, n: (p?.n ?? 0) + 1 }))}
+              />
               {ledger.questions.some((q) => q.selected) && (
                 <p>
                   <button

@@ -1,0 +1,14 @@
+{
+  "variant": "plain",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "ae893ac8d71dd95fbbfd853e0f805ee97c871b5756e659a017d27bc38e4f3a13",
+  "output": {
+    "items": [
+      {
+        "field": "design_style",
+        "value": "creative and attractive"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "variant": "careful",
+  "version": "baseline-v1",
+  "model": "gemini-3.5-flash-lite",
+  "promptHash": "0b9ab5a868a15de77aa9466d23ac9b65ec23939c8d4dda5663833961b8acfa62",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "value": "mobile app for yoga studio, Android and iOS"
+      },
+      {
+        "field": "features",
+        "value": "class booking"
+      },
+      {
+        "field": "features",
+        "value": "payments"
+      },
+      {
+        "field": "deadline",
+        "value": "15 Jan 2027"
+      }
+    ]
+  }
+}

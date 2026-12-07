@@ -302,7 +302,7 @@ The labelled sets cover vague English, Hinglish, WhatsApp chats with two speaker
 | Property (fast-check) | No-invention brief · offset map-back · masking round-trip · highlight runs | Inside the unit suite |
 | End to end (Playwright, replay mode) | Sample → review → click-to-source; paste → edit → copy (clipboard asserted); reply + undo; Simulate AI down; empty / too-long input; keyboard-only run; mobile tabs; masked-only server traffic; server failure → browser fallback | **99 passed, 3 skipped** (desktop + 390 × 844; skips are viewport-specific tests) |
 | Accessibility | axe WCAG 2.2 AA on every screen and tab, light and dark | 0 violations |
-| Lighthouse (production, 3 runs each, 2026-12-07) | Accessibility, Best Practices, SEO · Performance | 100 / 100 / 100, CLS 0 · Performance median **93** on throttled mobile (single runs 68–99, TBT median 314 ms) and **100** on desktop; see [TESTING.md](docs/TESTING.md#performance-lighthouse) |
+| Lighthouse (production, 2 sessions × 3 runs, 2026-12-07) | Accessibility, Best Practices, SEO · Performance | 100 / 100 / 100, CLS 0 · Performance median **85–93** on throttled mobile across two sessions (single runs 67–99, TBT medians 314–565 ms; mobile is noisy) and **100** on desktop; see [TESTING.md](docs/TESTING.md#performance-lighthouse) |
 | Evaluation | `pnpm eval:offline` and `pnpm eval` (live) | [Section 7](#7-results) |
 | Security | Three automated security reviews of the API route and masking; findings fixed with tests | [DECISIONS.md](docs/DECISIONS.md) |
 

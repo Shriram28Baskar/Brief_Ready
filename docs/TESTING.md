@@ -11,7 +11,7 @@ How BriefReady is tested, what the latest runs showed, and what is still not cov
 | Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark |
 | Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **98.1%**; reply checks **11/11** |
 | Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07) |
-| Lighthouse, production | `npx lighthouse` | Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **93** mobile (runs 68–99), **100** desktop (2026-12-07, 3 runs each) |
+| Lighthouse, production | `npx lighthouse` | Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **85–93** mobile across two sessions (runs 67–99), **100** desktop (2026-12-07, 3 runs each per session) |
 | Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 62 files |
 | Firefox and WebKit | Playwright, manual run | All functional tests pass; one bug found and fixed (see [Cross-browser](#cross-browser-run)) |
 
@@ -135,6 +135,19 @@ Production commit `8d962a9`, Lighthouse 13.7.0 (`npx lighthouse`, default thrott
 - **How to read this:** the median mobile score rose from 66 to 93 and TBT fell from 2,310 ms to 314 ms; desktop rose from 75 to 100 (TBT 590 → 60 ms). The earlier table used Lighthouse 12 and an earlier measuring session, and this one used Lighthouse 13.7.0, so the two are not a perfectly controlled before/after.
 - **Mobile is noisy:** the three mobile runs ranged from 68 to 99 (TBT 100–2,534 ms) on the same deployment. Run 1 was the first request after the deploy and may have hit a cold edge cache; we did not repeat it to confirm. Do not quote 99 as typical: the median of 93 is the fair figure, and a bad run can still score the high 60s.
 - **Not re-measured:** a real phone on a mobile network; only Lighthouse's simulated throttling.
+
+Second production measurement, commit `ec88bf1` (the UI refinements), 2026-12-07, Lighthouse 13.7.0, three runs per profile:
+
+| Profile | Run | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|---|
+| Mobile (throttled) | 1 | 67 | 100 | 100 | 100 | 1.2 s | 0 | 6,038 ms |
+| Mobile (throttled) | 2 | 85 | 100 | 100 | 100 | 1.2 s | 0 | 565 ms |
+| Mobile (throttled) | 3 | 88 | 100 | 100 | 100 | 1.2 s | 0 | 491 ms |
+| **Mobile median** | | **85** | 100 | 100 | 100 | 1.2 s | 0 | **565 ms** |
+| Desktop | 1–3 | 100 / 100 / 100 | 100 | 100 | 100 | 0.28–0.30 s | 0 | 1–8 ms |
+
+- **Reading it:** desktop is 100 with CLS 0. Mobile median is 85 here against 93 in the earlier session, and one run had 6 s of blocking time. The runs were minutes apart on the same machine, mobile varies a lot between runs (67–88 here, 68–99 before), and we did not isolate whether the small additions (kind tags, progress line, Next button) cost anything. Both sessions are well above the 66 / 2,310 ms measured before on-demand loading. Treat mobile as "mid-80s to low-90s, noisy", not as a fixed number.
+- **Production e2e after the merge:** `review` and `smoke` specs against the live URL: 35 passed, 3 skipped, 0 failed.
 
 ## Design checks
 

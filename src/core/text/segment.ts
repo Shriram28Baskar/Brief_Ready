@@ -3,7 +3,7 @@
  * speaker each. Offsets are into the given text; `text === source.slice(span)` always.
  * Pure TypeScript: no React, Next or AI SDK imports.
  */
-import type { DocId, Segment } from '../types';
+import { QUOTED_SPEAKER, type DocId, type Segment } from '../types';
 
 export interface SegmentOptions { chat: boolean }
 
@@ -23,6 +23,42 @@ const WA_SYSTEM =
 export const SYSTEM_SPEAKER = 'system';
 /** Generic `Name: msg`: 1–3 words of letters; the colon must be followed by whitespace or end. */
 const GENERIC = /^[ \t]*([\p{L}\p{M}]+(?: [\p{L}\p{M}]+){0,2}):(?=\s|$)[ \t]?/u;
+
+// Email quoted history (Round 3, I3.a): whole lines, anchored at line start/end, no \b.
+const QUOTE_LINE = /^[ \t]*>/u;
+const ON_START = /^[ \t]*On[ \t]/u;
+const WROTE_END = /wrote:[ \t]*$/u;
+const MAX_HEADER_CHARS = 300;
+const FORWARD = /^[ \t]*(?:-{2,}[ \t]*(?:Forwarded message|Original Message)[ \t]*-{2,}|Begin forwarded message:)[ \t]*$/iu;
+const SIGNATURE = /^-- ?$/u;
+const FOOTER = /^[ \t]*(?:Sent from my [\p{L}\p{N} ]+|Get Outlook for [\p{L}\p{N} ]+)[ \t]*$/iu;
+const OUTLOOK_FROM = /^[ \t]*From:[ \t]+\S/u;
+const OUTLOOK_SENT = /^[ \t]*(?:Sent|Date):[ \t]+\S/u;
+const OUTLOOK_TO = /^[ \t]*(?:To|Subject):[ \t]/u;
+const OUTLOOK_WINDOW = [1, 2, 3, 4] as const;
+
+/**
+ * Which lines are quoted history, not the sender's current words: ">" lines, and everything from
+ * a reply header ("On … wrote:", also wrapped over two lines), a forwarded / original-message
+ * marker, an Outlook From/Sent/To block, a "--" signature line or a mobile footer onwards.
+ * "Regards, Name" is deliberately not detected: it would eat real content.
+ */
+function quotedLines(text: string, lines: readonly Line[]): boolean[] {
+  const at = (i: number) => (i < lines.length ? text.slice(lines[i].start, lines[i].end) : '');
+  const out = lines.map((_, i) => QUOTE_LINE.test(at(i)));
+  for (let i = 0; i < lines.length; i++) {
+    const l = at(i);
+    const header =
+      (ON_START.test(l) && l.length <= MAX_HEADER_CHARS && (WROTE_END.test(l) || WROTE_END.test(at(i + 1))))
+      || FORWARD.test(l) || SIGNATURE.test(l) || FOOTER.test(l)
+      || (OUTLOOK_FROM.test(l) && OUTLOOK_WINDOW.some((k) => OUTLOOK_SENT.test(at(i + k))) && OUTLOOK_WINDOW.some((k) => OUTLOOK_TO.test(at(i + k))));
+    if (header) {
+      for (let k = i; k < lines.length; k++) out[k] = true;
+      break;
+    }
+  }
+  return out;
+}
 
 /** A run of sentence terminators followed by whitespace or end of the range. */
 const TERMINATOR = /[.?!\u0964]+(?=\s|$)/gu;
@@ -119,6 +155,8 @@ function idPrefix(doc: DocId): string {
 export function segmentText(text: string, doc: DocId, opts: SegmentOptions): Segment[] {
   const lines = splitLines(text);
   const chat = opts.chat ? parseChat(text, lines) : lines.map(() => null);
+  // In a chat, ">" and "On … wrote:" are message text; quoted history is an email thing.
+  const quoted = opts.chat ? lines.map(() => false) : quotedLines(text, lines);
   const prefix = idPrefix(doc);
   const segments: Segment[] = [];
   let speaker = CLIENT;
@@ -135,7 +173,7 @@ export function segmentText(text: string, doc: DocId, opts: SegmentOptions): Seg
       segments.push({
         id: `${prefix}${segments.length + 1}`,
         doc,
-        speaker,
+        speaker: quoted[i] ? QUOTED_SPEAKER : speaker,
         span: { doc, start: r.start, end: r.end },
         text: text.slice(r.start, r.end),
       });

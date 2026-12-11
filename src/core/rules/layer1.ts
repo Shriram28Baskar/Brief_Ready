@@ -4,6 +4,10 @@
  */
 import { findQuote, findValue } from '../text/match';
 import { SYSTEM_SPEAKER } from '../text/segment';
+import { QUOTED_SPEAKER } from '../types';
+
+/** Trust panel wording for a value found only in an email's quoted history (I3.a). */
+export const QUOTED_REASON = "From quoted history — not the client's current words";
 import type { DocId, Rejection, Segment } from '../types';
 import type { Candidate, Found } from './candidate';
 import { deliverableSynonyms } from './deliverables';
@@ -54,6 +58,7 @@ export function anchor(c: Candidate, ctx: AnchorContext): AnchorResult {
   const valueText = docText.slice(value.start, value.end);
 
   // 4. Speaker comes from code, never from the AI.
+  if (segment.speaker === QUOTED_SPEAKER) return reject(QUOTED_REASON, quoteText, valueText);
   if (segment.speaker !== ctx.clientSpeaker) {
     const who = segment.speaker === SYSTEM_SPEAKER ? 'a system message' : segment.speaker;
     return reject(`Said by ${who}, not the client`, quoteText, valueText);

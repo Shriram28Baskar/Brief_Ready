@@ -69,7 +69,7 @@ function factLines(items: readonly LedgerItem[]): BriefLine[] {
  */
 const SECTION_ORDER: readonly FieldKey[] = SECTIONS.flatMap((s) => s.fields);
 
-function openFields(items: readonly LedgerItem[], type: ProjectType): FieldKey[] {
+export function openFields(items: readonly LedgerItem[], type: ProjectType): FieldKey[] {
   // The brief's section order, so the checklist lists open fields as the brief does.
   const order = [...SECTION_ORDER, ...FIELD_KEYS.filter((f) => !SECTION_ORDER.includes(f))];
   const emptied = new Set(dismissedClientFields(items, type));

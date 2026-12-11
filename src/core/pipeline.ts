@@ -206,6 +206,7 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
   const tEnd = now();
   return {
     projectType,
+    projectTypes: [projectType],
     projectTypeSource: input.projectType === 'auto' ? 'auto' : 'user',
     segments,
     items: asked.items,

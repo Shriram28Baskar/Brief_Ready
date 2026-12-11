@@ -24,6 +24,7 @@ function transition(c: ReplyChange): string {
     case 'superseded': return 'Replaced by the reply';
     case 'conflict': return 'Conflict raised → both Unclear';
     case 'created': return `New · ${STATUS_META[c.to].label}`;
+    case 'change_request': return 'Change request — not in the agreed scope';
   }
 }
 

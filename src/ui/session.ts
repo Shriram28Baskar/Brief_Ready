@@ -10,12 +10,14 @@
  */
 import { z } from 'zod';
 import { displayFor } from '@/core/display';
-import { AnalysisResultSchema, DocIdSchema, LedgerItemSchema, QuestionSchema } from '@/core/schemas';
-import { FIELD_KEYS, STATUSES, type DocId, type LedgerItem, type Question } from '@/core/types';
+import { REPLY_CHANGE_KINDS } from '@/core/ledger';
+import { AnalysisResultSchema, DocIdSchema, LedgerItemSchema, QuestionSchema, ScopeAgreementSchema } from '@/core/schemas';
+import { DRAFT_AGREEMENT, FIELD_KEYS, STATUSES, type DocId, type LedgerItem, type Question, type ScopeAgreement } from '@/core/types';
 import type { RunOutput } from './run-analysis';
 import type { ReplyRecord } from './use-ledger';
 
-export const SESSION_VERSION = 1;
+/** 2 (Round 3): adds the scope agreement and project types. Version 1 files are migrated on open. */
+export const SESSION_VERSION = 2;
 /** Well above any session the 6,000-character cap can produce. */
 export const MAX_SESSION_CHARS = 2_000_000;
 
@@ -28,6 +30,7 @@ export interface Session {
   run: RunOutput;
   ledger: { items: LedgerItem[]; replies: ReplyRecord[]; choices: Question[] };
   notes: string;
+  agreement: ScopeAgreement;
 }
 
 export const SESSION_ERRORS = {
@@ -42,7 +45,7 @@ const StatusSchema = z.enum(STATUSES);
 
 const ReplyChangeSchema = z.object({
   id: z.string(),
-  kind: z.enum(['confirmed_by_reply', 'status_changed', 'superseded', 'conflict', 'created']),
+  kind: z.enum(REPLY_CHANGE_KINDS),
   field: FieldKeySchema,
   doc: DocIdSchema,
   from: StatusSchema.nullable(),
@@ -53,7 +56,8 @@ const ReplyChangeSchema = z.object({
 
 const SessionSchema = z.object({
   app: z.literal('briefready'),
-  version: z.literal(SESSION_VERSION),
+  // Version 1 had no agreement; it opens as a draft.
+  version: z.union([z.literal(1), z.literal(SESSION_VERSION)]).transform(() => SESSION_VERSION),
   savedAt: z.string(),
   text: z.string(),
   chat: z.boolean(),
@@ -71,6 +75,7 @@ const SessionSchema = z.object({
     choices: z.array(QuestionSchema),
   }),
   notes: z.string(),
+  agreement: ScopeAgreementSchema.default(DRAFT_AGREEMENT),
 });
 
 export function serializeSession(s: Session): string {
@@ -116,7 +121,11 @@ function faithful(s: Session): boolean {
     if (i.source === 'client' && i.value !== null && i.display !== displayFor(i.field, i.value, i.norm, i.polarity)) return false;
     return true;
   };
+  const a = s.agreement;
+  if ((a.agreedSpan === undefined) !== (a.agreedQuote === undefined)) return false;
+  if (a.agreedSpan && sliced(a.agreedSpan) !== a.agreedQuote) return false;
   const all = [
+    ...(a.baseline ?? []),
     ...s.ledger.items,
     ...s.run.result.items,
     ...s.ledger.replies.flatMap((r) => [...r.result.items, ...r.snapshot, ...r.changes.flatMap((c) => [...c.before, ...c.after])]),

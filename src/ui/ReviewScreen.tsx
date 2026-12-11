@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_LABELS } from '@/core/display';
 import type { BriefFormat } from '@/core/brief';
 import type { CopyFormat, Lang } from '@/core/questions';
-import type { DocId, LedgerItem, Question, Status } from '@/core/types';
+import { DRAFT_AGREEMENT, type DocId, type LedgerItem, type Question, type Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard, type ItemActions } from './ItemCard';
 import { STATUS_META, TYPE_LABEL } from './labels';
@@ -82,7 +82,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
   // Saved on the user's device only; the file holds the client's original text.
   const saveSession = () => {
     const savedAt = new Date().toISOString();
-    const json = serializeSession({ app: 'briefready', version: SESSION_VERSION, savedAt, text, chat, run: output, ledger: ledger.state, notes });
+    const json = serializeSession({ app: 'briefready', version: SESSION_VERSION, savedAt, text, chat, run: output, ledger: ledger.state, notes, agreement: DRAFT_AGREEMENT });
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;

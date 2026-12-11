@@ -8,7 +8,7 @@
  */
 import { z } from 'zod';
 import { MAX_INPUT_CHARS, MIN_INPUT_CHARS } from './limits';
-import { ENGINES, FIELD_KEYS, PROJECT_TYPES, REASON_CODES, STATUSES } from './types';
+import { ENGINES, FIELD_KEYS, HISTORY_KINDS, PROJECT_TYPES, REASON_CODES, STATUSES } from './types';
 
 export { MAX_INPUT_CHARS, MIN_INPUT_CHARS };
 export const MAX_QUESTIONS = 7;
@@ -79,7 +79,7 @@ export const VerificationSchema = z.object({
 
 export const HistoryEventSchema = z.object({
   at: z.string(),
-  kind: z.enum(['created', 'status_changed', 'edited', 'dismissed', 'superseded', 'confirmed_by_reply', 'undone']),
+  kind: z.enum(HISTORY_KINDS),
   from: StatusSchema.optional(),
   to: StatusSchema.optional(),
   note: z.string().optional(),
@@ -129,8 +129,15 @@ export const QuestionSchema = z.object({
   userText: z.string().optional(),
 });
 
+export const AiFallbackSchema = z.object({
+  reason: z.enum(['busy', 'timeout', 'error']),
+  retryAfterS: z.number().int().nonnegative().optional(),
+});
+
 export const AnalysisResultSchema = z.object({
   projectType: z.enum(PROJECT_TYPES),
+  // Results from Round 2 (sessions, an older server) have no list: it is then just the project type.
+  projectTypes: z.array(z.enum(PROJECT_TYPES)).default([]),
   projectTypeSource: z.enum(['user', 'auto']),
   segments: z.array(SegmentSchema),
   items: z.array(LedgerItemSchema),
@@ -140,6 +147,17 @@ export const AnalysisResultSchema = z.object({
   model: z.string().nullable(),
   notices: z.array(z.string()),
   timingsMs: z.record(z.string(), z.number()),
+  aiFallback: AiFallbackSchema.optional(),
+}).transform((r) => ({ ...r, projectTypes: r.projectTypes.length > 0 ? r.projectTypes : [r.projectType] }));
+
+export const ScopeAgreementSchema = z.object({
+  state: z.enum(['draft', 'sent', 'agreed']),
+  by: z.enum(['client', 'user']).optional(),
+  sentAt: z.string().optional(),
+  agreedAt: z.string().optional(),
+  agreedSpan: SpanSchema.optional(),
+  agreedQuote: z.string().optional(),
+  baseline: z.array(LedgerItemSchema).optional(),
 });
 
 // ---------- API (§7.2) ----------

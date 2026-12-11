@@ -35,6 +35,12 @@ export interface Span { doc: DocId; start: number; end: number }
 
 export interface Segment { id: string; doc: DocId; speaker: string; span: Span; text: string }
 
+/**
+ * Speaker of quoted email history (`>` lines, "On … wrote:", forwarded blocks, signatures).
+ * Never the client: Layer 1's speaker check rejects it as a Confirmed source (Round 3, I3.a).
+ */
+export const QUOTED_SPEAKER = 'quoted';
+
 export type Norm =
   | { kind: 'count'; n: number; unit: string }            // 5 pages, 3 screens
   | { kind: 'date'; iso: string }                          // absolute only
@@ -48,9 +54,13 @@ export interface Verification {
   level: 'ai-verified' | 'rule-detected' | 'rule-checked' | 'none';
 }
 
+export const HISTORY_KINDS = [
+  'created', 'status_changed', 'edited', 'dismissed', 'superseded', 'confirmed_by_reply', 'undone', 'accepted_into_scope',
+] as const;
+
 export interface HistoryEvent {
   at: string;
-  kind: 'created' | 'status_changed' | 'edited' | 'dismissed' | 'superseded' | 'confirmed_by_reply' | 'undone';
+  kind: (typeof HISTORY_KINDS)[number];
   from?: Status; to?: Status; note?: string; doc?: DocId;
 }
 
@@ -92,8 +102,13 @@ export interface Question {
 
 export const ENGINES = ['gemini', 'groq', 'rules-only', 'replay'] as const;
 
+/** Why the AI stage fell back to rules, when it did for a reason worth a retry (Round 3, I3.e/f). */
+export interface AiFallback { reason: 'busy' | 'timeout' | 'error'; retryAfterS?: number }
+
 export interface AnalysisResult {
   projectType: ProjectType;
+  /** Every deliverable type in the request; the first is `projectType` (Round 3, I2). */
+  projectTypes: ProjectType[];
   projectTypeSource: 'user' | 'auto';
   segments: Segment[];
   items: LedgerItem[];
@@ -103,4 +118,24 @@ export interface AnalysisResult {
   model: string | null;
   notices: string[];
   timingsMs: Record<string, number>;
+  aiFallback?: AiFallback;
 }
+
+/**
+ * The scope agreement (Round 3, I1). Decided by code or by the user, never by the AI.
+ * - `sent`: the user copied the "Ask the client to confirm" message.
+ * - `agreed` by 'client': a reply passed the rules-only affirmation check; `agreedSpan`/`agreedQuote`
+ *   are the client's own "yes", sliced by offsets. By 'user': "Mark as agreed", never shown as the client's.
+ * - `baseline`: the Confirmed items at the moment of agreement; later replies are checked against it.
+ */
+export interface ScopeAgreement {
+  state: 'draft' | 'sent' | 'agreed';
+  by?: 'client' | 'user';
+  sentAt?: string;
+  agreedAt?: string;
+  agreedSpan?: Span;
+  agreedQuote?: string;
+  baseline?: LedgerItem[];
+}
+
+export const DRAFT_AGREEMENT: ScopeAgreement = { state: 'draft' };

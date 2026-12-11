@@ -14,6 +14,7 @@ import { FIELD_KEYS, PROJECT_TYPES, SINGLE_VALUED } from '../../src/core/types';
 
 const validResult: AnalysisResult = {
   projectType: 'website',
+  projectTypes: ['website'],
   projectTypeSource: 'auto',
   segments: [{ id: 'S1', doc: 'request', speaker: 'client', span: { doc: 'request', start: 0, end: 31 }, text: 'Build a modern website quickly.' }],
   items: [],
@@ -112,5 +113,20 @@ describe('schema types match types.ts', () => {
     expectTypeOf<z.infer<typeof AnalysisResultSchema>>().toEqualTypeOf<AnalysisResult>();
     expectTypeOf<z.infer<typeof AnalysisResultSchema>['items'][number]>().toEqualTypeOf<LedgerItem>();
     expectTypeOf<z.infer<typeof AnalyzeRequestSchema>['doc']>().toEqualTypeOf<DocId>();
+  });
+});
+
+describe('Round 3 contract (session v2)', () => {
+  it('accepts a Round 2 result with no projectTypes and fills it from projectType', () => {
+    const old: Partial<AnalysisResult> = { ...validResult };
+    delete old.projectTypes;
+    const r = AnalysisResultSchema.parse(old);
+    expect(r.projectTypes).toEqual(['website']);
+  });
+
+  it('carries an AI fallback reason with retry-after seconds', () => {
+    const r = AnalysisResultSchema.parse({ ...validResult, aiFallback: { reason: 'busy', retryAfterS: 7 } });
+    expect(r.aiFallback).toEqual({ reason: 'busy', retryAfterS: 7 });
+    expect(AnalysisResultSchema.safeParse({ ...validResult, aiFallback: { reason: 'nope' } }).success).toBe(false);
   });
 });

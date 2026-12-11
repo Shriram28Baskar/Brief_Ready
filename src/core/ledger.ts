@@ -72,7 +72,9 @@ export function dismissedClientFields(items: readonly LedgerItem[], projectType:
 
 // ---------- client-reply re-run (spec §7.5) ----------
 
-export type ReplyChangeKind = 'confirmed_by_reply' | 'status_changed' | 'superseded' | 'conflict' | 'created';
+export const REPLY_CHANGE_KINDS = ['confirmed_by_reply', 'status_changed', 'superseded', 'conflict', 'created', 'change_request'] as const;
+/** `change_request`: after agreement, a reply asks for something outside the agreed scope (Round 3, I1.d). */
+export type ReplyChangeKind = (typeof REPLY_CHANGE_KINDS)[number];
 
 export interface ReplyChange {
   id: string;

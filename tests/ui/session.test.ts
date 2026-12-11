@@ -14,7 +14,8 @@ async function makeSession(): Promise<Session> {
   const { items, changes } = mergeReply(run.result.items, reply.result.items, 'reply-1', now().toISOString());
   const edited = items.map((i) => (i.field === 'revisions' ? { ...i, userState: 'added' as const, userText: 'Two rounds' } : i));
   return {
-    app: 'briefready', version: 1, savedAt: now().toISOString(), text: TEXT, chat: false, run, notes: 'Call on Friday',
+    app: 'briefready', version: 2, savedAt: now().toISOString(), text: TEXT, chat: false, run, notes: 'Call on Friday',
+    agreement: { state: 'draft' },
     ledger: {
       items: edited,
       replies: [{ doc: 'reply-1', text: REPLY, result: reply.result, changes, undone: [], snapshot: run.result.items }],
@@ -38,7 +39,7 @@ describe('session export / import (spec S4)', () => {
 
   it('refuses a session from a newer version', async () => {
     const raw = JSON.parse(serializeSession(await makeSession()));
-    raw.version = 2;
+    raw.version = 3;
     expect(parseSession(JSON.stringify(raw))).toMatchObject({ ok: false, error: 'This session was saved by a newer version of BriefReady.' });
   });
 
@@ -52,6 +53,43 @@ describe('session export / import (spec S4)', () => {
     ['a value moved off its offsets', (s: Session) => { const i = s.ledger.items.find((x) => x.status === 'confirmed')!; i.value = 'something else'; }],
     ['a display line that is not the template for its value', (s: Session) => { const i = s.ledger.items.find((x) => x.status === 'confirmed')!; i.display = 'Size: 50 pages'; }],
     ['a reply item checked against the wrong text', (s: Session) => { s.ledger.replies[0].text = 'Something else entirely, nothing like the reply.'; }],
+  ])('refuses %s', async (_name, tamper) => {
+    const s = await makeSession();
+    tamper(s);
+    expect(parseSession(serializeSession(s))).toMatchObject({ ok: false, error: 'This session was changed after it was saved, so it can’t be trusted.' });
+  });
+  // Round 3 (session v2): Round 2 files still open.
+  it('opens a Round 2 (v1) session: agreement starts as a draft and project types come from the project type', async () => {
+    const raw = JSON.parse(serializeSession(await makeSession()));
+    raw.version = 1;
+    delete raw.agreement;
+    delete raw.run.result.projectTypes;
+    const back = parseSession(JSON.stringify(raw));
+    expect(back.ok).toBe(true);
+    if (!back.ok) return;
+    expect(back.session.version).toBe(2);
+    expect(back.session.agreement).toEqual({ state: 'draft' });
+    expect(back.session.run.result.projectTypes).toEqual([back.session.run.result.projectType]);
+  });
+
+  it('round-trips an agreed session whose client "yes" is sliced from the reply', async () => {
+    const s = await makeSession();
+    const start = REPLY.indexOf('Budget');
+    s.agreement = {
+      state: 'agreed', by: 'client', agreedAt: now().toISOString(),
+      agreedSpan: { doc: 'reply-1', start, end: start + 6 }, agreedQuote: 'Budget',
+      baseline: s.ledger.items.filter((i) => i.status === 'confirmed'),
+    };
+    expect(parseSession(serializeSession(s))).toEqual({ ok: true, session: s });
+  });
+
+  it.each([
+    ['an agreement quote that is not at its offsets', (s: Session) => { s.agreement = { state: 'agreed', by: 'client', agreedSpan: { doc: 'reply-1', start: 0, end: 6 }, agreedQuote: 'YES!!!' }; }],
+    ['a baseline item whose quote was changed', (s: Session) => {
+      const b = s.ledger.items.filter((i) => i.status === 'confirmed').map((i) => ({ ...i }));
+      b[0].quote = 'Budget is ₹50 lakh';
+      s.agreement = { state: 'agreed', by: 'user', baseline: b };
+    }],
   ])('refuses %s', async (_name, tamper) => {
     const s = await makeSession();
     tamper(s);

@@ -96,8 +96,17 @@ export function createRateLimiter({ limit, windowMs, now = Date.now, maxKeys = 5
   };
 }
 
-/** Shared limiter for POST /api/analyze: 30 analyses per minute per IP. */
-export const analyzeLimiter = createRateLimiter({ limit: 30, windowMs: 60_000 });
+/**
+ * Analyses per minute per IP: 30. The e2e suite runs every test from one IP against a local
+ * server, so it may raise this with E2E_ANALYZE_LIMIT; that is ignored on Vercel.
+ */
+export function analyzeLimit(env: Readonly<Record<string, string | undefined>>): number {
+  const raised = Number(env.E2E_ANALYZE_LIMIT);
+  return !env.VERCEL && Number.isInteger(raised) && raised > 0 ? raised : 30;
+}
+
+/** Shared limiter for POST /api/analyze. */
+export const analyzeLimiter = createRateLimiter({ limit: analyzeLimit(process.env), windowMs: 60_000 });
 
 export function __resetLimiterForTests(): void {
   analyzeLimiter.reset();

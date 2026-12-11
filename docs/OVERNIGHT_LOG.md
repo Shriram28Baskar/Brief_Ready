@@ -96,3 +96,8 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 - Changed: see "What landed".
 - Verified: `pnpm check` (724), `pnpm e2e` (149/0/3), `pnpm eval:offline` (dev n=21, repro clean) on `25894a8`; email cases Round 2 code 23/33 → 32/33 (rules only).
 - Uncertain: blind-set email cases (E3) blocked on human writers; real WhatsApp exports from other phone locales (date formats like `12/12/26, 10:00 pm` are covered by the existing parser tests, others are not tested).
+
+### CI red on main for two pushes — found and fixed (12 Dec ~02:15 IST)
+- **What happened:** GitHub Actions e2e failed on `4d6a5d3` and `343cd9a` (2 tests × mobile in `judge.spec.ts`, "body.notices is not iterable" / rules-only after Retry). Local gates were green on those commits; I checked Vercel and the production smoke after each push but **did not check the CI result before pushing the next commit**. Production was not affected (production smoke passed each time).
+- **Cause:** every e2e test comes from one IP; with Round 3's added tests the CI runner passed the real 30-analyses-a-minute limit and the server answered 429.
+- **Fix:** `E2E_ANALYZE_LIMIT` for the e2e server only (ignored on Vercel); unit test pins it. From now on: wait for the CI result of each push before the next one.

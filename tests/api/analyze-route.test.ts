@@ -185,3 +185,14 @@ describe('createRateLimiter', () => {
     expect(rl.size()).toBeLessThanOrEqual(100);
   });
 });
+
+describe('analyses per minute (rate limit)', () => {
+  it('30 by default; E2E_ANALYZE_LIMIT raises it for the e2e server only, never on Vercel', async () => {
+    const { analyzeLimit } = await import('../../src/app/api/analyze/rate-limit');
+    expect(analyzeLimit({})).toBe(30);
+    expect(analyzeLimit({ E2E_ANALYZE_LIMIT: '1000' })).toBe(1000);
+    expect(analyzeLimit({ E2E_ANALYZE_LIMIT: '1000', VERCEL: '1' })).toBe(30);
+    expect(analyzeLimit({ E2E_ANALYZE_LIMIT: 'lots' })).toBe(30);
+    expect(analyzeLimit({ E2E_ANALYZE_LIMIT: '-5' })).toBe(30);
+  });
+});

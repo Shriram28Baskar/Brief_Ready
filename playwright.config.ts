@@ -28,7 +28,8 @@ export default defineConfig({
         command: `pnpm dev --port ${PORT}`,
         url: baseURL,
         reuseExistingServer: !process.env.CI,
-        env: { AI_MODE: 'replay' },
+        // Every e2e test comes from one IP; judge.spec.ts tests the 429 path with a mocked route.
+        env: { AI_MODE: 'replay', E2E_ANALYZE_LIMIT: '1000' },
         timeout: 120_000,
       },
 });

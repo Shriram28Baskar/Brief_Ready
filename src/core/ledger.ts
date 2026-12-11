@@ -90,7 +90,23 @@ export interface ReplyChange {
 }
 
 const fold = (s: string | null) => (s ?? '').normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
-const withEvent = (i: LedgerItem, e: HistoryEvent): LedgerItem => ({ ...i, history: [...i.history, e] });
+const addEvent = (i: LedgerItem, e: HistoryEvent): LedgerItem => ({ ...i, history: [...i.history, e] });
+
+export const AFTER_AGREEMENT = 'Added after agreement';
+export const CHANGE_REQUEST_NOTE = 'Change request: not in the agreed scope';
+
+export interface MergeOptions {
+  /**
+   * The agreed scope (Round 3, I1.d). When set, a reply value for a field the agreement covers,
+   * or any new "Not wanted", is recorded as a `change_request` and NOT merged: the agreed items
+   * never change without "Accept into scope". Fields that were open at agreement merge as usual.
+   */
+  baseline?: readonly LedgerItem[];
+}
+
+/** The reply item says the same as an agreed item (same words, same template line, or same parsed value). */
+const sameAsAgreed = (b: LedgerItem, r: LedgerItem) =>
+  fold(b.value) === fold(r.value) || b.display === r.display || (!!b.norm && !!r.norm && compareNorms(b.norm, r.norm) === 'same');
 
 /**
  * Merges the client items of an analysed reply into the ledger, field by field, following the
@@ -98,7 +114,7 @@ const withEvent = (i: LedgerItem, e: HistoryEvent): LedgerItem => ({ ...i, histo
  * analysis or from rules/status.ts (conflict). Reply Missing items are ignored.
  */
 export function mergeReply(
-  prior: readonly LedgerItem[], reply: readonly LedgerItem[], doc: DocId, at: string,
+  prior: readonly LedgerItem[], reply: readonly LedgerItem[], doc: DocId, at: string, opts: MergeOptions = {},
 ): { items: LedgerItem[]; changes: ReplyChange[] } {
   const items = [...prior];
   const changes: ReplyChange[] = [];
@@ -110,9 +126,23 @@ export function mergeReply(
     items.splice(at0, 0, next);
   };
 
+  // After agreement, every event on a merged item says so.
+  const withEvent = (i: LedgerItem, e: HistoryEvent): LedgerItem =>
+    addEvent(i, opts.baseline ? { ...e, note: e.note ? `${e.note} · ${AFTER_AGREEMENT}` : AFTER_AGREEMENT } : e);
+
   for (const r of reply) {
     if (r.status === 'missing' || r.source !== 'client') continue;
     const same = items.filter((i) => i.field === r.field && i.polarity === r.polarity);
+
+    if (opts.baseline) {
+      const agreed = opts.baseline.filter((b) => b.field === r.field && b.polarity === r.polarity);
+      if (agreed.length > 0 || r.polarity === 'excluded') {
+        if (agreed.some((b) => sameAsAgreed(b, r)) || same.some((i) => sameAsAgreed(i, r))) continue;
+        if (changes.some((c) => c.kind === 'change_request' && c.after.some((a) => a.field === r.field && sameAsAgreed(a, r)))) continue;
+        record('change_request', r, null, r.status, [], [addEvent(r, { at, kind: 'created', to: r.status, doc, note: CHANGE_REQUEST_NOTE })]);
+        continue;
+      }
+    }
 
     if (r.polarity === 'excluded') {
       if (same.some((i) => fold(i.value) === fold(r.value))) continue;

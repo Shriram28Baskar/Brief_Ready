@@ -6,9 +6,9 @@ Kept current after every phase and before every push. Numbers are copied from co
 
 | Gate | Latest result | Commit | When |
 |---|---|---|---|
-| `pnpm check` | typecheck + lint clean; **708 unit tests passed** (44 files) | `4d82977` | 12 Dec |
-| `pnpm e2e` | **143 passed, 0 failed, 3 skipped** (146) | `4d82977` | 12 Dec |
-| `pnpm eval:offline` | dev **n=18** AI 97.7% / rules 91.6% (3 bundled cases added; rules-only until recorded); held-out AI 98.1% / rules 90.7% (unchanged); replies 20/20; quote fidelity 100%; reproducibility diff clean | `4d82977` | 12 Dec |
+| `pnpm check` | typecheck + lint clean; **724 unit tests passed** (46 files) | `25894a8` | 12 Dec 01:55 IST |
+| `pnpm e2e` | **149 passed, 0 failed, 3 skipped** (152) | `25894a8` | 12 Dec ~02:00 IST |
+| `pnpm eval:offline` | dev **n=21** AI 97.6% / rules 92.3% (6 new Round 3 cases, rules-only until recorded); held-out AI 98.1% / rules 90.7% (unchanged); replies 20/20; quote fidelity 100%; reproducibility diff clean | `25894a8` | 12 Dec ~02:00 IST |
 | GitHub CI | first run **success** on `5518495` | `5518495` | 12 Dec |
 | Production smoke after deploy of `5518495` | **14/14 passed** (paste screen + axe, sample flows, Resume after reload, Delete saved work, same reply twice; desktop + mobile) | `5518495` | 12 Dec |
 | Round 2 baseline | 568 unit; e2e 110 passed, 1 failed (load timeout; 6/6 alone), 3 skipped; eval as above | `4562594` | 12 Dec 00:00 |
@@ -38,6 +38,10 @@ Live Gemini calls used today (limit 500 RPD, my stop line 400): **≤ 18**: ≤ 
 | `3bcd074` | I2.a/b core: every deliverable's checklist, size per deliverable, eval d16–d18 |
 | `0e07f02` | I2 UI: "Also in this request" types with remove / add back; size question for the deliverable left open |
 | `4d82977` | I2.c: paid third-party services → question 3 + Before you quote; message preview keyboard-scrollable |
+| `343cd9a` | I2 docs (pushed; Vercel success; production smoke **17/17**, 1 live analysis) |
+| `5004d1e`, `43dcb77` | I3.a: email quoted history → `quoted` speaker, rejected with a trust-panel reason; dimmed "Earlier message (quoted) — not counted"; eval d19–d21 |
+| `213ada8` | I3.b: Open a WhatsApp export (.txt), read on this device; long chats keep the latest messages |
+| `25894a8` | I3.a/b docs |
 
 ## Decided without you
 
@@ -54,6 +58,9 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 10. **I2 H40 kill point decided early: per-unit size scoping kept** (0 false conflicts); the open per-deliverable size is asked in the size question, not as a second Missing item (declared: one Size section in the brief).
 11. Bare "app" never adds a second type; removing an "Also" type = dismissing the open points only it brought.
 12. Paid-services question is #3 (P1) within the 7 cap.
+13. Forwarded / quoted email content is not counted as the client's words (listed in the trust panel); "Regards, Name" signatures are not detected.
+14. Long WhatsApp exports keep the most recent messages that fit.
+15. Clock note: Git Bash `date` on this machine prints UTC even with TZ set; times in this log are IST from PowerShell.
 
 ## Blocked / needs you
 
@@ -84,3 +91,8 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 - Changed: see "What landed".
 - Verified: `pnpm check` (708), `pnpm e2e` (143/0/3), `pnpm eval:offline` (dev n=18; repro clean) on `4d82977`; impeccable 0 anti-patterns; screenshots looked at. The docs commit on top is verified by CI on push.
 - Uncertain: d16–d18 and the I1 reply cases still need recorded AI (one late live session); I2.d ("like X") and I2.e (voiceover / user roles) not started — optional, will be declared if not done; Hinglish wording of the new questions not reviewed by a native speaker (E4 blocked).
+
+### I3.a + I3.b (H1:20–H2) — email threads, WhatsApp export — merged
+- Changed: see "What landed".
+- Verified: `pnpm check` (724), `pnpm e2e` (149/0/3), `pnpm eval:offline` (dev n=21, repro clean) on `25894a8`; email cases Round 2 code 23/33 → 32/33 (rules only).
+- Uncertain: blind-set email cases (E3) blocked on human writers; real WhatsApp exports from other phone locales (date formats like `12/12/26, 10:00 pm` are covered by the existing parser tests, others are not tested).

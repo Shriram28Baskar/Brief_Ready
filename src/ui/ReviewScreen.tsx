@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_LABELS } from '@/core/display';
 import type { BriefFormat } from '@/core/brief';
 import type { CopyFormat, Lang } from '@/core/questions';
+import { detectAgreement } from '@/core/rules/agreement';
+import { agreedScope, agreementBanner, buildChangeReply } from '@/core/scope';
 import { DRAFT_AGREEMENT, type DocId, type LedgerItem, type Question, type ScopeAgreement, type Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard, type ItemActions } from './ItemCard';
@@ -10,6 +12,7 @@ import { STATUS_META, TYPE_LABEL } from './labels';
 import { BlankMark, ChevronIcon, NoteIcon, StatusMark } from './marks';
 import type { RunOutput } from './run-analysis';
 import { BeforeYouQuote } from './BeforeYouQuote';
+import { AgreementCard, dayLabel } from './AgreementCard';
 import { BriefPanel } from './BriefPanel';
 import { questionId, QuestionsPanel } from './QuestionsPanel';
 import { markId, SourceText } from './SourceText';
@@ -53,6 +56,8 @@ interface Props {
   trustRequest: number;
   /** Told whether the user has work here (edits, replies, notes, own questions) that leaving would lose. */
   onUnsavedChange: (hasChanges: boolean) => void;
+  /** The client's speaker name in a reply (the same rule the analysis used); 'client' outside chats. */
+  replySpeaker?: (text: string) => string;
   /** State from an opened session file (spec S4) or work saved on this device (I3.d). */
   initial?: { ledger: LedgerState; notes: string; agreement?: ScopeAgreement };
   /** Called (debounced) with the whole session after every change, for saving on this device. */
@@ -66,7 +71,7 @@ export const SNAPSHOT_DEBOUNCE_MS = 500;
 
 const DISMISSED_ID = 'dismissed-notes';
 
-export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest, onUnsavedChange, initial, onSnapshot, retry }: Props) {
+export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, replySpeaker, trustRequest, onUnsavedChange, initial, onSnapshot, retry }: Props) {
   // The screen loads on demand and is keyed per analysis, so it mounts once per result: keyboard and
   // screen-reader users land on its heading as soon as it exists.
   useEffect(() => {
@@ -88,7 +93,19 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
 
   const ledger = useLedger(result, initial?.ledger);
-  const [agreement] = useState<ScopeAgreement>(initial?.agreement ?? DRAFT_AGREEMENT);
+  const [agreement, setAgreement] = useState<ScopeAgreement>(initial?.agreement ?? DRAFT_AGREEMENT);
+  // Replies where a "yes" came with something else, so the user decides (not saved: a hint only).
+  const [unsureDocs, setUnsureDocs] = useState<DocId[]>([]);
+  const baseline = agreement.state === 'agreed' ? agreement.baseline ?? [] : undefined;
+  const markAgreed = () => {
+    setAgreement((a) => ({ state: 'agreed', by: 'user', ...(a.sentAt ? { sentAt: a.sentAt } : {}), agreedAt: new Date().toISOString(), baseline: agreedScope(ledger.state.items) }));
+    setUnsureDocs([]);
+    announce('Marked the scope as agreed by you. Later changes in replies will show as change requests.');
+  };
+  const undoAgreement = () => {
+    setAgreement((a) => (a.sentAt ? { state: 'sent', sentAt: a.sentAt } : DRAFT_AGREEMENT));
+    announce('The scope is a draft again.');
+  };
   const { items: stItems, replies: stReplies, choices: stChoices } = ledger.state;
   const snapshot = useMemo(
     () => (savedAt: string): Session => ({
@@ -226,9 +243,30 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
     announce('Reading the reply…');
     try {
       const run = await onReply(replyText, doc, ledger.questions.filter((q) => q.selected));
-      const changes = ledger.applyReply(doc, replyText, run.result);
-      const confirmed = changes.filter((c) => c.to === 'confirmed').length;
-      announce(`${replyLabel(doc)}: ${changes.length} change${changes.length === 1 ? '' : 's'}, ${confirmed} now confirmed.`);
+      const before = ledger.state.items;
+      const changes = ledger.applyReply(doc, replyText, run.result, baseline);
+      const requests = changes.filter((c) => c.kind === 'change_request').length;
+      const confirmed = changes.filter((c) => c.to === 'confirmed' && c.kind !== 'change_request').length;
+      let outcome = '';
+      if (agreement.state === 'sent') {
+        // Only the client's plain yes, and only if the reply changes nothing (I1.b).
+        const check = detectAgreement(run.result.segments, replySpeaker?.(replyText) ?? 'client');
+        if (check.kind === 'agreed' && changes.length === 0) {
+          const { span } = check.segment;
+          setAgreement((a) => ({
+            state: 'agreed', by: 'client', ...(a.sentAt ? { sentAt: a.sentAt } : {}), agreedAt: new Date().toISOString(),
+            agreedSpan: span, agreedQuote: replyText.slice(span.start, span.end), baseline: agreedScope(before),
+          }));
+          outcome = ' The client agreed: this is now the agreed scope.';
+        } else if (check.kind !== 'none') {
+          setUnsureDocs((d) => [...d, doc]);
+          outcome = ' Couldn’t tell if the client agreed. Mark it yourself if they did.';
+        }
+      }
+      announce(
+        `${replyLabel(doc)}: ${changes.length - requests} change${changes.length - requests === 1 ? '' : 's'}, ${confirmed} now confirmed`
+        + (requests > 0 ? `, ${requests} change request${requests === 1 ? '' : 's'}.` : '.') + outcome,
+      );
       return true;
     } finally {
       replyInFlight.current = false;
@@ -428,6 +466,23 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                 announce={announce}
                 format={briefFormat}
                 onFormat={setBriefFormat}
+                banner={agreementBanner(agreement, dayLabel(agreement.state === 'sent' ? agreement.sentAt : agreement.agreedAt))}
+                agreement={
+                  <AgreementCard
+                    agreement={agreement}
+                    items={ledger.items}
+                    projectType={result.projectType}
+                    format={questionFormat}
+                    onFormat={setQuestionFormat}
+                    lang={lang}
+                    onLang={setLang}
+                    onSent={() => setAgreement({ state: 'sent', sentAt: new Date().toISOString() })}
+                    onMarkAgreed={markAgreed}
+                    onUndoAgreement={undoAgreement}
+                    onPasteReply={() => setActive('reply')}
+                    announce={announce}
+                  />
+                }
               />
             )}
           </section>
@@ -442,11 +497,42 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                   announce('Undid that change.');
                 }}
                 onUndoAll={(doc) => {
+                  const k = ledger.replies.findIndex((r) => r.doc === doc);
+                  const gone = new Set(ledger.replies.slice(Math.max(k, 0)).map((r) => r.doc));
+                  const first = ledger.replies[k];
+                  setAgreement((a) => {
+                    if (a.agreedSpan && gone.has(a.agreedSpan.doc)) return a.sentAt ? { state: 'sent', sentAt: a.sentAt } : DRAFT_AGREEMENT;
+                    return first?.baselineBefore && a.state === 'agreed' ? { ...a, baseline: first.baselineBefore } : a;
+                  });
+                  setUnsureDocs((d) => d.filter((x) => !gone.has(x)));
                   ledger.undoReply(doc);
                   setSourceDoc('request');
                   announce(`Undid every change from ${replyLabel(doc)}.`);
                 }}
                 onShowInText={(id) => goTo(id, 'mark')}
+                agreement={{
+                  state: agreement.state,
+                  unsureDocs,
+                  agreedDoc: agreement.agreedSpan?.doc ?? null,
+                  onMarkAgreed: markAgreed,
+                  onAccept: (doc, changeId) => {
+                    const next = ledger.acceptIntoScope(doc, changeId, baseline ?? []);
+                    if (next) {
+                      setAgreement((a) => ({ ...a, baseline: next }));
+                      announce('Accepted into the agreed scope. The brief now includes it.');
+                    }
+                  },
+                  onUndoAccept: (doc, changeId) => {
+                    const next = ledger.undoAcceptIntoScope(doc, changeId, baseline ?? []);
+                    if (next) {
+                      setAgreement((a) => ({ ...a, baseline: next }));
+                      announce('Undid accepting that change. The agreed scope is as it was.');
+                    }
+                  },
+                  changeReply: (changes) => buildChangeReply(changes, dayLabel(agreement.agreedAt), lang),
+                  lang,
+                  onLang: setLang,
+                }}
               />
             )}
           </section>

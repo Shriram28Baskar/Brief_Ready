@@ -10,6 +10,7 @@ import {
   dismissItem, downgradeItem, editItem, isActive, mergeReply, restoreItem, revertItem, undoChange, type EditResult, type ReplyChange,
 } from '@/core/ledger';
 import { attachQuestions, keepUserChoices, rememberChoice } from '@/core/questions';
+import { acceptChange, undoAccept, type AcceptRecord } from '@/core/scope';
 import type { AnalysisResult, DocId, LedgerItem, Question } from '@/core/types';
 
 /** One client reply merged into the ledger (spec §7.5). */
@@ -21,6 +22,10 @@ export interface ReplyRecord {
   undone: string[];
   /** The ledger just before this reply, for Undo all. */
   snapshot: LedgerItem[];
+  /** Change requests the user accepted into the agreed scope (Round 3, I1.d), oldest first. */
+  accepted?: AcceptRecord[];
+  /** The agreed scope just before this reply, so Undo all puts it back too. */
+  baselineBefore?: LedgerItem[];
 }
 
 export type QuestionPatch = Partial<Pick<Question, 'selected' | 'userText'>>;
@@ -39,7 +44,12 @@ export interface Ledger {
   revert: (id: string) => void;
   restore: (id: string) => void;
   replies: ReplyRecord[];
-  applyReply: (doc: DocId, text: string, result: AnalysisResult) => ReplyChange[];
+  /** `baseline`: the agreed scope; when set, new or different values become change requests. */
+  applyReply: (doc: DocId, text: string, result: AnalysisResult, baseline?: readonly LedgerItem[]) => ReplyChange[];
+  /** Accept a change request into scope; returns the new agreed scope, or null if nothing changed. */
+  acceptIntoScope: (doc: DocId, changeId: string, baseline: readonly LedgerItem[]) => LedgerItem[] | null;
+  /** Undo an acceptance; returns the agreed scope as it was, or null if nothing changed. */
+  undoAcceptIntoScope: (doc: DocId, changeId: string, baseline: readonly LedgerItem[]) => LedgerItem[] | null;
   undoReplyChange: (doc: DocId, changeId: string) => void;
   undoReply: (doc: DocId) => void;
 }
@@ -89,11 +99,30 @@ export function useLedger(result: AnalysisResult, initial?: LedgerState): Ledger
     downgrade: (id) => void apply(id, (i) => downgradeItem(i, nowIso())),
     restore: (id) => void apply(id, (i) => ({ ok: true, item: restoreItem(i, nowIso()) })),
     replies,
-    applyReply: (doc, text, replyResult) => {
-      const { items: merged, changes } = mergeReply(current, replyResult.items, doc, nowIso());
-      setReplies((rs) => [...rs, { doc, text, result: replyResult, changes, undone: [], snapshot: current }]);
+    applyReply: (doc, text, replyResult, baseline) => {
+      const { items: merged, changes } = mergeReply(current, replyResult.items, doc, nowIso(), baseline ? { baseline } : {});
+      const rec: ReplyRecord = { doc, text, result: replyResult, changes, undone: [], snapshot: current };
+      setReplies((rs) => [...rs, baseline ? { ...rec, accepted: [], baselineBefore: [...baseline] } : rec]);
       setCurrent(merged);
       return changes;
+    },
+    acceptIntoScope: (doc, changeId, baseline) => {
+      const rec = replies.find((r) => r.doc === doc);
+      const change = rec?.changes.find((c) => c.id === changeId && c.kind === 'change_request');
+      if (!rec || !change || rec.accepted?.some((a) => a.changeId === changeId)) return null;
+      const r = acceptChange(current, baseline, change, nowIso());
+      setCurrent(r.items);
+      setReplies((rs) => rs.map((x) => (x.doc === doc ? { ...x, accepted: [...(x.accepted ?? []), r.record] } : x)));
+      return r.baseline;
+    },
+    undoAcceptIntoScope: (doc, changeId, baseline) => {
+      const rec = replies.find((r) => r.doc === doc);
+      const record = rec?.accepted?.find((a) => a.changeId === changeId);
+      if (!rec || !record) return null;
+      const r = undoAccept(current, baseline, record);
+      setCurrent(r.items);
+      setReplies((rs) => rs.map((x) => (x.doc === doc ? { ...x, accepted: (x.accepted ?? []).filter((a) => a.changeId !== changeId) } : x)));
+      return r.baseline;
     },
     undoReplyChange: (doc, changeId) => {
       const rec = replies.find((r) => r.doc === doc);

@@ -4,11 +4,14 @@
  * transition, with Undo per change and Undo all. The merge itself is core/ledger.ts.
  */
 import { useId, useState } from 'react';
+import type { Lang } from '@/core/questions';
 import { FIELD_LABELS, withoutFieldLabel } from '@/core/display';
 import type { ReplyChange } from '@/core/ledger';
-import type { DocId } from '@/core/types';
+import type { DocId, ScopeAgreement } from '@/core/types';
+import { copyText } from './copy';
 import { STATUS_META } from './labels';
-import { LocateIcon, NoteIcon, StatusMark } from './marks';
+import { CopyIcon, LocateIcon, NoteIcon, StatusMark, TickMark } from './marks';
+import { Segmented } from './Segmented';
 import { validateInput } from './input-check';
 import type { ReplyRecord } from './use-ledger';
 
@@ -28,8 +31,30 @@ function transition(c: ReplyChange): string {
   }
 }
 
+/** The agreed scope as the Reply tab needs it (Round 3, I1). */
+export interface ReplyAgreement {
+  state: ScopeAgreement['state'];
+  /** Replies where a "yes" came with something else. */
+  unsureDocs: readonly DocId[];
+  /** The reply that carried the client's yes. */
+  agreedDoc: DocId | null;
+  onMarkAgreed: () => void;
+  onAccept: (doc: DocId, changeId: string) => void;
+  onUndoAccept: (doc: DocId, changeId: string) => void;
+  /** The polite reply to these change requests (core/scope.ts). */
+  changeReply: (changes: readonly ReplyChange[]) => string;
+  lang: Lang;
+  onLang: (l: Lang) => void;
+}
+
+const LANGS: readonly { value: Lang; label: string }[] = [
+  { value: 'en', label: 'English' },
+  { value: 'hinglish', label: 'Hinglish' },
+];
+
 interface Props {
   replies: readonly ReplyRecord[];
+  agreement?: ReplyAgreement;
   busy: boolean;
   /** true when the reply was merged; otherwise the line to show (e.g. the same reply twice). */
   onUpdate: (text: string) => Promise<true | string>;
@@ -38,7 +63,7 @@ interface Props {
   onShowInText: (itemId: string) => void;
 }
 
-export function ReplyPanel({ replies, busy, onUpdate, onUndo, onUndoAll, onShowInText }: Props) {
+export function ReplyPanel({ replies, agreement, busy, onUpdate, onUndo, onUndoAll, onShowInText }: Props) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const ids = { text: useId(), error: useId(), hint: useId() };
@@ -97,14 +122,62 @@ export function ReplyPanel({ replies, busy, onUpdate, onUndo, onUndoAll, onShowI
       </form>
 
       {[...replies].reverse().map((r) => (
-        <ReplyChanges key={r.doc} reply={r} onUndo={onUndo} onUndoAll={onUndoAll} onShowInText={onShowInText} />
+        <ReplyChanges key={r.doc} reply={r} agreement={agreement} onUndo={onUndo} onUndoAll={onUndoAll} onShowInText={onShowInText} />
       ))}
     </div>
   );
 }
 
-function ReplyChanges({ reply, onUndo, onUndoAll, onShowInText }: { reply: ReplyRecord } & Pick<Props, 'onUndo' | 'onUndoAll' | 'onShowInText'>) {
+function AgreementOutcome({ reply, agreement }: { reply: ReplyRecord; agreement: ReplyAgreement | undefined }) {
+  if (!agreement) return null;
+  if (agreement.agreedDoc === reply.doc) {
+    return (
+      <p data-testid="agreement-outcome" className="mb-3 flex items-center gap-2 rounded-lg border border-sheet-edge border-l-4 border-l-ok-line bg-sheet px-4 py-3 font-semibold">
+        <TickMark className="size-6 shrink-0 text-ok-ink" />
+        The client said yes. This is now the agreed scope.
+      </p>
+    );
+  }
+  if (agreement.state === 'agreed' || !agreement.unsureDocs.includes(reply.doc)) return null;
+  return (
+    <div data-testid="agreement-outcome" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sheet-edge bg-quote-bg px-4 py-2">
+      <p className="font-semibold">Couldn’t tell if the client agreed — mark it yourself?</p>
+      <button type="button" onClick={agreement.onMarkAgreed} className="min-h-11 rounded-md border border-ink px-4 font-semibold hover:bg-sheet">
+        Mark as agreed
+      </button>
+    </div>
+  );
+}
+
+/** Change requests not yet accepted, with the polite reply to send (I1.e). */
+function ChangeReply({ requests, agreement }: { requests: readonly ReplyChange[]; agreement: ReplyAgreement }) {
+  const [copied, setCopied] = useState(false);
+  const message = agreement.changeReply(requests);
+  const copy = async () => {
+    if (await copyText(message)) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+  return (
+    <div data-testid="change-reply" className="mt-3 rounded-lg border border-sheet-edge bg-sheet px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-semibold">Reply to the client</h4>
+        <Segmented legend="Language" options={LANGS} value={agreement.lang} onChange={agreement.onLang} />
+      </div>
+      <p className="mt-2 whitespace-pre-wrap">{message}</p>
+      <button type="button" onClick={() => void copy()} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg">
+        <CopyIcon className="size-5" />
+        {copied ? 'Copied' : 'Copy reply'}
+      </button>
+    </div>
+  );
+}
+
+function ReplyChanges({ reply, agreement, onUndo, onUndoAll, onShowInText }: { reply: ReplyRecord; agreement: ReplyAgreement | undefined } & Pick<Props, 'onUndo' | 'onUndoAll' | 'onShowInText'>) {
   const label = replyLabel(reply.doc);
+  const accepted = new Set((reply.accepted ?? []).map((a) => a.changeId));
+  const openRequests = reply.changes.filter((c) => c.kind === 'change_request' && !accepted.has(c.id));
   const headingId = `changes-${reply.doc}`;
   const groups = new Map<string, ReplyChange[]>();
   for (const c of reply.changes) groups.set(transition(c), [...(groups.get(transition(c)) ?? []), c]);
@@ -126,8 +199,9 @@ function ReplyChanges({ reply, onUndo, onUndoAll, onShowInText }: { reply: Reply
           {reply.result.notices.map((n) => <li key={n}>{n}</li>)}
         </ul>
       )}
+      <AgreementOutcome reply={reply} agreement={agreement} />
       {reply.changes.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-miss-line bg-miss-bg px-4 py-3">
+        agreement?.agreedDoc === reply.doc ? null : <p className="rounded-lg border border-dashed border-miss-line bg-miss-bg px-4 py-3">
           Nothing in this reply answered an open point. The questions stay as they were.
         </p>
       ) : (
@@ -141,6 +215,8 @@ function ReplyChanges({ reply, onUndo, onUndoAll, onShowInText }: { reply: Reply
                 {changes.map((c) => {
                   const now = c.after.at(-1)!;
                   const undone = reply.undone.includes(c.id);
+                  const request = c.kind === 'change_request';
+                  const isAccepted = accepted.has(c.id);
                   return (
                     <li key={c.id} className={`flex flex-wrap items-start gap-x-3 gap-y-1 px-4 py-3 sm:px-5 ${undone ? 'text-ink-muted' : ''}`}>
                       <StatusMark status={now.status} className={`mt-0.5 size-6 shrink-0 ${now.status === 'confirmed' ? 'text-ok-ink' : 'text-warn-ink'}`} />
@@ -153,8 +229,22 @@ function ReplyChanges({ reply, onUndo, onUndoAll, onShowInText }: { reply: Reply
                           <p className="font-mono text-[0.95rem] text-ink-muted">“{now.quote}”</p>
                         )}
                         {undone && <p className="text-[0.95rem]">Undone</p>}
+                        {isAccepted && <p className="text-[0.95rem] font-semibold">Accepted into scope</p>}
                       </div>
-                      {!undone && (
+                      {request && agreement && (
+                        <div className="flex gap-1">
+                          {isAccepted ? (
+                            <button type="button" onClick={() => agreement.onUndoAccept(reply.doc, c.id)} className={ACTION}>
+                              Undo<span className="sr-only"> accepting {FIELD_LABELS[c.field]}</span>
+                            </button>
+                          ) : (
+                            <button type="button" onClick={() => agreement.onAccept(reply.doc, c.id)} className="inline-flex min-h-11 items-center rounded-md border border-ink px-3 text-[0.95rem] font-semibold hover:bg-quote-bg">
+                              Accept into scope<span className="sr-only">: {FIELD_LABELS[c.field]}</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      {!undone && !request && (
                         <div className="flex gap-1">
                           <button type="button" onClick={() => onShowInText(now.id)} className={ACTION}>
                             <LocateIcon className="size-4" />
@@ -171,6 +261,7 @@ function ReplyChanges({ reply, onUndo, onUndoAll, onShowInText }: { reply: Reply
               </ul>
             </div>
           ))}
+          {agreement && openRequests.length > 0 && <ChangeReply requests={openRequests} agreement={agreement} />}
         </div>
       )}
     </section>

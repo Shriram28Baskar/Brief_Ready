@@ -1,0 +1,23 @@
+{
+  "id": "r08-after-agreement-new-deliverable",
+  "request": {
+    "text": "Need a website with 5 pages for my bakery by 20 Dec 2026, budget ₹25,000. I will send the content.",
+    "projectType": "auto",
+    "chat": false
+  },
+  "reply": "Also need a logo, same price na?",
+  "agreedBefore": true,
+  "expected": [
+    {
+      "field": "deliverable",
+      "kind": "change_request",
+      "to": "confirmed"
+    }
+  ],
+  "unchanged": [
+    {
+      "field": "budget",
+      "status": "confirmed"
+    }
+  ]
+}

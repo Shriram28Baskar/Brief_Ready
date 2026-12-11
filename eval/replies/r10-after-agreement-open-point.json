@@ -1,0 +1,23 @@
+{
+  "id": "r10-after-agreement-open-point",
+  "request": {
+    "text": "Need a website with 5 pages for my bakery by 20 Dec 2026, budget ₹25,000. I will send the content.",
+    "projectType": "auto",
+    "chat": false
+  },
+  "reply": "2 revisions are enough",
+  "agreedBefore": true,
+  "expected": [
+    {
+      "field": "revisions",
+      "kind": "confirmed_by_reply",
+      "to": "confirmed"
+    }
+  ],
+  "unchanged": [
+    {
+      "field": "budget",
+      "status": "confirmed"
+    }
+  ]
+}

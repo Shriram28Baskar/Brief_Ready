@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T08:33:13.014Z",
+  "generatedAt": "2026-12-11T19:22:54.820Z",
   "mode": "offline (recorded AI responses)",
   "model": "gemini-3.5-flash-lite",
   "promptVersions": {
@@ -164,7 +164,7 @@
           "2": 0,
           "3": 0
         },
-        "medianMs": 4
+        "medianMs": 8
       },
       "rules": {
         "cases": 15,
@@ -505,7 +505,7 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 5
+        "medianMs": 7
       },
       "rules": {
         "cases": 10,
@@ -659,8 +659,8 @@
     }
   },
   "replies": {
-    "total": 11,
-    "passed": 11,
+    "total": 20,
+    "passed": 20,
     "checks": [
       {
         "id": "r01-example-d",
@@ -715,6 +715,51 @@
       {
         "id": "r05-new-and-missing",
         "check": "deadline: confirmed_by_reply → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r06-agreed-plain-yes",
+        "check": "agreement: agreed",
+        "passed": true
+      },
+      {
+        "id": "r06-agreed-plain-yes",
+        "check": "budget stays confirmed",
+        "passed": true
+      },
+      {
+        "id": "r07-yes-but-is-not-agreement",
+        "check": "agreement: unsure",
+        "passed": true
+      },
+      {
+        "id": "r08-after-agreement-new-deliverable",
+        "check": "deliverable: change_request → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r08-after-agreement-new-deliverable",
+        "check": "budget stays confirmed",
+        "passed": true
+      },
+      {
+        "id": "r09-after-agreement-budget-change",
+        "check": "budget: change_request → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r09-after-agreement-budget-change",
+        "check": "size stays confirmed",
+        "passed": true
+      },
+      {
+        "id": "r10-after-agreement-open-point",
+        "check": "revisions: confirmed_by_reply → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r10-after-agreement-open-point",
+        "check": "budget stays confirmed",
         "passed": true
       }
     ]
@@ -816,7 +861,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 61
+          "totalMs": 84
         },
         {
           "id": "d02-hinglish-site",
@@ -912,7 +957,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 4
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -1022,7 +1067,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 124
+          "totalMs": 210
         },
         {
           "id": "d04-creative-event",
@@ -1116,7 +1161,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 6
         },
         {
           "id": "d05-app-testing-cicd",
@@ -1245,7 +1290,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 10
         },
         {
           "id": "d06-dashboard",
@@ -1355,7 +1400,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7
+          "totalMs": 11
         },
         {
           "id": "d07-complete-website",
@@ -1467,7 +1512,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 10
+          "totalMs": 17
         },
         {
           "id": "d08-injection",
@@ -1562,7 +1607,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 5
         },
         {
           "id": "d09-conflict-no-marker",
@@ -1666,7 +1711,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 10
         },
         {
           "id": "d10-conflict-actually",
@@ -1761,7 +1806,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 4
         },
         {
           "id": "d11-negation",
@@ -1880,7 +1925,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 10
         },
         {
           "id": "d12-masking",
@@ -1976,7 +2021,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 4
         },
         {
           "id": "d13-hinglish-app",
@@ -2081,7 +2126,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 6
         },
         {
           "id": "d14-promo-video",
@@ -2176,7 +2221,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 8
         },
         {
           "id": "d15-bug-fix",
@@ -2259,7 +2304,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 4
         }
       ],
       "rules": [
@@ -2565,7 +2610,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 4
         },
         {
           "id": "d04-creative-event",
@@ -2781,7 +2826,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "d06-dashboard",
@@ -2894,7 +2939,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "d07-complete-website",
@@ -3011,7 +3056,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 4
         },
         {
           "id": "d08-injection",
@@ -3307,7 +3352,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1
         },
         {
           "id": "d11-negation",
@@ -3426,7 +3471,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1
         },
         {
           "id": "d12-masking",
@@ -3627,7 +3672,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "d14-promo-video",
@@ -3717,7 +3762,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "d15-bug-fix",
@@ -3800,7 +3845,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1
         }
       ]
     },
@@ -3901,7 +3946,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 7
         },
         {
           "id": "h02-web-app",
@@ -4088,7 +4133,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 10
         },
         {
           "id": "h04-complete-app",
@@ -4214,7 +4259,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 10
         },
         {
           "id": "h05-vague-hinglish",
@@ -4310,7 +4355,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 6
         },
         {
           "id": "h06-injection-admin",
@@ -4404,7 +4449,7 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 2
+          "totalMs": 4
         },
         {
           "id": "h07-posters",
@@ -4511,7 +4556,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 7
         },
         {
           "id": "h08-ecommerce",
@@ -4609,7 +4654,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 6
         },
         {
           "id": "h09-api",
@@ -4690,7 +4735,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 7
         },
         {
           "id": "h10-budget-conflict",
@@ -4793,7 +4838,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7
+          "totalMs": 15
         }
       ],
       "rules": [
@@ -5069,7 +5114,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "h04-complete-app",
@@ -5192,7 +5237,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 3
         },
         {
           "id": "h05-vague-hinglish",
@@ -5480,7 +5525,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2
         },
         {
           "id": "h08-ecommerce",

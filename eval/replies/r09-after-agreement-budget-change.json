@@ -1,0 +1,23 @@
+{
+  "id": "r09-after-agreement-budget-change",
+  "request": {
+    "text": "Need a website with 5 pages for my bakery by 20 Dec 2026, budget ₹25,000. I will send the content.",
+    "projectType": "auto",
+    "chat": false
+  },
+  "reply": "Budget is ₹30,000 now, rest same",
+  "agreedBefore": true,
+  "expected": [
+    {
+      "field": "budget",
+      "kind": "change_request",
+      "to": "confirmed"
+    }
+  ],
+  "unchanged": [
+    {
+      "field": "size",
+      "status": "confirmed"
+    }
+  ]
+}

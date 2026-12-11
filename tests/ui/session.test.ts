@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mergeReply } from '../../src/core/ledger';
+import { acceptChange, agreedScope } from '../../src/core/scope';
 import { runAnalysis } from '../../src/ui/run-analysis';
 import { MAX_SESSION_CHARS, parseSession, serializeSession, type Session } from '../../src/ui/session';
 
@@ -81,6 +82,29 @@ describe('session export / import (spec S4)', () => {
       baseline: s.ledger.items.filter((i) => i.status === 'confirmed'),
     };
     expect(parseSession(serializeSession(s))).toEqual({ ok: true, session: s });
+  });
+
+  it('round-trips a change request accepted into the agreed scope after agreement (I1.d)', async () => {
+    const run = await runAnalysis({ text: TEXT, projectType: 'auto', chat: false, simulateAiDown: true }, { fetch: noFetch, now });
+    const reply = await runAnalysis({ text: REPLY, doc: 'reply-1', projectType: run.result.projectType, chat: false, simulateAiDown: true }, { fetch: noFetch, now });
+    const baseline = agreedScope(run.result.items);
+    const at = now().toISOString();
+    const { items, changes } = mergeReply(run.result.items, reply.result.items, 'reply-1', at, { baseline });
+    const cr = changes.find((c) => c.kind === 'change_request' && c.field === 'budget')!;
+    const accepted = acceptChange(items, baseline, cr, at);
+    const s: Session = {
+      app: 'briefready', version: 2, savedAt: at, text: TEXT, chat: false, run, notes: '',
+      agreement: { state: 'agreed', by: 'user', agreedAt: at, baseline: accepted.baseline },
+      ledger: {
+        items: accepted.items,
+        replies: [{ doc: 'reply-1', text: REPLY, result: reply.result, changes, undone: [], snapshot: run.result.items, accepted: [accepted.record], baselineBefore: baseline }],
+        choices: [],
+      },
+    };
+    expect(parseSession(serializeSession(s))).toEqual({ ok: true, session: s });
+    const tampered = structuredClone(s);
+    tampered.ledger.replies[0].accepted![0].agreedBefore[0].quote = 'budget ₹4';
+    expect(parseSession(serializeSession(tampered)).ok).toBe(false);
   });
 
   it.each([

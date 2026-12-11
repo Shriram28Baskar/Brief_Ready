@@ -315,6 +315,11 @@ export function BriefReadyApp() {
               ? { retry: { afterS: output.run.retry.afterS, busy, onRetry: () => (unsaved ? setConfirmLeave('retry') : retryWithAi()) } }
               : {})}
             {...(output.initial ? { initial: output.initial } : {})}
+            replySpeaker={(text) => {
+              // As the analysis decides it: the named client, else the chat's first speaker.
+              const speakers = output.chat ? detectChatSpeakers(text) : [];
+              return speakers.length > 0 ? values.clientSpeaker || speakers[0] : 'client';
+            }}
             onReply={async (text, doc, openQuestions) => {
               // A reply is the client's own words (spec §7.5); it is read as a chat only if it is one.
               const chat = output.chat && detectChatSpeakers(text).length > 0;

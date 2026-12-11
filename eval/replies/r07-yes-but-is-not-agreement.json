@@ -1,0 +1,11 @@
+{
+  "id": "r07-yes-but-is-not-agreement",
+  "request": {
+    "text": "Need a website with 5 pages for my bakery by 20 Dec 2026, budget ₹25,000. I will send the content.",
+    "projectType": "auto",
+    "chat": false
+  },
+  "reply": "yes but add a blog section also",
+  "expected": [],
+  "agreement": "unsure"
+}

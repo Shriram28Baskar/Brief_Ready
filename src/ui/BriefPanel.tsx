@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   buildBrief, buildChecklist, formatBrief, formatChecklist, formatScopeBoundaries, SCOPE_BOUNDARIES, USER_LABEL, type BriefFormat, type BriefLine,
 } from '@/core/brief';
@@ -29,6 +29,10 @@ interface Props {
   /** Held by the Review screen so it survives tab switches. */
   format: BriefFormat;
   onFormat: (format: BriefFormat) => void;
+  /** The stamp: draft, sent, or agreed (core/scope.ts agreementBanner). */
+  banner: string;
+  /** The agreement card, shown above the brief. */
+  agreement?: ReactNode;
 }
 
 function SeeQuestion({ n, onSeeQuestion }: { n: number | null; onSeeQuestion: Props['onSeeQuestion'] }) {
@@ -99,9 +103,9 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
  * The fair copy: a clean sheet with the draft stamp. Client facts carry a tick and their quote,
  * open fields are fill-in blanks that point to their question, the user's own words are in pencil.
  */
-export function BriefPanel({ items, projectType, questions, notes, onNotes, onShowInText, onSeeQuestion, announce, format, onFormat }: Props) {
+export function BriefPanel({ items, projectType, questions, notes, onNotes, onShowInText, onSeeQuestion, announce, format, onFormat, banner, agreement }: Props) {
   const [copied, setCopied] = useState<CopyTarget | null>(null);
-  const brief = useMemo(() => buildBrief(items, projectType, questions), [items, projectType, questions]);
+  const brief = useMemo(() => ({ ...buildBrief(items, projectType, questions), banner }), [items, projectType, questions, banner]);
   const checklist = useMemo(() => buildChecklist(items, projectType), [items, projectType]);
   const notesId = useId();
   const canShareNow = useCanShare();
@@ -138,6 +142,7 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
 
   return (
     <div className="space-y-6">
+      {agreement}
       <div className="flex flex-wrap items-end justify-between gap-3 print-brief:hidden">
         <Segmented legend="Copy as" options={FORMATS} value={format} onChange={onFormat} />
         <div className="flex flex-wrap items-center gap-2">

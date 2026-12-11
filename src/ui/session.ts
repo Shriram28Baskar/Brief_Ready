@@ -54,6 +54,12 @@ const ReplyChangeSchema = z.object({
   after: z.array(LedgerItemSchema),
 });
 
+const AcceptRecordSchema = z.object({
+  changeId: z.string(),
+  applied: ReplyChangeSchema,
+  agreedBefore: z.array(LedgerItemSchema),
+});
+
 const SessionSchema = z.object({
   app: z.literal('briefready'),
   // Version 1 had no agreement; it opens as a draft.
@@ -71,6 +77,8 @@ const SessionSchema = z.object({
       changes: z.array(ReplyChangeSchema),
       undone: z.array(z.string()),
       snapshot: z.array(LedgerItemSchema),
+      accepted: z.array(AcceptRecordSchema).optional(),
+      baselineBefore: z.array(LedgerItemSchema).optional(),
     })),
     choices: z.array(QuestionSchema),
   }),
@@ -128,7 +136,11 @@ function faithful(s: Session): boolean {
     ...(a.baseline ?? []),
     ...s.ledger.items,
     ...s.run.result.items,
-    ...s.ledger.replies.flatMap((r) => [...r.result.items, ...r.snapshot, ...r.changes.flatMap((c) => [...c.before, ...c.after])]),
+    ...s.ledger.replies.flatMap((r) => [
+      ...r.result.items, ...r.snapshot, ...(r.baselineBefore ?? []),
+      ...[...r.changes, ...(r.accepted ?? []).map((x) => x.applied)].flatMap((c) => [...c.before, ...c.after]),
+      ...(r.accepted ?? []).flatMap((x) => x.agreedBefore),
+    ]),
   ];
   return all.every(ok);
 }

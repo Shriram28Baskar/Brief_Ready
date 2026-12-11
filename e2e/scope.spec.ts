@@ -1,0 +1,82 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+// I1 (plans/ROUND3_EXECUTION.md §2): the client's own "yes" closes the brief; later "small
+// changes" are caught and answered politely. Replay mode: unrecorded replies run rules-only.
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+test.describe.configure({ timeout: 90_000 });
+
+const clipboard = async (page: Page) => (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/gu, '\n');
+
+async function sendForSignOff(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+  await page.getByRole('tab', { name: 'Brief' }).click();
+  const card = page.getByTestId('agreement');
+  await expect(card.getByRole('heading', { name: 'Get the client’s yes on this scope' })).toBeVisible();
+  await card.getByRole('button', { name: 'Ask the client to confirm' }).click();
+  return card;
+}
+
+async function reply(page: Page, text: string) {
+  await page.getByRole('textbox', { name: /Client’s reply/ }).fill(text);
+  await page.getByRole('button', { name: 'Update' }).click();
+}
+
+test('I1 whole path: ask → client yes → agreed → change request → accept / undo → survives a reload', async ({ page }) => {
+  const card = await sendForSignOff(page);
+  const msg = await clipboard(page);
+  expect(msg.split('\n')[0]).toBe('Hi! Before I start, here is what I have from your messages:');
+  expect(msg).toContain('• Deliverable: Website');
+  expect(msg.trim().split('\n').at(-1)).toBe('Please reply YES if this is right, or tell me what to change.');
+  await expect(page.locator('.stamp')).toContainText('Draft — sent to the client to confirm on');
+  await expect(card.getByRole('heading', { name: 'Waiting for the client’s yes' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+
+  await card.getByRole('button', { name: 'Paste their reply' }).click();
+  await reply(page, 'haan theek hai, go ahead');
+  await expect(page.getByTestId('agreement-outcome')).toHaveText('The client said yes. This is now the agreed scope.');
+  await expect(page.getByTestId('announcer')).toContainText('The client agreed');
+
+  await reply(page, 'Also need a logo, same price na?');
+  const changes = page.getByTestId('changes-reply-2');
+  await expect(changes).toContainText('Change request — not in the agreed scope');
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+  await expect(page.getByTestId('change-reply')).toContainText('Happy to help with "');
+  await expect(page.getByTestId('change-reply')).toContainText('It wasn’t in the scope we agreed on');
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+
+  await changes.getByRole('button', { name: /Accept into scope/ }).click();
+  await expect(changes).toContainText('Accepted into scope');
+  await expect(page.getByTestId('counts')).toHaveText('2 Confirmed · 2 Unclear · 8 Missing');
+  await changes.getByRole('button', { name: /Undo accepting/ }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+  await changes.getByRole('button', { name: /Accept into scope/ }).click();
+
+  await page.getByRole('tab', { name: 'Brief' }).click();
+  await expect(page.locator('.stamp')).toContainText('Agreed with the client on');
+  await expect(page.locator('.stamp')).toContainText('(client: "haan theek hai, go ahead")');
+  await expect(page.getByRole('article', { name: 'Project brief' })).toContainText('Logo');
+
+  await page.reload();
+  await page.getByTestId('resume-card').getByRole('button', { name: 'Resume' }).click();
+  await expect(page.getByTestId('counts')).toHaveText('2 Confirmed · 2 Unclear · 8 Missing');
+  await page.getByRole('tab', { name: 'Brief' }).click();
+  await expect(page.getByTestId('agreement').getByRole('heading', { name: 'The client agreed to this scope' })).toBeVisible();
+});
+
+test('a "yes, but…" is not an agreement: the user is asked, and their mark is labelled as theirs', async ({ page }) => {
+  await sendForSignOff(page);
+  await page.getByTestId('agreement').getByRole('button', { name: 'Paste their reply' }).click();
+  await reply(page, 'yes but add a blog');
+  const outcome = page.getByTestId('agreement-outcome');
+  await expect(outcome).toContainText('Couldn’t tell if the client agreed — mark it yourself?');
+  await outcome.getByRole('button', { name: 'Mark as agreed' }).click();
+  await page.getByRole('tab', { name: 'Brief' }).click();
+  await expect(page.locator('.stamp')).toContainText('Marked agreed by you on');
+  await expect(page.getByTestId('agreement')).toContainText('You marked this scope as agreed');
+  await page.getByTestId('agreement').getByRole('button', { name: 'Undo agreement' }).click();
+  await expect(page.locator('.stamp')).toContainText('Draft — sent to the client to confirm on');
+});

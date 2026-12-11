@@ -17,6 +17,8 @@ import { replyLabel, ReplyPanel } from './ReplyPanel';
 import { Segmented } from './Segmented';
 import { TRUST_ID, TrustPanel } from './TrustPanel';
 import { TrustBanner } from './TrustBanner';
+import { RetryButton } from './RetryButton';
+import { duplicateReplyMessage, isDuplicateReply } from './reply-guard';
 import { serializeSession, SESSION_VERSION, sessionFileName, type Session } from './session';
 import { useLedger, type LedgerState } from './use-ledger';
 
@@ -55,6 +57,8 @@ interface Props {
   initial?: { ledger: LedgerState; notes: string; agreement?: ScopeAgreement };
   /** Called (debounced) with the whole session after every change, for saving on this device. */
   onSnapshot?: (session: Session) => void;
+  /** "Retry with AI" for a rules-only result that may pass (I3.f); absent when none is offered. */
+  retry?: { afterS: number; busy: boolean; onRetry: () => void };
 }
 
 /** Autosave waits this long after the last change (Round 3 plan, W3). */
@@ -62,7 +66,7 @@ export const SNAPSHOT_DEBOUNCE_MS = 500;
 
 const DISMISSED_ID = 'dismissed-notes';
 
-export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest, onUnsavedChange, initial, onSnapshot }: Props) {
+export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest, onUnsavedChange, initial, onSnapshot, retry }: Props) {
   // The screen loads on demand and is keyed per analysis, so it mounts once per result: keyboard and
   // screen-reader users land on its heading as soon as it exists.
   useEffect(() => {
@@ -206,7 +210,17 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
       goTo(id, 'card');
     },
   };
-  const updateFromReply = async (replyText: string): Promise<boolean> => {
+  const replyInFlight = useRef(false);
+  /** true: merged; a string: nothing was sent, and this says why. */
+  const updateFromReply = async (replyText: string): Promise<true | string> => {
+    if (replyInFlight.current) return 'Still reading the last reply.';
+    const same = isDuplicateReply(replyText, ledger.replies);
+    if (same) {
+      const message = duplicateReplyMessage(same);
+      announce(message);
+      return message;
+    }
+    replyInFlight.current = true;
     const doc: DocId = `reply-${ledger.replies.length + 1}`;
     setReplyBusy(true);
     announce('Reading the reply…');
@@ -217,6 +231,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
       announce(`${replyLabel(doc)}: ${changes.length} change${changes.length === 1 ? '' : 's'}, ${confirmed} now confirmed.`);
       return true;
     } finally {
+      replyInFlight.current = false;
       setReplyBusy(false);
     }
   };
@@ -336,6 +351,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
           ))}
         </ul>
       )}
+      {retry && <RetryButton afterS={retry.afterS} busy={retry.busy} onRetry={retry.onRetry} />}
 
       {!isDesktop && tablist}
 

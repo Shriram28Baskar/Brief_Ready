@@ -1,6 +1,8 @@
+import { APICallError, RetryError } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
-import { createGeminiProposer, createGeminiVerifier } from '../../src/ai/gemini';
+import { classifyAiError, createGeminiProposer, createGeminiVerifier } from '../../src/ai/gemini';
+import { AiBusyError, AiTimeoutError } from '../../src/core/ports';
 import { PROPOSER_VERSION, renderProposerPrompt } from '../../src/ai/prompts';
 import { aiDeps, aiMode } from '../../src/ai/providers';
 import {
@@ -135,5 +137,40 @@ describe('AI_MODE', () => {
     const deps = aiDeps({ AI_MODE: 'replay', GEMINI_API_KEY: 'x' }, memStore());
     expect(deps.proposer.engine).toBe('replay');
     await expect(deps.proposer.propose(req())).rejects.toBeInstanceOf(MissingFixtureError);
+  });
+});
+
+describe('free-tier rate limits and timeouts are told apart (Round 3, I3.e)', () => {
+  const apiError = (statusCode: number, headers: Record<string, string> = {}) =>
+    new APICallError({ message: 'x', url: 'https://example.invalid', requestBodyValues: {}, statusCode, responseHeaders: headers, isRetryable: false });
+
+  it('maps a provider 429 to AiBusyError with retry-after seconds', () => {
+    const e = classifyAiError(apiError(429, { 'retry-after': '7' }));
+    expect(e).toBeInstanceOf(AiBusyError);
+    expect((e as AiBusyError).retryAfterS).toBe(7);
+  });
+
+  it('maps a retried 429 (RetryError whose last error is a 429) to AiBusyError', () => {
+    const e = classifyAiError(new RetryError({ message: 'gave up', reason: 'maxRetriesExceeded', errors: [apiError(429), apiError(429)] }));
+    expect(e).toBeInstanceOf(AiBusyError);
+  });
+
+  it('maps a timeout abort to AiTimeoutError', () => {
+    expect(classifyAiError(new DOMException('slow', 'TimeoutError'))).toBeInstanceOf(AiTimeoutError);
+  });
+
+  it('leaves other errors as they are', () => {
+    const e = apiError(500);
+    expect(classifyAiError(e)).toBe(e);
+  });
+
+  it('a proposer whose model answers 429 throws AiBusyError, and the pipeline says the AI is busy', async () => {
+    const model = new MockLanguageModelV4({ doGenerate: async () => { throw apiError(429, { 'retry-after': '3' }); } });
+    const proposer = createGeminiProposer({ model, modelId: 'gemini-3.5-flash-lite' });
+    const r = await analyze({ text: 'Need a website with 5 pages by 20 Dec 2026.', doc: 'request', projectType: 'auto', chat: false, now: new Date('2026-12-12T00:00:00Z') }, { proposer });
+    expect(r.engine).toBe('rules-only');
+    expect(r.aiFallback).toEqual({ reason: 'busy', retryAfterS: 3 });
+    expect(r.notices).toContain('The AI is busy right now (free tier). This result used rules only.');
+    expect(r.items.some((i) => i.field === 'size' && i.status === 'confirmed')).toBe(true);
   });
 });

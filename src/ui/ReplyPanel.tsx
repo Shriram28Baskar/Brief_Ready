@@ -31,7 +31,8 @@ function transition(c: ReplyChange): string {
 interface Props {
   replies: readonly ReplyRecord[];
   busy: boolean;
-  onUpdate: (text: string) => Promise<boolean>;
+  /** true when the reply was merged; otherwise the line to show (e.g. the same reply twice). */
+  onUpdate: (text: string) => Promise<true | string>;
   onUndo: (doc: DocId, changeId: string) => void;
   onUndoAll: (doc: DocId) => void;
   onShowInText: (itemId: string) => void;
@@ -48,7 +49,9 @@ export function ReplyPanel({ replies, busy, onUpdate, onUndo, onUndoAll, onShowI
     const check = validateInput(text);
     if (!check.ok) return setError(check.message.replace('request', 'reply'));
     setError(null);
-    if (await onUpdate(text)) setText('');
+    const r = await onUpdate(text);
+    if (r === true) setText('');
+    else setError(r);
   };
 
   return (

@@ -6,7 +6,7 @@
  */
 import { CHECKLISTS, detectProjectType, isRetailContext, missingHint } from './checklists';
 import { displayFor, missingDisplay } from './display';
-import type { Proposer, Verifier } from './ports';
+import { AiBusyError, AiTimeoutError, type Proposer, type Verifier } from './ports';
 import { attachQuestions } from './questions';
 import type { Candidate, Found } from './rules/candidate';
 import { extractRuleCandidates } from './rules/extractors';
@@ -19,7 +19,7 @@ import { PROPOSER_LIMITS } from './schemas';
 import { INSTRUCTION_REASON, isInstructionLike } from './text/injection';
 import { detectChatSpeakers, segmentText } from './text/segment';
 import type {
-  AnalysisResult, DocId, FieldKey, HistoryEvent, LedgerItem, Norm, ProjectType, Rejection, Segment, Verification,
+  AiFallback, AnalysisResult, DocId, FieldKey, HistoryEvent, LedgerItem, Norm, ProjectType, Rejection, Segment, Verification,
 } from './types';
 
 export interface AnalyzeInput {
@@ -40,6 +40,8 @@ export const NOTICES = {
   oneRequest: 'One request at a time works best.',
   littleMissing: 'Little is missing — you can quote.',
   aiDown: 'AI is unavailable, so these are rules-only results.',
+  aiBusy: 'The AI is busy right now (free tier). This result used rules only.',
+  aiSlow: 'The AI took too long to answer. This result used rules only.',
   verifierSkipped: 'The support check was skipped; AI items were checked by rules only.',
   assumedClient: (name: string) => `Assumed "${name}" is the client. Change it if that's wrong.`,
 } as const;
@@ -90,6 +92,7 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
   let engine: AnalysisResult['engine'] = 'rules-only';
   let model: string | null = null;
   let projectTypeGuess: ProjectType | null = null;
+  let aiFallback: AiFallback | undefined;
   if (deps.proposer) {
     try {
       const out = await deps.proposer.propose({ doc, segments, ...(input.openQuestions?.length ? { openQuestions: input.openQuestions } : {}) });
@@ -97,8 +100,18 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
       model = deps.proposer.model;
       projectTypeGuess = out.projectTypeGuess;
       candidates.push(...limitAiItems(out.items, segments, rejections));
-    } catch {
-      notices.push(NOTICES.aiDown);
+    } catch (e) {
+      // Busy (free-tier 429) and slow are worth a retry; the browser offers one (Round 3, I3.f).
+      if (e instanceof AiBusyError) {
+        aiFallback = { reason: 'busy', ...(e.retryAfterS !== undefined ? { retryAfterS: e.retryAfterS } : {}) };
+        notices.push(NOTICES.aiBusy);
+      } else if (e instanceof AiTimeoutError) {
+        aiFallback = { reason: 'timeout' };
+        notices.push(NOTICES.aiSlow);
+      } else {
+        aiFallback = { reason: 'error' };
+        notices.push(NOTICES.aiDown);
+      }
     }
   }
   const tRules = now();
@@ -216,6 +229,7 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
     model,
     notices,
     timingsMs: { rules: Math.round(tRules - t0), verify: Math.round(tEnd - tRules), total: Math.round(tEnd - t0) },
+    ...(aiFallback ? { aiFallback } : {}),
   };
 }
 

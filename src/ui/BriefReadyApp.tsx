@@ -52,7 +52,13 @@ export function BriefReadyApp() {
   const [trustRequest, setTrustRequest] = useState(0);
   // Leaving Review loses the user's edits, replies and notes, so ask first (spec §9).
   const [unsaved, setUnsaved] = useState(false);
-  const [confirmLeave, setConfirmLeave] = useState<'edit' | 'startOver' | null>(null);
+  const [confirmLeave, setConfirmLeave] = useState<'edit' | 'startOver' | 'retry' | null>(null);
+  // The analysis in flight; aborted when the user leaves, so a late answer is never applied (J).
+  const inFlight = useRef<AbortController | null>(null);
+  const cancelInFlight = () => {
+    inFlight.current?.abort();
+    inFlight.current = null;
+  };
 
   // Work saved on this device (I3.d). Read once after the page is live; the module loads on demand.
   const [saved, setSaved] = useState<{ session: Session; ago: string } | null>(null);
@@ -110,7 +116,7 @@ export function BriefReadyApp() {
     for (const load of [loadAnalysis, loadReview]) load().then(undefined, (e: unknown) => console.warn('BriefReady: prefetch failed', e));
   };
 
-  const analyse = async (v: PasteValues = values) => {
+  const analyse = async (v: PasteValues = values, retrying = false) => {
     const check = validateInput(v.text);
     if (!check.ok) {
       setError(check);
@@ -118,26 +124,47 @@ export function BriefReadyApp() {
       return;
     }
     setError(null);
+    cancelInFlight();
+    const ctrl = new AbortController();
+    inFlight.current = ctrl;
     setBusy(true);
-    setAnnouncement('Analysing…');
+    setAnnouncement(retrying ? 'Retrying with AI…' : 'Analysing…');
     try {
-      const { runAnalysis } = await loadAnalysis();
-      const run = await runAnalysis(
-        { text: v.text, projectType: v.projectType, chat: v.chat, clientSpeaker: v.chat ? v.clientSpeaker || undefined : undefined, simulateAiDown },
-        { fetch: (...a) => fetch(...a), now: () => new Date() },
-      );
+      const { runAnalysis, isAbort } = await loadAnalysis();
+      let run: RunOutput;
+      try {
+        run = await runAnalysis(
+          { text: v.text, projectType: v.projectType, chat: v.chat, clientSpeaker: v.chat ? v.clientSpeaker || undefined : undefined, simulateAiDown },
+          { fetch: (...a) => fetch(...a), now: () => new Date(), signal: ctrl.signal },
+        );
+      } catch (e) {
+        if (isAbort(e)) return; // the user left; whatever they are doing now stands
+        throw e;
+      }
+      if (ctrl.signal.aborted) return;
       const c = (s: string) => run.result.items.filter((i) => i.status === s).length;
       setOutput((o) => ({ run, text: v.text, chat: v.chat, key: (o?.key ?? 0) + 1 }));
       setPhase('review');
-      setAnnouncement(`Analysis complete: ${c('confirmed')} confirmed, ${c('unclear')} unclear, ${c('missing')} missing.`);
+      setAnnouncement(
+        retrying && run.retry
+          ? 'The AI is still not available. The rules-only result stays; you can retry again.'
+          : `Analysis complete: ${c('confirmed')} confirmed, ${c('unclear')} unclear, ${c('missing')} missing.`,
+      );
     } catch (e) {
       // runAnalysis handles network and server failures itself, so only a failed script load lands here.
       console.error('BriefReady: could not load the analyser', e);
       setError(LOAD_FAILED);
       setAnnouncement(LOAD_FAILED.message);
     } finally {
-      setBusy(false);
+      if (inFlight.current === ctrl) {
+        inFlight.current = null;
+        setBusy(false);
+      }
     }
+  };
+
+  const retryWithAi = () => {
+    if (output) void analyse({ ...values, text: output.text, chat: output.chat }, true);
   };
 
   const onSample = (s: Sample) => {
@@ -206,6 +233,8 @@ export function BriefReadyApp() {
   };
 
   const backToPaste = () => {
+    cancelInFlight();
+    setBusy(false);
     setUnsaved(false);
     setPhase('paste');
     refreshSaved();
@@ -213,6 +242,8 @@ export function BriefReadyApp() {
   };
 
   const startOver = () => {
+    cancelInFlight();
+    setBusy(false);
     chatTouched.current = false;
     setUnsaved(false);
     setValues(EMPTY);
@@ -280,6 +311,9 @@ export function BriefReadyApp() {
             trustRequest={trustRequest}
             onUnsavedChange={setUnsaved}
             onSnapshot={onSnapshot}
+            {...(output.run.retry && !simulateAiDown
+              ? { retry: { afterS: output.run.retry.afterS, busy, onRetry: () => (unsaved ? setConfirmLeave('retry') : retryWithAi()) } }
+              : {})}
             {...(output.initial ? { initial: output.initial } : {})}
             onReply={async (text, doc, openQuestions) => {
               // A reply is the client's own words (spec §7.5); it is read as a chat only if it is one.
@@ -320,15 +354,16 @@ export function BriefReadyApp() {
 
       <ConfirmDialog
         open={confirmLeave !== null}
-        title={confirmLeave === 'startOver' ? 'Start over and lose your edits?' : 'Edit the request and lose your edits?'}
+        title={confirmLeave === 'startOver' ? 'Start over and lose your edits?' : confirmLeave === 'retry' ? 'Retry with AI and lose your edits?' : 'Edit the request and lose your edits?'}
         body="Re-analysing replaces your edits. Use Reply to add the client’s answer instead."
         cancelLabel="Keep my edits"
-        confirmLabel={confirmLeave === 'startOver' ? 'Start over' : 'Edit request'}
+        confirmLabel={confirmLeave === 'startOver' ? 'Start over' : confirmLeave === 'retry' ? 'Retry with AI' : 'Edit request'}
         onCancel={() => setConfirmLeave(null)}
         onConfirm={() => {
           const what = confirmLeave;
           setConfirmLeave(null);
           if (what === 'startOver') startOver();
+          else if (what === 'retry') retryWithAi();
           else backToPaste();
         }}
       />

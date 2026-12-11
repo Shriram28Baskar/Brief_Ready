@@ -97,3 +97,112 @@ test.describe('refresh: work saved on this device (I3.d)', () => {
     await expect(page.getByTestId('save-notice')).toHaveText('Another tab saved newer work on this device. Changes you make here will replace it.');
   });
 });
+
+test.describe('network and AI: honest retry, no late answers (I3.f, J)', () => {
+  test('our rate limit → rules-only result with "Retry with AI" that waits out retry-after, then the AI result', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/api/analyze', async (route) => {
+      calls += 1;
+      if (calls === 1) {
+        await route.fulfill({ status: 429, headers: { 'retry-after': '2', 'content-type': 'application/json' }, body: JSON.stringify({ error: 'rate_limited', message: 'x' }) });
+      } else await route.continue();
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Vague website' }).click();
+    await expect(page.getByTestId('counts')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Notices' })).toContainText('Too many analyses just now');
+    const retry = page.getByRole('button', { name: 'Retry with AI' });
+    await expect(retry).toBeDisabled();
+    await expect(page.getByText(/Available in \d s/u)).toBeVisible();
+    await expect(page.getByTestId('engine-badge')).toContainText('in your browser');
+    const axe = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    expect(axe.violations).toEqual([]);
+
+    await expect(retry).toBeEnabled({ timeout: 5_000 });
+    await retry.click();
+    await expect(page.getByTestId('engine-badge')).toHaveText(/Sample · recorded AI$/u);
+    await expect(page.getByRole('button', { name: 'Retry with AI' })).toHaveCount(0);
+    expect(calls).toBe(2);
+  });
+
+  test('a free-tier "busy" answer from the server offers Retry with AI', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/api/analyze', async (route) => {
+      calls += 1;
+      const res = await route.fetch();
+      const body = await res.json();
+      if (calls === 1) {
+        body.engine = 'rules-only';
+        body.aiFallback = { reason: 'busy', retryAfterS: 1 };
+        body.notices = ['The AI is busy right now (free tier). This result used rules only.', ...body.notices];
+      }
+      await route.fulfill({ response: res, json: body });
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Vague website' }).click();
+    await expect(page.getByRole('list', { name: 'Notices' })).toContainText('The AI is busy right now (free tier). This result used rules only.');
+    await page.getByRole('button', { name: 'Retry with AI' }).click({ timeout: 5_000 });
+    await expect(page.getByRole('list', { name: 'Notices' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Retry with AI' })).toHaveCount(0);
+  });
+
+  test('Start over while a retry is in flight: the late answer is ignored', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/api/analyze', async (route) => {
+      calls += 1;
+      if (calls === 1) await route.fulfill({ status: 500, body: 'oops' });
+      else {
+        await new Promise((r) => setTimeout(r, 2_500));
+        await route.continue().catch(() => undefined); // the browser may have cancelled it
+      }
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Vague website' }).click();
+    await page.getByRole('button', { name: 'Retry with AI' }).click();
+    await page.getByRole('button', { name: 'Start over' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mark up a client’s request before you quote.');
+    await page.waitForTimeout(3_500);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mark up a client’s request before you quote.');
+    await expect(page.getByTestId('counts')).toHaveCount(0);
+  });
+
+  test('a second request while the first is still loading: only the second is shown', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/api/analyze', async (route) => {
+      calls += 1;
+      if (calls === 1) await new Promise((r) => setTimeout(r, 2_500));
+      await route.continue().catch(() => undefined);
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Vague website' }).click();
+    // The sample list is disabled while busy; a new paste + Enter on Analyse is the other way in.
+    await page.getByLabel('Client’s request').fill('ek simple site chahiye, jaldi');
+    await page.evaluate(() => (document.querySelector('form') as HTMLFormElement).requestSubmit());
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('request');
+    await page.waitForTimeout(3_000);
+    const original = page.locator('#panel-original');
+    await expect(original).toContainText('chahiye, jaldi');
+    await expect(original).not.toContainText('Build a modern website');
+  });
+});
+
+test.describe('same action twice (J)', () => {
+  test('the same reply twice: one request, nothing changes, and it says so', async ({ page }) => {
+    const posts: string[] = [];
+    page.on('request', (r) => { if (r.url().endsWith('/api/analyze') && r.method() === 'POST') posts.push(r.postData() ?? ''); });
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Reply' }).click();
+    const box = page.getByRole('textbox', { name: /Client’s reply/ });
+    await box.fill(REPLY_D);
+    await page.getByRole('button', { name: 'Update' }).dblclick();
+    await expect(page.getByTestId('changes-reply-1')).toBeVisible();
+    await expect(page.getByTestId('counts')).toHaveText('5 Confirmed · 1 Unclear · 5 Missing');
+    await box.fill(`  ${REPLY_D}\n`);
+    await page.getByRole('button', { name: 'Update' }).click();
+    await expect(page.locator('#panel-reply').getByText('No new information in this reply — it is the same as Reply 1.')).toBeVisible();
+    await expect(page.getByTestId('announcer')).toHaveText('No new information in this reply — it is the same as Reply 1.');
+    await expect(page.getByTestId('changes-reply-2')).toHaveCount(0);
+    await expect(page.getByTestId('counts')).toHaveText('5 Confirmed · 1 Unclear · 5 Missing');
+    expect(posts).toHaveLength(2);
+  });
+});

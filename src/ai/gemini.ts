@@ -6,9 +6,9 @@
  * Never logs prompts or outputs (they contain the client's words).
  */
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { generateText, NoObjectGeneratedError, Output, type LanguageModel } from 'ai';
+import { APICallError, generateText, NoObjectGeneratedError, Output, RetryError, type LanguageModel } from 'ai';
 import type { z } from 'zod';
-import type { Proposer, ProposerRequest, Verifier, VerifierRequest } from '@/core/ports';
+import { AiBusyError, AiTimeoutError, type Proposer, type ProposerRequest, type Verifier, type VerifierRequest } from '@/core/ports';
 import { ProposerModelSchema, VerifierModelSchema, type ProposerModelOutput, type VerifierModelOutput } from '@/core/schemas';
 import { PROPOSER_SYSTEM_V1, renderProposerPrompt, renderVerifierPrompt, VERIFIER_SYSTEM } from './prompts';
 
@@ -32,6 +32,22 @@ function resolveModel(opts: GeminiOptions): { model: LanguageModel; modelId: str
   return { model: createGoogleGenerativeAI({ apiKey: opts.apiKey })(modelId), modelId };
 }
 
+/**
+ * A provider 429 (direct, or the last error after the SDK's own retry) → AiBusyError with the
+ * provider's retry-after; a timeout abort → AiTimeoutError; anything else is returned unchanged.
+ * Uses the SDK's error classes (APICallError.statusCode, RetryError.lastError), not message text.
+ */
+export function classifyAiError(e: unknown): unknown {
+  const last = RetryError.isInstance(e) ? e.lastError : e;
+  if (APICallError.isInstance(last) && last.statusCode === 429) {
+    const header = Object.entries(last.responseHeaders ?? {}).find(([k]) => k.toLowerCase() === 'retry-after')?.[1];
+    const seconds = header !== undefined && /^\d+$/u.test(header.trim()) ? Number(header.trim()) : undefined;
+    return new AiBusyError(seconds);
+  }
+  if (last instanceof Error && (last.name === 'TimeoutError' || last.name === 'AbortError')) return new AiTimeoutError();
+  return e;
+}
+
 async function structured<S extends z.ZodType>(
   model: LanguageModel, schema: S, system: string, prompt: string, timeout: number,
 ): Promise<z.infer<S>> {
@@ -47,10 +63,14 @@ async function structured<S extends z.ZodType>(
       providerOptions: { google: { thinkingConfig: { thinkingLevel: 'minimal' } } },
     });
   try {
-    return (await call(prompt)).output as z.infer<S>;
+    try {
+      return (await call(prompt)).output as z.infer<S>;
+    } catch (e) {
+      if (!NoObjectGeneratedError.isInstance(e)) throw e;
+      return (await call(prompt + REPAIR_NOTE)).output as z.infer<S>;
+    }
   } catch (e) {
-    if (!NoObjectGeneratedError.isInstance(e)) throw e;
-    return (await call(prompt + REPAIR_NOTE)).output as z.infer<S>;
+    throw classifyAiError(e);
   }
 }
 

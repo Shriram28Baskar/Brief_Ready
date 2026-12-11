@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { analyze } from '../../src/core/pipeline';
 import { maskText } from '../../src/core/text/masking';
-import { LOCAL_NOTICES, runAnalysis, validateInput } from '../../src/ui/run-analysis';
+import { CLIENT_BUDGET_MS, isAbort, LOCAL_NOTICES, runAnalysis, validateInput } from '../../src/ui/run-analysis';
 
 const NOW = new Date('2026-12-05T10:00:00Z');
 const TEXT = 'Call 9876543210. Build a modern website quickly with 5 pages.';
@@ -72,6 +72,65 @@ describe('runAnalysis', () => {
     expect(out.ranOn).toBe('browser');
     expect(out.result.items.find((i) => i.field === 'deliverable')?.status).toBe('confirmed');
     expect(out.result.notices.some((n) => n === LOCAL_NOTICES.unreachable || n === LOCAL_NOTICES.rateLimited)).toBe(true);
+  });
+});
+
+describe('runAnalysis — honest retry, time limit and cancel (Round 3, I3.f / J)', () => {
+  /** A server that never answers, but stops when the request is aborted (like fetch). */
+  const hanging = vi.fn((_url: string, init: { signal?: AbortSignal }) => new Promise<Response>((_res, rej) => {
+    init.signal?.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError')));
+  }));
+
+  it('our own rate limit → rules-only, with a retry after the server\'s retry-after seconds', async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ error: 'rate_limited', message: 'x' }), { status: 429, headers: { 'retry-after': '12' } }));
+    const out = await runAnalysis(base, { fetch: fetch as never, now: () => NOW });
+    expect(out.ranOn).toBe('browser');
+    expect(out.result.notices).toContain(LOCAL_NOTICES.rateLimited);
+    expect(out.retry).toEqual({ reason: 'limited', afterS: 12 });
+  });
+
+  it('a busy free tier (server result fell back to rules) → retry with the provider\'s wait', async () => {
+    const fetch = vi.fn(async (_u: string, init: { body: string }) => {
+      const body = JSON.parse(init.body);
+      const r = await analyze({ text: body.maskedText, doc: 'request', projectType: 'auto', chat: false, now: NOW });
+      return new Response(JSON.stringify({ ...r, aiFallback: { reason: 'busy', retryAfterS: 9 } }), { status: 200 });
+    });
+    const out = await runAnalysis(base, { fetch: fetch as never, now: () => NOW });
+    expect(out.ranOn).toBe('server');
+    expect(out.retry).toEqual({ reason: 'busy', afterS: 9 });
+  });
+
+  it('server unreachable → rules-only with a retry', async () => {
+    const out = await runAnalysis(base, { fetch: vi.fn(async () => { throw new TypeError('Failed to fetch'); }) as never, now: () => NOW });
+    expect(out.retry).toEqual({ reason: 'unreachable', afterS: 0 });
+  });
+
+  it('a normal server result and Simulate AI down offer no retry', async () => {
+    expect((await runAnalysis(base, { fetch: fakeServer() as never, now: () => NOW })).retry).toBeUndefined();
+    expect((await runAnalysis({ ...base, simulateAiDown: true }, { fetch: vi.fn() as never, now: () => NOW })).retry).toBeUndefined();
+  });
+
+  it('a server that hangs → rules-only after the client budget, with a retry', async () => {
+    vi.useFakeTimers();
+    try {
+      const run = runAnalysis(base, { fetch: hanging as never, now: () => NOW });
+      await vi.advanceTimersByTimeAsync(CLIENT_BUDGET_MS);
+      const out = await run;
+      expect(CLIENT_BUDGET_MS).toBe(35_000);
+      expect(out.ranOn).toBe('browser');
+      expect(out.result.notices).toContain(LOCAL_NOTICES.timeout);
+      expect(out.retry).toEqual({ reason: 'timeout', afterS: 0 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('cancelled by the caller (Start over) → rejects with an abort, no rules-only result', async () => {
+    const ctrl = new AbortController();
+    const run = runAnalysis(base, { fetch: hanging as never, now: () => NOW, signal: ctrl.signal });
+    ctrl.abort();
+    const e = await run.catch((x: unknown) => x);
+    expect(isAbort(e)).toBe(true);
   });
 });
 

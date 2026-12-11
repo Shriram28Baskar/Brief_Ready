@@ -51,3 +51,6 @@ next-env.d.ts
 
 # Playwright MCP exploration output
 .playwright-mcp/
+
+# vitest cache
+/.vitest/

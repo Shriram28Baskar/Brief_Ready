@@ -84,7 +84,10 @@ export function scoreCase(label: Label, r: AnalysisResult, source: string): Case
   return {
     id: label.id, entries, unlabelledConfirmed, fakeGaps,
     quoteChecks: fid.checks, quoteFailures: fid.failures,
-    typeCorrect: label.expectedType ? r.projectType === label.expectedType : null,
+    // With expectedTypes (bundled requests), the secondary types must match too.
+    typeCorrect: label.expectedType
+      ? r.projectType === label.expectedType && (!label.expectedTypes || label.expectedTypes.join() === r.projectTypes.join())
+      : null,
     rejectionsByLayer,
     totalMs: r.timingsMs.total ?? 0,
   };

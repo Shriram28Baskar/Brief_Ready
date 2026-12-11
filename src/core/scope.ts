@@ -10,6 +10,7 @@ import { buildBrief, DRAFT_BANNER, SCOPE_BOUNDARIES, openFields, type BriefLine 
 import { openFieldLabel } from './display';
 import { isActive, type ReplyChange } from './ledger';
 import type { CopyFormat, Lang } from './questions';
+import { compareNorms } from './rules/layer3';
 import { SINGLE_VALUED, type HistoryEvent, type LedgerItem, type ProjectType, type ScopeAgreement } from './types';
 
 const T = {
@@ -101,8 +102,10 @@ export function acceptChange(
   items: readonly LedgerItem[], baseline: readonly LedgerItem[], change: ReplyChange, at: string,
 ): { items: LedgerItem[]; baseline: LedgerItem[]; record: AcceptRecord } {
   const r = change.after[0];
+  // A new value replaces the agreed one it competes with: "8 pages" replaces "5 pages" but leaves "3 videos" (I2.b).
+  const competes = (i: LedgerItem) => !(i.norm?.kind === 'count' && r.norm?.kind === 'count') || compareNorms(i.norm, r.norm) !== 'unrelated';
   const replaces = SINGLE_VALUED.includes(r.field) && r.polarity === 'required'
-    ? items.filter((i) => i.field === r.field && i.polarity === 'required' && isActive(i))
+    ? items.filter((i) => i.field === r.field && i.polarity === 'required' && isActive(i) && competes(i))
     : [];
   const was = replaces.map((i) => `"${i.value ?? i.userText ?? ''}"`).join(', ');
   const event: HistoryEvent = { at, kind: 'accepted_into_scope', doc: change.doc, to: r.status, ...(was ? { note: `Accepted into scope; replaced ${was}` } : { note: 'Accepted into scope' }) };

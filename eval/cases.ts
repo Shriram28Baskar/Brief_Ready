@@ -30,6 +30,8 @@ export interface Label {
   chat: boolean;
   clientSpeaker?: string;
   expectedType?: ProjectType;
+  /** Round 3, I2: every type in a bundled request, primary first. */
+  expectedTypes?: ProjectType[];
   notes?: string;
   expected: Expected[];
 }

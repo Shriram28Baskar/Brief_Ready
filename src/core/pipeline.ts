@@ -4,7 +4,7 @@
  *   → L3 context + conflicts → L4 status → checklist Missing.
  * Pure and deterministic for a given `now`; offsets are into `text` (masked on the server).
  */
-import { CHECKLISTS, detectProjectType, isRetailContext, missingHint } from './checklists';
+import { checklistFor, detectProjectType, detectProjectTypes, isRetailContext, missingHint, typeForField } from './checklists';
 import { displayFor, missingDisplay } from './display';
 import { AiBusyError, AiTimeoutError, type Proposer, type Verifier } from './ports';
 import { attachQuestions } from './questions';
@@ -202,10 +202,12 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
 
   // Project type and checklist Missing items.
   const projectType = input.projectType !== 'auto' ? input.projectType : autoType(items, projectTypeGuess);
+  // Every deliverable's checklist (Round 3, I2.a): the union, each field once.
+  const projectTypes = detectProjectTypes(items, projectType);
   const covered = new Set(items.filter((i) => i.polarity === 'required').map((i) => i.field));
   const retail = isRetailContext(items);
-  for (const field of CHECKLISTS[projectType]) {
-    if (!covered.has(field)) items.push(missingItem(field, projectType, doc, at, retail));
+  for (const field of checklistFor(projectTypes)) {
+    if (!covered.has(field)) items.push(missingItem(field, typeForField(projectTypes, field), doc, at, retail));
   }
 
   // Notices.
@@ -215,11 +217,11 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
   const missingCount = items.length - clientItems.length;
   if (missingCount <= 2 && clientItems.filter((i) => i.status === 'confirmed').length >= 4) notices.push(NOTICES.littleMissing);
 
-  const asked = attachQuestions(items, projectType);
+  const asked = attachQuestions(items, projectType, projectTypes);
   const tEnd = now();
   return {
     projectType,
-    projectTypes: [projectType],
+    projectTypes,
     projectTypeSource: input.projectType === 'auto' ? 'auto' : 'user',
     segments,
     items: asked.items,

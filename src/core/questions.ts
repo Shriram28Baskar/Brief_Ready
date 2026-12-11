@@ -2,7 +2,7 @@
  * Questions (spec §6.6): template-generated in English and Hinglish, ranked, one per open field,
  * capped at 7. The only variable parts are the client's own words; no AI rephrasing.
  */
-import { isRetailContext } from './checklists';
+import { isRetailContext, typeForField } from './checklists';
 import { dismissedClientFields } from './ledger';
 import { MAX_QUESTIONS } from './schemas';
 import { FIELD_KEYS, type FieldKey, type LedgerItem, type ProjectType, type Question } from './types';
@@ -91,7 +91,29 @@ const RETAIL_FEATURES_ASK: Text = {
   hinglish: 'Online store chahiye, cart aur payments ke saath, ya sirf products dikhane wali site?',
 };
 
-export function askFor(field: FieldKey, type: ProjectType, retail = false): Text {
+/** Size, per deliverable, for a request with several (Round 3, I2.b). */
+const SIZE_PART: Partial<Record<ProjectType, Text>> = {
+  website: { en: 'how many pages do you need for the website', hinglish: 'Website ke liye kitne pages chahiye' },
+  mobile_app: { en: 'how many screens do you need for the app', hinglish: 'App ke liye kitni screens chahiye' },
+  creative: { en: 'what size and format for the logo, video or design', hinglish: 'logo, video ya design ka size aur format kya hoga' },
+};
+
+/** "How many pages for the website, and what size for the logo…?" when two deliverables each have a size. */
+function bundledSizeAsk(types: readonly ProjectType[]): Text | null {
+  const parts = types.map((t) => SIZE_PART[t]).filter((x): x is Text => !!x);
+  if (parts.length < 2) return null;
+  const [a, b] = parts;
+  return {
+    en: `${a.en.charAt(0).toUpperCase()}${a.en.slice(1)}, and ${b.en}?`,
+    hinglish: `${a.hinglish}, aur ${b.hinglish}?`,
+  };
+}
+
+export function askFor(field: FieldKey, type: ProjectType, retail = false, types: readonly ProjectType[] = [type]): Text {
+  if (field === 'size') {
+    const bundled = bundledSizeAsk(types);
+    if (bundled) return bundled;
+  }
   if (retail && type === 'website' && field === 'features') return RETAIL_FEATURES_ASK;
   return ASK_BY_TYPE[type]?.[field] ?? ASK[field];
 }
@@ -104,8 +126,8 @@ const tieRank = (f: FieldKey) => {
   return k >= 0 ? k : TIE_ORDER.length + FIELD_KEYS.indexOf(f);
 };
 
-function questionText(field: FieldKey, type: ProjectType, items: readonly LedgerItem[], retail: boolean): Text {
-  const ask = askFor(field, type, retail);
+function questionText(field: FieldKey, type: ProjectType, items: readonly LedgerItem[], retail: boolean, types: readonly ProjectType[]): Text {
+  const ask = askFor(field, type, retail, types);
   const unclear = items.filter((i) => i.status === 'unclear' && i.value);
   const values = [...new Set(unclear.map((i) => i.value!))];
   if (values.length === 0 || values.some((v) => PLACEHOLDER.test(v))) return ask;
@@ -127,7 +149,7 @@ function questionText(field: FieldKey, type: ProjectType, items: readonly Ledger
   return { en: `${lead} — ${tail.en}`, hinglish: `Aapne "${v}" likha — ${tail.hinglish}` };
 }
 
-export function buildQuestions(items: readonly LedgerItem[], projectType: ProjectType): Question[] {
+export function buildQuestions(items: readonly LedgerItem[], projectType: ProjectType, types: readonly ProjectType[] = [projectType]): Question[] {
   const byField = new Map<FieldKey, LedgerItem[]>();
   for (const i of items.filter(isOpen)) byField.set(i.field, [...(byField.get(i.field) ?? []), i]);
   for (const f of dismissedClientFields(items, projectType)) if (!byField.has(f)) byField.set(f, []);
@@ -142,14 +164,16 @@ export function buildQuestions(items: readonly LedgerItem[], projectType: Projec
     itemIds: xs.map((i) => i.id),
     priority: k < P1_COUNT ? 'P1' : 'P2',
     score,
-    text: questionText(field, projectType, xs, retail),
+    text: questionText(field, typeForField(types, field), xs, retail, types),
     why: WHY[field] ?? 'scope',
     selected: true,
   }));
 }
 
-export function attachQuestions(items: readonly LedgerItem[], projectType: ProjectType): { items: LedgerItem[]; questions: Question[] } {
-  const questions = buildQuestions(items, projectType);
+export function attachQuestions(
+  items: readonly LedgerItem[], projectType: ProjectType, types: readonly ProjectType[] = [projectType],
+): { items: LedgerItem[]; questions: Question[] } {
+  const questions = buildQuestions(items, projectType, types);
   const linked = items.map((i) => ({ ...i, questionIds: questions.filter((q) => q.itemIds.includes(i.id)).map((q) => q.id) }));
   return { items: linked, questions };
 }

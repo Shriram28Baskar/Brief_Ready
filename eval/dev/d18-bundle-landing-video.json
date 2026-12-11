@@ -1,0 +1,75 @@
+{
+  "id": "d18-bundle-landing-video",
+  "text": "Landing page for our app launch plus a 30 second promo video for Instagram. Budget 60k.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "expectedTypes": [
+    "website",
+    "creative"
+  ],
+  "notes": "Round 3 I2: bundled request. \"60k\" has no currency, so Unclear. \"30 second\" is the video's size; \"app\" here is what is being launched, not a deliverable.",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "landing page"
+    },
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "video"
+    },
+    {
+      "field": "size",
+      "status": "confirmed",
+      "value": "30 second"
+    },
+    {
+      "field": "platform",
+      "status": "confirmed",
+      "value": "Instagram"
+    },
+    {
+      "field": "budget",
+      "status": "unclear",
+      "value": "60k"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "design_style",
+      "status": "missing"
+    },
+    {
+      "field": "constraints",
+      "status": "missing"
+    }
+  ]
+}

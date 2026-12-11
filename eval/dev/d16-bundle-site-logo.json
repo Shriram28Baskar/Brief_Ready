@@ -1,0 +1,75 @@
+{
+  "id": "d16-bundle-site-logo",
+  "text": "Need a website with 5 pages and a logo for my bakery. Budget ₹40,000, needed by 20 Dec 2026.",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "expectedTypes": [
+    "website",
+    "creative"
+  ],
+  "notes": "Round 3 I2: bundled request. Labelled from the spec status rules before running it. platform and constraints come from the creative (logo) checklist.",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "website"
+    },
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "logo"
+    },
+    {
+      "field": "size",
+      "status": "confirmed",
+      "value": "5 pages"
+    },
+    {
+      "field": "budget",
+      "status": "confirmed",
+      "value": "₹40,000"
+    },
+    {
+      "field": "deadline",
+      "status": "confirmed",
+      "value": "20 Dec 2026"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "design_style",
+      "status": "missing"
+    },
+    {
+      "field": "platform",
+      "status": "missing"
+    },
+    {
+      "field": "constraints",
+      "status": "missing"
+    }
+  ]
+}

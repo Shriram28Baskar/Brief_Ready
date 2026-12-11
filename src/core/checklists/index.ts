@@ -93,3 +93,42 @@ export function detectProjectType(items: readonly TypedItem[]): ProjectType {
   }
   return 'general';
 }
+
+interface DeliverableItem extends TypedItem { status: string }
+
+/** Too general to add a second deliverable: "a site for our app launch" is not a request for an app. */
+const NOT_A_SECOND_TYPE = new Set(['App']);
+
+/**
+ * Every type the request covers (Round 3, I2.a): `primary` first, then each other type backed by
+ * a wanted, Confirmed or Unclear client deliverable, in the order the client named them. Never
+ * guessed: a type with no deliverable item behind it is not added.
+ */
+export function detectProjectTypes(items: readonly DeliverableItem[], primary: ProjectType): ProjectType[] {
+  const out: ProjectType[] = [primary];
+  for (const it of items) {
+    if (it.field !== 'deliverable' || it.polarity !== 'required' || !it.value) continue;
+    if (it.status !== 'confirmed' && it.status !== 'unclear') continue;
+    const label = canonicalDeliverable(it.value);
+    if (!label || NOT_A_SECOND_TYPE.has(label)) continue;
+    const type = LABEL_TYPE[label];
+    if (type && !out.includes(type)) out.push(type);
+  }
+  return out;
+}
+
+/** One checklist for all the request's types: the union, primary's fields first, each field once. */
+export function checklistFor(types: readonly ProjectType[]): FieldKey[] {
+  return [...new Set(types.flatMap((t) => CHECKLISTS[t]))];
+}
+
+/** The fields only `type` brings to the checklist (removing its "Also:" chip drops these). */
+export function fieldsOnlyFrom(types: readonly ProjectType[], type: ProjectType): FieldKey[] {
+  const others = new Set(checklistFor(types.filter((t) => t !== type)));
+  return CHECKLISTS[type].filter((f) => !others.has(f));
+}
+
+/** The type whose checklist a field comes from: the first of `types` that lists it. */
+export function typeForField(types: readonly ProjectType[], field: FieldKey): ProjectType {
+  return types.find((t) => CHECKLISTS[t].includes(field)) ?? types[0];
+}

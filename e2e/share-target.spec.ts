@@ -49,3 +49,20 @@ test('without the worker, the server answers the share without reading it and as
   await expect(page.getByTestId('chat-notice')).toHaveText('Sharing to BriefReady isn’t ready on this phone yet. Copy the text and paste it here instead.');
   await expect(page.getByRole('textbox', { name: 'Client’s request' })).toHaveValue('');
 });
+
+test('a form on another site posting to /share-target does not fill the paste box', async ({ page, baseURL }) => {
+  test.skip(!baseURL?.includes('localhost'), 'needs a second local origin');
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  // 127.0.0.1 is another origin than localhost: the attacker's page.
+  await page.goto(baseURL!.replace('localhost', '127.0.0.1') + '/evidence');
+  await page.evaluate(({ target, text }) => {
+    const form = Object.assign(document.createElement('form'), { method: 'POST', action: target, enctype: 'multipart/form-data' });
+    form.append(Object.assign(document.createElement('input'), { name: 'text', value: text }));
+    document.body.append(form);
+    form.submit();
+  }, { target: `${baseURL}/share-target`, text: MARKER });
+  await expect(page.getByTestId('chat-notice')).toHaveText('The shared text could not be opened. Copy it and paste it here instead.');
+  await expect(page.getByRole('textbox', { name: 'Client’s request' })).toHaveValue('');
+});

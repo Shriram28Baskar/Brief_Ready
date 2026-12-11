@@ -15,6 +15,14 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'POST' || url.origin !== self.location.origin || url.pathname !== '/share-target') return;
+  // A share from Android has no referrer; a form on another site has that site's. Sec-Fetch-Site
+  // would be better but is added after the worker runs. A site with referrerpolicy=no-referrer can
+  // still post here: the text only lands in the paste box, unsent, with "check it" in the notice.
+  const from = event.request.referrer;
+  if (from && new URL(from).origin !== self.location.origin) {
+    event.respondWith(Response.redirect('/?shared=failed', 303));
+    return;
+  }
   event.respondWith(receive(event.request));
 });
 

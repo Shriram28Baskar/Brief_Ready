@@ -173,6 +173,25 @@ export function BriefReadyApp() {
     void analyse(v);
   };
 
+  const [chatNotice, setChatNotice] = useState<string | null>(null);
+  // I3.b: a WhatsApp export is read here, then it is exactly like a pasted chat.
+  const openChat = async (file: File) => {
+    const { readChatExport } = await import('./chat-import');
+    const r = await readChatExport(file);
+    if (!r.ok) {
+      setChatNotice(r.message);
+      setAnnouncement(r.message);
+      return;
+    }
+    chatTouched.current = true;
+    setValues((v) => ({ ...v, text: r.text, chat: true }));
+    const message = r.trimmedFrom
+      ? `Opened the chat. It is long, so only the most recent messages were loaded (from ${r.trimmedFrom}). Check who the client is, then press Analyse.`
+      : 'Opened the chat. Check who the client is, then press Analyse.';
+    setChatNotice(message);
+    setAnnouncement(message);
+  };
+
   const openSession = async (file: File) => {
     let session: Awaited<ReturnType<typeof loadSession>>;
     try {
@@ -346,6 +365,8 @@ export function BriefReadyApp() {
             error={error}
             textareaRef={textareaRef}
             onOpenSession={(f) => void openSession(f)}
+            onOpenChat={(f) => void openChat(f)}
+            chatNotice={chatNotice}
             sessionError={sessionError}
             resume={saved ? { ago: saved.ago, preview: saved.session.text.split('\n')[0] } : null}
             onResume={resume}

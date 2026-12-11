@@ -203,3 +203,8 @@ export function detectChatSpeakers(text: string): string[] {
   }
   return names;
 }
+
+/** Offsets of the lines that start a WhatsApp message (a person's or a system line), in order. */
+export function messageStarts(text: string): number[] {
+  return splitLines(text).filter((l) => classify(text, l).kind === 'wa').map((l) => l.start);
+}

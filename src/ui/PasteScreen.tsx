@@ -25,6 +25,10 @@ interface Props {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
   /** Opens a session file saved from Review (spec S4). */
   onOpenSession: (file: File) => void;
+  /** "Open a WhatsApp export (.txt)" (I3.b): read on this device, then the usual chat flow. */
+  onOpenChat: (file: File) => void;
+  /** What opening the export did, or why it could not. */
+  chatNotice: string | null;
   sessionError: string | null;
   /** Work saved on this device (Round 3, I3.d); null when there is none. */
   resume: { ago: string; preview: string } | null;
@@ -43,7 +47,7 @@ const LEGEND = [
 ] as const;
 
 export function PasteScreen({
-  values, onChange, onSample, onAnalyse, busy, error, textareaRef, onOpenSession, sessionError,
+  values, onChange, onSample, onAnalyse, busy, error, textareaRef, onOpenSession, sessionError, onOpenChat, chatNotice,
   resume, onResume, onDeleteSaved, autosave, onAutosave, saveNotice,
 }: Props) {
   const ids = { text: useId(), count: useId(), privacy: useId(), error: useId(), speaker: useId(), samples: useId(), resume: useId(), saving: useId() };
@@ -183,6 +187,28 @@ export function PasteScreen({
               </button>
             </div>
           </div>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3">
+            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-1 font-semibold underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
+              Open a WhatsApp export (.txt)
+              <input
+                type="file"
+                accept=".txt,text/plain"
+                className="sr-only"
+                aria-describedby="chat-import-hint"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = ''; // the same file can be picked again
+                  if (file) onOpenChat(file);
+                }}
+              />
+            </label>
+            <span id="chat-import-hint" className="text-[0.95rem] text-ink-muted">In WhatsApp: Export chat → Without media. Read on this device.</span>
+          </div>
+          {chatNotice && (
+            <p data-testid="chat-notice" className="mt-1 max-w-[70ch] text-[0.95rem] font-semibold">
+              {chatNotice}
+            </p>
+          )}
           <p id={ids.privacy} className="mt-3 max-w-[70ch] text-[0.95rem] text-ink-muted">
             Don’t paste sensitive or personal details. Phone numbers, emails and links are masked before sending; names are not.
           </p>

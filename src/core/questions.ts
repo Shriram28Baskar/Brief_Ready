@@ -109,6 +109,31 @@ function bundledSizeAsk(types: readonly ProjectType[]): Text | null {
   };
 }
 
+/** Units that give each deliverable its size ("5 pages" is the website's); any other unit is a creative size. */
+const SIZE_UNITS: Partial<Record<ProjectType, readonly string[]>> = { website: ['page', 'section'], mobile_app: ['screen'] };
+const NON_CREATIVE_UNITS = Object.values(SIZE_UNITS).flat();
+const coversType = (unit: string, t: ProjectType) => {
+  const u = unit.replace(/s$/u, '');
+  return t === 'creative' ? !NON_CREATIVE_UNITS.includes(u) : (SIZE_UNITS[t] ?? []).includes(u);
+};
+
+/**
+ * A size is given for some deliverables but not others (I2.b): the first deliverable with no size,
+ * and the client's size words to quote. Null unless every stated size is a parsed count, so a
+ * free-text size ("small") never triggers a second question.
+ */
+function sizeGap(items: readonly LedgerItem[], types: readonly ProjectType[]): { type: ProjectType; said: string } | null {
+  const sizes = items.filter((i) => i.field === 'size' && i.userState !== 'dismissed' && i.polarity === 'required' && i.status !== 'missing');
+  if (types.length < 2 || sizes.length === 0) return null;
+  const units: string[] = [];
+  for (const i of sizes) {
+    if (i.norm?.kind !== 'count' || !i.value) return null;
+    units.push(i.norm.unit);
+  }
+  const open = types.find((t) => SIZE_PART[t] && !units.some((u) => coversType(u, t)));
+  return open ? { type: open, said: sizes[0].value! } : null;
+}
+
 export function askFor(field: FieldKey, type: ProjectType, retail = false, types: readonly ProjectType[] = [type]): Text {
   if (field === 'size') {
     const bundled = bundledSizeAsk(types);
@@ -153,6 +178,9 @@ export function buildQuestions(items: readonly LedgerItem[], projectType: Projec
   const byField = new Map<FieldKey, LedgerItem[]>();
   for (const i of items.filter(isOpen)) byField.set(i.field, [...(byField.get(i.field) ?? []), i]);
   for (const f of dismissedClientFields(items, projectType)) if (!byField.has(f)) byField.set(f, []);
+  // One deliverable's size given, another's not: ask for the missing one (I2.b).
+  const gap = byField.has('size') ? null : sizeGap(items, types);
+  if (gap) byField.set('size', []);
   const ranked = [...byField].map(([field, xs]) => ({
     field, xs, score: Math.round((WEIGHT[field] ?? OTHER_WEIGHT) * (xs.length > 0 ? Math.max(...xs.map(factor)) : 1) * 100) / 100,
   }));
@@ -164,10 +192,15 @@ export function buildQuestions(items: readonly LedgerItem[], projectType: Projec
     itemIds: xs.map((i) => i.id),
     priority: k < P1_COUNT ? 'P1' : 'P2',
     score,
-    text: questionText(field, typeForField(types, field), xs, retail, types),
+    text: field === 'size' && gap ? sizeGapText(gap.said, gap.type) : questionText(field, typeForField(types, field), xs, retail, types),
     why: WHY[field] ?? 'scope',
     selected: true,
   }));
+}
+
+function sizeGapText(said: string, type: ProjectType): Text {
+  const part = SIZE_PART[type]!;
+  return { en: `You said "${said}" — ${part.en}?`, hinglish: `Aapne "${said}" likha — ${part.hinglish.charAt(0).toLowerCase()}${part.hinglish.slice(1)}?` };
 }
 
 export function attachQuestions(

@@ -94,3 +94,42 @@ describe('a bundled request through the pipeline (I2.a/b)', () => {
     expect(r.questions.find((x) => x.field === 'size')!.text.en).toBe(q.text.en);
   });
 });
+
+describe('removing an "Also:" type (I2.a)', () => {
+  it('a type is removed when every Missing point only it brought is dismissed; questions then follow the rest', async () => {
+    const { activeProjectTypes, fieldsOnlyFrom } = await import('../../src/core/checklists');
+    const r = await run('Need a website and a logo.');
+    expect(activeProjectTypes(r.items, r.projectTypes)).toEqual(['website', 'creative']);
+    const only = fieldsOnlyFrom(r.projectTypes, 'creative');
+    expect(only).toEqual(['platform', 'constraints']);
+    const dismissed = r.items.map((i) => (i.status === 'missing' && only.includes(i.field) ? { ...i, userState: 'dismissed' as const } : i));
+    expect(activeProjectTypes(dismissed, r.projectTypes)).toEqual(['website']);
+    expect(buildQuestions(dismissed, 'website', ['website']).find((q) => q.field === 'size')!.text.en).toBe('How many pages do you need?');
+  });
+  it('the primary type is never removed this way', async () => {
+    const { activeProjectTypes } = await import('../../src/core/checklists');
+    const r = await run('Need a website and a logo.');
+    const all = r.items.map((i) => (i.status === 'missing' ? { ...i, userState: 'dismissed' as const } : i));
+    expect(activeProjectTypes(all, r.projectTypes)[0]).toBe('website');
+  });
+});
+
+describe('per-deliverable size: a size given for one deliverable leaves the other\'s open (I2.b)', () => {
+  it('"5 pages" covers the website; the question asks for the logo\'s size, quoting the client', async () => {
+    const r = await run('Need a website with 5 pages and a logo.');
+    const q = r.questions.find((x) => x.field === 'size')!;
+    expect(q.text.en).toBe('You said "5 pages" — what size and format for the logo, video or design?');
+    expect(q.text.hinglish).toBe('Aapne "5 pages" likha — logo, video ya design ka size aur format kya hoga?');
+  });
+  it('no size question once every deliverable has one, or for a single deliverable', async () => {
+    expect((await run('Need a website with 5 pages and 3 videos.')).questions.some((x) => x.field === 'size')).toBe(false);
+    expect((await run('Need a website with 5 pages.')).questions.some((x) => x.field === 'size')).toBe(false);
+  });
+  it('stops asking when the user removes the logo from the request', async () => {
+    const r = await run('Need a website with 5 pages and a logo.');
+    const { fieldsOnlyFrom } = await import('../../src/core/checklists');
+    const only = fieldsOnlyFrom(r.projectTypes, 'creative');
+    const xs = r.items.map((i) => (i.status === 'missing' && only.includes(i.field) ? { ...i, userState: 'dismissed' as const } : i));
+    expect(buildQuestions(xs, 'website', ['website']).some((x) => x.field === 'size')).toBe(false);
+  });
+});

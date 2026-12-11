@@ -132,3 +132,19 @@ export function fieldsOnlyFrom(types: readonly ProjectType[], type: ProjectType)
 export function typeForField(types: readonly ProjectType[], field: FieldKey): ProjectType {
   return types.find((t) => CHECKLISTS[t].includes(field)) ?? types[0];
 }
+
+/**
+ * The types still in play: the primary always; a secondary unless the user removed it, i.e. every
+ * Missing point only it brought is dismissed ("not needed"). Derived from the ledger, so it is saved
+ * with the session and undone with Restore.
+ */
+export function activeProjectTypes(
+  items: readonly { field: FieldKey; status: string; userState?: string }[], types: readonly ProjectType[],
+): ProjectType[] {
+  return types.filter((t, k) => {
+    if (k === 0) return true;
+    const only = fieldsOnlyFrom(types, t);
+    const xs = items.filter((i) => i.status === 'missing' && only.includes(i.field));
+    return !(xs.length > 0 && xs.every((i) => i.userState === 'dismissed'));
+  });
+}

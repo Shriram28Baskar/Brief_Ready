@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react';
 import {
   dismissItem, downgradeItem, editItem, isActive, mergeReply, restoreItem, revertItem, undoChange, type EditResult, type ReplyChange,
 } from '@/core/ledger';
+import { activeProjectTypes } from '@/core/checklists';
 import { attachQuestions, keepUserChoices, rememberChoice } from '@/core/questions';
 import { acceptChange, undoAccept, type AcceptRecord } from '@/core/scope';
 import type { AnalysisResult, DocId, LedgerItem, Question } from '@/core/types';
@@ -69,9 +70,10 @@ export function useLedger(result: AnalysisResult, initial?: LedgerState): Ledger
   const [choices, setChoices] = useState<Question[]>(initial?.choices ?? []);
 
   const { items, questions } = useMemo(() => {
-    const linked = attachQuestions(current, result.projectType);
+    // A bundled request asks for every deliverable still in play (I2.a).
+    const linked = attachQuestions(current, result.projectType, activeProjectTypes(current, result.projectTypes));
     return { items: linked.items, questions: keepUserChoices(linked.questions, choices) };
-  }, [current, choices, result.projectType]);
+  }, [current, choices, result.projectType, result.projectTypes]);
 
   const apply = (id: string, change: (i: LedgerItem) => EditResult): EditResult => {
     const item = current.find((i) => i.id === id);

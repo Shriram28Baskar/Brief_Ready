@@ -3,9 +3,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_LABELS } from '@/core/display';
 import type { BriefFormat } from '@/core/brief';
 import type { CopyFormat, Lang } from '@/core/questions';
+import { activeProjectTypes, fieldsOnlyFrom } from '@/core/checklists';
 import { detectAgreement } from '@/core/rules/agreement';
 import { agreedScope, agreementBanner, buildChangeReply } from '@/core/scope';
-import { DRAFT_AGREEMENT, type DocId, type LedgerItem, type Question, type ScopeAgreement, type Status } from '@/core/types';
+import { DRAFT_AGREEMENT, type DocId, type LedgerItem, type ProjectType, type Question, type ScopeAgreement, type Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard, type ItemActions } from './ItemCard';
 import { STATUS_META, TYPE_LABEL } from './labels';
@@ -357,6 +358,20 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
           <p className="text-ink-muted">
             {result.projectTypeSource === 'auto' ? 'Project type detected from the text' : 'Project type chosen by you'} · {items.length} checklist points
           </p>
+          {result.projectTypes.length > 1 && (
+            <AlsoTypes
+              types={result.projectTypes}
+              items={ledger.items}
+              onRemove={(t, ids) => {
+                for (const id of ids) ledger.dismiss(id);
+                announce(`Removed ${TYPE_LABEL[t]} from this request. Its ${ids.length} open point${ids.length === 1 ? '' : 's'} are marked not needed.`);
+              }}
+              onAddBack={(t, ids) => {
+                for (const id of ids) ledger.restore(id);
+                announce(`Added ${TYPE_LABEL[t]} back to this request.`);
+              }}
+            />
+          )}
           {/* A plain-words headline for "how ready is this brief"; the bar is decoration, the sentence carries it. */}
           <p data-testid="progress" className="mt-2 font-semibold">
             {count('confirmed')} of {items.length} points confirmed in the client’s words
@@ -638,5 +653,43 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
         </div>
       </div>
     </main>
+  );
+}
+
+/**
+ * "Also: Video/design" (Round 3, I2.a): the other deliverables in a bundled request. Removing one
+ * marks the open points only it brought as not needed (dismissed, so Add back restores them).
+ */
+function AlsoTypes({ types, items, onRemove, onAddBack }: {
+  types: readonly ProjectType[];
+  items: readonly LedgerItem[];
+  onRemove: (t: ProjectType, ids: string[]) => void;
+  onAddBack: (t: ProjectType, ids: string[]) => void;
+}) {
+  const active = activeProjectTypes(items, types);
+  return (
+    <div data-testid="also-types" className="mt-1.5 flex flex-wrap items-center gap-2">
+      <span className="font-semibold">Also in this request:</span>
+      {types.slice(1).map((t) => {
+        const only = fieldsOnlyFrom(types, t);
+        const open = items.filter((i) => i.status === 'missing' && only.includes(i.field));
+        const on = active.includes(t);
+        return (
+          <span key={t} className={`inline-flex items-center gap-1 rounded-md border border-sheet-edge bg-sheet pl-3 ${on ? '' : 'text-ink-muted'}`}>
+            <span className={`${on ? '' : 'line-through'} ${open.length === 0 ? 'py-2.5 pr-3' : ''}`}>{TYPE_LABEL[t]}</span>
+            {open.length > 0 && (on ? (
+              <button type="button" onClick={() => onRemove(t, open.filter((i) => i.userState !== 'dismissed').map((i) => i.id))} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-[0.95rem] font-semibold hover:bg-quote-bg">
+                <span aria-hidden="true">×</span>
+                <span className="sr-only">Remove {TYPE_LABEL[t]} from this request</span>
+              </button>
+            ) : (
+              <button type="button" onClick={() => onAddBack(t, open.map((i) => i.id))} className="inline-flex min-h-11 items-center rounded-md px-2 text-[0.95rem] font-semibold underline underline-offset-4 hover:bg-quote-bg">
+                Add back<span className="sr-only"> {TYPE_LABEL[t]}</span>
+              </button>
+            ))}
+          </span>
+        );
+      })}
+    </div>
   );
 }

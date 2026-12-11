@@ -270,3 +270,11 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | Found and fixed on the way | "a landing page for our app launch" added Mobile app (fixed); "live on our domain" asked who owns the domain (fixed: possessives); Questions message preview not keyboard-scrollable on mobile (fixed, axe) |
 | Design scan | `npx impeccable detect --no-advisory src/`: **0 anti-patterns** |
 | Screenshots | `docs/round3/screenshots/i2-*`, `i2c-*` (before = `round2-final`, after = this branch, replay mode) |
+
+### I3.a email threads and I3.b WhatsApp export (branch `r3/i3a-email`)
+
+| Check | Result |
+|---|---|
+| Unit (test-first) | `tests/core/email-thread.test.ts` (11: `>` at any depth; "On … wrote:" incl. wrapped header; forwarded / original-message / Begin forwarded; Outlook From/Sent/To; "From:" alone is not a header; `--` and mobile footers; Hinglish body + English header; "Regards, Name" kept; chats unchanged; pipeline rejects the quoted value with the trust-panel reason; property: no Confirmed quote inside quoted text), `tests/ui/chat-import.test.ts` (5: message starts, short export, long export keeps the latest messages at a message start, .zip / other / >5 MB / not-a-chat refused) |
+| e2e | `e2e/email.spec.ts` (desktop + mobile, axe): current words confirm, quoted block labelled "Earlier message (quoted) — not counted", trust panel lists the quoted 8 pages. `e2e/chat-import.spec.ts`: export opened, chat mode on, **no request before Analyse**, recorded analysis as for the sample; .zip refused |
+| Eval | dev n=21 (3 email-thread cases labelled before running): rules-only on those 3, **Round 2 code 23/33 → now 32/33** (Round 2 confirmed the quoted budget, deadline and revisions and made the current values Unclear; the remaining miss is "60 seconds", not parsed by rules). No existing case changed (reproducibility diff clean before the new cases were added) |

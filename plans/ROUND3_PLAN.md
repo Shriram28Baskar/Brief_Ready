@@ -339,26 +339,27 @@ E3 written + frozen ──► run after W4/W6 land
 
 | ID | Workstream | Owner | Status | Detailed plan | Evidence |
 |---|---|---|---|---|---|
-| G1–G5 | Decision gates | Team | TODO | — | §0 |
-| W1 | Free-tier resilience | Shriram | TODO | | |
-| W2 | CI + uptime probe | Shriram | TODO | | |
-| W3 | Save on device + resume | Sherin / Shriram | TODO | | |
+| G1–G5 | Decision gates | Team | DONE: G1 (I1–I3), G2 (window 11–14 Dec), G3 (15 RPM / 250K TPM / 500 RPD) answered by the team; G4/G5 superseded by ROUND3_EXECUTION.md (PDF, no presentation) | — | §0, DECISIONS.md |
+| W1 | Free-tier resilience | Shriram | IN PROGRESS: limits recorded; busy vs our limit; Retry with AI; client 35 s budget + cancel. Load test and fallback-model check still to do | [phase 1 plan](../docs/superpowers/plans/2026-12-12-r3-phase1-reliability.md) | `e2e/judge.spec.ts`, `tests/ai/ai.test.ts`, `tests/ui/run-analysis.test.ts` |
+| W2 | CI + uptime probe | Shriram | CI DONE (`.github/workflows/ci.yml`); uptime probe CUT (nice-to-have per ROUND3_EXECUTION §1) | — | GitHub Actions |
+| W3 | Save on device + resume | Sherin / Shriram | DONE (I3.d) | [phase 1 plan](../docs/superpowers/plans/2026-12-12-r3-phase1-reliability.md) | `tests/ui/autosave.test.ts`, `e2e/judge.spec.ts` |
 | W4 | Email threads + quoted history | Shriram | TODO | | |
 | W5 | Agreed scope + change requests | Sharvesh / Shriram / Sherin | TODO | | |
 | W6 | Multi-deliverable requests | Sharvesh / Shriram | TODO | | |
 | W7 | Money-trap and reference questions | Sharvesh | TODO | | |
 | W8 | WhatsApp export + share target | Sherin | TODO | | |
-| W9 | Scope timeline | Sherin | TODO (optional) | | |
+| W9 | Scope timeline | Sherin | CUT (ROUND3_EXECUTION §1: nothing new outside I1–I3) | | |
 | W10 | Polish pass | Sherin / Shakthi | TODO | | |
-| E1 | Freelancer study n ≥ 12 | Shakthi / Sharvesh | TODO | | |
-| E2 | Second labeller | Shakthi / Sharvesh | TODO | | |
-| E3 | Blind set n = 20–30 | Shakthi | TODO | | |
-| E4 | Hinglish review | Shakthi | TODO | | |
-| E5 | Real devices | Sharvesh | TODO | | |
+| E1 | Freelancer study n ≥ 12 | Shakthi / Sharvesh | BLOCKED: needs real people (cold-user sessions, U.4); the team is asleep during the overnight build | | |
+| E2 | Second labeller | Shakthi / Sharvesh | BLOCKED: needs a person outside the build | | |
+| E3 | Blind set n = 20–30 | Shakthi | BLOCKED: must be written by people who have not seen the rules | | |
+| E4 | Hinglish review | Shakthi | BLOCKED: needs a bilingual reviewer | | |
+| E5 | Real devices | Sharvesh | BLOCKED: needs the team's Android phone and iPhone | | |
 | E6 | Final numbers | Shriram | TODO | | |
 | W11 | Report + slides | Shakthi | TODO | | |
 | W12 | Responsible-design doc | Shriram / Shakthi | TODO | | |
 | W13 | Changes, roadmap, limitations, contributions | Shakthi | TODO | | |
+| J | Judge-proofing (ROUND3_EXECUTION §3) | Shriram | IN PROGRESS: bug list filed; J-1…J-4 fixed with e2e | — | `docs/TESTING.md` (Round 3), `e2e/judge.spec.ts` |
 
 Statuses: TODO · IN PROGRESS · DONE (with evidence link) · CUT (with reason in DECISIONS.md) · BLOCKED (with what is needed).
 

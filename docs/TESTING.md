@@ -259,3 +259,14 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | Eval | reply cases r06–r10 (plain yes, yes-but, new deliverable, budget change, open point after agreement): replies **20/20** (was 11/11). r06–r10 have no recorded AI fixtures yet, so offline they run rules-only; they will be recorded in the one late live session |
 | Design scan | `npx impeccable detect src/`: first run flagged 2 side-stripe borders I had added (agreed state); changed to a full border → **0 anti-patterns** (73 files, 17 advisories: the documented type-ramp sizes and ruled-line radii) |
 | Screenshots | `docs/round3/screenshots/i1-*` (before = tag `round2-final`, after = this branch, replay mode) |
+
+### I2 — bundled requests and money-trap questions (branch `r3/i2-bundled`)
+
+| Check | Result |
+|---|---|
+| Unit (test-first) | `tests/core/project-types.test.ts` (16: detection, union checklist + property "no field twice", sizes in different units never conflict, a new page count leaves the video count, size question per deliverable, Also-type removal), `tests/core/rules/third-party.test.ts` (22: every lexicon term, owner phrases, possessives before/after, freelancer lines ignored, question EN/Hinglish, risk, property: question quotes only client words) |
+| e2e | `e2e/bundled.spec.ts` (desktop + mobile, axe): website + logo → "Also in this request: Video/design", 14 checklist points, logo size asked, remove / add back; Razorpay + domain → risk in Before you quote and question 3 in English and Hinglish |
+| Eval | dev set now n=18 (3 bundled cases labelled from the spec rules before running): rules-only on those 3 cases, **Round 2 code 36/41 → now 40/41** (the miss: "30 second" is not parsed by rules). Dev totals: AI 97.7% / rules 91.6% (was 90.2% on n=15). The 3 new cases have no recorded AI yet, so their "AI" column is the rules fallback |
+| Found and fixed on the way | "a landing page for our app launch" added Mobile app (fixed); "live on our domain" asked who owns the domain (fixed: possessives); Questions message preview not keyboard-scrollable on mobile (fixed, axe) |
+| Design scan | `npx impeccable detect --no-advisory src/`: **0 anti-patterns** |
+| Screenshots | `docs/round3/screenshots/i2-*`, `i2c-*` (before = `round2-final`, after = this branch, replay mode) |

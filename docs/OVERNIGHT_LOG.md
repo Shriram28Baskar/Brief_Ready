@@ -6,14 +6,14 @@ Kept current after every phase and before every push. Numbers are copied from co
 
 | Gate | Latest result | Commit | When |
 |---|---|---|---|
-| `pnpm check` | typecheck + lint clean; **670 unit tests passed** (42 files) | `a990bef` | 12 Dec |
-| `pnpm e2e` | **139 passed, 0 failed, 3 skipped** (142) | `a990bef` | 12 Dec |
-| `pnpm eval:offline` | dev AI 97.7% / rules 90.2%; held-out AI 98.1% / rules 90.7% (unchanged); **replies 20/20** (5 new I1 cases, rules-only until recorded); quote fidelity 100%; reproducibility diff clean | `a990bef` | 12 Dec |
+| `pnpm check` | typecheck + lint clean; **708 unit tests passed** (44 files) | `4d82977` | 12 Dec |
+| `pnpm e2e` | **143 passed, 0 failed, 3 skipped** (146) | `4d82977` | 12 Dec |
+| `pnpm eval:offline` | dev **n=18** AI 97.7% / rules 91.6% (3 bundled cases added; rules-only until recorded); held-out AI 98.1% / rules 90.7% (unchanged); replies 20/20; quote fidelity 100%; reproducibility diff clean | `4d82977` | 12 Dec |
 | GitHub CI | first run **success** on `5518495` | `5518495` | 12 Dec |
 | Production smoke after deploy of `5518495` | **14/14 passed** (paste screen + axe, sample flows, Resume after reload, Delete saved work, same reply twice; desktop + mobile) | `5518495` | 12 Dec |
 | Round 2 baseline | 568 unit; e2e 110 passed, 1 failed (load timeout; 6/6 alone), 3 skipped; eval as above | `4562594` | 12 Dec 00:00 |
 
-Live Gemini calls used today (limit 500 RPD, my stop line 400): **≤ 6** (3 production requests while exploring: 1 analysis + 2 replies, up to 2 calls each).
+Live Gemini calls used today (limit 500 RPD, my stop line 400): **≤ 18**: ≤ 6 while exploring (1 analysis + 2 replies); ≤ 12 from the production smoke after the I1 deploy (production is replay-first, so the 3 unrecorded I1 replies × 2 viewports reached Gemini). The phase-1 smoke used only recorded texts. From now on the production smoke uses recorded texts only, plus at most one live analysis.
 
 ## What landed
 
@@ -34,6 +34,10 @@ Live Gemini calls used today (limit 500 RPD, my stop line 400): **≤ 6** (3 pro
 | `6004bf0` | I1.a/d/e core: sign-off message, polite change-request reply, accept into scope + undo |
 | `f1a1655` | I1 UI: Brief-tab agreement card, Reply-tab change requests, saved in the session; eval r06–r10; e2e |
 | `a990bef` | I1 docs, decisions, screenshots (I1, I3.d, I3.e/f) |
+| `4d6a5d3` | Overnight log after I1 (pushed; Vercel deploy success; production smoke **20/20**) |
+| `3bcd074` | I2.a/b core: every deliverable's checklist, size per deliverable, eval d16–d18 |
+| `0e07f02` | I2 UI: "Also in this request" types with remove / add back; size question for the deliverable left open |
+| `4d82977` | I2.c: paid third-party services → question 3 + Before you quote; message preview keyboard-scrollable |
 
 ## Decided without you
 
@@ -47,6 +51,9 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 7. **I1.b kill point decided early: the "yes" detector ships** (0 false "agreed" in its tests; consulted only while the scope is sent, on client words, when the reply changes nothing).
 8. A different budget after agreement is a **change request**, not a Conflict; accepting replaces the agreed value.
 9. Polite change reply quotes the client's whole sentence (no-invention rule), slightly awkward for chatty sentences.
+10. **I2 H40 kill point decided early: per-unit size scoping kept** (0 false conflicts); the open per-deliverable size is asked in the size question, not as a second Missing item (declared: one Size section in the brief).
+11. Bare "app" never adds a second type; removing an "Also" type = dismissing the open points only it brought.
+12. Paid-services question is #3 (P1) within the 7 cap.
 
 ## Blocked / needs you
 
@@ -72,3 +79,8 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 - Changed: see "What landed"; plan in `docs/superpowers/plans/2026-12-12-r3-i1-agreed-scope.md`.
 - Verified: `pnpm check` (670), `pnpm e2e` (139/0/3), `pnpm eval:offline` (unchanged; replies 20/20), repro diff clean, on `a990bef`; `impeccable detect` 0 anti-patterns; screenshots looked at.
 - Uncertain: the 5 new reply eval cases have no recorded AI fixtures yet (rules-only offline); the 60-second path for I1 is written in the e2e but not yet in the README; no real client has said "yes" through it (needs testers).
+
+### I2 (H5–H8) — bundled requests and money-trap questions — merged
+- Changed: see "What landed".
+- Verified: `pnpm check` (708), `pnpm e2e` (143/0/3), `pnpm eval:offline` (dev n=18; repro clean) on `4d82977`; impeccable 0 anti-patterns; screenshots looked at. The docs commit on top is verified by CI on push.
+- Uncertain: d16–d18 and the I1 reply cases still need recorded AI (one late live session); I2.d ("like X") and I2.e (voiceover / user roles) not started — optional, will be declared if not done; Hinglish wording of the new questions not reviewed by a native speaker (E4 blocked).

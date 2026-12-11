@@ -6,9 +6,11 @@ Kept current after every phase and before every push. Numbers are copied from co
 
 | Gate | Latest result | Commit | When |
 |---|---|---|---|
-| `pnpm check` | typecheck + lint clean; **604 unit tests passed** (39 files) | `e3350ee` | 12 Dec ~01:30 |
-| `pnpm e2e` | **133 passed, 0 failed, 3 skipped** (136) | `e3350ee` | 12 Dec ~01:35 |
-| `pnpm eval:offline` | unchanged from Round 2: dev AI 97.7% / rules 90.2%; held-out AI 98.1% / rules 90.7%; replies 11/11; quote fidelity 100%; only timings differ | `e3350ee` | 12 Dec ~01:36 |
+| `pnpm check` | typecheck + lint clean; **670 unit tests passed** (42 files) | `a990bef` | 12 Dec |
+| `pnpm e2e` | **139 passed, 0 failed, 3 skipped** (142) | `a990bef` | 12 Dec |
+| `pnpm eval:offline` | dev AI 97.7% / rules 90.2%; held-out AI 98.1% / rules 90.7% (unchanged); **replies 20/20** (5 new I1 cases, rules-only until recorded); quote fidelity 100%; reproducibility diff clean | `a990bef` | 12 Dec |
+| GitHub CI | first run **success** on `5518495` | `5518495` | 12 Dec |
+| Production smoke after deploy of `5518495` | **14/14 passed** (paste screen + axe, sample flows, Resume after reload, Delete saved work, same reply twice; desktop + mobile) | `5518495` | 12 Dec |
 | Round 2 baseline | 568 unit; e2e 110 passed, 1 failed (load timeout; 6/6 alone), 3 skipped; eval as above | `4562594` | 12 Dec 00:00 |
 
 Live Gemini calls used today (limit 500 RPD, my stop line 400): **≤ 6** (3 production requests while exploring: 1 analysis + 2 replies, up to 2 calls each).
@@ -25,6 +27,13 @@ Live Gemini calls used today (limit 500 RPD, my stop line 400): **≤ 6** (3 pro
 | `df7fa8d` | Contract: session v2 (scope agreement, project types, quoted speaker), v1 files still open |
 | `29664aa`, `edfb337` | I3.d: work saved on this device; Resume / Delete / on-off switch; full, blocked, corrupt storage and two tabs handled |
 | `e3350ee` | I3.e/f + J: busy free tier vs our limit vs timeout; Retry with AI (waits out retry-after); 35 s client budget; late answers ignored; same reply twice changes nothing |
+| `5518495` | docs: phase 1 results (pushed; CI green; production smoke 14/14) |
+| `57993e8` | I1 plan |
+| `6043aca` | I1.b: rules-only detector for the client's plain yes |
+| `36bfe54` | I1.d: after agreement, new or different reply values become change requests (merge) |
+| `6004bf0` | I1.a/d/e core: sign-off message, polite change-request reply, accept into scope + undo |
+| `f1a1655` | I1 UI: Brief-tab agreement card, Reply-tab change requests, saved in the session; eval r06–r10; e2e |
+| `a990bef` | I1 docs, decisions, screenshots (I1, I3.d, I3.e/f) |
 
 ## Decided without you
 
@@ -35,6 +44,9 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 4. Autosave is **on by default** (logged with the shared-phone trade-off).
 5. Retry with AI is offered for the first analysis only; a reply that fell back to rules is kept as merged (retrying a reply would need its merge undone first). If the user has edits, Retry asks first ("Retry with AI and lose your edits?").
 6. W2 uptime probe and W9 timeline cut (ROUND3_EXECUTION §1).
+7. **I1.b kill point decided early: the "yes" detector ships** (0 false "agreed" in its tests; consulted only while the scope is sent, on client words, when the reply changes nothing).
+8. A different budget after agreement is a **change request**, not a Conflict; accepting replaces the agreed value.
+9. Polite change reply quotes the client's whole sentence (no-invention rule), slightly awkward for chatty sentences.
 
 ## Blocked / needs you
 
@@ -55,3 +67,8 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 - Changed: see "What landed".
 - Verified: `pnpm check` (604), `pnpm e2e` (133/0/3), `pnpm eval:offline` (unchanged) on `e3350ee`, in the worktree outside OneDrive.
 - Uncertain: before/after screenshots for I3.d/f not taken yet (planned with the I1 screenshots from production); the provider-429 path is tested with a mocked SDK error and a rewritten server response, not a real Gemini 429 (deliberately not provoked).
+
+### I1 (H2–H5) — agreed scope and change requests — merged
+- Changed: see "What landed"; plan in `docs/superpowers/plans/2026-12-12-r3-i1-agreed-scope.md`.
+- Verified: `pnpm check` (670), `pnpm e2e` (139/0/3), `pnpm eval:offline` (unchanged; replies 20/20), repro diff clean, on `a990bef`; `impeccable detect` 0 anti-patterns; screenshots looked at.
+- Uncertain: the 5 new reply eval cases have no recorded AI fixtures yet (rules-only offline); the 60-second path for I1 is written in the e2e but not yet in the README; no real client has said "yes" through it (needs testers).

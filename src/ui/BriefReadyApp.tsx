@@ -192,6 +192,24 @@ export function BriefReadyApp() {
     setAnnouncement(message);
   };
 
+  // I3.c: register the share worker (or remove it: kill switch), then open anything shared to us.
+  // Runs once per load: the first run clears ?shared, so a StrictMode re-run finds nothing to do.
+  useEffect(() => {
+    void import('./share-receive').then(async (m) => {
+      await m.syncShareWorker(process.env.NEXT_PUBLIC_SHARE_TARGET !== 'off').catch((e: unknown) => console.warn('BriefReady: share worker not set up', e));
+      const flag = new URLSearchParams(window.location.search).get('shared');
+      if (!flag) return;
+      window.history.replaceState(null, '', '/');
+      const r = flag === '1' ? await m.fromShare(await m.takeShared()) : { ok: false as const, message: flag === 'unavailable' ? m.SHARE_MESSAGES.unavailable : m.SHARE_MESSAGES.failed };
+      if (r.ok) {
+        chatTouched.current = true;
+        setValues((v) => ({ ...v, text: r.text, chat: r.chat }));
+      }
+      setChatNotice(r.message);
+      setAnnouncement(r.message);
+    }, (e: unknown) => console.error('BriefReady: could not open what was shared', e));
+  }, []);
+
   const openSession = async (file: File) => {
     let session: Awaited<ReturnType<typeof loadSession>>;
     try {

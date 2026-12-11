@@ -347,7 +347,7 @@ E3 written + frozen ──► run after W4/W6 land
 | W5 | Agreed scope + change requests | Sharvesh / Shriram / Sherin | DONE (I1.a–e); I1.b detector kept at the H36 rule (0 false "agreed") | [I1 plan](../docs/superpowers/plans/2026-12-12-r3-i1-agreed-scope.md) | `tests/core/rules/agreement.test.ts`, `tests/core/scope*.test.ts`, `e2e/scope.spec.ts`, eval r06–r10 |
 | W6 | Multi-deliverable requests | Sharvesh / Shriram | DONE (I2.a–b); H40 decided: per-unit size scoping kept (0 false conflicts); the open per-deliverable size is asked as a question, not a second Missing item | — | `tests/core/project-types.test.ts`, `e2e/bundled.spec.ts`, eval d16–d18 |
 | W7 | Money-trap and reference questions | Sharvesh | W7.1 DONE (I2.c); W7.2 "like X" (I2.d) and W7.3 not started (optional, drop first) | — | `tests/core/rules/third-party.test.ts`, `e2e/bundled.spec.ts` |
-| W8 | WhatsApp export + share target | Sherin | W8.1 DONE (I3.b WhatsApp .txt import); W8.2 share target: building on a branch for a real-Android test before the H48 kill point | — | `tests/ui/chat-import.test.ts`, `e2e/chat-import.spec.ts` |
+| W8 | WhatsApp export + share target | Sherin | W8.1 DONE (I3.b WhatsApp .txt import); W8.2 share target BUILT on branch `r3/i3c-share` (`caefde7`; e2e 8/8, full suite green) — **BLOCKED: needs the real-Android check (E5) before merge**; H48 default if unchecked: declare not shipped | — | `tests/ui/chat-import.test.ts`, `e2e/chat-import.spec.ts` |
 | W9 | Scope timeline | Sherin | CUT (ROUND3_EXECUTION §1: nothing new outside I1–I3) | | |
 | W10 | Polish pass | Sherin / Shakthi | TODO | | |
 | E1 | Freelancer study n ≥ 12 | Shakthi / Sharvesh | BLOCKED: needs real people (cold-user sessions, U.4); the team is asleep during the overnight build | | |

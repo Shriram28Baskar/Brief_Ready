@@ -278,3 +278,14 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | Unit (test-first) | `tests/core/email-thread.test.ts` (11: `>` at any depth; "On … wrote:" incl. wrapped header; forwarded / original-message / Begin forwarded; Outlook From/Sent/To; "From:" alone is not a header; `--` and mobile footers; Hinglish body + English header; "Regards, Name" kept; chats unchanged; pipeline rejects the quoted value with the trust-panel reason; property: no Confirmed quote inside quoted text), `tests/ui/chat-import.test.ts` (5: message starts, short export, long export keeps the latest messages at a message start, .zip / other / >5 MB / not-a-chat refused) |
 | e2e | `e2e/email.spec.ts` (desktop + mobile, axe): current words confirm, quoted block labelled "Earlier message (quoted) — not counted", trust panel lists the quoted 8 pages. `e2e/chat-import.spec.ts`: export opened, chat mode on, **no request before Analyse**, recorded analysis as for the sample; .zip refused |
 | Eval | dev n=21 (3 email-thread cases labelled before running): rules-only on those 3, **Round 2 code 23/33 → now 32/33** (Round 2 confirmed the quoted budget, deadline and revisions and made the current values Unclear; the remaining miss is "60 seconds", not parsed by rules). No existing case changed (reproducibility diff clean before the new cases were added) |
+
+### I3.c Share to BriefReady (branch `r3/i3c-share`, not merged)
+
+| Check | Result |
+|---|---|
+| Support (MDN + Chrome docs, read 12 Dec) | manifest `share_target`: Chrome on Android 76+, desktop Chrome 89+; **the app must be installed**; MDN marks it experimental / not Baseline; nothing found for Safari or Firefox, so no claim is made for them |
+| Unit | `tests/ui/share-receive.test.ts` (5): text, WhatsApp text → chat, exported .txt → chat, link only when nothing else, zip / too large / empty / malformed refused |
+| e2e (Chromium) | `e2e/share-target.spec.ts` 8/8: manifest + both icons; share POST answered by the worker (`fromServiceWorker`), text in the paste box, URL back to `/`, shared copy deleted, no other request carries it; without the worker the server redirects without reading the body; a form from another origin is refused (this test fails when the check is removed: checked) |
+| Full suite on `caefde7` | `pnpm check` 730 passed; `CI=1 pnpm e2e` 155 passed / 0 failed / 3 skipped (before the referrer fix; the share spec was re-run after it) |
+| Real Android phone (E5) | **Not done: BLOCKED (needs a person)** |
+| Lighthouse installability | Not run: Lighthouse 12 removed the PWA category; the web.dev install criteria were checked by hand (name, icons 192/512, start_url, display standalone, HTTPS) |

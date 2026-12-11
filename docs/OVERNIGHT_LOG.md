@@ -101,3 +101,8 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 - **What happened:** GitHub Actions e2e failed on `4d6a5d3` and `343cd9a` (2 tests × mobile in `judge.spec.ts`, "body.notices is not iterable" / rules-only after Retry). Local gates were green on those commits; I checked Vercel and the production smoke after each push but **did not check the CI result before pushing the next commit**. Production was not affected (production smoke passed each time).
 - **Cause:** every e2e test comes from one IP; with Round 3's added tests the CI runner passed the real 30-analyses-a-minute limit and the server answered 429.
 - **Fix:** `E2E_ANALYZE_LIMIT` for the e2e server only (ignored on Vercel); unit test pins it. From now on: wait for the CI result of each push before the next one.
+
+### I3.c share target — built on a branch, BLOCKED on the Android check (12 Dec ~02:50 IST)
+- Branch `r3/i3c-share` (`d258ec0`, `caefde7`), pushed; Vercel preview built (find its URL in the Vercel dashboard under the branch). **Not merged to main.**
+- **To test (needs the Android phone):** open the preview in Chrome → menu → Install app → open WhatsApp, long-press a client message → Share → BriefReady. Expected: BriefReady opens with the text in the box and "Opened what you shared. Nothing has been sent yet…". Also share an exported chat (.txt). If it works, merge the branch (gates are green on it); if not, or if nobody tests by H48, declare it not shipped with the plan's wording.
+- Security review finding (cross-site form post) fixed with a referrer check; the gap that remains is in DECISIONS.

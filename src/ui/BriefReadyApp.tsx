@@ -1,22 +1,26 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { detectChatSpeakers, isWhatsAppChat } from '@/core/text/segment';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useEngineRulesParam } from './hooks';
 import { engineLabel } from './labels';
-import { ArrowLeftIcon, BrandMark } from './marks';
+import { ArrowLeftIcon, BrandMark, NoteIcon } from './marks';
 import { PasteScreen, type PasteValues } from './PasteScreen';
 import { LOAD_FAILED, validateInput, type InputCheck } from './input-check';
 import type { RunOutput } from './run-analysis';
 import type { Sample } from './samples';
 import type { LedgerState } from './use-ledger';
+import type { Session } from './session';
+import { AUTOSAVE_KEY } from './autosave-keys';
+import type { ScopeAgreement } from '@/core/types';
 
 // The Review screen, the rules engine (run-analysis) and the session parser (zod) are only needed
 // after the user presses Analyse or opens a file, so they load on demand and keep the paste
 // screen's first load small. Typing, validation and the footer switch work before they arrive.
 const loadAnalysis = () => import('./run-analysis');
 const loadSession = () => import('./session');
+const loadAutosave = () => import('./autosave');
 const loadReview = () => import('./ReviewScreen');
 const ReviewScreen = dynamic(() => loadReview().then((m) => m.ReviewScreen), {
   loading: () => (
@@ -35,7 +39,9 @@ export function BriefReadyApp() {
 
   const [values, setValues] = useState<PasteValues>(EMPTY);
   const [phase, setPhase] = useState<'paste' | 'review'>('paste');
-  const [output, setOutput] = useState<{ run: RunOutput; text: string; chat: boolean; key: number; initial?: { ledger: LedgerState; notes: string } } | null>(null);
+  const [output, setOutput] = useState<{
+    run: RunOutput; text: string; chat: boolean; key: number; initial?: { ledger: LedgerState; notes: string; agreement: ScopeAgreement };
+  } | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Extract<InputCheck, { ok: false }> | null>(null);
@@ -47,6 +53,48 @@ export function BriefReadyApp() {
   // Leaving Review loses the user's edits, replies and notes, so ask first (spec §9).
   const [unsaved, setUnsaved] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState<'edit' | 'startOver' | null>(null);
+
+  // Work saved on this device (I3.d). Read once after the page is live; the module loads on demand.
+  const [saved, setSaved] = useState<{ session: Session; ago: string } | null>(null);
+  const [autosave, setAutosaveOn] = useState(true);
+  const autosaveRef = useRef(true);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+
+  const refreshSaved = useCallback(() => {
+    loadAutosave().then((m) => {
+      const store = m.browserStorage();
+      const r = m.loadSaved(store, new Date());
+      const on = m.autosaveEnabled(store);
+      autosaveRef.current = on;
+      setAutosaveOn(on);
+      setSaved(r.kind === 'ok' && on ? { session: r.session, ago: m.savedAgo(r.session.savedAt, new Date()) } : null);
+      if (r.kind === 'error') setSaveNotice(m.SAVE_NOTICES[r.error]);
+    }, (e: unknown) => console.warn('BriefReady: could not load saving on this device', e));
+  }, []);
+  useEffect(() => refreshSaved(), [refreshSaved]);
+
+  // Two tabs on one device: the latest save wins, and the tab that is now behind says so.
+  // (A storage event only reaches the other tabs, never the one that wrote.)
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== AUTOSAVE_KEY) return;
+      if (phaseRef.current === 'review') {
+        loadAutosave().then((m) => setSaveNotice(m.SAVE_NOTICES.otherTab), (err: unknown) => console.warn('BriefReady: could not load saving', err));
+      } else refreshSaved();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [refreshSaved]);
+
+  const onSnapshot = useCallback((session: Session) => {
+    if (!autosaveRef.current) return;
+    loadAutosave().then((m) => {
+      const r = m.saveSession(m.browserStorage(), session);
+      if (!r.ok) setSaveNotice(m.SAVE_NOTICES[r.error]);
+    }, (e: unknown) => console.warn('BriefReady: could not load saving on this device', e));
+  }, []);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   // Chat mode follows the pasted text (a WhatsApp export turns it on) until the user ticks or
@@ -116,19 +164,51 @@ export function BriefReadyApp() {
       setAnnouncement(parsed.error);
       return;
     }
-    const s = parsed.session;
+    showSession(parsed.session, `Opened the session saved on ${new Date(parsed.session.savedAt).toLocaleString()}.`);
+  };
+
+  const showSession = (s: Session, message: string) => {
     setSessionError(null);
     setError(null);
     const r = s.run.result;
     setValues({ text: s.text, projectType: r.projectTypeSource === 'user' ? r.projectType : 'auto', chat: s.chat, clientSpeaker: '' });
-    setOutput((o) => ({ run: s.run, text: s.text, chat: s.chat, key: (o?.key ?? 0) + 1, initial: { ledger: s.ledger, notes: s.notes } }));
+    setOutput((o) => ({ run: s.run, text: s.text, chat: s.chat, key: (o?.key ?? 0) + 1, initial: { ledger: s.ledger, notes: s.notes, agreement: s.agreement } }));
     setPhase('review');
-    setAnnouncement(`Opened the session saved on ${new Date(s.savedAt).toLocaleString()}.`);
+    setAnnouncement(message);
+  };
+
+  const resume = () => {
+    if (saved) showSession(saved.session, 'Resumed the request saved on this device.');
+  };
+
+  const deleteSaved = () => {
+    loadAutosave().then((m) => {
+      const ok = m.clearSaved(m.browserStorage());
+      setSaved(null);
+      setSaveNotice(ok ? null : m.SAVE_NOTICES.unavailable);
+      announce(ok ? 'Deleted the work saved on this device.' : m.SAVE_NOTICES.unavailable);
+    }, (e: unknown) => console.warn('BriefReady: could not load saving on this device', e));
+  };
+
+  const toggleAutosave = (on: boolean) => {
+    loadAutosave().then((m) => {
+      const r = m.setAutosave(m.browserStorage(), on);
+      if (!r.ok) {
+        setSaveNotice(m.SAVE_NOTICES[r.error]);
+        return;
+      }
+      autosaveRef.current = on;
+      setAutosaveOn(on);
+      if (!on) setSaved(null);
+      setSaveNotice(null);
+      announce(on ? 'Your work will be saved on this device.' : 'Saving on this device is off, and saved work was deleted.');
+    }, (e: unknown) => console.warn('BriefReady: could not load saving on this device', e));
   };
 
   const backToPaste = () => {
     setUnsaved(false);
     setPhase('paste');
+    refreshSaved();
     requestAnimationFrame(() => textareaRef.current?.focus());
   };
 
@@ -139,6 +219,7 @@ export function BriefReadyApp() {
     setOutput(null);
     setError(null);
     setPhase('paste');
+    refreshSaved();
     setAnnouncement('Started over.');
     requestAnimationFrame(() => textareaRef.current?.focus());
   };
@@ -182,6 +263,12 @@ export function BriefReadyApp() {
       </header>
 
       <div className="flex-1">
+        {reviewing && saveNotice && (
+          <p data-testid="save-notice" className="mx-auto mt-4 flex w-full max-w-[90rem] items-start gap-2 px-4 sm:px-8">
+            <NoteIcon className="mt-0.5 size-5 shrink-0 text-warn-ink" />
+            <span>{saveNotice}</span>
+          </p>
+        )}
         {reviewing ? (
           <ReviewScreen
             key={output.key}
@@ -192,6 +279,7 @@ export function BriefReadyApp() {
             announce={announce}
             trustRequest={trustRequest}
             onUnsavedChange={setUnsaved}
+            onSnapshot={onSnapshot}
             {...(output.initial ? { initial: output.initial } : {})}
             onReply={async (text, doc, openQuestions) => {
               // A reply is the client's own words (spec §7.5); it is read as a chat only if it is one.
@@ -220,6 +308,12 @@ export function BriefReadyApp() {
             textareaRef={textareaRef}
             onOpenSession={(f) => void openSession(f)}
             sessionError={sessionError}
+            resume={saved ? { ago: saved.ago, preview: saved.session.text.split('\n')[0] } : null}
+            onResume={resume}
+            onDeleteSaved={deleteSaved}
+            autosave={autosave}
+            onAutosave={toggleAutosave}
+            saveNotice={saveNotice}
           />
         )}
       </div>
@@ -278,9 +372,10 @@ export function BriefReadyApp() {
           <a href="/evidence" className="inline-flex min-h-11 items-center rounded-md px-2 font-medium underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg">
             How we know it works
           </a>
-          <p className="text-ink-muted sm:ml-auto">Nothing is stored. Request text is never logged.</p>
+          <p className="text-ink-muted sm:ml-auto">Nothing is stored on our server. Request text is never logged.</p>
         </div>
       </footer>
     </div>
   );
 }
+

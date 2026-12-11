@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_LABELS } from '@/core/display';
 import type { BriefFormat } from '@/core/brief';
 import type { CopyFormat, Lang } from '@/core/questions';
-import { DRAFT_AGREEMENT, type DocId, type LedgerItem, type Question, type Status } from '@/core/types';
+import { DRAFT_AGREEMENT, type DocId, type LedgerItem, type Question, type ScopeAgreement, type Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard, type ItemActions } from './ItemCard';
 import { STATUS_META, TYPE_LABEL } from './labels';
@@ -17,7 +17,7 @@ import { replyLabel, ReplyPanel } from './ReplyPanel';
 import { Segmented } from './Segmented';
 import { TRUST_ID, TrustPanel } from './TrustPanel';
 import { TrustBanner } from './TrustBanner';
-import { serializeSession, SESSION_VERSION, sessionFileName } from './session';
+import { serializeSession, SESSION_VERSION, sessionFileName, type Session } from './session';
 import { useLedger, type LedgerState } from './use-ledger';
 
 type TabKey = 'original' | 'review' | 'brief' | 'questions' | 'reply';
@@ -51,13 +51,18 @@ interface Props {
   trustRequest: number;
   /** Told whether the user has work here (edits, replies, notes, own questions) that leaving would lose. */
   onUnsavedChange: (hasChanges: boolean) => void;
-  /** State from an opened session file (spec S4). */
-  initial?: { ledger: LedgerState; notes: string };
+  /** State from an opened session file (spec S4) or work saved on this device (I3.d). */
+  initial?: { ledger: LedgerState; notes: string; agreement?: ScopeAgreement };
+  /** Called (debounced) with the whole session after every change, for saving on this device. */
+  onSnapshot?: (session: Session) => void;
 }
+
+/** Autosave waits this long after the last change (Round 3 plan, W3). */
+export const SNAPSHOT_DEBOUNCE_MS = 500;
 
 const DISMISSED_ID = 'dismissed-notes';
 
-export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest, onUnsavedChange, initial }: Props) {
+export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, trustRequest, onUnsavedChange, initial, onSnapshot }: Props) {
   // The screen loads on demand and is keyed per analysis, so it mounts once per result: keyboard and
   // screen-reader users land on its heading as soon as it exists.
   useEffect(() => {
@@ -79,10 +84,31 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
 
   const ledger = useLedger(result, initial?.ledger);
+  const [agreement] = useState<ScopeAgreement>(initial?.agreement ?? DRAFT_AGREEMENT);
+  const { items: stItems, replies: stReplies, choices: stChoices } = ledger.state;
+  const snapshot = useMemo(
+    () => (savedAt: string): Session => ({
+      app: 'briefready', version: SESSION_VERSION, savedAt, text, chat, run: output,
+      ledger: { items: stItems, replies: stReplies, choices: stChoices }, notes, agreement,
+    }),
+    [text, chat, output, stItems, stReplies, stChoices, notes, agreement],
+  );
+  // Work saved on this device: after each change (debounced), and at once when the page is hidden
+  // or closed, so a reload inside the debounce window loses nothing.
+  useEffect(() => {
+    if (!onSnapshot) return;
+    const flush = () => onSnapshot(snapshot(new Date().toISOString()));
+    const t = setTimeout(flush, SNAPSHOT_DEBOUNCE_MS);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('pagehide', flush);
+    };
+  }, [snapshot, onSnapshot]);
   // Saved on the user's device only; the file holds the client's original text.
   const saveSession = () => {
     const savedAt = new Date().toISOString();
-    const json = serializeSession({ app: 'briefready', version: SESSION_VERSION, savedAt, text, chat, run: output, ledger: ledger.state, notes, agreement: DRAFT_AGREEMENT });
+    const json = serializeSession(snapshot(savedAt));
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;

@@ -10,9 +10,9 @@ import { parseSession, serializeSession, SESSION_ERRORS, type Session } from './
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
-export const AUTOSAVE_KEY = 'briefready:last-session';
-/** 'off' when the user switched saving off; absent means on (DECISIONS.md, 2026-12-12). */
-export const AUTOSAVE_SETTING_KEY = 'briefready:autosave';
+import { AUTOSAVE_KEY, AUTOSAVE_SETTING_KEY } from './autosave-keys';
+
+export { AUTOSAVE_KEY, AUTOSAVE_SETTING_KEY };
 export const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const SAVE_NOTICES = {
@@ -20,6 +20,7 @@ export const SAVE_NOTICES = {
   unavailable: 'This browser won’t let BriefReady save (private mode or blocked storage), so your work is not saved on this device.',
   corrupt: 'Saved work on this device could not be read, so it was deleted.',
   newer: 'Saved work on this device is from a newer version of BriefReady, so it was left as it is.',
+  otherTab: 'Another tab saved newer work on this device. Changes you make here will replace it.',
 } as const;
 
 export type SaveResult = { ok: true } | { ok: false; error: 'quota' | 'unavailable' };
@@ -97,4 +98,31 @@ export function setAutosave(store: StorageLike, on: boolean): SaveResult {
   } catch (e) {
     return { ok: false, error: isQuota(e) ? 'quota' : 'unavailable' };
   }
+}
+
+/** A storage that refuses everything: what BriefReady sees when the browser blocks storage. */
+const BLOCKED: StorageLike = {
+  getItem: () => { throw new DOMException('Storage is blocked', 'SecurityError'); },
+  setItem: () => { throw new DOMException('Storage is blocked', 'SecurityError'); },
+  removeItem: () => { throw new DOMException('Storage is blocked', 'SecurityError'); },
+};
+
+/** `window.localStorage` itself throws in some private modes; then every call reports 'unavailable'. */
+export function browserStorage(): StorageLike {
+  try {
+    return window.localStorage ?? BLOCKED;
+  } catch {
+    return BLOCKED;
+  }
+}
+
+/** "5 minutes ago", in plain words, for the Resume card. */
+export function savedAgo(savedAt: string, now: Date): string {
+  const min = Math.floor((now.getTime() - new Date(savedAt).getTime()) / 60_000);
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} minute${min === 1 ? '' : 's'} ago`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
+  const d = Math.floor(h / 24);
+  return d === 1 ? 'yesterday' : `${d} days ago`;
 }

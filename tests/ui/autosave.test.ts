@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AUTOSAVE_KEY, AUTOSAVE_SETTING_KEY, autosaveEnabled, clearSaved, loadSaved, MAX_AGE_MS, saveSession, setAutosave, type StorageLike,
+  AUTOSAVE_KEY, AUTOSAVE_SETTING_KEY, autosaveEnabled, clearSaved, loadSaved, MAX_AGE_MS, savedAgo, saveSession, setAutosave, type StorageLike,
 } from '../../src/ui/autosave';
 import { runAnalysis } from '../../src/ui/run-analysis';
 import { serializeSession, SESSION_VERSION, type Session } from '../../src/ui/session';
@@ -97,5 +97,18 @@ describe('autosave on this device (I3.d)', () => {
     saveSession(store, await session());
     expect(clearSaved(store)).toBe(true);
     expect(loadSaved(store, now)).toEqual({ kind: 'none' });
+  });
+});
+
+describe('savedAgo', () => {
+  it.each([
+    [10_000, 'just now'],
+    [60_000, '1 minute ago'],
+    [5 * 60_000, '5 minutes ago'],
+    [3 * 3600_000, '3 hours ago'],
+    [26 * 3600_000, 'yesterday'],
+    [3 * 24 * 3600_000, '3 days ago'],
+  ])('%i ms → %s', (ms, words) => {
+    expect(savedAgo(new Date(now.getTime() - ms).toISOString(), now)).toBe(words);
   });
 });

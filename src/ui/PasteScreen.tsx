@@ -26,6 +26,14 @@ interface Props {
   /** Opens a session file saved from Review (spec S4). */
   onOpenSession: (file: File) => void;
   sessionError: string | null;
+  /** Work saved on this device (Round 3, I3.d); null when there is none. */
+  resume: { ago: string; preview: string } | null;
+  onResume: () => void;
+  onDeleteSaved: () => void;
+  autosave: boolean;
+  onAutosave: (on: boolean) => void;
+  /** One line about saving on this device (storage full, blocked, unreadable), or null. */
+  saveNotice: string | null;
 }
 
 const LEGEND = [
@@ -34,8 +42,11 @@ const LEGEND = [
   { Mark: BlankMark, ink: 'text-miss-ink', label: 'Missing', text: 'never mentioned' },
 ] as const;
 
-export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error, textareaRef, onOpenSession, sessionError }: Props) {
-  const ids = { text: useId(), count: useId(), privacy: useId(), error: useId(), speaker: useId(), samples: useId() };
+export function PasteScreen({
+  values, onChange, onSample, onAnalyse, busy, error, textareaRef, onOpenSession, sessionError,
+  resume, onResume, onDeleteSaved, autosave, onAutosave, saveNotice,
+}: Props) {
+  const ids = { text: useId(), count: useId(), privacy: useId(), error: useId(), speaker: useId(), samples: useId(), resume: useId(), saving: useId() };
   const speakers = useMemo(() => (values.chat ? detectChatSpeakers(values.text) : []), [values.chat, values.text]);
   const client = speakers.includes(values.clientSpeaker) ? values.clientSpeaker : speakers[0];
   const length = values.text.length;
@@ -90,6 +101,29 @@ export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error
               </ul>
             </figcaption>
           </figure>
+
+          {saveNotice && (
+            <p data-testid="save-notice" className="mt-6 flex items-start gap-2 rounded-lg border border-warn-line/60 bg-warn-mark/35 px-4 py-2.5">
+              <NoteIcon className="mt-0.5 size-5 shrink-0 text-warn-ink" />
+              <span>{saveNotice}</span>
+            </p>
+          )}
+
+          {resume && (
+            <section aria-labelledby={ids.resume} data-testid="resume-card" className="mt-6 rounded-lg border-2 border-shell bg-sheet px-5 py-4 shadow-sheet sm:px-6">
+              <h2 id={ids.resume} className="text-2xl">Resume your last request</h2>
+              <p className="text-ink-muted">Saved on this device {resume.ago}.</p>
+              <p className="mt-1 truncate font-mono text-[0.95rem]">{resume.preview}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" onClick={onResume} className="min-h-11 rounded-lg bg-shell px-6 font-semibold text-shell-ink hover:bg-shell/90">
+                  Resume
+                </button>
+                <button type="button" onClick={onDeleteSaved} className="min-h-11 rounded-lg border border-ink px-4 font-semibold hover:bg-quote-bg">
+                  Delete saved work
+                </button>
+              </div>
+            </section>
+          )}
 
           <div className="mt-6 overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-sheet-edge px-5 py-3 sm:px-6">
@@ -275,8 +309,22 @@ export function PasteScreen({ values, onChange, onSample, onAnalyse, busy, error
             <details className="text-[0.95rem]">
               <summary className="min-h-11 cursor-pointer content-center font-semibold">About your data</summary>
               <div className="space-y-2 pb-2 text-ink-muted">
-                <p>For adults (18+). Text is masked in your browser, then sent to our server for this one analysis. Nothing is stored and request text is never logged.</p>
+                <p>For adults (18+). Text is masked in your browser, then sent to our server for this one analysis. Nothing is stored on our server and request text is never logged.</p>
                 <p>When AI is on, the masked text goes to Google’s Gemini API (free tier), which may use it to improve its products. Switch on “Simulate AI down” to keep everything in your browser.</p>
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 pt-1 text-ink">
+                  <input
+                    type="checkbox"
+                    checked={autosave}
+                    onChange={(e) => onAutosave(e.target.checked)}
+                    aria-describedby={ids.saving}
+                    className="mt-1 size-5 shrink-0 accent-[var(--shell)]"
+                  />
+                  <span className="font-semibold">Save my work on this device</span>
+                </label>
+                <p id={ids.saving}>Saved only in this browser on this device. Never sent anywhere. Anyone using this browser can see it. Deleted after 7 days.</p>
+                <button type="button" onClick={onDeleteSaved} className="min-h-11 rounded-md border border-ink px-3 font-semibold text-ink hover:bg-quote-bg">
+                  Delete saved work now
+                </button>
               </div>
             </details>
           </div>

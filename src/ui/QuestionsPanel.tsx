@@ -259,9 +259,11 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
             <Segmented legend="Language" options={LANGS} value={lang} onChange={onLang} />
           </div>
         </header>
+        {/* Focusable: a long message scrolls, and keyboard users must be able to scroll it (WCAG 2.1.1). */}
         <pre
           ref={previewRef}
-          tabIndex={-1}
+          tabIndex={0}
+          aria-label="Message to the client"
           data-testid="message-preview"
           aria-live="off"
           className="max-h-[28rem] overflow-auto whitespace-pre-wrap px-5 py-4 font-sans text-ink sm:px-6"

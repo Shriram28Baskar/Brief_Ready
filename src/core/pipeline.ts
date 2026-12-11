@@ -4,6 +4,7 @@
  *   → L3 context + conflicts → L4 status → checklist Missing.
  * Pure and deterministic for a given `now`; offsets are into `text` (masked on the server).
  */
+import { thirdPartyMentions } from './rules/third-party';
 import { checklistFor, detectProjectType, detectProjectTypes, isRetailContext, missingHint, typeForField } from './checklists';
 import { displayFor, missingDisplay } from './display';
 import { AiBusyError, AiTimeoutError, type Proposer, type Verifier } from './ports';
@@ -217,7 +218,7 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
   const missingCount = items.length - clientItems.length;
   if (missingCount <= 2 && clientItems.filter((i) => i.status === 'confirmed').length >= 4) notices.push(NOTICES.littleMissing);
 
-  const asked = attachQuestions(items, projectType, projectTypes);
+  const asked = attachQuestions(items, projectType, projectTypes, thirdPartyMentions(segments, clientSpeaker));
   const tEnd = now();
   return {
     projectType,

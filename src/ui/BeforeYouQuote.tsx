@@ -1,6 +1,7 @@
 'use client';
 import { useId, useMemo } from 'react';
 import { scopeRisks } from '@/core/risk';
+import type { ThirdPartyMention } from '@/core/rules/third-party';
 import type { LedgerItem } from '@/core/types';
 import { NoteIcon } from './marks';
 
@@ -9,8 +10,8 @@ import { NoteIcon } from './marks';
  * A plain sheet panel with the note icon, like the other notes on the desk: never red, never a
  * verdict or a score, and absent when nothing applies.
  */
-export function BeforeYouQuote({ items }: { items: readonly LedgerItem[] }) {
-  const risks = useMemo(() => scopeRisks(items), [items]);
+export function BeforeYouQuote({ items, thirdParty = [] }: { items: readonly LedgerItem[]; thirdParty?: readonly ThirdPartyMention[] }) {
+  const risks = useMemo(() => scopeRisks(items, thirdParty), [items, thirdParty]);
   const headingId = useId();
   if (risks.length === 0) return null;
   return (

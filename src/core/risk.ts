@@ -4,15 +4,17 @@
  * verdict or the client's words, so nothing here can present an assumption as a fact.
  * Pure TypeScript: no React, Next or AI SDK imports.
  */
+import type { ThirdPartyMention } from './rules/third-party';
 import type { FieldKey, LedgerItem, ReasonCode } from './types';
 
-export type RiskId = 'open_scope' | 'deadline_no_content' | 'no_price_anchor';
+export type RiskId = 'open_scope' | 'deadline_no_content' | 'no_price_anchor' | 'third_party_costs';
 export interface ScopeRisk { id: RiskId; text: string; fields: FieldKey[] }
 
 export const RISK_TEXT: Record<RiskId, string> = {
   open_scope: 'Open scope with no revision limit — confirm both before quoting.',
   deadline_no_content: 'Exact deadline stated, but nobody confirmed who supplies text and images.',
   no_price_anchor: 'Both size and budget are unconfirmed — ask P1 questions before giving a fixed quote.',
+  third_party_costs: 'Paid services mentioned ({labels}): nobody said who pays for or owns them.',
 };
 
 const VAGUE: readonly ReasonCode[] = ['vague_term', 'hedged'];
@@ -26,7 +28,8 @@ const isConfirmed = (items: readonly LedgerItem[], f: FieldKey) => activeOf(item
 const isUnclear = (items: readonly LedgerItem[], f: FieldKey, why?: readonly ReasonCode[]) =>
   activeOf(items, f).some((i) => i.status === 'unclear' && (!why || why.includes(i.reasonCode)));
 
-export function scopeRisks(items: readonly LedgerItem[]): ScopeRisk[] {
+/** `thirdParty`: paid services the client named (rules/third-party.ts); only their lexicon labels are shown. */
+export function scopeRisks(items: readonly LedgerItem[], thirdParty: readonly ThirdPartyMention[] = []): ScopeRisk[] {
   const out: ScopeRisk[] = [];
   const add = (id: RiskId, fields: FieldKey[]) => out.push({ id, text: RISK_TEXT[id], fields });
 
@@ -38,5 +41,8 @@ export function scopeRisks(items: readonly LedgerItem[]): ScopeRisk[] {
   const budgetOpen = isMissing(items, 'budget') || isUnclear(items, 'budget', NO_PRICE);
   const sizeOpen = isMissing(items, 'size') || isUnclear(items, 'size');
   if (budgetOpen && sizeOpen) add('no_price_anchor', ['size', 'budget']);
+  if (thirdParty.length > 0) {
+    out.push({ id: 'third_party_costs', text: RISK_TEXT.third_party_costs.replace('{labels}', thirdParty.map((m) => m.label).join(', ')), fields: ['responsibilities'] });
+  }
   return out;
 }

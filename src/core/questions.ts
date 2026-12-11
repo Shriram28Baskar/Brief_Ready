@@ -4,6 +4,7 @@
  */
 import { isRetailContext, typeForField } from './checklists';
 import { dismissedClientFields } from './ledger';
+import type { ThirdPartyMention } from './rules/third-party';
 import { MAX_QUESTIONS } from './schemas';
 import { FIELD_KEYS, type FieldKey, type LedgerItem, type ProjectType, type Question } from './types';
 
@@ -174,7 +175,35 @@ function questionText(field: FieldKey, type: ProjectType, items: readonly Ledger
   return { en: `${lead} — ${tail.en}`, hinglish: `Aapne "${v}" likha — ${tail.hinglish}` };
 }
 
-export function buildQuestions(items: readonly LedgerItem[], projectType: ProjectType, types: readonly ProjectType[] = [projectType]): Question[] {
+/** Third on the list: who pays for and owns the paid services the client named (I2.c). */
+export const THIRD_PARTY_QUESTION_ID = 'q:third-party';
+const THIRD_PARTY_RANK = 2;
+const joinAnd = (xs: readonly string[], and: string) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${and} ${xs.at(-1)}`);
+
+function thirdPartyQuestion(mentions: readonly ThirdPartyMention[]): Question {
+  const words = mentions.map((m) => `"${m.words}"`);
+  const labels = mentions.map((m) => m.label);
+  const accounts = mentions.length === 1 ? 'account' : 'accounts';
+  const hiLabels = joinAnd(labels, 'aur');
+  return {
+    id: THIRD_PARTY_QUESTION_ID,
+    field: 'responsibilities',
+    itemIds: [],
+    priority: 'P1',
+    score: 0,
+    text: {
+      en: `You mentioned ${joinAnd(words, 'and')}. Who will pay for and own the ${joinAnd(labels, 'and')} ${accounts}?`,
+      hinglish: `Aapne ${joinAnd(words, 'aur')} likha. ${hiLabels.charAt(0).toUpperCase()}${hiLabels.slice(1)} ${accounts} ka kharcha kaun dega, aur woh kiske naam par ${mentions.length === 1 ? 'hoga' : 'honge'}?`,
+    },
+    why: 'price',
+    selected: true,
+  };
+}
+
+export function buildQuestions(
+  items: readonly LedgerItem[], projectType: ProjectType, types: readonly ProjectType[] = [projectType],
+  thirdParty: readonly ThirdPartyMention[] = [],
+): Question[] {
   const byField = new Map<FieldKey, LedgerItem[]>();
   for (const i of items.filter(isOpen)) byField.set(i.field, [...(byField.get(i.field) ?? []), i]);
   for (const f of dismissedClientFields(items, projectType)) if (!byField.has(f)) byField.set(f, []);
@@ -186,16 +215,18 @@ export function buildQuestions(items: readonly LedgerItem[], projectType: Projec
   }));
   ranked.sort((a, b) => b.score - a.score || tieRank(a.field) - tieRank(b.field));
   const retail = isRetailContext(items);
-  return ranked.slice(0, MAX_QUESTIONS).map(({ field, xs, score }, k) => ({
+  const list: Question[] = ranked.map(({ field, xs, score }) => ({
     id: `q:${field}`,
     field,
     itemIds: xs.map((i) => i.id),
-    priority: k < P1_COUNT ? 'P1' : 'P2',
+    priority: 'P1' as const,
     score,
     text: field === 'size' && gap ? sizeGapText(gap.said, gap.type) : questionText(field, typeForField(types, field), xs, retail, types),
     why: WHY[field] ?? 'scope',
     selected: true,
   }));
+  if (thirdParty.length > 0) list.splice(Math.min(THIRD_PARTY_RANK, list.length), 0, thirdPartyQuestion(thirdParty));
+  return list.slice(0, MAX_QUESTIONS).map((q, k) => ({ ...q, priority: k < P1_COUNT ? 'P1' : 'P2' }));
 }
 
 function sizeGapText(said: string, type: ProjectType): Text {
@@ -205,8 +236,9 @@ function sizeGapText(said: string, type: ProjectType): Text {
 
 export function attachQuestions(
   items: readonly LedgerItem[], projectType: ProjectType, types: readonly ProjectType[] = [projectType],
+  thirdParty: readonly ThirdPartyMention[] = [],
 ): { items: LedgerItem[]; questions: Question[] } {
-  const questions = buildQuestions(items, projectType, types);
+  const questions = buildQuestions(items, projectType, types, thirdParty);
   const linked = items.map((i) => ({ ...i, questionIds: questions.filter((q) => q.itemIds.includes(i.id)).map((q) => q.id) }));
   return { items: linked, questions };
 }

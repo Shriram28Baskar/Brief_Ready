@@ -10,6 +10,7 @@ import {
   dismissItem, downgradeItem, editItem, isActive, mergeReply, restoreItem, revertItem, undoChange, type EditResult, type ReplyChange,
 } from '@/core/ledger';
 import { activeProjectTypes } from '@/core/checklists';
+import { mentionsAcross, type ThirdPartyMention } from '@/core/rules/third-party';
 import { attachQuestions, keepUserChoices, rememberChoice } from '@/core/questions';
 import { acceptChange, undoAccept, type AcceptRecord } from '@/core/scope';
 import type { AnalysisResult, DocId, LedgerItem, Question } from '@/core/types';
@@ -38,6 +39,7 @@ export interface Ledger {
   active: LedgerItem[];
   dismissed: LedgerItem[];
   questions: Question[];
+  thirdParty: ThirdPartyMention[];
   setQuestion: (id: string, patch: QuestionPatch) => void;
   edit: (id: string, text: string) => EditResult;
   dismiss: (id: string) => void;
@@ -69,11 +71,13 @@ export function useLedger(result: AnalysisResult, initial?: LedgerState): Ledger
   );
   const [choices, setChoices] = useState<Question[]>(initial?.choices ?? []);
 
+  // Paid services the client named, in the request or a reply (I2.c).
+  const thirdParty = useMemo(() => mentionsAcross([result, ...replies.map((r) => r.result)]), [result, replies]);
   const { items, questions } = useMemo(() => {
     // A bundled request asks for every deliverable still in play (I2.a).
-    const linked = attachQuestions(current, result.projectType, activeProjectTypes(current, result.projectTypes));
+    const linked = attachQuestions(current, result.projectType, activeProjectTypes(current, result.projectTypes), thirdParty);
     return { items: linked.items, questions: keepUserChoices(linked.questions, choices) };
-  }, [current, choices, result.projectType, result.projectTypes]);
+  }, [current, choices, result.projectType, result.projectTypes, thirdParty]);
 
   const apply = (id: string, change: (i: LedgerItem) => EditResult): EditResult => {
     const item = current.find((i) => i.id === id);
@@ -89,6 +93,7 @@ export function useLedger(result: AnalysisResult, initial?: LedgerState): Ledger
     active: items.filter(isActive),
     dismissed: items.filter((i) => !isActive(i)),
     questions,
+    thirdParty,
     setQuestion: (id, patch) => setChoices((prev) => rememberChoice(prev, questions, id, patch)),
     edit: (id, text) => {
       const field = current.find((i) => i.id === id)?.field;

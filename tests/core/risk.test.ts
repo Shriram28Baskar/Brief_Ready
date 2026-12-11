@@ -25,6 +25,7 @@ describe('scopeRisks: factual compound observations, never a verdict', () => {
       open_scope: 'Open scope with no revision limit — confirm both before quoting.',
       deadline_no_content: 'Exact deadline stated, but nobody confirmed who supplies text and images.',
       no_price_anchor: 'Both size and budget are unconfirmed — ask P1 questions before giving a fixed quote.',
+      third_party_costs: 'Paid services mentioned ({labels}): nobody said who pays for or owns them.',
     });
   });
 

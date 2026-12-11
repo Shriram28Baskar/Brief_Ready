@@ -570,7 +570,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
               Margin notes
             </h2>
             <div className="space-y-8">
-              <BeforeYouQuote items={items} />
+              <BeforeYouQuote items={items} thirdParty={ledger.thirdParty} />
               <TrustBanner
                 rejections={[...result.rejections, ...ledger.replies.flatMap((r) => r.result.rejections)]}
                 onJump={() => setPending((p) => ({ target: 'trust', id: TRUST_ID, n: (p?.n ?? 0) + 1 }))}

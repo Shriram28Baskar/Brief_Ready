@@ -132,7 +132,7 @@ function AgreementOutcome({ reply, agreement }: { reply: ReplyRecord; agreement:
   if (!agreement) return null;
   if (agreement.agreedDoc === reply.doc) {
     return (
-      <p data-testid="agreement-outcome" className="mb-3 flex items-center gap-2 rounded-lg border border-sheet-edge border-l-4 border-l-ok-line bg-sheet px-4 py-3 font-semibold">
+      <p data-testid="agreement-outcome" className="mb-3 flex items-center gap-2 rounded-lg border-2 border-ok-line bg-sheet px-4 py-3 font-semibold">
         <TickMark className="size-6 shrink-0 text-ok-ink" />
         The client said yes. This is now the agreed scope.
       </p>

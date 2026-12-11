@@ -51,6 +51,7 @@ export function AgreementCard(p: Props) {
   const message = useMemo(() => buildSignOff(p.items, p.projectType, p.format, p.lang), [p.items, p.projectType, p.format, p.lang]);
   const [copied, setCopied] = useState(false);
   const [fallback, setFallback] = useState(false);
+  const [open, setOpen] = useState(false);
   const preRef = useRef<HTMLPreElement | null>(null);
   useEffect(() => {
     if (fallback) selectText(preRef.current);
@@ -71,7 +72,7 @@ export function AgreementCard(p: Props) {
 
   if (a.state === 'agreed') {
     return (
-      <section aria-labelledby="agreement-heading" data-testid="agreement" className="rounded-lg border border-sheet-edge border-l-4 border-l-ok-line bg-sheet px-5 py-4 shadow-sheet sm:px-6 print-brief:hidden">
+      <section aria-labelledby="agreement-heading" data-testid="agreement" className="rounded-lg border-2 border-ok-line bg-sheet px-5 py-4 shadow-sheet sm:px-6 print-brief:hidden">
         <h2 id="agreement-heading" className="flex items-center gap-2 text-[1.35rem] leading-tight">
           <TickMark className="size-6 shrink-0 text-ok-ink" />
           {a.by === 'client' ? 'The client agreed to this scope' : 'You marked this scope as agreed'}
@@ -93,13 +94,18 @@ export function AgreementCard(p: Props) {
           ? `You sent it on ${dayLabel(a.sentAt)}. Paste their reply: a plain “yes” makes this the agreed scope.`
           : 'Send them what you have. Their “yes” makes it the agreed scope, and later “small changes” are caught as change requests.'}
       </p>
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-        <Segmented legend="Send as" options={FORMATS} value={p.format} onChange={p.onFormat} />
-        <Segmented legend="Language" options={LANGS} value={p.lang} onChange={p.onLang} />
-      </div>
-      <details className="mt-3 rounded-md border border-sheet-edge">
-        <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold">See the message</summary>
-        <pre data-testid="signoff-message" className="whitespace-pre-wrap border-t border-sheet-edge px-3 py-2 font-sans">{message}</pre>
+      <details className="mt-3 rounded-md border border-sheet-edge" onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold">See or change the message</summary>
+        {/* Rendered only when open, so its text and choices are not read twice on the page. */}
+        {open && (
+          <div className="border-t border-sheet-edge px-3 py-2">
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <Segmented legend="Send as" options={FORMATS} value={p.format} onChange={p.onFormat} />
+              <Segmented legend="Language" options={LANGS} value={p.lang} onChange={p.onLang} />
+            </div>
+            <pre data-testid="signoff-message" className="mt-2 whitespace-pre-wrap font-sans">{message}</pre>
+          </div>
+        )}
       </details>
       {fallback && (
         <pre ref={preRef} tabIndex={-1} aria-label="Message to copy" className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-sheet-edge px-3 py-2 font-sans">

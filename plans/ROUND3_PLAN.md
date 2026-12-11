@@ -344,7 +344,7 @@ E3 written + frozen ──► run after W4/W6 land
 | W2 | CI + uptime probe | Shriram | CI DONE (`.github/workflows/ci.yml`); uptime probe CUT (nice-to-have per ROUND3_EXECUTION §1) | — | GitHub Actions |
 | W3 | Save on device + resume | Sherin / Shriram | DONE (I3.d) | [phase 1 plan](../docs/superpowers/plans/2026-12-12-r3-phase1-reliability.md) | `tests/ui/autosave.test.ts`, `e2e/judge.spec.ts` |
 | W4 | Email threads + quoted history | Shriram | TODO | | |
-| W5 | Agreed scope + change requests | Sharvesh / Shriram / Sherin | TODO | | |
+| W5 | Agreed scope + change requests | Sharvesh / Shriram / Sherin | DONE (I1.a–e); I1.b detector kept at the H36 rule (0 false "agreed") | [I1 plan](../docs/superpowers/plans/2026-12-12-r3-i1-agreed-scope.md) | `tests/core/rules/agreement.test.ts`, `tests/core/scope*.test.ts`, `e2e/scope.spec.ts`, eval r06–r10 |
 | W6 | Multi-deliverable requests | Sharvesh / Shriram | TODO | | |
 | W7 | Money-trap and reference questions | Sharvesh | TODO | | |
 | W8 | WhatsApp export + share target | Sherin | TODO | | |

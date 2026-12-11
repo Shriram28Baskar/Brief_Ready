@@ -67,6 +67,20 @@ test('I1 whole path: ask → client yes → agreed → change request → accept
   await expect(page.getByTestId('agreement').getByRole('heading', { name: 'The client agreed to this scope' })).toBeVisible();
 });
 
+test('the message can be sent as Email or in Hinglish', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  await page.getByRole('tab', { name: 'Brief' }).click();
+  const card = page.getByTestId('agreement');
+  await card.getByText('See or change the message').click();
+  await card.getByRole('radio', { name: 'Email' }).check();
+  await card.getByRole('radio', { name: 'Hinglish' }).check();
+  const msg = card.getByTestId('signoff-message');
+  await expect(msg).toContainText('Subject: Kaam shuru karne se pehle scope confirm karna hai');
+  await expect(msg).toContainText('Abhi tay karna baaki hai:');
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+});
+
 test('a "yes, but…" is not an agreement: the user is asked, and their mark is labelled as theirs', async ({ page }) => {
   await sendForSignOff(page);
   await page.getByTestId('agreement').getByRole('button', { name: 'Paste their reply' }).click();

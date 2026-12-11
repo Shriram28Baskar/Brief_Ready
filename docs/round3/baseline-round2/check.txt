@@ -1,0 +1,19 @@
+$ pnpm typecheck && pnpm lint && pnpm test
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+$ eslint
+$ vitest run
+
+ RUN  v5.1.2 C:/Users/Saish/OneDrive/Documents/Brief_Ready
+
+
+ Test Files  37 passed (37)
+      Tests  568 passed (568)
+   Start at  00:00:43
+   Duration  13.47s (import 59%, tests 32%, transform 6%, worker 3%)
+
+    Isolate  37 workers spawned · ~1.63s startup each (spawn + environment, per file)
+             at least ~3.85s faster with isolate: false — reuses workers across files instead of one per file
+
+EXIT 0

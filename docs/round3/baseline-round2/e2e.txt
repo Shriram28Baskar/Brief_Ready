@@ -1,0 +1,142 @@
+$ playwright test
+[WebServer] $ next dev --port 3100
+
+Running 114 tests using 2 workers
+
+  ✓    1 [desktop] › e2e\edits.spec.ts:29:3 › flow — edit, dismiss, downgrade (spec M8) › downgrade turns a Confirmed note Unclear, and undo reverts it (7.4s)
+  ✓    2 [desktop] › e2e\edits.spec.ts:14:3 › flow — edit, dismiss, downgrade (spec M8) › dismiss removes a note from the tally and the text; restore brings it back (8.4s)
+  ✓    3 [desktop] › e2e\edits.spec.ts:40:3 › flow — edit, dismiss, downgrade (spec M8) › add an answer to a Missing note; empty saves are refused; undo removes it (4.1s)
+  ✓    4 [desktop] › e2e\edits.spec.ts:59:3 › flow — edit, dismiss, downgrade (spec M8) › adding an answer unticks that question and says why; ticking it again clears the note (4.5s)
+  ✓    5 [desktop] › e2e\edits.spec.ts:75:3 › flow — edit, dismiss, downgrade (spec M8) › edit a Confirmed note: user words are labelled, client words stay (3.6s)
+  ✓    6 [desktop] › e2e\edits.spec.ts:85:3 › flow — edit, dismiss, downgrade (spec M8) › Escape cancels an open editor and returns focus to its button (2.6s)
+  ✓    8 [desktop] › e2e\edits.spec.ts:105:1 › paste error is written in ink, not the red pen (1.7s)
+  ✓    9 [desktop] › e2e\edits.spec.ts:118:1 › an edited note cannot be downgraded (the edit would be hidden) (2.9s)
+  ✓    7 [desktop] › e2e\edits.spec.ts:94:3 › flow — edit, dismiss, downgrade (spec M8) › axe passes with an editor open and a dismissed note (6.2s)
+  ✓   10 [desktop] › e2e\edits.spec.ts:128:1 › leaving Review with edits asks first (spec §9); without edits it does not (6.2s)
+  ✓   11 [desktop] › e2e\edits.spec.ts:161:1 › save a session to a file and open it again with the edits kept (spec S4) (5.5s)
+  ✓   12 [desktop] › e2e\outputs.spec.ts:16:3 › Brief tab (spec M6) › shows the draft stamp, client facts and To be confirmed, never Unclear words (3.0s)
+  ✓   13 [desktop] › e2e\outputs.spec.ts:30:3 › Brief tab (spec M6) › an added answer appears in the brief, labelled Added by you (3.5s)
+  ✓   14 [desktop] › e2e\outputs.spec.ts:41:3 › Brief tab (spec M6) › copy as Markdown and copy the checklist (3.6s)
+  ✓   15 [desktop] › e2e\outputs.spec.ts:55:3 › Brief tab (spec M6) › "see question N" opens that question (2.7s)
+  ✓   16 [desktop] › e2e\outputs.spec.ts:64:1 › printing from the Brief tab prints only the brief and checklist (spec S5) (3.1s)
+  ✓   17 [desktop] › e2e\outputs.spec.ts:83:3 › Questions tab (spec M7, S3) › ranked list with P1 first, live preview, edits, Hinglish and copy (3.7s)
+  ✓   18 [desktop] › e2e\outputs.spec.ts:115:3 › Questions tab (spec M7, S3) › format and language choices survive switching tabs (3.5s)
+  ✓   19 [desktop] › e2e\outputs.spec.ts:128:3 › Questions tab (spec M7, S3) › question edits survive an edit in the Review tab (3.0s)
+  ✓   20 [desktop] › e2e\outputs.spec.ts:143:3 › Questions tab (spec M7, S3) › nothing selected: the copy button explains why it is off (3.6s)
+  ✓   21 [desktop] › e2e\outputs.spec.ts:153:3 › axe passes on Brief and Questions (light) (6.1s)
+  ✓   23 [desktop] › e2e\outputs.spec.ts:165:3 › review fixes › blocked clipboard: the brief text is shown and selected for Ctrl+C (2.1s)
+  ✓   22 [desktop] › e2e\outputs.spec.ts:153:3 › axe passes on Brief and Questions (dark) (5.4s)
+  ✓   24 [desktop] › e2e\outputs.spec.ts:177:3 › review fixes › numbers follow the message: a deselected question has none, and the brief points to the new number (3.2s)
+  ✓   25 [desktop] › e2e\outputs.spec.ts:191:3 › Share sheet (phones) › no share button when the browser has no share sheet (2.6s)
+  ✓   27 [desktop] › e2e\outputs.spec.ts:228:3 › Share sheet (phones) › closing the share sheet is silent (2.4s)
+  ✓   26 [desktop] › e2e\outputs.spec.ts:199:3 › Share sheet (phones) › Share hands the same message text to the share sheet; nothing else (4.8s)
+  ✓   28 [desktop] › e2e\outputs.spec.ts:242:3 › Before you quote and scope boundaries › sample A: one factual risk at the top of Review; a well-specified request shows none (3.3s)
+  ✓   29 [desktop] › e2e\outputs.spec.ts:254:3 › Before you quote and scope boundaries › copy boundaries copies only the Scope boundaries block (3.0s)
+  ✓   31 [desktop] › e2e\reply.spec.ts:54:1 › an empty reply is refused without a request (2.3s)
+  ✓   30 [desktop] › e2e\reply.spec.ts:11:1 › reply re-run: Missing/Unclear → Confirmed, "modern" stays Unclear; undo one; undo all (5.6s)
+  ✓   32 [desktop] › e2e\review.spec.ts:11:3 › flow 1 — sample → review → click-to-source both ways › sample A gives 1 Confirmed · 2 Unclear · 8 Missing and links text and items (2.8s)
+  ✓   33 [desktop] › e2e\review.spec.ts:35:3 › flow 1 — sample → review → click-to-source both ways › chat sample: only the client confirms; the freelancer price is not used (2.1s)
+  ✓   35 [desktop] › e2e\review.spec.ts:54:1 › ?engine=rules switches AI off from the URL (1.4s)
+  ✓   34 [desktop] › e2e\review.spec.ts:43:1 › flow 4 — Simulate AI down gives a rules-only result from the browser (2.3s)
+[WebServer] Route / is rendering with server caches disabled. Next.js skips Instant Navigation validation for this request, so you won't see its errors or insights. Component Metadata in React DevTools cannot reliably show which parts of the route Next.js can prerender or prefetch at runtime. Learn more: https://nextjs.org/docs/messages/cache-bypass-in-dev
+  ✓   36 [desktop] › e2e\review.spec.ts:60:3 › flow 5 — empty and too-long input › empty input shows an inline message and makes no request (1.7s)
+  ✓   37 [desktop] › e2e\review.spec.ts:73:3 › flow 5 — empty and too-long input › over-long input offers a trim button (2.1s)
+  ✓   38 [desktop] › e2e\review.spec.ts:82:1 › masking: the server only ever receives masked text (2.4s)
+  ✓   39 [desktop] › e2e\review.spec.ts:100:1 › server failure falls back to rules-only in the browser (never a blank screen) (2.8s)
+  ✓   40 [desktop] › e2e\review.spec.ts:108:1 › flow 6 — keyboard only: sample, review, highlight → item (2.9s)
+  -   42 [desktop] › e2e\review.spec.ts:133:1 › flow 8 — mobile tabs switch with arrow keys
+  ✓   43 [desktop] › e2e\review.spec.ts:146:1 › a pasted WhatsApp chat switches chat mode on: the freelancer price and the timestamps confirm nothing (1.9s)
+  -   44 [desktop] › e2e\review.spec.ts:166:1 › mobile: all five tabs fit at 390 px, so Reply is visible without scrolling the bar
+  ✓   41 [desktop] › e2e\review.spec.ts:124:1 › flow 7 — axe on Review has no violations (4.6s)
+  ✓   46 [desktop] › e2e\review.spec.ts:191:1 › How checked opens a per-note trace of the checks (spec S6) (3.4s)
+  ✓   45 [desktop] › e2e\review.spec.ts:180:1 › axe on Review in dark mode (colour tokens keep AA contrast) (4.0s)
+  ✓   47 [desktop] › e2e\review.spec.ts:210:1 › text typed before the page finishes loading is kept (slow hydration) (3.6s)
+  ✓   48 [desktop] › e2e\review.spec.ts:229:1 › Review headline says how many points are confirmed, and "Next" leads to the questions (3.7s)
+  ✓   49 [desktop] › e2e\review.spec.ts:239:1 › sample cards carry a kind tag (1.2s)
+  ✓   50 [desktop] › e2e\smoke.spec.ts:4:1 › paste screen loads with no axe violations (2.9s)
+  ✓   52 [desktop] › e2e\trust-evidence.spec.ts:28:1 › injection sample: the trust panel shows the freelancer price and the injected budget, from code alone (2.2s)
+  ✓   51 [desktop] › e2e\trust-evidence.spec.ts:9:1 › trust panel: the freelancer’s price is listed as rejected, with its layer, and never in the ledger (4.6s)
+  ✓   54 [desktop] › e2e\trust-evidence.spec.ts:61:1 › trust banner is absent when nothing was rejected (2.0s)
+  ✓   55 [desktop] › e2e\trust-evidence.spec.ts:68:1 › trust panel says so when nothing was rejected (2.5s)
+  ✓   53 [desktop] › e2e\trust-evidence.spec.ts:43:1 › trust banner: sits at the top of Review, says what was blocked, and jumps to the trust panel (5.3s)
+  ✓   56 [desktop] › e2e\trust-evidence.spec.ts:76:1 › evidence page shows the numbers from eval/results.json (4.5s)
+  ✓   57 [desktop] › e2e\trust-evidence.spec.ts:88:1 › the paste screen links to the plain-AI comparison, and its numbers come from eval/baseline.json (4.8s)
+  ✓   58 [mobile] › e2e\edits.spec.ts:14:3 › flow — edit, dismiss, downgrade (spec M8) › dismiss removes a note from the tally and the text; restore brings it back (3.8s)
+  ✓   59 [mobile] › e2e\edits.spec.ts:29:3 › flow — edit, dismiss, downgrade (spec M8) › downgrade turns a Confirmed note Unclear, and undo reverts it (4.3s)
+  ✓   60 [mobile] › e2e\edits.spec.ts:40:3 › flow — edit, dismiss, downgrade (spec M8) › add an answer to a Missing note; empty saves are refused; undo removes it (3.8s)
+  ✓   61 [mobile] › e2e\edits.spec.ts:59:3 › flow — edit, dismiss, downgrade (spec M8) › adding an answer unticks that question and says why; ticking it again clears the note (3.3s)
+  ✓   62 [mobile] › e2e\edits.spec.ts:75:3 › flow — edit, dismiss, downgrade (spec M8) › edit a Confirmed note: user words are labelled, client words stay (3.0s)
+  ✓   63 [mobile] › e2e\edits.spec.ts:85:3 › flow — edit, dismiss, downgrade (spec M8) › Escape cancels an open editor and returns focus to its button (3.4s)
+  ✓   65 [mobile] › e2e\edits.spec.ts:105:1 › paste error is written in ink, not the red pen (2.0s)
+  ✓   66 [mobile] › e2e\edits.spec.ts:118:1 › an edited note cannot be downgraded (the edit would be hidden) (2.5s)
+  ✓   64 [mobile] › e2e\edits.spec.ts:94:3 › flow — edit, dismiss, downgrade (spec M8) › axe passes with an editor open and a dismissed note (6.7s)
+  ✓   67 [mobile] › e2e\edits.spec.ts:128:1 › leaving Review with edits asks first (spec §9); without edits it does not (6.0s)
+  ✓   68 [mobile] › e2e\edits.spec.ts:161:1 › save a session to a file and open it again with the edits kept (spec S4) (5.0s)
+  ✓   69 [mobile] › e2e\outputs.spec.ts:16:3 › Brief tab (spec M6) › shows the draft stamp, client facts and To be confirmed, never Unclear words (8.9s)
+  ✓   70 [mobile] › e2e\outputs.spec.ts:30:3 › Brief tab (spec M6) › an added answer appears in the brief, labelled Added by you (9.3s)
+  ✓   72 [mobile] › e2e\outputs.spec.ts:55:3 › Brief tab (spec M6) › "see question N" opens that question (13.0s)
+  ✓   71 [mobile] › e2e\outputs.spec.ts:41:3 › Brief tab (spec M6) › copy as Markdown and copy the checklist (16.2s)
+  ✓   73 [mobile] › e2e\outputs.spec.ts:64:1 › printing from the Brief tab prints only the brief and checklist (spec S5) (17.0s)
+  ✓   74 [mobile] › e2e\outputs.spec.ts:83:3 › Questions tab (spec M7, S3) › ranked list with P1 first, live preview, edits, Hinglish and copy (19.7s)
+  ✓   75 [mobile] › e2e\outputs.spec.ts:115:3 › Questions tab (spec M7, S3) › format and language choices survive switching tabs (16.3s)
+  ✓   76 [mobile] › e2e\outputs.spec.ts:128:3 › Questions tab (spec M7, S3) › question edits survive an edit in the Review tab (14.3s)
+  ✓   77 [mobile] › e2e\outputs.spec.ts:143:3 › Questions tab (spec M7, S3) › nothing selected: the copy button explains why it is off (15.4s)
+  ✓   78 [mobile] › e2e\outputs.spec.ts:153:3 › axe passes on Brief and Questions (light) (28.5s)
+  ✓   80 [mobile] › e2e\outputs.spec.ts:165:3 › review fixes › blocked clipboard: the brief text is shown and selected for Ctrl+C (10.3s)
+  ✓   79 [mobile] › e2e\outputs.spec.ts:153:3 › axe passes on Brief and Questions (dark) (26.8s)
+  ✓   82 [mobile] › e2e\outputs.spec.ts:191:3 › Share sheet (phones) › no share button when the browser has no share sheet (16.6s)
+  ✓   81 [mobile] › e2e\outputs.spec.ts:177:3 › review fixes › numbers follow the message: a deselected question has none, and the brief points to the new number (18.4s)
+  ✓   84 [mobile] › e2e\outputs.spec.ts:228:3 › Share sheet (phones) › closing the share sheet is silent (16.9s)
+  ✓   85 [mobile] › e2e\outputs.spec.ts:242:3 › Before you quote and scope boundaries › sample A: one factual risk at the top of Review; a well-specified request shows none (26.1s)
+  ✓   86 [mobile] › e2e\outputs.spec.ts:254:3 › Before you quote and scope boundaries › copy boundaries copies only the Scope boundaries block (7.9s)
+  ✓   87 [mobile] › e2e\reply.spec.ts:11:1 › reply re-run: Missing/Unclear → Confirmed, "modern" stays Unclear; undo one; undo all (12.5s)
+  ✓   88 [mobile] › e2e\reply.spec.ts:54:1 › an empty reply is refused without a request (8.0s)
+  ✓   89 [mobile] › e2e\review.spec.ts:11:3 › flow 1 — sample → review → click-to-source both ways › sample A gives 1 Confirmed · 2 Unclear · 8 Missing and links text and items (9.2s)
+  ✓   90 [mobile] › e2e\review.spec.ts:35:3 › flow 1 — sample → review → click-to-source both ways › chat sample: only the client confirms; the freelancer price is not used (9.0s)
+  ✘   83 [mobile] › e2e\outputs.spec.ts:199:3 › Share sheet (phones) › Share hands the same message text to the share sheet; nothing else (46.1s)
+  ✓   91 [mobile] › e2e\review.spec.ts:43:1 › flow 4 — Simulate AI down gives a rules-only result from the browser (6.2s)
+  ✓   92 [mobile] › e2e\review.spec.ts:60:3 › flow 5 — empty and too-long input › empty input shows an inline message and makes no request (9.1s)
+  ✓   93 [mobile] › e2e\review.spec.ts:73:3 › flow 5 — empty and too-long input › over-long input offers a trim button (6.8s)
+  ✓   94 [mobile] › e2e\review.spec.ts:54:1 › ?engine=rules switches AI off from the URL (3.9s)
+  ✓   95 [mobile] › e2e\review.spec.ts:82:1 › masking: the server only ever receives masked text (4.8s)
+  -   97 [mobile] › e2e\review.spec.ts:108:1 › flow 6 — keyboard only: sample, review, highlight → item
+  ✓   96 [mobile] › e2e\review.spec.ts:100:1 › server failure falls back to rules-only in the browser (never a blank screen) (6.8s)
+  ✓   99 [mobile] › e2e\review.spec.ts:133:1 › flow 8 — mobile tabs switch with arrow keys (3.8s)
+  ✓   98 [mobile] › e2e\review.spec.ts:124:1 › flow 7 — axe on Review has no violations (8.0s)
+  ✓  100 [mobile] › e2e\review.spec.ts:146:1 › a pasted WhatsApp chat switches chat mode on: the freelancer price and the timestamps confirm nothing (5.9s)
+  ✓  101 [mobile] › e2e\review.spec.ts:166:1 › mobile: all five tabs fit at 390 px, so Reply is visible without scrolling the bar (5.3s)
+  ✓  103 [mobile] › e2e\review.spec.ts:191:1 › How checked opens a per-note trace of the checks (spec S6) (7.1s)
+  ✓  102 [mobile] › e2e\review.spec.ts:180:1 › axe on Review in dark mode (colour tokens keep AA contrast) (7.7s)
+  ✓  104 [mobile] › e2e\review.spec.ts:210:1 › text typed before the page finishes loading is kept (slow hydration) (3.0s)
+  ✓  105 [mobile] › e2e\review.spec.ts:229:1 › Review headline says how many points are confirmed, and "Next" leads to the questions (3.0s)
+  ✓  106 [mobile] › e2e\review.spec.ts:239:1 › sample cards carry a kind tag (1.7s)
+  ✓  107 [mobile] › e2e\smoke.spec.ts:4:1 › paste screen loads with no axe violations (4.2s)
+  ✓  109 [mobile] › e2e\trust-evidence.spec.ts:28:1 › injection sample: the trust panel shows the freelancer price and the injected budget, from code alone (3.1s)
+  ✓  108 [mobile] › e2e\trust-evidence.spec.ts:9:1 › trust panel: the freelancer’s price is listed as rejected, with its layer, and never in the ledger (6.5s)
+  ✓  111 [mobile] › e2e\trust-evidence.spec.ts:61:1 › trust banner is absent when nothing was rejected (2.6s)
+  ✓  112 [mobile] › e2e\trust-evidence.spec.ts:68:1 › trust panel says so when nothing was rejected (2.7s)
+  ✓  110 [mobile] › e2e\trust-evidence.spec.ts:43:1 › trust banner: sits at the top of Review, says what was blocked, and jumps to the trust panel (6.9s)
+  ✓  113 [mobile] › e2e\trust-evidence.spec.ts:76:1 › evidence page shows the numbers from eval/results.json (6.1s)
+  ✓  114 [mobile] › e2e\trust-evidence.spec.ts:88:1 › the paste screen links to the plain-AI comparison, and its numbers come from eval/baseline.json (5.9s)
+
+
+  1) [mobile] › e2e\outputs.spec.ts:199:3 › Share sheet (phones) › Share hands the same message text to the share sheet; nothing else 
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\outputs-Share-sheet-phones-12f45-he-share-sheet-nothing-else-mobile\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\outputs-Share-sheet-phones-12f45-he-share-sheet-nothing-else-mobile\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\outputs-Share-sheet-phones-12f45-he-share-sheet-nothing-else-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [mobile] › e2e\outputs.spec.ts:199:3 › Share sheet (phones) › Share hands the same message text to the share sheet; nothing else 
+  3 skipped
+  110 passed (7.2m)
+[ELIFECYCLE] Command failed with exit code 1.
+EXIT 1

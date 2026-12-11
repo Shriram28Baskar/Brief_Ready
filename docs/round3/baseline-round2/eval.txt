@@ -1,0 +1,8 @@
+$ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve.mjs eval/run.ts --offline
+.........................
+dev       n=15  status acc AI 97.7% vs rules 90.2%  missing recall 98.2%  vague recall 88.9%  unlabelled confirmed 5
+held-out  n=10  status acc AI 98.1% vs rules 90.7%  missing recall 100%  vague recall 100%  unlabelled confirmed 7
+replies: 11/11 transition checks passed
+quote fidelity: 100% (hard assertion passed)
+wrote eval/results.json and docs/EVALUATION.md
+EXIT 0

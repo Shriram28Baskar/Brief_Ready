@@ -129,3 +129,14 @@ Format: date · decision · alternatives · reason.
 | 2026-12-07 | A **Share…** button on Questions and Brief, rendered only when `navigator.share` exists (`useCanShare`, SSR snapshot false). It passes `{ text }` only (no title, no link); closing the sheet is silent; a failure says to use Copy. Nothing is sent by us. | Share on every tab; fall back to a `wa.me` link | Freelancer feedback asked for easier phone sharing (USER_FEEDBACK.md §1). A `wa.me` link would put the message in a URL. No timed session has used it yet. |
 | 2026-12-07 | Not built from the plan: a scope timeline across replies (C1). | Build it | A new feature this late, in the area that carries Improvement 3, for a benefit the reply view's "What changed" and Undo already largely give. |
 
+
+## Decided while the user was away (Round 3, from 2026-12-12 00:00 IST)
+
+| Date | Decision | Alternatives | Reason |
+|---|---|---|---|
+| 2026-12-12 | Tag `round2-final` on `4562594` | Tag `d6ccf5b` (tip of main at H0) | `4562594` is the last code commit of Round 2 and the commit both Round 3 plans were written against; the four later commits (8 Dec) only add the Round 2 PDF and screenshots. |
+| 2026-12-12 | Run e2e (and do Round 3 work) in git worktrees outside OneDrive; commits still go to this repository | Move the repo; change the Playwright config | Node 26 reports OneDrive Files On-Demand files as symbolic links and Playwright's discovery skips them ("No tests found"). A worktree fixes it without touching the project or the machine. |
+| 2026-12-12 | One feature branch at a time, merged to `main` only when check + e2e + eval:offline pass | One worktree per improvement in parallel | One agent builds sequentially; parallel worktrees would need four installs and four dev-server ports for no gain. |
+| 2026-12-12 | Leave `.claude/agents/` and `.claude/skills/` untracked | Commit them | Personal tooling, not product; the plan only asked for `plans/` and `.vitest/`. |
+| 2026-12-12 | Gemini free-tier limits for `gemini-3.5-flash-lite`, read by the team in AI Studio: 15 RPM, 250K TPM, 500 RPD. Live calls stop at 400 a day. | — | Given by the team at H0 (G3). |
+| 2026-12-12 | Supersedes 2026-12-06 "Session save is a file the user downloads, not `localStorage`": work is now also saved in this browser automatically (I3.d), with an on/off switch, Delete, and 7-day expiry. Default **on**. | Keep file-only; default off | Committed improvement I3 says "work saved on the device". Default on because the reply usually comes hours later and a refresh would lose the work; the shared-phone risk is answered by the visible switch, Delete, the expiry and the privacy line. |

@@ -6,7 +6,7 @@ import type { CopyFormat, Lang } from '@/core/questions';
 import { activeProjectTypes, fieldsOnlyFrom } from '@/core/checklists';
 import { detectAgreement } from '@/core/rules/agreement';
 import { agreedScope, agreementBanner, buildChangeReply } from '@/core/scope';
-import { DRAFT_AGREEMENT, type DocId, type LedgerItem, type ProjectType, type Question, type ScopeAgreement, type Status } from '@/core/types';
+import { DRAFT_AGREEMENT, QUOTED_SPEAKER, type DocId, type LedgerItem, type ProjectType, type Question, type ScopeAgreement, type Segment, type Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard, type ItemActions } from './ItemCard';
 import { STATUS_META, TYPE_LABEL } from './labels';
@@ -443,6 +443,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
               numbers={numbers}
               focusedId={focusedId}
               onSelect={(id) => goTo(id, 'card')}
+              quoted={quotedBlocks(shownDoc === 'request' ? result.segments : ledger.replies.find((r) => r.doc === shownDoc)?.result.segments ?? [])}
             />
             {missingItems.length > 0 && (
               <div className="border-t border-sheet-edge px-5 py-4 sm:px-6">
@@ -692,4 +693,17 @@ function AlsoTypes({ types, items, onRemove, onAddBack }: {
       })}
     </div>
   );
+}
+
+/** Consecutive quoted segments (email history, I3.a) as one block each, in source offsets. */
+function quotedBlocks(segments: readonly Segment[]): { start: number; end: number }[] {
+  const out: { start: number; end: number }[] = [];
+  let prevQuoted = false;
+  for (const s of segments) {
+    const q = s.speaker === QUOTED_SPEAKER;
+    if (q && prevQuoted) out[out.length - 1].end = s.span.end;
+    else if (q) out.push({ start: s.span.start, end: s.span.end });
+    prevQuoted = q;
+  }
+  return out;
 }

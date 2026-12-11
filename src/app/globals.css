@@ -201,6 +201,18 @@ mark.hl-unclear {
 mark.hl-focused {
   box-shadow: 0 0 0 2px var(--ink);
 }
+/* Email quoted history (I3.a): read, never counted. Muted ink keeps AA contrast on the sheet. */
+.src-earlier {
+  color: var(--ink-muted);
+}
+.earlier-label {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
 .src-quote {
   background: color-mix(in oklab, var(--shell) 9%, transparent);
   box-decoration-break: clone;

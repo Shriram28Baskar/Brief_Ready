@@ -1,0 +1,53 @@
+{
+  "id": "d20-email-outlook-history",
+  "text": "Yes, go with an Android app with 4 screens. Deadline 15 Jan 2027.\n\nFrom: Ravi Kumar\nSent: Monday, 9 December 2026 10:15\nTo: Priya\nSubject: App quote\n\nShould I plan 10 screens and iOS too, for ₹1,50,000?",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "mobile_app",
+  "notes": "Round 3 I3.a: Outlook-style history below the reply. 10 screens, iOS and ₹1,50,000 are the freelancer's earlier proposal.",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "Android app"
+    },
+    {
+      "field": "size",
+      "status": "confirmed",
+      "value": "4 screens"
+    },
+    {
+      "field": "deadline",
+      "status": "confirmed",
+      "value": "15 Jan 2027"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    }
+  ]
+}

@@ -17,13 +17,28 @@ interface Props {
   numbers: ReadonlyMap<string, number>;
   focusedId: string | null;
   onSelect: (id: string) => void;
+  /** Email quoted history (I3.a): shown dimmed with a label, never highlighted. */
+  quoted?: readonly { start: number; end: number }[];
+}
+
+export const EARLIER_LABEL = 'Earlier message (quoted) — not counted';
+
+/** [start, end) split at quoted-block edges, each piece flagged. */
+function pieces(start: number, end: number, blocks: readonly { start: number; end: number }[]) {
+  const cuts = new Set([start, end]);
+  for (const b of blocks) for (const x of [b.start, b.end]) if (x > start && x < end) cuts.add(x);
+  const xs = [...cuts].sort((a, b) => a - b);
+  return xs.slice(0, -1).map((s, k) => ({
+    start: s, end: xs[k + 1],
+    block: blocks.find((b) => s >= b.start && s < b.end) ?? null,
+  }));
 }
 
 /**
  * The client's text on a ruled sheet. Each item's value is marker-highlighted, and a pen mark
  * sits in the margin on the line where that value starts (the answer-sheet signature).
  */
-export function SourceText({ text, items, numbers, focusedId, onSelect }: Props) {
+export function SourceText({ text, items, numbers, focusedId, onSelect, quoted = [] }: Props) {
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i] as const)), [items]);
   const marked = useMemo(() => items.filter((i) => i.valueSpan && i.status !== 'missing'), [items]);
   const marks = useMemo(() => marked.map((i) => ({ id: i.id, start: i.valueSpan!.start, end: i.valueSpan!.end })), [marked]);
@@ -93,6 +108,16 @@ export function SourceText({ text, items, numbers, focusedId, onSelect }: Props)
         {runs.map((r, idx) => {
           const chunk = text.slice(r.start, r.end);
           if (r.ids.length === 0) {
+            if (quoted.length > 0) {
+              return pieces(r.start, r.end, quoted).map((p) => (
+                <span key={`${idx}:${p.start}`}>
+                  {p.block && p.start === p.block.start && (
+                    <span className="earlier-label" data-testid="earlier-label">{EARLIER_LABEL}</span>
+                  )}
+                  <span className={p.block ? 'src-earlier' : r.inQuote ? 'src-quote' : undefined}>{text.slice(p.start, p.end)}</span>
+                </span>
+              ));
+            }
             return r.inQuote ? (
               <span key={idx} className="src-quote">
                 {chunk}

@@ -1,0 +1,60 @@
+{
+  "id": "d21-email-signature-quoted",
+  "text": "Please make the promo video 60 seconds long. I will send the footage.\n\n--\nPriya Shah | Shah Events\n\nOn Tue, 10 Dec 2026, Ravi wrote:\n> 30 seconds, ₹15,000, 2 revisions?",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "creative",
+  "notes": "Round 3 I3.a: a signature and quoted history. \"60 seconds\" is the size; the quoted ₹15,000 and 2 revisions are not the client's.",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "video"
+    },
+    {
+      "field": "size",
+      "status": "confirmed",
+      "value": "60 seconds"
+    },
+    {
+      "field": "content_provider",
+      "status": "confirmed"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "budget",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "platform",
+      "status": "missing"
+    },
+    {
+      "field": "constraints",
+      "status": "missing"
+    }
+  ]
+}

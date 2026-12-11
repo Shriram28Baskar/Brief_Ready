@@ -1,0 +1,57 @@
+{
+  "id": "d19-email-reply-quoted",
+  "text": "Hi Ravi,\nWe need a website with 6 pages, budget ₹30,000.\n\nSent from my iPhone\n\nOn Mon, 9 Dec 2026 at 10:15, Ravi <ravi@example.com> wrote:\n> Can you confirm 8 pages and ₹20,000?",
+  "projectType": "auto",
+  "chat": false,
+  "expectedType": "website",
+  "notes": "Round 3 I3.a: an email reply. The quoted 8 pages / ₹20,000 are Ravi's earlier question, not the client's words.",
+  "expected": [
+    {
+      "field": "deliverable",
+      "status": "confirmed",
+      "value": "website"
+    },
+    {
+      "field": "size",
+      "status": "confirmed",
+      "value": "6 pages"
+    },
+    {
+      "field": "budget",
+      "status": "confirmed",
+      "value": "₹30,000"
+    },
+    {
+      "field": "features",
+      "status": "missing"
+    },
+    {
+      "field": "content_provider",
+      "status": "missing"
+    },
+    {
+      "field": "references",
+      "status": "missing"
+    },
+    {
+      "field": "deadline",
+      "status": "missing"
+    },
+    {
+      "field": "revisions",
+      "status": "missing"
+    },
+    {
+      "field": "definition_of_done",
+      "status": "missing"
+    },
+    {
+      "field": "technical_setup",
+      "status": "missing"
+    },
+    {
+      "field": "design_style",
+      "status": "missing"
+    }
+  ]
+}

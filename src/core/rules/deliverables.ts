@@ -6,20 +6,20 @@ export interface DeliverableDef { label: string; terms: string[] }
 
 export const DELIVERABLES: readonly DeliverableDef[] = [
   { label: 'E-commerce store', terms: ['e-commerce store', 'ecommerce store', 'e-commerce website', 'ecommerce website', 'e-commerce site', 'online store', 'online shop'] },
-  { label: 'Landing page', terms: ['landing page'] },
-  { label: 'Mobile app', terms: ['mobile app', 'mobile application', 'android app', 'ios app', 'iphone app'] },
+  { label: 'Landing page', terms: ['landing page', 'लैंडिंग पेज'] },
+  { label: 'Mobile app', terms: ['mobile app', 'mobile application', 'android app', 'ios app', 'iphone app', 'मोबाइल ऐप', 'मोबाइल एप', 'एंड्रॉइड ऐप', 'एंड्रॉयड ऐप'] },
   { label: 'Web app', terms: ['web app', 'web application', 'webapp', 'web portal'] },
-  { label: 'Website', terms: ['website', 'web site', 'site', 'वेबसाइट'] },
-  { label: 'Dashboard', terms: ['dashboard'] },
-  { label: 'Logo', terms: ['logo'] },
-  { label: 'Video', terms: ['video'] },
-  { label: 'Poster', terms: ['poster'] },
+  { label: 'Website', terms: ['website', 'web site', 'site', 'वेबसाइट', 'साइट'] },
+  { label: 'Dashboard', terms: ['dashboard', 'डैशबोर्ड'] },
+  { label: 'Logo', terms: ['logo', 'लोगो'] },
+  { label: 'Video', terms: ['video', 'वीडियो'] },
+  { label: 'Poster', terms: ['poster', 'पोस्टर'] },
   { label: 'API', terms: ['api', 'rest api'] },
   { label: 'Bug fix', terms: ['bug fix', 'bug fixes', 'bugfix'] },
   { label: 'CI/CD', terms: ['ci/cd', 'ci cd', 'ci-cd', 'cicd'] },
   { label: 'Test automation', terms: ['test automation', 'automated tests', 'automation testing'] },
   { label: 'Security review', terms: ['security audit', 'security review'] },
-  { label: 'App', terms: ['app', 'application'] },
+  { label: 'App', terms: ['app', 'application', 'ऐप', 'एप'] },
 ];
 
 const key = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();

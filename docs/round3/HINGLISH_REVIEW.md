@@ -6,7 +6,7 @@ For each row: is this word really vague or undecided when a client writes it abo
 
 Reviewer name: ____________________  Date: __________  I did not write this list: [ ]
 
-## Words (100)
+## Words (173)
 
 | Word | Script | Kind | Makes this point Unclear | OK / Remove / Change | Better spelling, missing variants, notes |
 |---|---|---|---|---|---|
@@ -102,14 +102,87 @@ Reviewer name: ____________________  Date: __________  I did not write this list
 | बढ़िया | Devanagari | Look / style | Style |  |  |
 | सुंदर | Devanagari | Look / style | Style |  |  |
 | मस्त | Devanagari | Look / style | Style |  |  |
+| अच्छा सा | Devanagari | Look / style | Style |  |  |
+| सुंदर सा | Devanagari | Look / style | Style |  |  |
+| सिंपल सा | Devanagari | Look / style | Style |  |  |
+| प्रोफेशनल | Devanagari | Look / style | Style |  |  |
+| आकर्षक | Devanagari | Look / style | Style |  |  |
+| रंगीन | Devanagari | Look / style | Style |  |  |
+| चमकदार | Devanagari | Look / style | Style |  |  |
+| शानदार | Devanagari | Look / style | Style |  |  |
+| जबरदस्त | Devanagari | Look / style | Style |  |  |
+| ज़बरदस्त | Devanagari | Look / style | Style |  |  |
+| क्लासी | Devanagari | Look / style | Style |  |  |
+| रॉयल | Devanagari | Look / style | Style |  |  |
+| स्टाइलिश | Devanagari | Look / style | Style |  |  |
+| ट्रेंडी | Devanagari | Look / style | Style |  |  |
+| फैंसी | Devanagari | Look / style | Style |  |  |
+| अच्छा | Devanagari | Look / style (only next to a value) | Style |  |  |
 | आसान | Devanagari | Ease of use | Features, Style |  |  |
+| आसान सा | Devanagari | Ease of use | Features, Style |  |  |
+| चलाने में आसान | Devanagari | Ease of use | Features, Style |  |  |
+| समझ आए | Devanagari | Ease of use | Features, Style |  |  |
+| यूज़र फ्रेंडली | Devanagari | Ease of use | Features, Style |  |  |
+| यूजर फ्रेंडली | Devanagari | Ease of use | Features, Style |  |  |
 | जल्दी | Devanagari | Urgency | Deadline |  |  |
 | तुरंत | Devanagari | Urgency | Deadline |  |  |
 | जल्द | Devanagari | Urgency | Deadline |  |  |
+| जल्दी से | Devanagari | Urgency | Deadline |  |  |
+| जल्द से जल्द | Devanagari | Urgency | Deadline |  |  |
+| जितनी जल्दी हो सके | Devanagari | Urgency | Deadline |  |  |
+| अर्जेंट | Devanagari | Urgency | Deadline |  |  |
+| फटाफट | Devanagari | Urgency | Deadline |  |  |
+| अभी | Devanagari | Urgency (only next to a value) | Deadline |  |  |
+| अभी के अभी | Devanagari | Urgency | Deadline |  |  |
 | कल | Devanagari | Relative date | Deadline |  |  |
+| परसों | Devanagari | Relative date | Deadline |  |  |
+| आज | Devanagari | Relative date | Deadline |  |  |
+| अगले हफ्ते | Devanagari | Relative date | Deadline |  |  |
+| अगले हफ़्ते | Devanagari | Relative date | Deadline |  |  |
+| इस हफ्ते | Devanagari | Relative date | Deadline |  |  |
+| इस हफ़्ते | Devanagari | Relative date | Deadline |  |  |
+| अगले महीने | Devanagari | Relative date | Deadline |  |  |
+| इस महीने | Devanagari | Relative date | Deadline |  |  |
+| महीने के अंत तक | Devanagari | Relative date | Deadline |  |  |
+| दिवाली से पहले | Devanagari | Relative date | Deadline |  |  |
+| दिवाली तक | Devanagari | Relative date | Deadline |  |  |
+| थोड़ा | Devanagari | Size / amount (only next to a value) | Size, Features |  |  |
+| कुछ | Devanagari | Size / amount (only next to a value) | Size, Features |  |  |
+| बहुत | Devanagari | Size / amount (only next to a value) | Size, Features |  |  |
+| सब कुछ | Devanagari | Size / amount | Size, Features |  |  |
+| सारे फीचर्स | Devanagari | Size / amount | Size, Features |  |  |
+| सभी फीचर्स | Devanagari | Size / amount | Size, Features |  |  |
+| ज़्यादा | Devanagari | Size / amount (only next to a value) | Size, Features |  |  |
+| ज्यादा | Devanagari | Size / amount (only next to a value) | Size, Features |  |  |
 | सस्ता | Devanagari | Budget | Budget |  |  |
+| कम बजट | Devanagari | Budget | Budget |  |  |
+| बजट कम है | Devanagari | Budget | Budget |  |  |
+| थोड़ा सस्ता | Devanagari | Budget | Budget |  |  |
+| जो ठीक लगे | Devanagari | Budget | Budget |  |  |
+| कम पैसों में | Devanagari | Budget | Budget |  |  |
+| सही रेट | Devanagari | Budget | Budget |  |  |
+| रीज़नेबल | Devanagari | Budget | Budget |  |  |
+| जैसा पहले | Devanagari | Pointer to something not in the text | any (hedge / pointer rule) |  |  |
+| वही | Devanagari | Pointer to something not in the text | any (hedge / pointer rule) |  |  |
+| उसी तरह | Devanagari | Pointer to something not in the text | any (hedge / pointer rule) |  |  |
+| वैसा ही | Devanagari | Pointer to something not in the text | any (hedge / pointer rule) |  |  |
 | शायद | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
 | लगभग | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| करीब | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| पता नहीं | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| पक्का नहीं | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| देखते हैं | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| बाद में बताऊंगा | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| बाद में बताऊँगा | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| सोचते हैं | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| आप देख लो | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| जो आपको ठीक लगे | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| या कुछ और | Devanagari | Hedge (not decided) | any (hedge / pointer rule) |  |  |
+| बेस्ट | Devanagari | Quality | Features, Technical setup |  |  |
+| टॉप क्लास | Devanagari | Quality | Features, Technical setup |  |  |
+| एकदम फास्ट | Devanagari | Quality | Features, Technical setup |  |  |
+| हाई क्वालिटी | Devanagari | Quality | Features, Technical setup |  |  |
+| सिक्योर | Devanagari | Quality | Features, Technical setup |  |  |
 
 ## Questions (27)
 

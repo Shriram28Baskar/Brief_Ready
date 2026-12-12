@@ -56,7 +56,7 @@ function money(text: string): LocalHit[] {
 
 const TECH = ['WordPress', 'Shopify', 'Wix', 'Webflow', 'React', 'React Native', 'Next.js', 'Flutter', 'Azure', 'AWS',
   'GCP', 'Firebase', 'Power BI', 'Tableau', 'Excel', 'Figma'];
-const PLATFORMS = ['Android', 'iOS', 'Instagram', 'YouTube', 'Facebook', 'LinkedIn'];
+const PLATFORMS = ['Android', 'iOS', 'Instagram', 'YouTube', 'Facebook', 'LinkedIn', 'एंड्रॉइड', 'एंड्रॉयड', 'आईओएस', 'इंस्टाग्राम', 'यूट्यूब', 'फेसबुक'];
 const PLATFORM_SET = new Set(PLATFORMS.map((p) => p.toLowerCase()));
 
 function platforms(text: string): LocalHit[] {
@@ -68,6 +68,8 @@ function platforms(text: string): LocalHit[] {
 }
 
 const W = '(?<![\\p{L}\\p{M}\\p{N}])';
+const CONTENT_HI = '(?:कंटेंट|कॉन्टेंट|टेक्स्ट|फोटो|फ़ोटो|फ\u093Cोटो|तस्वीरें|इमेज|इमेजेस|लोगो|वीडियो|जानकारी)';
+const GIVE_HI = 'देंगे|दूंगा|दूँगा|दूंगी|दूँगी|दे देंगे|दे दूंगा|भेजेंगे|भेजूंगा|भेजूँगा|भेज देंगे|भेज दूंगा';
 const CONTENT = '(?:content|text|copy|images?|photos?|pictures?|logo|videos?|footage|assets|details)';
 const DETERMINER = '(?:the|all|our|my)\\s+';
 const NOT_A_MODIFIER = '(?:on|for|to|of|about|with|by|in|at|from|a|an|no|not|and|or|the|all|our|my|your|you|some|any)';
@@ -83,6 +85,9 @@ const RESPONSIBILITY_RES: { re: RegExp; field: (m: RegExpMatchArray) => FieldKey
   { re: new RegExp(`${W}${CONTENT}\\s+(?:i|we)(?:'ll|’ll|\\s+will|\\s+shall)\\s+(?:send|provide|share|give)`, 'giu'), field: () => 'content_provider' },
   { re: new RegExp(`${W}(?:main|mai|hum|ham)\\s+(?:de|bhej)\\s*(?:dunga|dungi|denge|denge)\\s+${CONTENT}`, 'giu'), field: () => 'content_provider' },
   { re: new RegExp(`${W}${CONTENT}\\s+(?:main|mai|hum|ham)\\s+(?:de|bhej)\\s*(?:dunga|dungi|denge)`, 'giu'), field: () => 'content_provider' },
+  // Devanagari: "कंटेंट हम देंगे", "फोटो मैं भेजूंगा", "हम कंटेंट देंगे" (Hindi voice notes, Round 3)
+  { re: new RegExp(`${W}${CONTENT_HI}\\s+(?:हम|मैं)\\s+(?:${GIVE_HI})`, 'gu'), field: () => 'content_provider' },
+  { re: new RegExp(`${W}(?:हम|मैं)\\s+${CONTENT_HI}\\s+(?:${GIVE_HI})`, 'gu'), field: () => 'content_provider' },
   {
     re: new RegExp(`${W}you\\s+(?:will\\s+|should\\s+|can\\s+|need\\s+to\\s+)?(?:handle|manage|take\\s+care\\s+of|arrange|write|do)\\s+(?:the\\s+)?(hosting|domain|deployment|maintenance|seo|content|copy(?:writing)?|images)`, 'giu'),
     field: (m) => (/^(content|copy|copywriting|images)$/iu.test(m[1]) ? 'content_provider' : 'responsibilities'),

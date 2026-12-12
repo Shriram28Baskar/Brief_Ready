@@ -55,12 +55,19 @@ const RAW: Record<Lang, Partial<Record<LexiconCategory, string[]>>> = {
     quality: ['ek dum fast', 'ekdum fast', 'top class', 'ekdum badhiya', 'first class', 'top notch'],
   },
   hi: {
-    style: ['सिंपल', 'मॉडर्न', 'बढ़िया', 'सुंदर', 'मस्त'],
-    usability: ['आसान'],
-    urgency: ['जल्दी', 'तुरंत', 'जल्द'],
-    relative_time: ['कल'],
-    budget: ['सस्ता'],
-    hedge: ['शायद', 'लगभग'],
+    // Round 3: Hindi voice notes are transcribed in Devanagari; mirrors the Hinglish list (native review pending).
+    style: ['सिंपल', 'मॉडर्न', 'बढ़िया', 'सुंदर', 'मस्त', 'अच्छा सा', 'सुंदर सा', 'सिंपल सा', 'प्रोफेशनल', 'आकर्षक',
+      'रंगीन', 'चमकदार', 'शानदार', 'जबरदस्त', 'ज़बरदस्त', 'क्लासी', 'रॉयल', 'स्टाइलिश', 'ट्रेंडी', 'फैंसी', '~अच्छा'],
+    usability: ['आसान', 'आसान सा', 'चलाने में आसान', 'समझ आए', 'यूज़र फ्रेंडली', 'यूजर फ्रेंडली'],
+    urgency: ['जल्दी', 'तुरंत', 'जल्द', 'जल्दी से', 'जल्द से जल्द', 'जितनी जल्दी हो सके', 'अर्जेंट', 'फटाफट', '~अभी', 'अभी के अभी'],
+    relative_time: ['कल', 'परसों', 'आज', 'अगले हफ्ते', 'अगले हफ़्ते', 'इस हफ्ते', 'इस हफ़्ते', 'अगले महीने', 'इस महीने',
+      'महीने के अंत तक', 'दिवाली से पहले', 'दिवाली तक'],
+    size: ['~थोड़ा', '~कुछ', '~बहुत', 'सब कुछ', 'सारे फीचर्स', 'सभी फीचर्स', '~ज़्यादा', '~ज्यादा'],
+    budget: ['सस्ता', 'कम बजट', 'बजट कम है', 'थोड़ा सस्ता', 'जो ठीक लगे', 'कम पैसों में', 'सही रेट', 'रीज़नेबल'],
+    reference: ['जैसा पहले', 'वही', 'उसी तरह', 'वैसा ही'],
+    hedge: ['शायद', 'लगभग', 'करीब', 'पता नहीं', 'पक्का नहीं', 'देखते हैं', 'बाद में बताऊंगा', 'बाद में बताऊँगा', 'सोचते हैं',
+      'आप देख लो', 'जो आपको ठीक लगे', 'या कुछ और'],
+    quality: ['बेस्ट', 'टॉप क्लास', 'एकदम फास्ट', 'हाई क्वालिटी', 'सिक्योर'],
   },
 };
 
@@ -79,7 +86,7 @@ export const LEXICON: readonly LexiconEntry[] = (Object.keys(RAW) as Lang[]).fla
 /** Negation tokens that govern a value within 3 tokens after them (Layer 3). */
 export const NEGATIONS: readonly string[] = [
   'no', 'not', "don't", 'dont', 'do not', 'without', 'never', 'no need for',
-  'nahi', 'nahin', 'mat', 'bina', 'नहीं', 'बिना',
+  'nahi', 'nahin', 'mat', 'bina', 'नहीं', 'बिना', 'मत',
 ];
 
 /** Markers that make a newer value replace an older one (Layer 3 conflict / reply mode). */
@@ -92,5 +99,5 @@ export const SUPERSEDE_MARKERS: readonly string[] = [
 export const DEICTICS: readonly string[] = [
   'this', 'that', 'it', 'these', 'those', 'same', 'the same', 'the event', 'same as before', 'as discussed',
   'as per discussion', 'attached', 'the attached', 'the attachment', 'the pdf', 'the file', 'the doc',
-  'the document', 'like before', 'jaisa pehle', 'wahi', 'usi tarah', 'waisa hi',
+  'the document', 'like before', 'jaisa pehle', 'wahi', 'usi tarah', 'waisa hi', 'जैसा पहले', 'वही', 'उसी तरह', 'वैसा ही',
 ];

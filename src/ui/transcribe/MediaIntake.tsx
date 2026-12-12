@@ -4,7 +4,7 @@
  * result is shown in a card tagged "Transcribed — verify wording" and joins the request only after
  * the user ticks "I checked the wording". Analyse is refused while any card is unticked.
  */
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   CHAT_CLIENT, CHAT_ME, checkMediaFile, LOW_CONFIDENCE, TRANSCRIPT_TAG, type Transcript, type TranscriptSource,
 } from '@/core/transcripts';
@@ -12,7 +12,7 @@ import { NoteIcon } from '../marks';
 
 export interface Job { id: string; source: TranscriptSource; fileName: string; progress: number | null; phase: string }
 
-export type Reader = (file: File, progress: (p: number, phase?: string) => void) => Promise<{ text: string; confidence?: number; chat?: boolean }>;
+export type Reader = (file: File, progress: (p: number, phase?: string) => void, signal: AbortSignal) => Promise<{ text: string; confidence?: number; chat?: boolean }>;
 
 interface Props {
   transcripts: Transcript[];
@@ -30,6 +30,7 @@ const SOURCE_NAME: Record<TranscriptSource, string> = { screenshot: 'Screenshot'
 export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, readers, blocked }: Props) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
+  const aborts = useRef(new Map<string, AbortController>());
   const uid = useId();
 
   const run = async (source: TranscriptSource, files: File[]) => {
@@ -45,8 +46,10 @@ export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, reade
       const id = `t${++seq}`;
       setJobs((j) => [...j, { id, source, fileName: file.name, progress: null, phase: 'Starting…' }]);
       announce(`Reading ${file.name} on this device…`);
+      const ac = new AbortController();
+      aborts.current.set(id, ac);
       try {
-        const r = await reader.read(file, (p, phase) => setJobs((j) => j.map((x) => (x.id === id ? { ...x, progress: p, phase: phase ?? x.phase } : x))));
+        const r = await reader.read(file, (p, phase) => setJobs((j) => j.map((x) => (x.id === id ? { ...x, progress: p, phase: phase ?? x.phase } : x))), ac.signal);
         if (!r.text.trim()) {
           setErrors((e) => [...e, `No words found in ${file.name}.`]);
           announce(`No words found in ${file.name}.`);
@@ -55,11 +58,18 @@ export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, reade
           announce(`${file.name} read. Check the wording, then tick “I checked the wording”.`);
         }
       } catch (e) {
+        if (ac.signal.aborted) {
+          announce(`Stopped reading ${file.name}.`);
+          continue;
+        }
         console.warn('BriefReady: could not read a file on this device', e);
-        const m = `Could not read ${file.name} on this device. Try again, or type it in.`;
+        const m = e instanceof Error && /longer than/u.test(e.message)
+          ? `${file.name} is ${e.message}; send a shorter clip.`
+          : `Could not read ${file.name} on this device. Try again, or type it in.`;
         setErrors((x) => [...x, m]);
         announce(m);
       } finally {
+        aborts.current.delete(id);
         setJobs((j) => j.filter((x) => x.id !== id));
       }
     }
@@ -107,6 +117,9 @@ export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, reade
               {Math.round(j.progress * 100)}%
             </progress>
           )}
+          <button type="button" onClick={() => aborts.current.get(j.id)?.abort()} className="min-h-11 rounded-md border border-ink px-3 font-semibold hover:bg-quote-bg">
+            Cancel<span className="sr-only"> reading {j.fileName}</span>
+          </button>
         </p>
       ))}
 

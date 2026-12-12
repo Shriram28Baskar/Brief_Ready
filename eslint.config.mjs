@@ -36,6 +36,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Third-party OCR files copied from node_modules (scripts/copy-ocr-assets.mjs).
     "public/ocr/**",
+    "public/asr/**",
     "playwright-report/**",
     "test-results/**",
     // Vendored third-party tooling (Impeccable skill scripts, design working files).

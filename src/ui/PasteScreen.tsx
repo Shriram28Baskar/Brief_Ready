@@ -10,6 +10,13 @@ import type { InputCheck } from './input-check';
 import { SAMPLES, type Sample } from './samples';
 import { MediaIntake, type Reader } from './transcribe/MediaIntake';
 
+type SpeechLanguage = 'hindi' | 'english';
+const voiceReader = (language: SpeechLanguage): Reader => async (file, progress, signal) => {
+  progress(0, 'Loading the speech reader on this device…');
+  const { readVoiceNote } = await import('./transcribe/speech');
+  return readVoiceNote(file, language, progress, signal);
+};
+
 const readScreenshot: Reader = async (file, progress) => {
   progress(0, 'Loading the reader on this device (about 13 MB the first time)…');
   const { readScreenshot: read } = await import('./transcribe/ocr');
@@ -68,6 +75,8 @@ export function PasteScreen({
   const [transcripts, setTranscripts] = useState<Transcript[]>([]);
   const [blocked, setBlocked] = useState(false);
   const [live, setLive] = useState('');
+  const [speechLang, setSpeechLang] = useState<SpeechLanguage>('english');
+  const readVoice = useMemo(() => voiceReader(speechLang), [speechLang]);
   const pendingCount = unverified(transcripts).length;
   const showBlocked = blocked && pendingCount > 0;
 
@@ -260,6 +269,21 @@ export function PasteScreen({
             blocked={showBlocked}
             readers={{
               screenshot: { read: readScreenshot, label: 'Read a screenshot', accept: 'image/png,image/jpeg,image/webp', hint: 'Chat or email screenshots. Read on this device; the picture is never uploaded.' },
+              voice: {
+                read: readVoice,
+                label: 'Transcribe a voice note',
+                accept: 'audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac,.webm',
+                hint: 'Up to 5 minutes. Heard on this device; the audio is never uploaded. The first one downloads a speech model (about 80 MB, once).',
+                extra: (
+                  <label className="inline-flex min-h-11 items-center gap-2 text-[0.95rem]">
+                    Spoken in
+                    <select value={speechLang} onChange={(e) => setSpeechLang(e.target.value as SpeechLanguage)} className="min-h-11 rounded-md border border-sheet-edge bg-sheet px-2">
+                      <option value="english">English</option>
+                      <option value="hindi">Hindi / Hinglish (written in Devanagari)</option>
+                    </select>
+                  </label>
+                ),
+              },
             }}
           />
           {chatNotice && (

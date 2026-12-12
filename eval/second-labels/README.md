@@ -41,3 +41,19 @@ If a field has a clear requirement and a "not wanted" part, choose `confirmed`.
 
 Do not worry about getting it "right" against any answer key: honest disagreement is what the score measures.
 After the sheet is back, the owner runs `pnpm eval:agreement`.
+
+## The 60-request benchmark (Round 3)
+
+Two people label **all 60 requests** (dev + held-out + `eval/pool`), each alone. The authors' own
+labels are not used for this number.
+
+1. Each person makes their own blank sheet:
+   `pnpm eval:agreement -- --template --set benchmark --labeller <YourName>`
+   → `eval/second-labels/benchmark-<YourName>.json`
+2. Fill in every field of every request with one category (the same rules as above). Don't open
+   `eval/dev`, `eval/held-out` or the other person's sheet, and don't discuss requests until both
+   are done.
+3. When both sheets are complete:
+   `pnpm eval:agreement -- --pair eval/second-labels/benchmark-A.json eval/second-labels/benchmark-B.json`
+   → `eval/agreement.benchmark.json` with Cohen's kappa, n and the 0.85 target. A blank or unknown
+   cell anywhere, or the same name on both sheets, stops the script with no number.

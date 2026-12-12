@@ -54,6 +54,12 @@ function SetTable({ name, s }: { name: string; s: Record<'ai' | 'rules', SetSumm
     ...(ai.codeMixedVagueRecall && rules.codeMixedVagueRecall
       ? [['Vague-term recall, Hinglish and Devanagari words', `${pct(ai.codeMixedVagueRecall)} (${frac(ai.codeMixedVagueRecall)})`, `${pct(rules.codeMixedVagueRecall)} (${frac(rules.codeMixedVagueRecall)})`] as [string, string, string]]
       : []),
+    ...(ai.bundledCases && rules.bundledMissingRecall
+      ? [
+          [`Bundled requests (n = ${ai.bundledCases}): Missing recall`, `${pct(ai.bundledMissingRecall)} (${frac(ai.bundledMissingRecall)})`, `${pct(rules.bundledMissingRecall)} (${frac(rules.bundledMissingRecall)})`] as [string, string, string],
+          ['Bundled requests: quotes found verbatim at their offsets', `${pct(ai.bundledQuoteFidelity)} (${frac(ai.bundledQuoteFidelity)})`, `${pct(rules.bundledQuoteFidelity)} (${frac(rules.bundledQuoteFidelity)})`] as [string, string, string],
+        ]
+      : []),
     ['Confirmed items no label accounts for', String(ai.unlabelledConfirmed.length), String(rules.unlabelledConfirmed.length)],
     ['Stated fields wrongly shown Missing', String(ai.fakeGaps.length), String(rules.fakeGaps.length)],
     ['Project type correct', `${pct(ai.projectType)} (${frac(ai.projectType)})`, `${pct(rules.projectType)} (${frac(rules.projectType)})`],

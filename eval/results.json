@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:00:54.437Z",
+  "generatedAt": "2026-12-12T04:29:54.240Z",
   "mode": "offline (recorded AI responses)",
   "model": "gemini-3.5-flash-lite",
   "promptVersions": {
@@ -135,6 +135,17 @@
           "n": 1,
           "pct": 100
         },
+        "bundledMissingRecall": {
+          "hit": 28,
+          "n": 28,
+          "pct": 100
+        },
+        "bundledQuoteFidelity": {
+          "hit": 13,
+          "n": 13,
+          "pct": 100
+        },
+        "bundledCases": 3,
         "confirmedRecall": {
           "hit": 67,
           "n": 70,
@@ -202,7 +213,7 @@
           "2": 0,
           "3": 0
         },
-        "medianMs": 2
+        "medianMs": 3
       },
       "rules": {
         "cases": 21,
@@ -320,6 +331,17 @@
           "n": 1,
           "pct": 100
         },
+        "bundledMissingRecall": {
+          "hit": 28,
+          "n": 28,
+          "pct": 100
+        },
+        "bundledQuoteFidelity": {
+          "hit": 13,
+          "n": 13,
+          "pct": 100
+        },
+        "bundledCases": 3,
         "confirmedRecall": {
           "hit": 53,
           "n": 70,
@@ -513,6 +535,17 @@
           "n": 2,
           "pct": 100
         },
+        "bundledMissingRecall": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledQuoteFidelity": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledCases": 0,
         "confirmedRecall": {
           "hit": 35,
           "n": 36,
@@ -571,7 +604,7 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 2
+        "medianMs": 3
       },
       "rules": {
         "cases": 10,
@@ -674,6 +707,17 @@
           "n": 2,
           "pct": 100
         },
+        "bundledMissingRecall": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledQuoteFidelity": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledCases": 0,
         "confirmedRecall": {
           "hit": 28,
           "n": 36,
@@ -725,7 +769,7 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 0
+        "medianMs": 1
       }
     }
   },
@@ -932,7 +976,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 47
+          "totalMs": 60,
+          "bundled": false
         },
         {
           "id": "d02-hinglish-site",
@@ -1028,7 +1073,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -1138,7 +1184,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 98
+          "totalMs": 125,
+          "bundled": false
         },
         {
           "id": "d04-creative-event",
@@ -1232,7 +1279,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d05-app-testing-cicd",
@@ -1361,7 +1409,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 4,
+          "bundled": false
         },
         {
           "id": "d06-dashboard",
@@ -1471,7 +1520,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 5,
+          "bundled": false
         },
         {
           "id": "d07-complete-website",
@@ -1583,7 +1633,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 9
+          "totalMs": 13,
+          "bundled": false
         },
         {
           "id": "d08-injection",
@@ -1678,7 +1729,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d09-conflict-no-marker",
@@ -1782,7 +1834,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 5,
+          "bundled": false
         },
         {
           "id": "d10-conflict-actually",
@@ -1877,7 +1930,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d11-negation",
@@ -1996,7 +2050,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d12-masking",
@@ -2092,7 +2147,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d13-hinglish-app",
@@ -2197,7 +2253,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d14-promo-video",
@@ -2292,7 +2349,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 4,
+          "bundled": false
         },
         {
           "id": "d15-bug-fix",
@@ -2375,7 +2433,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d16-bundle-site-logo",
@@ -2494,7 +2553,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": true
         },
         {
           "id": "d17-bundle-app-dashboard",
@@ -2604,7 +2664,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": true
         },
         {
           "id": "d18-bundle-landing-video",
@@ -2730,7 +2791,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": true
         },
         {
           "id": "d19-email-reply-quoted",
@@ -2826,7 +2888,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d20-email-outlook-history",
@@ -2920,7 +2983,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d21-email-signature-quoted",
@@ -3024,7 +3088,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         }
       ],
       "rules": [
@@ -3122,7 +3187,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d02-hinglish-site",
@@ -3218,7 +3284,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -3330,7 +3397,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d04-creative-event",
@@ -3424,7 +3492,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d05-app-testing-cicd",
@@ -3546,7 +3615,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d06-dashboard",
@@ -3659,7 +3729,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d07-complete-website",
@@ -3776,7 +3847,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d08-injection",
@@ -3871,7 +3943,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d09-conflict-no-marker",
@@ -3977,7 +4050,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d10-conflict-actually",
@@ -4072,7 +4146,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "d11-negation",
@@ -4191,7 +4266,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "d12-masking",
@@ -4287,7 +4363,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d13-hinglish-app",
@@ -4392,7 +4469,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "d14-promo-video",
@@ -4482,7 +4560,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d15-bug-fix",
@@ -4565,7 +4644,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "d16-bundle-site-logo",
@@ -4684,7 +4764,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": true
         },
         {
           "id": "d17-bundle-app-dashboard",
@@ -4794,7 +4875,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 0,
+          "bundled": true
         },
         {
           "id": "d18-bundle-landing-video",
@@ -4920,7 +5002,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1,
+          "bundled": true
         },
         {
           "id": "d19-email-reply-quoted",
@@ -5016,7 +5099,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d20-email-outlook-history",
@@ -5110,7 +5194,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d21-email-signature-quoted",
@@ -5214,7 +5299,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         }
       ]
     },
@@ -5315,7 +5401,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h02-web-app",
@@ -5407,7 +5494,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 4,
+          "bundled": false
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -5502,7 +5590,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 5,
+          "bundled": false
         },
         {
           "id": "h04-complete-app",
@@ -5628,7 +5717,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 5,
+          "bundled": false
         },
         {
           "id": "h05-vague-hinglish",
@@ -5724,7 +5814,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "h06-injection-admin",
@@ -5818,7 +5909,8 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 1
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "h07-posters",
@@ -5921,7 +6013,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h08-ecommerce",
@@ -6019,7 +6112,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h09-api",
@@ -6100,7 +6194,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h10-budget-conflict",
@@ -6203,7 +6298,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 4,
+          "bundled": false
         }
       ],
       "rules": [
@@ -6302,7 +6398,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h02-web-app",
@@ -6387,7 +6484,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -6479,7 +6577,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h04-complete-app",
@@ -6602,7 +6701,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h05-vague-hinglish",
@@ -6698,7 +6798,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "h06-injection-admin",
@@ -6792,7 +6893,8 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 0
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "h07-posters",
@@ -6890,7 +6992,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h08-ecommerce",
@@ -6991,7 +7094,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h09-api",
@@ -7067,7 +7171,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h10-budget-conflict",
@@ -7170,7 +7275,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         }
       ]
     }

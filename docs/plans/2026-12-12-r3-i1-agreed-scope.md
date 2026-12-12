@@ -6,7 +6,7 @@
 
 **Architecture:** Three pure modules in `src/core` (TDD): `rules/agreement.ts` (affirmation detector), `scope.ts` (sign-off message, change-request reply, accept/undo), and a `baseline` option on `mergeReply` in `ledger.ts`. The UI keeps `ScopeAgreement` in `ReviewScreen` state (saved in session v2, already in the contract) and adds the Brief-tab flow and the Reply-tab change-request section. Zero AI calls added: an agreement reply is analysed like any reply.
 
-**Spec:** `plans/ROUND3_EXECUTION.md` §2 I1; `plans/ROUND3_PLAN.md` W5.
+**Spec:** `docs/plans/ROUND3_EXECUTION.md` §2 I1; `docs/plans/ROUND3_PLAN.md` W5.
 
 ## Global Constraints
 - Agreement is decided by code (rules) or by the user — never by the AI. Agreement only from a **client** segment of a reply, only when state is `sent`.

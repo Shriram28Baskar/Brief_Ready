@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-// I2.a/b (plans/ROUND3_EXECUTION.md §2): a bundled request gets every deliverable's checklist.
+// I2.a/b (docs/plans/ROUND3_EXECUTION.md §2): a bundled request gets every deliverable's checklist.
 // Replay mode: this text has no recorded AI, so it runs rules-only (as the notice says).
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const BUNDLE = 'Need a website with 5 pages and a logo for my bakery. Budget ₹40,000, needed by 20 Dec 2026.';

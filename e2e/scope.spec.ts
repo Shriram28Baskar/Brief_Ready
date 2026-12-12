@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-// I1 (plans/ROUND3_EXECUTION.md §2): the client's own "yes" closes the brief; later "small
+// I1 (docs/plans/ROUND3_EXECUTION.md §2): the client's own "yes" closes the brief; later "small
 // changes" are caught and answered politely. Replay mode: unrecorded replies run rules-only.
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });

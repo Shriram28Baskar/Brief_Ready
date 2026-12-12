@@ -125,4 +125,4 @@
 
 ### Task 10: Docs and evidence
 
-`docs/DECISIONS.md` (decision + every choice above), `docs/SERVICES.md`, `docs/AI_DISCLOSURE.md`, `docs/TESTING.md` (impeccable detect result), `README.md` (60-second path per improvement), `docs/CHANGES_ROUND3.md` (clause table: Done / Waiting on people, metric with n), `plans/ROUND3_EXECUTION.md` header. `pnpm check`, `pnpm e2e` (count 152+new), `pnpm eval:offline`.
+`docs/DECISIONS.md` (decision + every choice above), `docs/SERVICES.md`, `docs/AI_DISCLOSURE.md`, `docs/TESTING.md` (impeccable detect result), `README.md` (60-second path per improvement), `docs/round3/CHANGES_ROUND3.md` (clause table: Done / Waiting on people, metric with n), `docs/plans/ROUND3_EXECUTION.md` header. `pnpm check`, `pnpm e2e` (count 152+new), `pnpm eval:offline`.

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { SAMPLES } from '../src/ui/samples';
 
-// I3.b (plans/ROUND3_EXECUTION.md §2): open a WhatsApp export (.txt). Read in the browser; nothing
+// I3.b (docs/plans/ROUND3_EXECUTION.md §2): open a WhatsApp export (.txt). Read in the browser; nothing
 // is sent until Analyse. Uses the WhatsApp sample's text, so replay mode has its recorded AI.
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const CHAT = SAMPLES.find((s) => s.label === 'WhatsApp chat')!.text;

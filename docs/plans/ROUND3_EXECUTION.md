@@ -5,7 +5,7 @@
 | **Written** | 2026-12-11, before the window opens, against `4562594` |
 | **Window** | Opens **11 Dec 23:59**, closes **14 Dec 23:59**: 72 h, no late window. Call the start **H0**. Our own submit target is **H70 (14 Dec 21:59)**. |
 | **Relationship to ROUND3_PLAN.md** | That plan was written before the final rules came out. It still holds the detailed design of every workstream (W1–W10). **Where the two disagree, this file wins.** The changes are listed in §1. |
-| **Committed improvements** | **Superseded on 2026-12-12:** the commitment is §12 of `docs/BriefReady_Round2_Submission.pdf`, as submitted (team decision; DECISIONS.md). Status per clause: `docs/CHANGES_ROUND3.md`. I1–I3 work stays where it overlaps. The earlier answer below is kept for the record: the three named at Round 2 were taken to be ROUND3_PLAN.md §4: **I1** Agreed scope and change requests · **I2** Bundled requests and money-trap questions · **I3** Works on real conversations, every time. (Gate G1, 2026-12-11.) |
+| **Committed improvements** | **Superseded on 2026-12-12:** the commitment is §12 of `docs/BriefReady_Round2_Submission.pdf`, as submitted (team decision; DECISIONS.md). Status per clause: `docs/round3/CHANGES_ROUND3.md`. I1–I3 work stays where it overlaps. The earlier answer below is kept for the record: the three named at Round 2 were taken to be ROUND3_PLAN.md §4: **I1** Agreed scope and change requests · **I2** Bundled requests and money-trap questions · **I3** Works on real conversations, every time. (Gate G1, 2026-12-11.) |
 
 ---
 
@@ -143,7 +143,7 @@ The PDF is built from Markdown in the repo, so the repo and the PDF cannot drift
 | **Final product PDF** | `docs/round3/PRODUCT.md` → `docs/round3/BriefReady-Round3.pdf` | ~8–12 pages: problem and users; the product in screenshots; the main journey; and every section below, in the form's order |
 | Complete list of features | `docs/FEATURES.md` | Every feature, grouped by journey step, each with "where to try it" and its test file. Declared-not-built items in their own short list. |
 | Technical architecture and implementation summary | `docs/ARCHITECTURE.md` (updated) | Diagram; the 4-layer verification; masking; the new agreement and change-request flow; the session format; why AI never decides status |
-| Improvements after Round 2, incl. the three | `docs/CHANGES_ROUND3.md` | §2's clause table with Done / Declared, a before/after per clause, the metric, the tests and a 60-second path; then the J and U fixes |
+| Improvements after Round 2, incl. the three | `docs/round3/CHANGES_ROUND3.md` | §2's clause table with Done / Declared, a before/after per clause, the metric, the tests and a 60-second path; then the J and U fixes |
 | Testing details | `docs/TESTING.md` | Test counts copied from runner output; the judge-proofing matrix; e2e on desktop and phone; eval (dev, held-out, blind) with n and 95% ranges; load test; devices; axe; Lighthouse; cold-user sessions |
 | Product roadmap and future plan | `docs/ROADMAP.md` | Now / Next / Later with *why* and effort (ROUND3_PLAN.md §6 draft), "What we will not do", and the known limitations |
 

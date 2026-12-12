@@ -1,7 +1,7 @@
 # Round 3: what was built against the Round 2 submission (§12)
 
-The commitment is the text of §12 in [BriefReady_Round2_Submission.pdf](BriefReady_Round2_Submission.pdf),
-implemented as written (team decision, 12 Dec 2026; [DECISIONS.md](DECISIONS.md)). Each clause is
+The commitment is the text of §12 in [BriefReady_Round2_Submission.pdf](../BriefReady_Round2_Submission.pdf),
+implemented as written (team decision, 12 Dec 2026; [DECISIONS.md](../DECISIONS.md)). Each clause is
 listed below with its status and the evidence. **Done** means built, tested and running in the app.
 **Waiting on people** means the code and tooling are finished, but the clause cannot be completed
 without a person or a paid account. Numbers come from scripts, with their n; small n is said plainly.

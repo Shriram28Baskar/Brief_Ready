@@ -292,7 +292,7 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 
 ### Round 2 PDF §12 commitments (branch `r3/pdf-commitments`, 12 Dec 2026)
 
-Status of each clause: [CHANGES_ROUND3.md](CHANGES_ROUND3.md).
+Status of each clause: [CHANGES_ROUND3.md](round3/CHANGES_ROUND3.md).
 
 | Check | Result |
 |---|---|

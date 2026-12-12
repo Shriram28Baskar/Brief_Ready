@@ -148,3 +148,35 @@ describe('provenance in the brief', () => {
     expect(out).not.toMatch(/5 page.*transcribed/u);
   });
 });
+
+describe('group-chat screenshots: sender names', () => {
+  const W = 1000;
+  const L = (text: string, x0: number, x1: number, y0: number): OcrLine => ({ text, x0, x1, y0, y1: y0 + 30 });
+  const group: OcrLine[] = [
+    L('Priya Shah', 40, 260, 60), L('Need a logo for the cafe 10:01', 40, 600, 95),
+    L('~ Rahul', 40, 200, 160), L('Budget is 8000 rupees 10:02', 40, 560, 195),
+    L('and by Friday please 10:02', 40, 520, 250),
+    L('Noted! 10:03', 700, 960, 320),
+    L('Priya Shah', 40, 260, 390), L('Something bright 10:04', 40, 480, 425),
+  ];
+
+  it('uses the names when two or more senders appear; a sender\'s follow-up bubble keeps their name', () => {
+    expect(chatFromOcrLines(group, W)).toBe([
+      'Priya Shah: Need a logo for the cafe',
+      'Rahul: Budget is 8000 rupees',
+      'Rahul: and by Friday please',
+      'Me: Noted!',
+      'Priya Shah: Something bright',
+    ].join('\n'));
+  });
+
+  it('a one-to-one chat whose bubble starts "Hi Rohan" is not read as a name', () => {
+    const one: OcrLine[] = [L('Hi Rohan', 40, 240, 60), L('need a logo 10:01', 40, 500, 95), L('Sure 10:02', 700, 960, 160), L('Budget 8000 10:03', 40, 400, 230)];
+    expect(chatFromOcrLines(one, W)).toBe('Client: Hi Rohan need a logo\nMe: Sure\nClient: Budget 8000');
+  });
+
+  it('adding a group chat selects the sender with most messages (first on a tie) as the client; the user can change it', () => {
+    const t = T({ chat: true, text: chatFromOcrLines(group, W)! });
+    expect(addTranscript({ text: '', chat: false }, t)).toMatchObject({ chat: true, clientSpeaker: 'Priya Shah' });
+  });
+});

@@ -118,7 +118,7 @@ const TRAILING_TIME = /\s*\d{1,2}[:.]\d{2}(?:\s*[ap]\.?\s?m\.?)?\s*[✓✔√v/]
 export function chatFromOcrLines(lines: readonly OcrLine[], width: number): string | null {
   if (!(width > 0)) return null;
   type Side = 'client' | 'me';
-  const msgs: { side: Side; text: string; y1: number; h: number }[] = [];
+  const msgs: { side: Side; lines: string[]; y1: number; h: number }[] = [];
   const words = lines.filter((l) => HAS_WORD.test(l.text.replace(TRAILING_TIME, '')));
   if (words.length === 0) return null;
   const minX = Math.min(...words.map((l) => l.x0));
@@ -136,12 +136,48 @@ export function chatFromOcrLines(lines: readonly OcrLine[], width: number): stri
     const h = Math.max(1, l.y1 - l.y0);
     const last = msgs[msgs.length - 1];
     if (last && last.side === side && l.y0 - last.y1 < 0.6 * Math.max(h, last.h)) {
-      last.text = `${last.text} ${text}`;
+      last.lines.push(text);
       last.y1 = l.y1;
-    } else msgs.push({ side, text, y1: l.y1, h });
+    } else msgs.push({ side, lines: [text], y1: l.y1, h });
   }
   if (!msgs.some((m) => m.side === 'client') || !msgs.some((m) => m.side === 'me')) return null;
-  return msgs.map((m) => `${m.side === 'client' ? CHAT_CLIENT : CHAT_ME}: ${m.text}`).join('\n');
+
+  // Group chats: an incoming bubble may start with its sender's name. Used only when two or more
+  // different names appear, so "Hi Rohan" at the top of a one-to-one chat is never taken as a name.
+  const nameOf = (m: (typeof msgs)[number]) => (m.side === 'client' && m.lines.length > 1 ? senderName(m.lines[0]) : null);
+  const names = new Set(msgs.map(nameOf).filter((n): n is string => n !== null));
+  const grouped = names.size >= 2;
+  let current = CHAT_CLIENT;
+  return msgs.map((m) => {
+    if (m.side === 'me') return `${CHAT_ME}: ${m.lines.join(' ')}`;
+    const name = grouped ? nameOf(m) : null;
+    if (name) current = name;
+    return `${grouped ? current : CHAT_CLIENT}: ${(name ? m.lines.slice(1) : m.lines).join(' ')}`;
+  }).join('\n');
+}
+
+const GREETINGS = new Set(['hi', 'hello', 'hey', 'dear', 'ok', 'okay', 'thanks', 'thank', 'yes', 'no', 'sure', 'good', 'great', 'namaste', 'please', 'sir', 'madam', 'bhai']);
+const NAME_WORD = '(?:[\\p{Lu}][\\p{L}\\p{M}.\'’-]*|[\\p{sc=Deva}]+)';
+const NAME_LINE = new RegExp(`^(?:~\\s*)?(${NAME_WORD}(?:\\s+${NAME_WORD}){0,2})$`, 'u');
+
+/** A WhatsApp sender line: one to three capitalised (or Devanagari) words, optionally after "~", not a greeting. */
+function senderName(line: string): string | null {
+  const m = NAME_LINE.exec(line.trim());
+  if (!m || m[1].length > 30) return null;
+  return GREETINGS.has(m[1].split(/\s+/u)[0].toLowerCase()) ? null : m[1];
+}
+
+/** The sender with most messages other than "Me" (first to appear on a tie); "Client" when none. */
+function likelyClient(text: string): string {
+  const counts = new Map<string, number>();
+  for (const line of text.split('\n')) {
+    const m = /^([^:\n]{1,30}):\s/u.exec(line);
+    if (m && m[1] !== CHAT_ME) counts.set(m[1], (counts.get(m[1]) ?? 0) + 1);
+  }
+  let best = CHAT_CLIENT;
+  let most = 0;
+  for (const [name, n] of counts) if (n > most) [best, most] = [name, n];
+  return best;
 }
 
 /**
@@ -151,11 +187,12 @@ export function chatFromOcrLines(lines: readonly OcrLine[], width: number): stri
  */
 export function addTranscript(box: { text: string; chat: boolean }, t: Transcript): { text: string; chat?: boolean; clientSpeaker?: string; droppedMine: number } {
   if (!t.chat) return { text: insertTranscript(box.text, t), droppedMine: 0 };
+  const client = likelyClient(t.text);
   if (box.text.trim() === '' || box.chat) {
-    return { text: insertTranscript(box.text, t), chat: true, clientSpeaker: CHAT_CLIENT, droppedMine: 0 };
+    return { text: insertTranscript(box.text, t), chat: true, clientSpeaker: client, droppedMine: 0 };
   }
   const mine = new RegExp(`^${CHAT_ME}:`, 'u');
-  const theirs = new RegExp(`^${CHAT_CLIENT}:\\s*`, 'u');
+  const theirs = new RegExp(`^${client.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}:\\s*`, 'u');
   const lines = t.text.split('\n');
   const kept = lines.filter((l) => !mine.test(l)).map((l) => l.replace(theirs, ''));
   return { text: insertTranscript(box.text, { ...t, text: kept.join('\n') }), droppedMine: lines.length - kept.length };

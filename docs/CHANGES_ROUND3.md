@@ -10,12 +10,12 @@ without a person or a paid account. Numbers come from scripts, with their n; sma
 
 | Clause | Status | Evidence |
 |---|---|---|
-| Voice notes transcribed on the device | **Done** | Whisper base in a worker (`src/ui/transcribe/speech*.ts`). `e2e/voice.spec.ts` (stubbed recogniser); `e2e/voice-real.spec.ts` (real model, opt-in): 11 s clip → exact text, ~9 s recognition on a laptop, only GETs to Hugging Face for model files, no audio sent |
-| Screenshots read on the device | **Done** | tesseract.js 7 served from our origin (`src/ui/transcribe/ocr.ts`); chat screenshots split into `Client:` / `Me:` by bubble side. `e2e/intake.spec.ts` reads a rendered chat screenshot in ~3 s, no off-origin request |
-| Tagged "Transcribed — verify wording" | **Done** | Every transcript card carries the tag; text joins the request only after "I checked the wording" (e2e) |
+| Voice notes transcribed on the device | **Done** | Whisper base in a worker (`src/ui/transcribe/speech*.ts`). `e2e/voice.spec.ts` (stubbed recogniser); `e2e/voice-real.spec.ts` (real model, opt-in): 11 s clip → exact text, 4.1 s recognition on a laptop (multithreaded; 9 s single-threaded), only GETs to Hugging Face for model files, no audio sent. A Hindi voice note comes back in Devanagari, which the rules now read (numbers, units, months, हज़ार/लाख, deliverables; `tests/core/devanagari.test.ts`) |
+| Screenshots read on the device | **Done** | tesseract.js 7 served from our origin (`src/ui/transcribe/ocr.ts`); chat screenshots split into `Client:` / `Me:` by bubble side. `e2e/intake.spec.ts` reads a rendered chat screenshot in ~3 s, no off-origin request. Group chats keep sender names (`~ Rahul`, `Priya Shah`); the sender with most messages becomes the client, changeable |
+| Placed in the request sheet and tagged "Transcribed — verify wording" | **Done** | Every card carries the tag; text joins the request only after "I checked the wording", between visible marker lines. The tag follows the words: each point quoted from a transcript shows "Transcribed — verify wording · voice note" on its note, and "transcribed from a voice note" in the brief and the Sign-Off (`tests/core/transcripts.test.ts`, `e2e/voice.spec.ts`, `e2e/intake.spec.ts`) |
 | Native-reviewed Hinglish / code-mixed list | Built · **Waiting on people** | Lexicon 162 → 242 terms, Hinglish + Devanagari 48 → 100. Review sheet `docs/round3/HINGLISH_REVIEW.md` (`pnpm review:hinglish`) for a native speaker who did not write the list; `HINGLISH_REVIEW` stays `null` until it comes back signed |
 | Safe auto-detect of "Name: message" chats (F5) | **Done** | `isChatLike` (6 unit tests): label-style lines never trigger it; `e2e/intake.spec.ts` |
-| Target: under 30 s on a phone | **Not measured** | Laptop only: OCR ~3 s per screenshot; voice ~9 s recognition for an 11 s clip after a one-time ~77 MB download. Needs a run on a real mid-range phone |
+| Target: under 30 s on a phone | **Proxy only** · real phone waiting on people | Laptop with Chrome CPU throttling (`e2e/phone-proxy.spec.ts`): screenshot 4.9 s at 4x, 9.0 s at 6x (first run, OCR engine load included); voice recognition 5.8 s / 4.9 s for an 11 s clip (threaded; throttling may not slow workers fully, so likely optimistic). Voice also needs a one-time ~77 MB download (~30 s on this connection). A real mid-range phone run is still needed |
 | Target: Hinglish vague recall ≥ 95% | **Met on a tiny sample** | Vague-term recall, Hinglish/Devanagari words only: dev 100% (1/1), held-out 100% (2/2) (`docs/EVALUATION.md`). n = 3, too small to support the claim; the 60-request benchmark adds more |
 | Target: 0 unverified transcriptions in the brief | **Done (by construction)** | Unchecked text is never in the request box; Analyse is refused while any card is unticked (e2e) |
 
@@ -23,12 +23,12 @@ without a person or a paid account. Numbers come from scripts, with their n; sma
 
 | Clause | Status | Evidence |
 |---|---|---|
-| Stateless client link (`/fill#…`), no login, no database | **Done** | Questions travel compressed after `#`, which browsers never send. `e2e/fill.spec.ts`: no non-GET request from the client page, and no request carries the fragment or the answers. The reply is pasted back, and each answer is matched to its question by code |
+| Stateless client link (`/fill#…`), no login, no database | **Done** | Questions travel compressed after `#`, which browsers never send. `e2e/fill.spec.ts`: no non-GET request from the client page, and no request carries the fragment or the answers. The reply is pasted back, and each answer is matched to its question by code. The reply header carries `answered k of n` |
 | Request → Reply 1 → Reply 2 timeline with before → after diffs | **Done** | `src/core/timeline.ts`, Timeline panel in Reply; `e2e/reply.spec.ts` |
-| Scope-Locked Sign-Off PDF | **Done** | `src/core/signoff.ts` (lock code = SHA-256 of the agreed baseline), saved with the browser's print dialog; `e2e/scope.spec.ts` renders it to a real PDF |
+| Scope-Locked Sign-Off PDF | **Done** | `src/core/signoff.ts` (lock code = SHA-256 of the agreed baseline), saved with the browser's print dialog; `e2e/scope.spec.ts` renders it to a real PDF. Print dialog kept on purpose (Devanagari/₹ fonts, selectable text): see DECISIONS.md |
 | Target: 0 bytes stored server-side | **Done** | No server code for `/fill` (static page); see the e2e network checks |
 | Target: 100% diff/undo consistency | **Done** | Property test, 400 random runs: replaying each reply's changes gives the next state, and undoing every change in any order gives the start (`tests/core/timeline.test.ts`). It found and fixed a real bug: two values for one field in one reply |
-| Target: ≥ 85% of open P1/P2 resolved in one round | **Not measured** | Needs real client replies through the link |
+| Target: ≥ 85% of open P1/P2 resolved in one round | **Counted per reply** · not measured on real clients | The app now says "your client answered 3 of 5 questions; 2 are now Confirmed" after a link reply. Scripted case r11 (invented, rules-only) passes. The 85% figure needs real client replies |
 
 ## Improvement 3: trust at scale
 

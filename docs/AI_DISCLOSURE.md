@@ -46,6 +46,8 @@ None of these run in the deployed product.
 | Eval labels | `eval/dev`, `eval/held-out`, `eval/replies` | Drafted by Claude Code under the developer's direction, **before any AI run**, so the AI's answers could not shape them. Re-read on 2026-12-07 by Shriram Baskaran, the lead developer, who also wrote them (DECISIONS.md, 2026-12-07): a self-review. There is still no independent second rater. |
 | Round 3 benchmark pool | `eval/pool/*.json` | 29 invented requests **written by Claude Code** (12 Dec 2026), unlabelled. Labels for the 60-request benchmark come only from two people (`pnpm eval:agreement -- --pair …`); none have been filled in yet. |
 | Round 3 Hinglish additions | `src/core/lexicon/terms.ts` | Hinglish/Devanagari terms drafted with Claude Code; **not yet reviewed by a native speaker** (sheet: `docs/round3/HINGLISH_REVIEW.md`). |
+| Round 3 Devanagari rules | `src/core/rules/parsers.ts`, `deliverables.ts`, `extractors.ts` | Hindi number words, units, months, हज़ार/लाख/करोड़ and Devanagari deliverables drafted with Claude Code; tested on invented sentences, **not yet checked by a native speaker**. |
+| Round 3 scripted reply r11 | `eval/replies/r11-client-link-reply.json` | Invented client-link reply **written by Claude Code** (12 Dec 2026); its expected transitions follow the spec's status rules. No recorded AI for it, so it runs rules-only. |
 | Docs | `docs/**`, `README.md` | Drafted and structured by Sherin Tiffany with Claude Code. Every number comes from a script (`pnpm eval:offline`, `pnpm eval`) or a recorded test run. |
 
 ## Reviews and feedback

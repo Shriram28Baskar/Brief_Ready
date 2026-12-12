@@ -115,11 +115,15 @@ export function FillForm() {
           </p>
         )}
         {payload && (
-          <div className="space-y-8" lang={payload.lang === 'hinglish' ? 'hi-Latn' : 'en'}>
+          <div className="space-y-7" lang={payload.lang === 'hinglish' ? 'hi-Latn' : 'en'}>
             <div>
-              <h1 className="text-[2.1rem] leading-tight sm:text-[2.6rem]">{t.heading}</h1>
-              {payload.project && <p className="mt-1 font-semibold">{payload.project}</p>}
-              <p className="mt-2">{t.intro}</p>
+              {payload.project && (
+                <p className="inline-block rounded-md border border-sheet-edge bg-sheet px-2.5 py-0.5 text-[0.9rem] font-semibold text-ink-muted">
+                  {payload.project}
+                </p>
+              )}
+              <h1 className="mt-2 text-[2.1rem] leading-tight sm:text-[2.6rem]">{t.heading}</h1>
+              <p className="mt-2 text-ink-muted">{t.intro}</p>
             </div>
 
             <section aria-labelledby={`${uid}-understood`} className="rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet sm:px-6">
@@ -127,7 +131,7 @@ export function FillForm() {
               {payload.confirmed.length === 0 ? (
                 <p className="mt-1 text-ink-muted">{t.noneYet}</p>
               ) : (
-                <ul data-testid="fill-confirmed" className="mt-2.5 space-y-1.5">
+                <ul data-testid="fill-confirmed" className="mt-2.5 grid gap-1.5 sm:grid-cols-2">
                   {payload.confirmed.map((c) => (
                     <li key={c} className="flex items-start gap-2">
                       <TickMark className="mt-0.5 size-5 shrink-0 text-ok-ink" />
@@ -138,41 +142,63 @@ export function FillForm() {
               )}
             </section>
 
-            <ol className="space-y-5">
-              {payload.questions.map((q) => {
-                const id = `${uid}-q${q.n}`;
-                return (
-                  <li key={q.n} className="rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet sm:px-6">
-                    <label htmlFor={id} className="flex items-baseline gap-2">
-                      <span className="font-display text-[1.25rem]">{q.n}.</span>
-                      <span className="text-[1.0625rem] font-semibold">{q.text}</span>
-                    </label>
-                    <p className="ml-7 text-[0.95rem] text-ink-muted">{q.priority === 'P1' ? t.p1 : t.p2}</p>
-                    <textarea
-                      id={id}
-                      rows={2}
-                      maxLength={300}
-                      value={answers[q.n] ?? ''}
-                      onChange={(e) => setAnswers((a) => ({ ...a, [q.n]: e.target.value }))}
-                      placeholder={t.placeholder}
-                      className="mt-2 block w-full resize-y rounded-md border border-sheet-edge bg-sheet px-3 py-2 placeholder:text-ink-muted focus-visible:border-ink"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setAnswers((a) => ({ ...a, [q.n]: t.notSure }))}
-                      className="mt-1 inline-flex min-h-11 items-center rounded-md px-2 text-[0.95rem] font-medium text-ink-muted underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg hover:text-ink"
-                    >
-                      {t.notSure}<span className="sr-only"> ({q.n})</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
+            {(['P1', 'P2'] as const).map((pri) => {
+              const groupQs = payload.questions.filter((q) => q.priority === pri);
+              if (groupQs.length === 0) return null;
+              return (
+                <section key={pri} aria-labelledby={`${uid}-${pri}`} className="space-y-2.5">
+                  <h2 id={`${uid}-${pri}`} className="text-[1.35rem] leading-tight sm:text-[1.5rem]">
+                    {pri === 'P1' ? t.p1 : t.p2}
+                  </h2>
+                  <ol className="divide-y divide-sheet-edge overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+                    {groupQs.map((q) => {
+                      const id = `${uid}-q${q.n}`;
+                      const notSure = (answers[q.n] ?? '') === t.notSure;
+                      return (
+                        <li key={q.n} className="px-5 py-4 sm:px-6">
+                          <label htmlFor={id} className="flex items-baseline gap-2.5">
+                            <span className="font-display text-[1.25rem] text-ink-muted">{q.n}.</span>
+                            <span className="text-[1.0625rem] font-semibold">{q.text}</span>
+                          </label>
+                          <div className="mt-2.5 pl-6">
+                            <textarea
+                              id={id}
+                              rows={2}
+                              maxLength={300}
+                              value={answers[q.n] ?? ''}
+                              onChange={(e) => setAnswers((a) => ({ ...a, [q.n]: e.target.value }))}
+                              placeholder={t.placeholder}
+                              className="block w-full resize-y rounded-md border border-sheet-edge bg-sheet px-3 py-2 placeholder:text-ink-muted focus-visible:border-ink"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setAnswers((a) => ({ ...a, [q.n]: t.notSure }))}
+                              className={`mt-2 inline-flex min-h-11 items-center rounded-md border px-3 text-[0.875rem] font-medium transition-colors ${
+                                notSure
+                                  ? 'border-ink bg-quote-bg font-semibold text-ink'
+                                  : 'border-sheet-edge bg-quote-bg/55 text-ink-muted hover:border-ink hover:bg-quote-bg hover:text-ink'
+                              }`}
+                            >
+                              {t.notSure}<span className="sr-only"> ({q.n})</span>
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
+              );
+            })}
 
             <section aria-labelledby={`${uid}-preview`} className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-sheet-edge px-5 py-3 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sheet-edge px-5 py-3 sm:px-6">
                 <h2 id={`${uid}-preview`} className="text-[1.35rem] leading-tight">{t.preview}</h2>
-                <span className="text-[0.95rem] tabular-nums text-ink-muted">{answeredCount} / {payload.questions.length}</span>
+                <div className="flex items-center gap-3">
+                  <div aria-hidden="true" className="h-2 w-24 overflow-hidden rounded-sm border border-sheet-edge bg-desk">
+                    <div className="h-full bg-ok-ink" style={{ width: `${Math.round((answeredCount / payload.questions.length) * 100)}%` }} />
+                  </div>
+                  <span className="text-[0.95rem] font-semibold tabular-nums text-ink-muted">{answeredCount} / {payload.questions.length}</span>
+                </div>
               </div>
               <pre data-testid="fill-reply" tabIndex={0} aria-label={t.preview} className="max-h-80 overflow-auto whitespace-pre-wrap px-5 py-4 font-sans sm:px-6">
                 {answeredCount > 0 ? reply : <span className="text-ink-muted">{t.empty}</span>}

@@ -33,10 +33,10 @@ const SET_NAME: Record<string, string> = { dev: 'Development set', 'held-out': '
 
 function Stat({ value, label, detail }: { value: string; label: string; detail: string }) {
   return (
-    <div className="rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet">
-      <dt className="font-semibold">{label}</dt>
-      <dd className="font-display text-[2.2rem] leading-tight text-ink">{value}</dd>
-      <dd className="text-[0.95rem] text-ink-muted">{detail}</dd>
+    <div className="flex flex-col rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet">
+      <dt className="min-h-[2.75rem] font-semibold leading-snug">{label}</dt>
+      <dd className="mt-1 font-display text-[2.2rem] leading-tight text-ink">{value}</dd>
+      <dd className="mt-1.5 text-[0.95rem] text-ink-muted">{detail}</dd>
     </div>
   );
 }
@@ -168,9 +168,9 @@ export default function EvidencePage() {
           <Stat value={`${offline.replies.passed}/${offline.replies.total}`} label="Reply transitions" detail="Scripted client replies that move points Missing/Unclear → Confirmed, raise conflicts or supersede." />
         </dl>
 
-        <section aria-labelledby="integrity-heading" className="max-w-[70ch] space-y-2 rounded-lg border border-sheet-edge bg-sheet px-5 py-4">
-          <h2 id="integrity-heading" className="text-[1.3rem] leading-tight">A guarantee, not a score</h2>
-          <p>
+        <section aria-labelledby="integrity-heading" className="rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet sm:px-6">
+          <h2 id="integrity-heading" className="text-[1.35rem] leading-tight">A guarantee, not a score</h2>
+          <p className="mt-2 max-w-[72ch]">
             Every quote and value shown to a user is cut from the client’s own text at the offsets the AI named; the AI’s wording is never displayed.
             The eval re-checks this on every accepted item: {fid.hit} of {fid.n} matched, and the script fails if even one does not.
             It is a test that must always pass, so it is listed here as a check and not counted as accuracy.

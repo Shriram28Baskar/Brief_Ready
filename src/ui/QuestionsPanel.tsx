@@ -133,33 +133,35 @@ function QuestionRow({ q, n, lang, answered, onChange }: { q: Question; n: numbe
                 {q.userText}
               </span>
             )}
-            <div className="-my-1 flex flex-wrap items-center gap-x-1">
-              <p className="mr-1 text-[0.95rem] text-ink-muted">{WHY[q.why]}</p>
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[0.9rem] text-ink-muted">{WHY[q.why]}</p>
               {answered && !q.selected && (
-                <p data-testid="unticked-note" className="basis-full text-[0.95rem] text-ink-muted">
+                <p data-testid="unticked-note" className="basis-full text-[0.9rem] text-ink-muted">
                   Unticked because you added an answer — tick it if you want the client to confirm in writing.
                 </p>
               )}
-              <button
-                ref={openerRef}
-                type="button"
-                onClick={() => {
-                  setDraft(text);
-                  setEditing(true);
-                }}
-                className="inline-flex min-h-11 items-center rounded-md px-2 text-[0.95rem] font-medium text-ink-muted hover:bg-quote-bg hover:text-ink"
-              >
-                Edit<span className="sr-only"> {which}</span>
-              </button>
-              {q.userText && (
+              <div className="flex items-center gap-1.5">
                 <button
+                  ref={openerRef}
                   type="button"
-                  onClick={() => onChange({ userText: undefined })}
-                  className="inline-flex min-h-11 items-center rounded-md px-2 text-[0.95rem] font-medium text-ink-muted hover:bg-quote-bg hover:text-ink"
+                  onClick={() => {
+                    setDraft(text);
+                    setEditing(true);
+                  }}
+                  className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-quote-bg/55 px-3 text-[0.875rem] font-medium text-ink hover:border-ink hover:bg-quote-bg"
                 >
-                  Undo<span className="sr-only"> your wording for {which}</span>
+                  Edit<span className="sr-only"> {which}</span>
                 </button>
-              )}
+                {q.userText && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ userText: undefined })}
+                    className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-quote-bg/55 px-3 text-[0.875rem] font-medium text-ink hover:border-ink hover:bg-quote-bg"
+                  >
+                    Undo<span className="sr-only"> your wording for {which}</span>
+                  </button>
+                )}
+              </div>
             </div>
           </>
         )}
@@ -229,83 +231,87 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
   ].filter((g) => g.qs.length > 0);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-2xl">Questions to send</h2>
-        <p className="text-ink-muted">
-          {selected} of {questions.length} selected
-        </p>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(22rem,1fr)] lg:items-start">
+      <div className="min-w-0 space-y-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 className="text-2xl">Questions to send</h2>
+          <p className="text-ink-muted">
+            {selected} of {questions.length} selected
+          </p>
+        </div>
+
+        {groups.map((g) => (
+          <section key={g.key} aria-labelledby={`qgroup-${g.key}`}>
+            <h3 id={`qgroup-${g.key}`} className="text-[1.35rem] leading-tight sm:text-[1.6rem]">
+              {g.title}
+            </h3>
+            <p className="mb-2 text-[0.95rem] text-ink-muted">{g.note}</p>
+            <ol className="divide-y divide-sheet-edge overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+              {g.qs.map((q) => {
+                const k = selectedQs.indexOf(q);
+                const n = k >= 0 ? k + 1 : null;
+                return <QuestionRow key={q.id} q={q} n={n} lang={lang} answered={answeredFields.has(q.field)} onChange={(patch) => onChange(q.id, patch)} />;
+              })}
+            </ol>
+          </section>
+        ))}
       </div>
 
-      {groups.map((g) => (
-        <section key={g.key} aria-labelledby={`qgroup-${g.key}`}>
-          <h3 id={`qgroup-${g.key}`} className="text-[1.35rem] leading-tight sm:text-[1.6rem]">
-            {g.title}
-          </h3>
-          <p className="mb-2 text-[0.95rem] text-ink-muted">{g.note}</p>
-          <ol className="divide-y divide-sheet-edge overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
-            {g.qs.map((q) => {
-              const k = selectedQs.indexOf(q);
-              const n = k >= 0 ? k + 1 : null;
-              return <QuestionRow key={q.id} q={q} n={n} lang={lang} answered={answeredFields.has(q.field)} onChange={(patch) => onChange(q.id, patch)} />;
-            })}
-          </ol>
-        </section>
-      ))}
-
-      <section aria-labelledby="preview-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
-        <header className="space-y-3 border-b border-sheet-edge px-5 py-4 sm:px-6">
-          <h3 id="preview-heading" className="text-[1.35rem] leading-tight sm:text-[1.6rem]">
-            Message to the client
-          </h3>
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
-            <Segmented legend="Format" options={FORMATS} value={format} onChange={onFormat} />
-            <Segmented legend="Language" options={LANGS} value={lang} onChange={onLang} />
-          </div>
-        </header>
-        {/* Focusable: a long message scrolls, and keyboard users must be able to scroll it (WCAG 2.1.1). */}
-        <pre
-          ref={previewRef}
-          tabIndex={0}
-          aria-label="Message to the client"
-          data-testid="message-preview"
-          aria-live="off"
-          className="max-h-[28rem] overflow-auto whitespace-pre-wrap px-5 py-4 font-sans text-ink sm:px-6"
-        >
-          {message || <span className="text-ink-muted">Select at least one question to build the message.</span>}
-        </pre>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sheet-edge px-5 py-3 sm:px-6">
-          <p id={hintId} className="text-[0.95rem] text-ink-muted">
-            {message ? (canShareNow ? 'Nothing is sent from here. You paste or share it yourself.' : 'Nothing is sent from here. You paste it yourself.') : 'Copy is off until a question is selected.'}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void copy()}
-            disabled={!message}
-            aria-describedby={hintId}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-shell-edge bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-not-allowed disabled:opacity-60"
+      <aside className="min-w-0 space-y-5 lg:sticky lg:top-16">
+        <section aria-labelledby="preview-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+          <header className="space-y-3 border-b border-sheet-edge px-5 py-4 sm:px-6">
+            <h3 id="preview-heading" className="text-[1.35rem] leading-tight sm:text-[1.6rem]">
+              Message to the client
+            </h3>
+            <div className="flex flex-wrap gap-x-5 gap-y-2.5">
+              <Segmented legend="Format" options={FORMATS} value={format} onChange={onFormat} />
+              <Segmented legend="Language" options={LANGS} value={lang} onChange={onLang} />
+            </div>
+          </header>
+          {/* Focusable: a long message scrolls, and keyboard users must be able to scroll it (WCAG 2.1.1). */}
+          <pre
+            ref={previewRef}
+            tabIndex={0}
+            aria-label="Message to the client"
+            data-testid="message-preview"
+            aria-live="off"
+            className="max-h-[26rem] overflow-auto whitespace-pre-wrap px-5 py-4 font-sans text-ink sm:px-6"
           >
-            <CopyIcon className="size-5" />
-            {copied ? 'Copied' : 'Copy message'}
-          </button>
-          {canShareNow && (
-            <button
-              type="button"
-              onClick={() => void share()}
-              disabled={!message}
-              aria-describedby={hintId}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <ShareIcon className="size-5" />
-              Share…
-            </button>
-          )}
+            {message || <span className="text-ink-muted">Select at least one question to build the message.</span>}
+          </pre>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sheet-edge px-5 py-3 sm:px-6">
+            <p id={hintId} className="text-[0.9rem] text-ink-muted">
+              {message ? (canShareNow ? 'Nothing is sent from here. You paste or share it yourself.' : 'Nothing is sent from here. You paste it yourself.') : 'Copy is off until a question is selected.'}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void copy()}
+                disabled={!message}
+                aria-describedby={hintId}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-shell-edge bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <CopyIcon className="size-5" />
+                {copied ? 'Copied' : 'Copy message'}
+              </button>
+              {canShareNow && (
+                <button
+                  type="button"
+                  onClick={() => void share()}
+                  disabled={!message}
+                  aria-describedby={hintId}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <ShareIcon className="size-5" />
+                  Share…
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {clientLink && <ClientLink questions={questions} lang={lang} confirmed={clientLink.confirmed} project={clientLink.project} announce={announce} />}
+        {clientLink && <ClientLink questions={questions} lang={lang} confirmed={clientLink.confirmed} project={clientLink.project} announce={announce} />}
+      </aside>
     </div>
   );
 }

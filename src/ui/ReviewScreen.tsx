@@ -174,9 +174,10 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
 
   const visibleTabs = TABS.filter((t) => !(isDesktop && t.mobileOnly));
   const shownTab: TabKey = isDesktop && active === 'original' ? 'review' : active;
-  const showOriginal = isDesktop || shownTab === 'original';
-  const showRight = isDesktop || shownTab !== 'original';
   const rightTab: Exclude<TabKey, 'original'> = shownTab === 'original' ? 'review' : shownTab;
+  const showSplit = isDesktop && (rightTab === 'review' || rightTab === 'reply');
+  const showOriginal = isDesktop ? showSplit : shownTab === 'original';
+  const showRight = isDesktop || shownTab !== 'original';
 
   // Move focus / scroll after the tab switch has rendered (DOM only, no state updates).
   useEffect(() => {
@@ -206,6 +207,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
     if (target === 'question') setActive('questions');
     else if (target === 'mark') {
       if (!isDesktop) setActive('original');
+      else if (rightTab !== 'review' && rightTab !== 'reply') setActive('review');
     } else setActive('review');
     setPending((p) => ({ target, id, n: (p?.n ?? 0) + 1 }));
   };
@@ -401,7 +403,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
           </div>
         </div>
 
-        {!isDesktop && tally}
+        {(!isDesktop || !showOriginal) && tally}
       </div>
 
       {result.notices.length > 0 && (
@@ -418,7 +420,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
 
       {!isDesktop && tablist}
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-10 print-brief:mt-0 print-brief:block">
+      <div className={`mt-6 print-brief:mt-0 print-brief:block ${showSplit ? 'grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-10' : ''}`}>
         <section
           id="panel-original"
           role={isDesktop ? undefined : 'tabpanel'}
@@ -426,7 +428,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
           hidden={!showOriginal}
           className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-auto lg:rounded-lg print-brief:hidden"
         >
-          {isDesktop && <div className="mb-4">{tally}</div>}
+          {isDesktop && showOriginal && <div className="mb-4">{tally}</div>}
           <div className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-sheet-edge px-5 py-3 sm:px-6">
               <h2 id="original-heading" className="text-2xl">

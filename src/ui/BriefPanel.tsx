@@ -43,7 +43,7 @@ function SeeQuestion({ n, onSeeQuestion }: { n: number | null; onSeeQuestion: Pr
     <button
       type="button"
       onClick={() => onSeeQuestion(n)}
-      className="-my-2.5 inline-flex min-h-11 items-center rounded-md px-1.5 text-[0.95rem] font-semibold hover:bg-quote-bg print-brief:hidden"
+      className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-quote-bg/55 px-2.5 text-[0.875rem] font-semibold text-ink hover:border-ink hover:bg-quote-bg print-brief:hidden"
     >
       See question {n}
     </button>
@@ -55,45 +55,54 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
   const value = rest.join(': ');
   switch (line.kind) {
     case 'template':
-      return <p className="pl-8">{line.text}</p>;
+      return <p className="text-ink-muted">{line.text}</p>;
     case 'client':
       return (
-        <div className="flex items-start gap-2">
-          <TickMark className="mt-0.5 size-6 shrink-0 text-ok-ink" title="Confirmed" />
-          <div className="min-w-0">
-            <p>{line.text}</p>
+        <div className="flex items-start gap-2.5">
+          <TickMark className="mt-0.5 size-5 shrink-0 text-ok-ink" title="Confirmed" />
+          <div className="min-w-0 flex-1">
+            <p>
+              {value ? <><span className="font-semibold">{label}:</span> {value}</> : line.text}
+            </p>
             {line.quote && (
               <button
                 type="button"
                 onClick={() => onShowInText(line.itemIds[0])}
-                className="-mx-1 inline-flex min-h-11 items-center rounded-md px-1 py-1.5 text-left font-mono text-[0.95rem] text-ink-muted hover:bg-quote-bg hover:text-ink"
+                className="-mx-1 inline-flex min-h-11 items-center rounded-md px-1.5 py-1 text-left font-mono text-[0.9rem] text-ink-muted hover:bg-quote-bg hover:text-ink"
               >
                 <span className="sr-only">Show in text: </span>(client: “{line.quote}”{line.transcribed ? `, ${TRANSCRIBED_LABEL[line.transcribed]}` : ''})
               </button>
             )}
-            <SeeQuestion n={line.questionNumber} onSeeQuestion={onSeeQuestion} />
+            {line.questionNumber && (
+              <div className="mt-1">
+                <SeeQuestion n={line.questionNumber} onSeeQuestion={onSeeQuestion} />
+              </div>
+            )}
           </div>
         </div>
       );
     case 'edited':
     case 'added':
       return (
-        <div className="flex items-start gap-2">
-          <PencilIcon className="mt-0.5 size-6 shrink-0 text-ink-muted" />
-          <div className="min-w-0">
-            <p>
-              {label}: <span className="underline decoration-ink-muted decoration-dotted underline-offset-4">{value}</span>{' '}
-              <span className="text-[0.95rem] font-semibold text-ink-muted">({USER_LABEL[line.kind]})</span>
-            </p>
-            <SeeQuestion n={line.questionNumber} onSeeQuestion={onSeeQuestion} />
+        <div className="flex items-start gap-2.5">
+          <PencilIcon className="mt-0.5 size-5 shrink-0 text-ink-muted" />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p>
+                <span className="font-semibold">{label}:</span>{' '}
+                <span className="underline decoration-ink-muted decoration-dotted underline-offset-4">{value}</span>{' '}
+                <span className="text-[0.9rem] font-semibold text-ink-muted">({USER_LABEL[line.kind]})</span>
+              </p>
+              <SeeQuestion n={line.questionNumber} onSeeQuestion={onSeeQuestion} />
+            </div>
           </div>
         </div>
       );
     case 'tbc':
       return (
-        <div className="flex flex-wrap items-center gap-x-2 pl-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pl-7.5">
           <p>
-            {label}: <span className="blank">{value}</span>
+            <span className="font-semibold">{label}:</span> <span className="blank">{value}</span>
           </p>
           <SeeQuestion n={line.questionNumber} onSeeQuestion={onSeeQuestion} />
         </div>
@@ -142,97 +151,79 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
     );
   };
 
+  const projectSec = brief.sections.find((s) => s.title === 'Project');
+  const boundariesSec = brief.sections.find((s) => s.title === SCOPE_BOUNDARIES);
+  const specLines = brief.sections.filter((s) => s.title !== 'Project' && s.title !== SCOPE_BOUNDARIES).flatMap((s) => s.lines);
+
   return (
-    <div className="space-y-6">
-      {agreement}
-      <div className="flex flex-wrap items-end justify-between gap-3 print-brief:hidden">
-        <Segmented legend="Copy as" options={FORMATS} value={format} onChange={onFormat} />
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className={
-              agreed
-                ? 'inline-flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold text-ink-muted hover:bg-quote-bg hover:text-ink'
-                : 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg'
-            }
-          >
-            <PrintIcon className="size-5" />
-            {agreed ? 'Print brief' : 'Print or save as PDF'}
-          </button>
-          <button
-            type="button"
-            onClick={() => void copy('brief')}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-shell-edge bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90"
-          >
-            <CopyIcon className="size-5" />
-            {copied === 'brief' ? 'Copied' : 'Copy brief'}
-          </button>
-          {canShareNow && (
-            <button
-              type="button"
-              onClick={() => void share()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg"
-            >
-              <ShareIcon className="size-5" />
-              Share…
-            </button>
-          )}
-        </div>
-      </div>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(21rem,1fr)] lg:items-start print-brief:block print-brief:space-y-6">
+      <div className="min-w-0 space-y-5">
+        {fallback && (
+          <div className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet print-brief:hidden">
+            <p className="flex items-center gap-2 border-b border-sheet-edge px-5 py-3 font-semibold sm:px-6">
+              <NoteIcon className="size-5 shrink-0" />
+              Copy blocked by your browser. Press Ctrl+C to copy the selected text.
+            </p>
+            <pre ref={fallbackRef} tabIndex={-1} aria-label="Text to copy" className="max-h-64 overflow-auto whitespace-pre-wrap px-5 py-3 font-sans sm:px-6">
+              {fallback}
+            </pre>
+          </div>
+        )}
 
-      {fallback && (
-        <div className="overflow-hidden print-brief:hidden rounded-lg border border-sheet-edge bg-sheet">
-          <p className="flex items-center gap-2 border-b border-sheet-edge px-5 py-3 font-semibold sm:px-6">
-            <NoteIcon className="size-5 shrink-0" />
-            Copy blocked by your browser. Press Ctrl+C to copy the selected text.
-          </p>
-          <pre ref={fallbackRef} tabIndex={-1} aria-label="Text to copy" className="max-h-64 overflow-auto whitespace-pre-wrap px-5 py-3 font-sans sm:px-6">
-            {fallback}
-          </pre>
-        </div>
-      )}
-
-      <article aria-labelledby="brief-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet print-brief:break-inside-auto print-brief:shadow-none">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sheet-edge px-5 py-4 sm:px-6">
-          <h2 id="brief-heading" className="text-2xl">
-            Project brief
-          </h2>
-          <p className="stamp">{brief.banner}</p>
-        </header>
-        <div className="space-y-5 px-5 py-5 sm:px-6">
-          {brief.sections.map((s) => (
-            <section key={s.title} aria-labelledby={`brief-${s.title}`}>
-              {s.title === SCOPE_BOUNDARIES ? (
-                // Pasted under a quote on its own, so it has its own copy button.
-                <div className="flex flex-wrap items-center justify-between gap-x-3">
-                  <h3 id={`brief-${s.title}`} className="text-[1.25rem] leading-snug">
-                    {s.title}
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => void copy('boundaries')}
-                    className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-semibold hover:bg-quote-bg print-brief:hidden"
-                  >
-                    <CopyIcon className="size-5" />
-                    {copied === 'boundaries' ? 'Copied' : 'Copy boundaries'}
-                  </button>
-                </div>
-              ) : (
-                <h3 id={`brief-${s.title}`} className="text-[1.25rem] leading-snug">
-                  {s.title}
-                </h3>
+        <article aria-labelledby="brief-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet print-brief:break-inside-auto print-brief:shadow-none">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sheet-edge px-5 py-4 sm:px-6">
+            <div>
+              <h2 id="brief-heading" className="text-2xl">
+                Project brief
+              </h2>
+              {projectSec && (
+                <p className="text-[0.95rem] text-ink-muted">{projectSec.lines.map((l) => l.text).join(' · ')}</p>
               )}
+            </div>
+            <p className="stamp">{brief.banner}</p>
+          </header>
+
+          {specLines.length > 0 && (
+            <section aria-labelledby="brief-spec" className="px-5 py-2 sm:px-6">
+              <h3 id="brief-spec" className="sr-only">
+                Specification
+              </h3>
+              <ul className="divide-y divide-sheet-edge">
+                {specLines.map((l) => (
+                  <li key={`${l.kind}:${l.text}:${l.itemIds.join(',')}`} className="py-2.5">
+                    <Line line={l} onShowInText={onShowInText} onSeeQuestion={onSeeQuestion} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {boundariesSec && (
+            <section aria-labelledby={`brief-${SCOPE_BOUNDARIES}`} className="border-t border-sheet-edge px-5 py-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-x-3">
+                <h3 id={`brief-${SCOPE_BOUNDARIES}`} className="text-[1.25rem] leading-snug">
+                  {boundariesSec.title}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => void copy('boundaries')}
+                  className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2.5 font-semibold hover:bg-quote-bg print-brief:hidden"
+                >
+                  <CopyIcon className="size-5" />
+                  {copied === 'boundaries' ? 'Copied' : 'Copy boundaries'}
+                </button>
+              </div>
               <ul className="mt-1.5 space-y-1.5">
-                {s.lines.map((l) => (
+                {boundariesSec.lines.map((l) => (
                   <li key={`${l.kind}:${l.text}:${l.itemIds.join(',')}`}>
                     <Line line={l} onShowInText={onShowInText} onSeeQuestion={onSeeQuestion} />
                   </li>
                 ))}
               </ul>
             </section>
-          ))}
-          <div className={notes.trim() ? '' : 'print-brief:hidden'}>
+          )}
+
+          <div className={`border-t border-sheet-edge px-5 py-4 sm:px-6 ${notes.trim() ? '' : 'print-brief:hidden'}`}>
             <label htmlFor={notesId} className="block font-display text-[1.25rem] leading-snug">
               Your notes
             </label>
@@ -258,35 +249,75 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
               ))}
             </ul>
           </div>
-        </div>
-      </article>
+        </article>
+      </div>
 
-      <section aria-labelledby="checklist-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet print-brief:break-inside-avoid print-brief:shadow-none">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sheet-edge px-5 py-3 sm:px-6">
-          <h2 id="checklist-heading" className="text-2xl">
-            Deliverables checklist
-          </h2>
-          <button
-            type="button"
-            onClick={() => void copy('checklist')}
-            className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-semibold hover:bg-quote-bg print-brief:hidden"
-          >
-            <CopyIcon className="size-5" />
-            {copied === 'checklist' ? 'Copied' : 'Copy checklist'}
-          </button>
-        </header>
-        <ul className="space-y-1 px-5 py-4 sm:px-6">
-          {checklist.map((l, i) => (
-            <li key={`${i}:${l.text}`} className="flex items-start gap-3">
-              <span aria-hidden="true" className={`mt-1 size-[1.1rem] shrink-0 rounded-[3px] border-[1.5px] ${l.open ? 'border-dashed border-ink-muted' : 'border-ink'}`} />
-              <span className={l.open ? 'text-ink-muted' : ''}>
-                {l.text}
-                {l.userLabel && <span className="text-[0.95rem] font-semibold text-ink-muted"> ({l.userLabel})</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <aside className="min-w-0 space-y-5 lg:sticky lg:top-16 print-brief:space-y-6">
+        {agreement}
+
+        <section aria-label="Export brief" className="space-y-3 rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet print-brief:hidden sm:px-6">
+          <Segmented legend="Copy as" options={FORMATS} value={format} onChange={onFormat} />
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => void copy('brief')}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-shell-edge bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90"
+            >
+              <CopyIcon className="size-5" />
+              {copied === 'brief' ? 'Copied' : 'Copy brief'}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className={
+                agreed
+                  ? 'inline-flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold text-ink-muted hover:bg-quote-bg hover:text-ink'
+                  : 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg'
+              }
+            >
+              <PrintIcon className="size-5" />
+              {agreed ? 'Print brief' : 'Print or save as PDF'}
+            </button>
+            {canShareNow && (
+              <button
+                type="button"
+                onClick={() => void share()}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg"
+              >
+                <ShareIcon className="size-5" />
+                Share…
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section aria-labelledby="checklist-heading" className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet print-brief:break-inside-avoid print-brief:shadow-none">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sheet-edge px-5 py-3 sm:px-6">
+            <h2 id="checklist-heading" className="text-2xl">
+              Deliverables checklist
+            </h2>
+            <button
+              type="button"
+              onClick={() => void copy('checklist')}
+              className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2.5 font-semibold hover:bg-quote-bg print-brief:hidden"
+            >
+              <CopyIcon className="size-5" />
+              {copied === 'checklist' ? 'Copied' : 'Copy checklist'}
+            </button>
+          </header>
+          <ul className="space-y-1.5 px-5 py-4 sm:px-6">
+            {checklist.map((l, i) => (
+              <li key={`${i}:${l.text}`} className="flex items-start gap-3">
+                <span aria-hidden="true" className={`mt-1 size-[1.1rem] shrink-0 rounded-[3px] border-[1.5px] ${l.open ? 'border-dashed border-ink-muted' : 'border-ink'}`} />
+                <span className={l.open ? 'text-ink-muted' : ''}>
+                  {l.text}
+                  {l.userLabel && <span className="text-[0.95rem] font-semibold text-ink-muted"> ({l.userLabel})</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </aside>
     </div>
   );
 }

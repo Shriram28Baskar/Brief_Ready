@@ -5,7 +5,7 @@ import { MAX_INPUT_CHARS } from '@/core/limits';
 import { detectChatSpeakers } from '@/core/text/segment';
 import type { ProjectType } from '@/core/types';
 import { TYPE_CHIPS } from './labels';
-import { BlankMark, FileTextIcon, NoteIcon, QueryMark, TickMark } from './marks';
+import { BlankMark, ChevronIcon, FileTextIcon, NoteIcon, QueryMark, TickMark } from './marks';
 import type { InputCheck } from './input-check';
 import { SAMPLES, type Sample } from './samples';
 import { MediaIntake, type Reader } from './transcribe/MediaIntake';
@@ -183,25 +183,39 @@ export function PasteScreen({
           )}
 
           <div className="mt-5 overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-sheet-edge px-5 py-3 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sheet-edge px-5 py-2.5 sm:px-6">
               <label htmlFor={ids.text} className="font-display text-2xl">
                 Client’s request
               </label>
-              <span id={ids.count} className={`text-sm tabular-nums ${over ? 'font-semibold text-ink' : 'text-ink-muted'}`}>
-                {length.toLocaleString('en-IN')} / {MAX_INPUT_CHARS.toLocaleString('en-IN')} characters
-              </span>
+              <div className="flex items-center gap-3">
+                {values.text.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChange({ text: '' });
+                      textareaRef.current?.focus();
+                    }}
+                    className="inline-flex min-h-11 items-center rounded-md px-2.5 text-[0.9rem] font-medium text-ink-muted hover:bg-quote-bg hover:text-ink"
+                  >
+                    Clear
+                  </button>
+                )}
+                <span id={ids.count} className={`text-sm tabular-nums ${over ? 'font-semibold text-ink' : 'text-ink-muted'}`}>
+                  {length.toLocaleString('en-IN')} / {MAX_INPUT_CHARS.toLocaleString('en-IN')} characters
+                </span>
+              </div>
             </div>
             <textarea
               id={ids.text}
               ref={textareaRef}
               value={values.text}
               onChange={(e) => onChange({ text: e.target.value })}
-              rows={8}
+              rows={6}
               spellCheck={false}
               aria-describedby={describedBy}
               aria-invalid={error ? true : undefined}
               placeholder="Paste the email, DM or WhatsApp chat exactly as the client sent it…"
-              className="ruled sheet-text block min-h-[calc(var(--sheet-line)*8)] w-full resize-y border-0 py-0 pl-[calc(var(--gutter)+1rem)] pr-5 text-ink outline-none placeholder:text-ink-muted focus-visible:outline-none sm:pr-6"
+              className="ruled sheet-text block min-h-[calc(var(--sheet-line)*6)] w-full resize-y border-0 py-0 pl-[calc(var(--gutter)+1rem)] pr-5 text-ink outline-none placeholder:text-ink-muted focus-visible:outline-none sm:min-h-[calc(var(--sheet-line)*8)] sm:pr-6"
             />
             {showBlocked && (
               <p role="alert" data-testid="analyse-blocked" className="flex items-center gap-2 border-t border-sheet-edge bg-quote-bg px-5 py-3 font-semibold sm:px-6">
@@ -240,7 +254,7 @@ export function PasteScreen({
                 type="submit"
                 disabled={busy}
                 aria-describedby={ids.privacy}
-                className="min-h-12 rounded-lg border border-shell-edge bg-shell px-8 font-display text-[1.35rem] text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-progress disabled:opacity-80 max-sm:w-full"
+                className="min-h-12 rounded-lg border border-shell-edge bg-shell px-7 font-sans text-[1.0625rem] font-semibold text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-progress disabled:opacity-80 max-sm:w-full"
               >
                 {busy ? 'Marking…' : 'Analyse'}
               </button>
@@ -254,38 +268,40 @@ export function PasteScreen({
             announce={setLive}
             blocked={showBlocked}
             leading={
-              <div className="flex flex-col justify-between gap-2 rounded-lg border border-sheet-edge bg-sheet px-4 py-3">
-                <div>
-                  <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md font-semibold text-ink underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
-                    <FileTextIcon className="size-5 shrink-0 text-ink-muted" />
-                    <span>Open a WhatsApp export (.txt)</span>
-                    <input
-                      type="file"
-                      accept=".txt,text/plain"
-                      className="sr-only"
-                      aria-describedby="chat-import-hint"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = ''; // the same file can be picked again
-                        if (file) onOpenChat(file);
-                      }}
-                    />
-                  </label>
-                  <p id="chat-import-hint" className="text-[0.9rem] leading-snug text-ink-muted">Export chat → Without media. Read on this device.</p>
-                </div>
+              <div className="flex flex-col justify-between rounded-lg border border-sheet-edge bg-sheet transition-colors hover:border-ink">
+                <label className="group flex flex-1 cursor-pointer items-start gap-3 rounded-lg p-3.5 hover:bg-quote-bg/50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
+                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-quote-bg text-ink">
+                    <FileTextIcon className="size-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-ink group-hover:underline">Open a WhatsApp export (.txt)</span>
+                    <span id="chat-import-hint" className="mt-0.5 block text-[0.875rem] leading-snug text-ink-muted">Export chat → Without media. Read locally.</span>
+                  </span>
+                  <input
+                    type="file"
+                    accept=".txt,text/plain"
+                    className="sr-only"
+                    aria-describedby="chat-import-hint"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = ''; // the same file can be picked again
+                      if (file) onOpenChat(file);
+                    }}
+                  />
+                </label>
               </div>
             }
             readers={{
-              screenshot: { read: readScreenshot, label: 'Read a screenshot', accept: 'image/png,image/jpeg,image/webp', hint: 'Chat or email picture. Read on this device, never uploaded.' },
+              screenshot: { read: readScreenshot, label: 'Read a screenshot', accept: 'image/png,image/jpeg,image/webp', hint: 'Chat or email image. Read locally.' },
               voice: {
                 read: readVoice,
                 label: 'Transcribe a voice note',
                 accept: 'audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac,.webm',
-                hint: 'Up to 5 min, heard on this device. First use downloads ~80 MB.',
+                hint: 'Up to 5 min, heard on device (~80 MB first use).',
                 extra: (
-                  <label className="flex min-h-11 items-center justify-between gap-2 text-[0.9rem] text-ink-muted">
+                  <label className="flex min-h-11 items-center justify-between gap-2 text-[0.875rem] text-ink-muted">
                     <span className="shrink-0 font-medium">Spoken in</span>
-                    <select value={speechLang} onChange={(e) => setSpeechLang(e.target.value as SpeechLanguage)} className="min-h-11 min-w-0 flex-1 rounded-md border border-sheet-edge bg-desk px-2 text-[0.9rem] text-ink">
+                    <select value={speechLang} onChange={(e) => setSpeechLang(e.target.value as SpeechLanguage)} className="min-h-11 min-w-0 flex-1 rounded-md border border-sheet-edge bg-desk px-2 text-[0.875rem] text-ink">
                       <option value="english">English only</option>
                       <option value="hindi">Hindi or Hinglish (any Hindi words)</option>
                     </select>
@@ -328,15 +344,16 @@ export function PasteScreen({
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[0.95rem] text-ink-muted">
-              Why not just ask an AI chat?{' '}
-              <a href="/evidence#baseline" className="inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-ink underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg">
-                See the side-by-side
-              </a>
-            </p>
-            <p className="mt-1">
-              <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-1 font-semibold underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
-                Open a saved session
+            <div className="mt-3 divide-y divide-sheet-edge overflow-hidden rounded-lg border border-sheet-edge bg-sheet">
+              <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-[0.95rem]">
+                <span className="text-ink-muted">Why not just ask an AI chat?</span>
+                <a href="/evidence#baseline" className="inline-flex min-h-11 items-center rounded-md px-2 font-semibold text-ink hover:bg-quote-bg">
+                  See the side-by-side <span aria-hidden="true" className="ml-1">→</span>
+                </a>
+              </div>
+              <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-2.5 font-semibold hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
+                <span>Open a saved session</span>
+                <span className="text-[0.875rem] font-normal text-ink-muted">.briefready.json</span>
                 <input
                   type="file"
                   accept=".json,application/json"
@@ -349,9 +366,9 @@ export function PasteScreen({
                   }}
                 />
               </label>
-            </p>
+            </div>
             {sessionError && (
-              <p id="session-error" className="mt-1 text-[0.95rem] font-semibold">
+              <p id="session-error" className="mt-2 rounded-md border border-sheet-edge bg-quote-bg px-3 py-2 text-[0.95rem] font-semibold">
                 {sessionError}
               </p>
             )}
@@ -422,9 +439,12 @@ export function PasteScreen({
           </div>
 
           <div>
-            <details className="text-[0.95rem]">
-              <summary className="min-h-11 cursor-pointer content-center font-semibold">About your data</summary>
-              <div className="space-y-2 pb-2 text-ink-muted">
+            <details className="group rounded-lg border border-sheet-edge bg-sheet text-[0.95rem]">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-4 font-semibold hover:bg-quote-bg [&::-webkit-details-marker]:hidden">
+                <ChevronIcon className="size-4 shrink-0 text-ink-muted transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+                About your data
+              </summary>
+              <div className="space-y-2 border-t border-sheet-edge px-4 py-3 text-ink-muted">
                 <p>For adults (18+). Text is masked in your browser, then sent to our server for this one analysis. Nothing is stored on our server and request text is never logged.</p>
                 {ZERO_RETENTION ? (
                   <p>When AI is on, the masked text goes through Vercel AI Gateway only to AI providers with a zero-data-retention agreement (Gemini, or Claude as a backup); they do not keep or train on it. Switch on “Simulate AI down” to keep everything in your browser.</p>

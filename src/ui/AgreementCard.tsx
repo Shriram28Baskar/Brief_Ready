@@ -10,7 +10,7 @@ import { buildSignOff } from '@/core/scope';
 import type { SignOffDoc } from '@/core/signoff';
 import type { LedgerItem, ProjectType, ScopeAgreement } from '@/core/types';
 import { copyText, selectText } from './copy';
-import { CopyIcon, TickMark } from './marks';
+import { CopyIcon, ChevronIcon, TickMark } from './marks';
 import { Segmented } from './Segmented';
 import { SignOffButton } from './SignOffSheet';
 
@@ -103,8 +103,11 @@ export function AgreementCard(p: Props) {
           ? `You sent it on ${dayLabel(a.sentAt)}. Paste their reply: a plain “yes” makes this the agreed scope.`
           : 'Send them what you have. Their “yes” makes it the agreed scope, and later “small changes” are caught as change requests.'}
       </p>
-      <details className="mt-3 rounded-md border border-sheet-edge" onToggle={(e) => setOpen(e.currentTarget.open)}>
-        <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold">See or change the message</summary>
+      <details className="group mt-3 rounded-md border border-sheet-edge" onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-3 font-semibold hover:bg-quote-bg [&::-webkit-details-marker]:hidden">
+          <ChevronIcon className="size-4 shrink-0 text-ink-muted transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+          See or change the message
+        </summary>
         {/* Rendered only when open, so its text and choices are not read twice on the page. */}
         {open && (
           <div className="border-t border-sheet-edge px-3 py-2">

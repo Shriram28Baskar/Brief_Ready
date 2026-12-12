@@ -19,7 +19,7 @@ import type { ReplyRecord } from './use-ledger';
 
 export const replyLabel = (doc: DocId) => `Reply ${doc.slice('reply-'.length)}`;
 
-const ACTION = 'inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-[0.95rem] font-medium text-ink-muted hover:bg-quote-bg hover:text-ink';
+const ACTION = 'inline-flex min-h-11 items-center gap-1.5 rounded-md border border-sheet-edge bg-quote-bg/55 px-2.5 text-[0.875rem] font-medium text-ink hover:border-ink hover:bg-quote-bg';
 
 /** Group title for a change: what happened to the field, in words. */
 function transition(c: ReplyChange): string {
@@ -114,11 +114,12 @@ export function ReplyPanel({ replies, timeline, agreement, busy, onUpdate, onUnd
             {error}
           </p>
         )}
-        <div className="flex justify-end border-t border-sheet-edge px-5 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sheet-edge px-5 py-3 sm:px-6">
+          <p className="text-[0.9rem] text-ink-muted">Paste WhatsApp, email, or a filled client link reply.</p>
           <button
             type="submit"
             disabled={busy}
-            className="min-h-12 rounded-lg border border-shell-edge bg-shell px-8 font-display text-[1.35rem] text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-progress disabled:opacity-80 max-sm:w-full"
+            className="min-h-12 rounded-lg border border-shell-edge bg-shell px-7 font-sans text-[1.0625rem] font-semibold text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-progress disabled:opacity-80 max-sm:w-full"
           >
             {busy ? 'Marking…' : 'Update'}
           </button>
@@ -204,8 +205,13 @@ function ReplyChanges({ reply, latest, agreement, onUndo, onUndoAll, onShowInTex
         <p className="mb-3 text-[0.95rem] text-ink-muted">Single changes can be undone in the latest reply only, so the timeline stays true.</p>
       )}
       {reply.result.notices.length > 0 && (
-        <ul className="mb-3 space-y-1 text-[0.95rem] text-ink-muted">
-          {reply.result.notices.map((n) => <li key={n}>{n}</li>)}
+        <ul className="mb-3 space-y-2">
+          {reply.result.notices.map((n) => (
+            <li key={n} className="flex items-start gap-2 rounded-lg border border-warn-line/60 bg-warn-mark/35 px-4 py-2 text-[0.95rem]">
+              <NoteIcon className="mt-0.5 size-5 shrink-0 text-warn-ink" />
+              <span>{n}</span>
+            </li>
+          ))}
         </ul>
       )}
       <AgreementOutcome reply={reply} agreement={agreement} />
@@ -215,63 +221,68 @@ function ReplyChanges({ reply, latest, agreement, onUndo, onUndoAll, onShowInTex
         </p>
       ) : (
         <div className="space-y-5">
-          {[...groups].map(([title, changes]) => (
-            <div key={title}>
-              <h4 className="mb-2 font-semibold">
-                {title} <span className="font-normal text-ink-muted">({changes.length})</span>
-              </h4>
-              <ul className="divide-y divide-sheet-edge overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
-                {changes.map((c) => {
-                  const now = c.after.at(-1)!;
-                  const undone = reply.undone.includes(c.id);
-                  const request = c.kind === 'change_request';
-                  const isAccepted = accepted.has(c.id);
-                  return (
-                    <li key={c.id} className={`flex flex-wrap items-start gap-x-3 gap-y-1 px-4 py-3 sm:px-5 ${undone ? 'text-ink-muted' : ''}`}>
-                      <StatusMark status={now.status} className={`mt-0.5 size-6 shrink-0 ${now.status === 'confirmed' ? 'text-ok-ink' : 'text-warn-ink'}`} />
-                      <div className="min-w-0 flex-1">
-                        <p className={undone ? 'line-through decoration-ink-muted/70' : ''}>
-                          <span className="font-semibold">{FIELD_LABELS[c.field]}</span> — {withoutFieldLabel(c.field, now.display)}{' '}
-                          <span className="text-ink-muted">({STATUS_META[now.status].label})</span>
-                        </p>
-                        {now.quote && (
-                          <p className="font-mono text-[0.95rem] text-ink-muted">“{now.quote}”</p>
+          {[...groups].map(([title, changes]) => {
+            const seenQuotes = new Set<string>();
+            return (
+              <div key={title}>
+                <h4 className="mb-2 font-semibold">
+                  {title} <span className="font-normal text-ink-muted">({changes.length})</span>
+                </h4>
+                <ul className="divide-y divide-sheet-edge overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+                  {changes.map((c) => {
+                    const now = c.after.at(-1)!;
+                    const undone = reply.undone.includes(c.id);
+                    const request = c.kind === 'change_request';
+                    const isAccepted = accepted.has(c.id);
+                    const quote = now.quote && !seenQuotes.has(now.quote) ? now.quote : null;
+                    if (now.quote) seenQuotes.add(now.quote);
+                    return (
+                      <li key={c.id} className={`flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-3 sm:px-5 ${undone ? 'text-ink-muted' : ''}`}>
+                        <StatusMark status={now.status} className={`mt-0.5 size-6 shrink-0 ${now.status === 'confirmed' ? 'text-ok-ink' : 'text-warn-ink'}`} />
+                        <div className="min-w-0 flex-1">
+                          <p className={undone ? 'line-through decoration-ink-muted/70' : ''}>
+                            <span className="font-semibold">{FIELD_LABELS[c.field]}</span> — {withoutFieldLabel(c.field, now.display)}{' '}
+                            <span className="text-ink-muted">({STATUS_META[now.status].label})</span>
+                          </p>
+                          {quote && (
+                            <p className="mt-0.5 font-mono text-[0.9rem] text-ink-muted">“{quote}”</p>
+                          )}
+                          {undone && <p className="text-[0.9rem]">Undone</p>}
+                          {isAccepted && <p className="text-[0.9rem] font-semibold text-ok-ink">Accepted into scope</p>}
+                        </div>
+                        {request && agreement && (
+                          <div className="flex gap-1.5">
+                            {isAccepted ? (
+                              <button type="button" onClick={() => agreement.onUndoAccept(reply.doc, c.id)} className={ACTION}>
+                                Undo<span className="sr-only"> accepting {FIELD_LABELS[c.field]}</span>
+                              </button>
+                            ) : (
+                              <button type="button" onClick={() => agreement.onAccept(reply.doc, c.id)} className="inline-flex min-h-11 items-center rounded-md border border-ink px-3 text-[0.9rem] font-semibold hover:bg-quote-bg">
+                                Accept into scope<span className="sr-only">: {FIELD_LABELS[c.field]}</span>
+                              </button>
+                            )}
+                          </div>
                         )}
-                        {undone && <p className="text-[0.95rem]">Undone</p>}
-                        {isAccepted && <p className="text-[0.95rem] font-semibold">Accepted into scope</p>}
-                      </div>
-                      {request && agreement && (
-                        <div className="flex gap-1">
-                          {isAccepted ? (
-                            <button type="button" onClick={() => agreement.onUndoAccept(reply.doc, c.id)} className={ACTION}>
-                              Undo<span className="sr-only"> accepting {FIELD_LABELS[c.field]}</span>
+                        {!undone && !request && (
+                          <div className="flex gap-1.5">
+                            <button type="button" onClick={() => onShowInText(now.id)} className={ACTION}>
+                              <LocateIcon className="size-4" />
+                              Show<span className="sr-only"> {FIELD_LABELS[c.field]}</span> in text
                             </button>
-                          ) : (
-                            <button type="button" onClick={() => agreement.onAccept(reply.doc, c.id)} className="inline-flex min-h-11 items-center rounded-md border border-ink px-3 text-[0.95rem] font-semibold hover:bg-quote-bg">
-                              Accept into scope<span className="sr-only">: {FIELD_LABELS[c.field]}</span>
-                            </button>
-                          )}
-                        </div>
-                      )}
-                      {!undone && !request && (
-                        <div className="flex gap-1">
-                          <button type="button" onClick={() => onShowInText(now.id)} className={ACTION}>
-                            <LocateIcon className="size-4" />
-                            Show<span className="sr-only"> {FIELD_LABELS[c.field]}</span> in text
-                          </button>
-                          {latest && (
-                            <button type="button" onClick={() => onUndo(reply.doc, c.id)} className={ACTION}>
-                              Undo<span className="sr-only"> {FIELD_LABELS[c.field]} change</span>
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+                            {latest && (
+                              <button type="button" onClick={() => onUndo(reply.doc, c.id)} className={ACTION}>
+                                Undo<span className="sr-only"> {FIELD_LABELS[c.field]} change</span>
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
           {agreement && openRequests.length > 0 && <ChangeReply requests={openRequests} agreement={agreement} />}
         </div>
       )}

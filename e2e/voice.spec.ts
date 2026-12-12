@@ -78,3 +78,8 @@ test('voice note: cancel stops the recogniser and adds nothing; non-audio is ref
   await page.getByLabel('Transcribe a voice note').setInputFiles({ name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
   await expect(page.getByRole('alert').filter({ hasText: 'notes.pdf is not a voice note or audio file.' })).toBeVisible();
 });
+
+test('the app is cross-origin isolated, so voice transcription can use threads', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.evaluate(() => self.crossOriginIsolated)).toBe(true);
+});

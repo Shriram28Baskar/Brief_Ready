@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { mixToMono } from '../../src/ui/transcribe/audio';
+import { mixToMono, speechThreads } from '../../src/ui/transcribe/audio';
 
 describe('mixToMono', () => {
   it('averages channels and pads the shorter one with silence', () => {
@@ -18,5 +18,15 @@ describe('mixToMono', () => {
       expect(out.length).toBe(Math.max(...chs.map((c) => c.length)));
       for (const v of out) expect(Math.abs(v)).toBeLessThanOrEqual(1.000001);
     }));
+  });
+});
+
+describe('speechThreads', () => {
+  it('single-threaded without cross-origin isolation; up to 4, leaving a core spare, with it', () => {
+    expect(speechThreads(false, 16)).toBe(1);
+    expect(speechThreads(true, 16)).toBe(4);
+    expect(speechThreads(true, 4)).toBe(3);
+    expect(speechThreads(true, 1)).toBe(1);
+    expect(speechThreads(true, undefined)).toBe(1);
   });
 });

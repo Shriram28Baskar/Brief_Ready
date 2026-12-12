@@ -5,6 +5,7 @@
  * fetched once from Hugging Face and cached by the browser. Audio never leaves this worker.
  */
 import { env, pipeline, type AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
+import { speechThreads } from './audio';
 
 export const SPEECH_MODEL = 'onnx-community/whisper-base';
 /** Whisper in transformers.js does not detect the language (it falls back to English), so the user picks. */
@@ -22,7 +23,9 @@ if (onnx.wasm) {
   const p = onnx.wasm.wasmPaths;
   const local = (u: string) => u.replace(/^https:\/\/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@[^/]+\/dist\//u, '/asr/');
   onnx.wasm.wasmPaths = typeof p === 'object' && p ? Object.fromEntries(Object.entries(p).map(([k, v]) => [k, local(v)])) : '/asr/';
-  onnx.wasm.numThreads = 1; // no cross-origin isolation, so no shared memory threads
+  // Threads need shared memory, which needs cross-origin isolation (COOP/COEP headers in next.config.ts).
+  // Browsers that ignore COEP credentialless (older Safari) stay single-threaded.
+  onnx.wasm.numThreads = speechThreads(self.crossOriginIsolated, self.navigator.hardwareConcurrency);
 }
 
 const post = (m: SpeechOut) => (self as DedicatedWorkerGlobalScope).postMessage(m);

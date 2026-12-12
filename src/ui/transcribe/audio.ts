@@ -38,3 +38,8 @@ export async function decodeTo16kMono(file: Blob): Promise<Float32Array> {
   src.start();
   return (await off.startRendering()).getChannelData(0);
 }
+
+/** Threads for Whisper: when the page is cross-origin isolated, one per core but one spare, at most 4; else 1. */
+export function speechThreads(isolated: boolean, cores: number | undefined): number {
+  return isolated ? Math.max(1, Math.min(4, (cores ?? 2) - 1)) : 1;
+}

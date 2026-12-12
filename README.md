@@ -100,7 +100,7 @@ These are the three improvements named in our Round 1 submission (§7).
 <table>
 <tr>
 <td width="50%"><img src="docs/images/trust-panel.png" alt="Trust panel listing the freelancer's price (Layer 1) and the injected budget (Layer 3) as rejected"></td>
-<td width="50%"><img src="docs/images/reply-diff.png" alt="What changed after a client reply: Missing to Confirmed for size, content and budget, each with the reply quote and an Undo button"></td>
+<td width="50%"><img src="docs/images/reply-diff.png" alt="What changed after a client reply: a timeline of the request and Reply 1, then Missing to Confirmed for size, content and budget with the reply quote, each with Show in text and Undo"></td>
 </tr>
 <tr>
 <td><b>Improvement 1</b> — the trust panel: what the checks threw out, and which layer did it.</td>

@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useId, useMemo } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { addTranscript, ANALYSE_BLOCKED, unverified, type Transcript } from '@/core/transcripts';
 import { MAX_INPUT_CHARS } from '@/core/limits';
 import { detectChatSpeakers } from '@/core/text/segment';
 import type { ProjectType } from '@/core/types';
@@ -7,6 +8,20 @@ import { TYPE_CHIPS } from './labels';
 import { BlankMark, NoteIcon, QueryMark, TickMark } from './marks';
 import type { InputCheck } from './input-check';
 import { SAMPLES, type Sample } from './samples';
+import { MediaIntake, type Reader } from './transcribe/MediaIntake';
+
+type SpeechLanguage = 'hindi' | 'english';
+const voiceReader = (language: SpeechLanguage): Reader => async (file, progress, signal) => {
+  progress(0, 'Loading the speech reader on this device…');
+  const { readVoiceNote } = await import('./transcribe/speech');
+  return readVoiceNote(file, language, progress, signal);
+};
+
+const readScreenshot: Reader = async (file, progress) => {
+  progress(0, 'Loading the reader on this device (about 13 MB the first time)…');
+  const { readScreenshot: read } = await import('./transcribe/ocr');
+  return read(file, (p) => progress(p, 'Reading text…'));
+};
 
 export interface PasteValues {
   text: string;
@@ -19,7 +34,8 @@ interface Props {
   values: PasteValues;
   onChange: (patch: Partial<PasteValues>) => void;
   onSample: (s: Sample) => void;
-  onAnalyse: () => void;
+  /** Runs the analysis; a patch carries transcripts added at the last moment. */
+  onAnalyse: (patch?: Partial<PasteValues>) => void;
   busy: boolean;
   error: Extract<InputCheck, { ok: false }> | null;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -40,6 +56,9 @@ interface Props {
   saveNotice: string | null;
 }
 
+// Set at build time with AI_PROVIDER=gateway (docs/SERVICES.md), so the privacy note matches the server.
+const ZERO_RETENTION = process.env.NEXT_PUBLIC_AI_ZDR === '1';
+
 const LEGEND = [
   { Mark: TickMark, ink: 'text-ok-ink', label: 'Confirmed', text: 'stated plainly by the client' },
   { Mark: QueryMark, ink: 'text-warn-ink', label: 'Unclear', text: 'vague, hedged or missing a unit' },
@@ -56,6 +75,40 @@ export function PasteScreen({
   const length = values.text.length;
   const over = length > MAX_INPUT_CHARS;
   const describedBy = [ids.count, ids.privacy, error ? ids.error : null].filter(Boolean).join(' ');
+  const [transcripts, setTranscripts] = useState<Transcript[]>([]);
+  const [blocked, setBlocked] = useState(false);
+  const [live, setLive] = useState('');
+  const [speechLang, setSpeechLang] = useState<SpeechLanguage>('english');
+  const readVoice = useMemo(() => voiceReader(speechLang), [speechLang]);
+  const pendingCount = unverified(transcripts).length;
+  const showBlocked = blocked && pendingCount > 0;
+
+  const addOne = (t: Transcript) => {
+    const { droppedMine, ...patch } = addTranscript({ text: values.text, chat: values.chat }, t);
+    onChange(patch);
+    setTranscripts((ts) => ts.filter((x) => x.id !== t.id));
+    setLive(droppedMine ? `Added the client’s lines from ${t.fileName}; ${droppedMine} of your own messages left out.` : `Added the text from ${t.fileName} to the request.`);
+  };
+
+  const submit = () => {
+    if (pendingCount > 0) {
+      setBlocked(true);
+      setLive(ANALYSE_BLOCKED);
+      document.querySelector<HTMLInputElement>('[data-first-unticked]')?.focus();
+      return;
+    }
+    if (transcripts.length === 0) return onAnalyse();
+    let box = { text: values.text, chat: values.chat };
+    let patch: Partial<PasteValues> = {};
+    for (const t of transcripts) {
+      const r = addTranscript(box, t);
+      box = { text: r.text, chat: r.chat ?? box.chat };
+      patch = { ...patch, text: r.text, ...(r.chat ? { chat: true, clientSpeaker: r.clientSpeaker } : {}) };
+    }
+    setTranscripts([]);
+    onChange(patch);
+    onAnalyse(patch);
+  };
 
   // Text typed or pasted before React attached (slow hydration, seen in WebKit) is in the box but
   // never reached state; the next render would wipe it. Adopt it once the screen is live.
@@ -70,7 +123,7 @@ export function PasteScreen({
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          onAnalyse();
+          submit();
         }}
         className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_23rem]"
       >
@@ -150,6 +203,12 @@ export function PasteScreen({
               placeholder="Paste the email, DM or WhatsApp chat exactly as the client sent it…"
               className="ruled sheet-text block min-h-[calc(var(--sheet-line)*8)] w-full resize-y border-0 py-0 pl-[calc(var(--gutter)+1rem)] pr-5 text-ink outline-none placeholder:text-ink-muted focus-visible:outline-none sm:pr-6"
             />
+            {showBlocked && (
+              <p role="alert" data-testid="analyse-blocked" className="flex items-center gap-2 border-t border-sheet-edge bg-quote-bg px-5 py-3 font-semibold sm:px-6">
+                <NoteIcon className="size-5 shrink-0" />
+                {ANALYSE_BLOCKED}
+              </p>
+            )}
             {error && (
               <div id={ids.error} className="flex flex-wrap items-center gap-3 border-t border-sheet-edge bg-quote-bg px-5 py-3 sm:px-6">
                 <p className="flex items-center gap-2 font-semibold text-ink">
@@ -204,6 +263,32 @@ export function PasteScreen({
             </label>
             <span id="chat-import-hint" className="text-[0.95rem] text-ink-muted">In WhatsApp: Export chat → Without media. Read on this device.</span>
           </div>
+          <div role="status" aria-live="polite" className="sr-only">{live}</div>
+          <MediaIntake
+            transcripts={transcripts}
+            onTranscripts={setTranscripts}
+            onAdd={addOne}
+            announce={setLive}
+            blocked={showBlocked}
+            readers={{
+              screenshot: { read: readScreenshot, label: 'Read a screenshot', accept: 'image/png,image/jpeg,image/webp', hint: 'Chat or email screenshots. Read on this device; the picture is never uploaded.' },
+              voice: {
+                read: readVoice,
+                label: 'Transcribe a voice note',
+                accept: 'audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac,.webm',
+                hint: 'Up to 5 minutes. Heard on this device; the audio is never uploaded. The first one downloads a speech model (about 80 MB, once).',
+                extra: (
+                  <label className="inline-flex min-h-11 items-center gap-2 text-[0.95rem]">
+                    Spoken in
+                    <select value={speechLang} onChange={(e) => setSpeechLang(e.target.value as SpeechLanguage)} className="min-h-11 rounded-md border border-sheet-edge bg-sheet px-2">
+                      <option value="english">English</option>
+                      <option value="hindi">Hindi / Hinglish (written in Devanagari)</option>
+                    </select>
+                  </label>
+                ),
+              },
+            }}
+          />
           {chatNotice && (
             <p data-testid="chat-notice" className="mt-1 max-w-[70ch] text-[0.95rem] font-semibold">
               {chatNotice}
@@ -336,7 +421,11 @@ export function PasteScreen({
               <summary className="min-h-11 cursor-pointer content-center font-semibold">About your data</summary>
               <div className="space-y-2 pb-2 text-ink-muted">
                 <p>For adults (18+). Text is masked in your browser, then sent to our server for this one analysis. Nothing is stored on our server and request text is never logged.</p>
-                <p>When AI is on, the masked text goes to Google’s Gemini API (free tier), which may use it to improve its products. Switch on “Simulate AI down” to keep everything in your browser.</p>
+                {ZERO_RETENTION ? (
+                  <p>When AI is on, the masked text goes through Vercel AI Gateway only to AI providers with a zero-data-retention agreement (Gemini, or Claude as a backup); they do not keep or train on it. Switch on “Simulate AI down” to keep everything in your browser.</p>
+                ) : (
+                  <p>When AI is on, the masked text goes to Google’s Gemini API (free tier), which may use it to improve its products. Switch on “Simulate AI down” to keep everything in your browser.</p>
+                )}
                 <label className="flex min-h-11 cursor-pointer items-start gap-3 pt-1 text-ink">
                   <input
                     type="checkbox"

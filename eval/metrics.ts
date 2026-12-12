@@ -3,6 +3,7 @@
  * Values match when, after case/space folding, one contains the other ("5 pages" ~ "5 page").
  */
 import type { AnalysisResult, FieldKey, LedgerItem, Status } from '../src/core/types';
+import { findLexiconHits } from '../src/core/lexicon';
 import type { Expected, Label } from './cases';
 
 const fold = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
@@ -33,6 +34,8 @@ export interface CaseScore {
   typeCorrect: boolean | null;
   rejectionsByLayer: Record<'1' | '2' | '3', number>;
   totalMs: number;
+  /** Round 3 (PDF §12): a request with more than one deliverable type. */
+  bundled?: boolean;
 }
 
 const clientItems = (r: AnalysisResult) => r.items.filter((i) => i.status !== 'missing');
@@ -90,8 +93,12 @@ export function scoreCase(label: Label, r: AnalysisResult, source: string): Case
       : null,
     rejectionsByLayer,
     totalMs: r.timingsMs.total ?? 0,
+    bundled: (label.expectedTypes?.length ?? 0) > 1,
   };
 }
+
+/** True when the labelled value contains a Hinglish or Devanagari lexicon term. */
+export const isCodeMixed = (value: string | undefined) => !!value && findLexiconHits(value).some((h) => h.entry.lang !== 'en');
 
 export interface Ratio { hit: number; n: number; pct: number | null }
 const ratio = (hit: number, n: number): Ratio => ({ hit, n, pct: n ? Math.round((hit / n) * 1000) / 10 : null });
@@ -103,6 +110,12 @@ export interface SetSummary {
   perStatus: Record<Status, Ratio>;
   missingRecall: Ratio;
   vagueRecall: Ratio;
+  /** Round 3 (Round 2 PDF §12): vague-term recall where the labelled vague word is Hinglish or Devanagari. */
+  codeMixedVagueRecall: Ratio;
+  /** Round 3 (PDF §12): Missing recall and offset fidelity on bundled requests only. */
+  bundledMissingRecall: Ratio;
+  bundledQuoteFidelity: Ratio;
+  bundledCases: number;
   confirmedRecall: Ratio;
   unlabelledConfirmed: { id: string; field: FieldKey; value: string }[];
   fakeGaps: { id: string; field: FieldKey }[];
@@ -111,6 +124,9 @@ export interface SetSummary {
   rejectionsByLayer: Record<'1' | '2' | '3', number>;
   medianMs: number | null;
 }
+
+const fidelityOf = (scores: readonly CaseScore[]): Ratio =>
+  ratio(scores.reduce((a, s) => a + s.quoteChecks - s.quoteFailures.length, 0), scores.reduce((a, s) => a + s.quoteChecks, 0));
 
 export function summarise(scores: readonly CaseScore[]): SetSummary {
   const entries = scores.flatMap((s) => s.entries);
@@ -132,10 +148,14 @@ export function summarise(scores: readonly CaseScore[]): SetSummary {
     },
     missingRecall: count(entries.filter((e) => e.expected === 'missing')),
     vagueRecall: count(entries.filter((e) => e.vague)),
+    codeMixedVagueRecall: count(entries.filter((e) => e.vague && isCodeMixed(e.value))),
+    bundledMissingRecall: count(scores.filter((s) => s.bundled).flatMap((s) => s.entries).filter((e) => e.expected === 'missing')),
+    bundledQuoteFidelity: fidelityOf(scores.filter((s) => s.bundled)),
+    bundledCases: scores.filter((s) => s.bundled).length,
     confirmedRecall: count(entries.filter((e) => e.expected === 'confirmed')),
     unlabelledConfirmed: scores.flatMap((s) => s.unlabelledConfirmed.map((u) => ({ id: s.id, ...u }))),
     fakeGaps: scores.flatMap((s) => s.fakeGaps.map((field) => ({ id: s.id, field }))),
-    quoteFidelity: ratio(scores.reduce((a, s) => a + s.quoteChecks - s.quoteFailures.length, 0), scores.reduce((a, s) => a + s.quoteChecks, 0)),
+    quoteFidelity: fidelityOf(scores),
     projectType: ratio(typed.filter((s) => s.typeCorrect).length, typed.length),
     rejectionsByLayer,
     medianMs: ms.length ? ms[Math.floor((ms.length - 1) / 2)] : null,

@@ -95,7 +95,11 @@ export async function POST(request: Request): Promise<Response> {
 
   const { mode, maskedText, doc, projectType, chat, clientSpeaker, forceEngine, prior } = parsed.data;
   if ((mode === 'reply') !== (doc !== 'request')) return fail('bad_input', 'A reply must use a reply document id.', 400);
-  const deps = forceEngine === 'rules' ? {} : aiDeps({ AI_MODE: process.env.AI_MODE, GEMINI_API_KEY: process.env.GEMINI_API_KEY, GEMINI_MODEL: process.env.GEMINI_MODEL });
+  const deps = forceEngine === 'rules' ? {} : aiDeps({
+    AI_MODE: process.env.AI_MODE, GEMINI_API_KEY: process.env.GEMINI_API_KEY, GEMINI_MODEL: process.env.GEMINI_MODEL,
+    AI_PROVIDER: process.env.AI_PROVIDER, AI_PRIMARY_MODEL: process.env.AI_PRIMARY_MODEL, AI_BACKUP_MODEL: process.env.AI_BACKUP_MODEL,
+    AI_REQUIRE_ZDR: process.env.AI_REQUIRE_ZDR,
+  });
   // Reply mode: only the open fields are used, with template question text, so no client words
   // from the (unmasked) prior ledger are needed here. The merge itself runs in the browser.
   const type = projectType === 'auto' ? 'general' : projectType;

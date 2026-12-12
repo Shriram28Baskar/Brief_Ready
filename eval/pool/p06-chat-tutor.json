@@ -1,0 +1,7 @@
+{
+  "id": "p06-chat-tutor",
+  "text": "[03/12/26, 10:02:11] Meera: Hi, I teach maths online and need a landing page\n[03/12/26, 10:03:40] Arjun: Sure, how many sections?\n[03/12/26, 10:05:02] Meera: 3 sections, and a WhatsApp button\n[03/12/26, 10:05:30] Arjun: Budget?\n[03/12/26, 10:06:12] Meera: 12000 rupees max, by 15/12/2026",
+  "projectType": "auto",
+  "chat": true,
+  "clientSpeaker": "Meera"
+}

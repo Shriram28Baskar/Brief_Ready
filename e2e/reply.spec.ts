@@ -64,3 +64,35 @@ test('an empty reply is refused without a request', async ({ page }) => {
   await expect(page.getByText(/Paste the client’s reply first/)).toBeVisible();
   expect(posted).toBe(0);
 });
+
+test('timeline: Request → Reply 1 → Reply 2 with before → after diffs; single undo only in the latest reply', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Vague website/ }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+  await page.getByRole('tab', { name: 'Reply' }).click();
+  const box = page.getByRole('textbox', { name: /Client’s reply/ });
+  await box.fill(REPLY_D);
+  await page.getByRole('button', { name: 'Update' }).click();
+  await expect(page.getByTestId('changes-reply-1')).toBeVisible();
+  // Reply 2 has no recorded AI, so it runs on rules: "actually … 8 pages" replaces 5 pages.
+  await box.fill('Actually make it 8 pages please.');
+  await page.getByRole('button', { name: 'Update' }).click();
+  await expect(page.getByTestId('changes-reply-2')).toBeVisible();
+
+  const timeline = page.getByTestId('timeline');
+  await expect(timeline.getByTestId('timeline-request')).toContainText('Request — 1 Confirmed · 2 Unclear · 8 Missing');
+  await expect(timeline.getByTestId('timeline-reply-1')).toContainText('Reply 1 — 5 Confirmed · 1 Unclear · 5 Missing');
+  await expect(timeline.getByTestId('timeline-reply-1')).toContainText('To be confirmed (Missing) → 5 pages (Confirmed)');
+  await expect(timeline.getByTestId('timeline-reply-2')).toContainText('5 pages (Confirmed) → 8 pages (Confirmed)');
+
+  // Reply 1 keeps "Undo this and later replies" but no single-change Undo; Reply 2 has both.
+  await expect(page.getByTestId('changes-reply-1').getByRole('button', { name: 'Undo Size change' })).toHaveCount(0);
+  await expect(page.getByTestId('changes-reply-1').getByRole('button', { name: /Undo this and later replies/ })).toBeVisible();
+  await page.getByTestId('changes-reply-2').getByRole('button', { name: 'Undo Size change' }).click();
+  await expect(timeline.getByTestId('timeline-reply-2')).toContainText('Undone');
+  await expect(timeline.getByTestId('timeline-reply-2')).toContainText('Reply 2 — 5 Confirmed · 1 Unclear · 5 Missing');
+
+  await page.getByTestId('changes-reply-1').getByRole('button', { name: /Undo this and later replies/ }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+  await expect(timeline).toHaveCount(0);
+});

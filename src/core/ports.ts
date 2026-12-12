@@ -13,7 +13,7 @@ export interface ProposerRequest {
 }
 
 export interface Proposer {
-  readonly engine: 'gemini' | 'groq' | 'replay';
+  readonly engine: 'gemini' | 'claude' | 'groq' | 'replay';
   readonly model: string | null;
   propose(req: ProposerRequest): Promise<ProposerModelOutput>;
 }

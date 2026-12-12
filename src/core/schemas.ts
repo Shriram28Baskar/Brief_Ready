@@ -61,6 +61,7 @@ export const SegmentSchema = z.object({
   speaker: z.string(),
   span: SpanSchema,
   text: z.string(),
+  transcribed: z.enum(['screenshot', 'voice']).optional(),
 });
 
 export const NormSchema = z.discriminatedUnion('kind', [
@@ -105,6 +106,7 @@ export const LedgerItemSchema = z.object({
   verification: VerificationSchema,
   userState: z.enum(['edited', 'added', 'dismissed', 'downgraded']).optional(),
   userText: z.string().optional(),
+  transcribed: z.enum(['screenshot', 'voice']).optional(),
   questionIds: z.array(z.string()),
   history: z.array(HistoryEventSchema),
 });

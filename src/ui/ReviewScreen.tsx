@@ -6,6 +6,10 @@ import type { CopyFormat, Lang } from '@/core/questions';
 import { activeProjectTypes, fieldsOnlyFrom } from '@/core/checklists';
 import { detectAgreement } from '@/core/rules/agreement';
 import { agreedScope, agreementBanner, buildChangeReply } from '@/core/scope';
+import { buildTimeline } from '@/core/timeline';
+import { buildBrief } from '@/core/brief';
+import { PROJECT_TYPE_LABELS } from '@/core/display';
+import { buildSignOffDoc } from '@/core/signoff';
 import { DRAFT_AGREEMENT, QUOTED_SPEAKER, type DocId, type LedgerItem, type ProjectType, type Question, type ScopeAgreement, type Segment, type Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard, type ItemActions } from './ItemCard';
@@ -71,6 +75,8 @@ interface Props {
 export const SNAPSHOT_DEBOUNCE_MS = 500;
 
 const DISMISSED_ID = 'dismissed-notes';
+/** "12 Dec 2026" for the sign-off, in the user's calendar. */
+const fullDate = (iso: string | undefined) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, replySpeaker, trustRequest, onUnsavedChange, initial, onSnapshot, retry }: Props) {
   // The screen loads on demand and is keyed per analysis, so it mounts once per result: keyboard and
@@ -497,6 +503,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                     onUndoAgreement={undoAgreement}
                     onPasteReply={() => setActive('reply')}
                     announce={announce}
+                    signOff={buildSignOffDoc(agreement, ledger.items, result.projectType, ledger.replies, fullDate(agreement.agreedAt))}
                   />
                 }
               />
@@ -506,6 +513,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
             {rightTab === 'reply' && (
               <ReplyPanel
                 replies={ledger.replies}
+                timeline={buildTimeline(ledger.replies, ledger.items)}
                 busy={replyBusy}
                 onUpdate={updateFromReply}
                 onUndo={(doc, changeId) => {
@@ -556,6 +564,10 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
             {rightTab === 'questions' && (
               <QuestionsPanel
                 questions={ledger.questions}
+                clientLink={{
+                  confirmed: buildBrief(ledger.items, result.projectType, []).sections.flatMap((s) => s.lines.filter((l) => l.kind === 'client').map((l) => l.text)),
+                  project: PROJECT_TYPE_LABELS[result.projectType],
+                }}
                 answeredFields={new Set(ledger.active.filter((i) => i.userText !== undefined).map((i) => i.field))}
                 onChange={ledger.setQuestion}
                 announce={announce}

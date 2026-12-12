@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { detectChatSpeakers, isWhatsAppChat } from '@/core/text/segment';
+import { detectChatSpeakers, isChatLike } from '@/core/text/segment';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useEngineRulesParam } from './hooks';
 import { engineLabel } from './labels';
@@ -103,7 +103,7 @@ export function BriefReadyApp() {
   }, []);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  // Chat mode follows the pasted text (a WhatsApp export turns it on) until the user ticks or
+  // Chat mode follows the pasted text (a WhatsApp export or a back-and-forth "Name: message" chat turns it on, F5) until the user ticks or
   // unticks the box; read as plain text, a freelancer's price would count as the client's.
   const chatTouched = useRef(false);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -355,12 +355,12 @@ export function BriefReadyApp() {
             onChange={(patch) => {
               warm();
               if (patch.chat !== undefined) chatTouched.current = true;
-              else if (patch.text !== undefined && !chatTouched.current) patch = { ...patch, chat: isWhatsAppChat(patch.text) };
+              else if (patch.text !== undefined && !chatTouched.current) patch = { ...patch, chat: isChatLike(patch.text) };
               setValues((v) => ({ ...v, ...patch }));
               if (patch.text !== undefined) setError(null);
             }}
             onSample={onSample}
-            onAnalyse={() => void analyse()}
+            onAnalyse={(patch) => void analyse(patch ? { ...values, ...patch } : values)}
             busy={busy}
             error={error}
             textareaRef={textareaRef}

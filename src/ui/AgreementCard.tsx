@@ -7,10 +7,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CopyFormat, Lang } from '@/core/questions';
 import { buildSignOff } from '@/core/scope';
+import type { SignOffDoc } from '@/core/signoff';
 import type { LedgerItem, ProjectType, ScopeAgreement } from '@/core/types';
 import { copyText, selectText } from './copy';
 import { CopyIcon, TickMark } from './marks';
 import { Segmented } from './Segmented';
+import { SignOffButton } from './SignOffSheet';
 
 const FORMATS: readonly { value: CopyFormat; label: string }[] = [
   { value: 'whatsapp', label: 'WhatsApp' },
@@ -40,6 +42,8 @@ interface Props {
   onUndoAgreement: () => void;
   onPasteReply: () => void;
   announce: (message: string) => void;
+  /** The Scope-Locked Sign-Off once agreed (core/signoff.ts). */
+  signOff?: SignOffDoc | null;
 }
 
 const PRIMARY = 'inline-flex min-h-11 items-center gap-2 rounded-lg bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90';
@@ -79,6 +83,11 @@ export function AgreementCard(p: Props) {
         </h2>
         {a.by === 'client' && a.agreedQuote && <p className="mt-1 font-mono text-[0.95rem]">“{a.agreedQuote}” · {dayLabel(a.agreedAt)}</p>}
         <p className="mt-1">From now on, a reply that adds or changes something shows up as a change request, and nothing in the agreed scope changes until you accept it.</p>
+        {p.signOff && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <SignOffButton doc={p.signOff} className={PRIMARY} announce={p.announce} />
+          </div>
+        )}
         <button type="button" onClick={p.onUndoAgreement} className={`${LINK} -ml-2 mt-1`}>Undo agreement</button>
       </section>
     );

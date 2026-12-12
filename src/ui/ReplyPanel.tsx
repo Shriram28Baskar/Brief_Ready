@@ -13,6 +13,8 @@ import { STATUS_META } from './labels';
 import { CopyIcon, LocateIcon, NoteIcon, StatusMark, TickMark } from './marks';
 import { Segmented } from './Segmented';
 import { validateInput } from './input-check';
+import type { TimelineStep } from '@/core/timeline';
+import { TimelinePanel } from './TimelinePanel';
 import type { ReplyRecord } from './use-ledger';
 
 export const replyLabel = (doc: DocId) => `Reply ${doc.slice('reply-'.length)}`;
@@ -54,6 +56,8 @@ const LANGS: readonly { value: Lang; label: string }[] = [
 
 interface Props {
   replies: readonly ReplyRecord[];
+  /** Request → Reply 1 → Reply 2 with diffs (core/timeline.ts). */
+  timeline?: readonly TimelineStep[];
   agreement?: ReplyAgreement;
   busy: boolean;
   /** true when the reply was merged; otherwise the line to show (e.g. the same reply twice). */
@@ -63,7 +67,7 @@ interface Props {
   onShowInText: (itemId: string) => void;
 }
 
-export function ReplyPanel({ replies, agreement, busy, onUpdate, onUndo, onUndoAll, onShowInText }: Props) {
+export function ReplyPanel({ replies, timeline, agreement, busy, onUpdate, onUndo, onUndoAll, onShowInText }: Props) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const ids = { text: useId(), error: useId(), hint: useId() };
@@ -121,8 +125,10 @@ export function ReplyPanel({ replies, agreement, busy, onUpdate, onUndo, onUndoA
         </div>
       </form>
 
+      {timeline && <TimelinePanel steps={timeline} />}
+
       {[...replies].reverse().map((r) => (
-        <ReplyChanges key={r.doc} reply={r} agreement={agreement} onUndo={onUndo} onUndoAll={onUndoAll} onShowInText={onShowInText} />
+        <ReplyChanges key={r.doc} reply={r} latest={r.doc === replies.at(-1)?.doc} agreement={agreement} onUndo={onUndo} onUndoAll={onUndoAll} onShowInText={onShowInText} />
       ))}
     </div>
   );
@@ -174,7 +180,7 @@ function ChangeReply({ requests, agreement }: { requests: readonly ReplyChange[]
   );
 }
 
-function ReplyChanges({ reply, agreement, onUndo, onUndoAll, onShowInText }: { reply: ReplyRecord; agreement: ReplyAgreement | undefined } & Pick<Props, 'onUndo' | 'onUndoAll' | 'onShowInText'>) {
+function ReplyChanges({ reply, latest, agreement, onUndo, onUndoAll, onShowInText }: { reply: ReplyRecord; latest: boolean; agreement: ReplyAgreement | undefined } & Pick<Props, 'onUndo' | 'onUndoAll' | 'onShowInText'>) {
   const label = replyLabel(reply.doc);
   const accepted = new Set((reply.accepted ?? []).map((a) => a.changeId));
   const openRequests = reply.changes.filter((c) => c.kind === 'change_request' && !accepted.has(c.id));
@@ -190,10 +196,13 @@ function ReplyChanges({ reply, agreement, onUndo, onUndoAll, onShowInText }: { r
         </h3>
         {reply.changes.length > 0 && (
           <button type="button" onClick={() => onUndoAll(reply.doc)} className="min-h-11 rounded-md border border-ink px-4 font-semibold hover:bg-sheet">
-            Undo all<span className="sr-only"> changes from {label}</span>
+            {latest ? 'Undo all' : 'Undo this and later replies'}<span className="sr-only"> changes from {label}</span>
           </button>
         )}
       </div>
+      {!latest && reply.changes.length > 0 && (
+        <p className="mb-3 text-[0.95rem] text-ink-muted">Single changes can be undone in the latest reply only, so the timeline stays true.</p>
+      )}
       {reply.result.notices.length > 0 && (
         <ul className="mb-3 space-y-1 text-[0.95rem] text-ink-muted">
           {reply.result.notices.map((n) => <li key={n}>{n}</li>)}
@@ -250,9 +259,11 @@ function ReplyChanges({ reply, agreement, onUndo, onUndoAll, onShowInText }: { r
                             <LocateIcon className="size-4" />
                             Show<span className="sr-only"> {FIELD_LABELS[c.field]}</span> in text
                           </button>
-                          <button type="button" onClick={() => onUndo(reply.doc, c.id)} className={ACTION}>
-                            Undo<span className="sr-only"> {FIELD_LABELS[c.field]} change</span>
-                          </button>
+                          {latest && (
+                            <button type="button" onClick={() => onUndo(reply.doc, c.id)} className={ACTION}>
+                              Undo<span className="sr-only"> {FIELD_LABELS[c.field]} change</span>
+                            </button>
+                          )}
                         </div>
                       )}
                     </li>

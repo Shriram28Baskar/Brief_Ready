@@ -2,6 +2,7 @@
 import { useId, useRef, useState } from 'react';
 import { MAX_USER_TEXT, type EditResult } from '@/core/ledger';
 import { howChecked } from '@/core/trace';
+import { TRANSCRIPT_TAG } from '@/core/transcripts';
 import type { LedgerItem } from '@/core/types';
 import { levelBadge, STATUS_META } from './labels';
 import { ChevronIcon, LocateIcon, NoteIcon, PencilIcon, QueryMark, StatusMark, TickMark } from './marks';
@@ -157,6 +158,13 @@ export function ItemCard({ item, number, focused, showSpeaker, onShowInText, onE
               <ChevronIcon className={`size-4 transition-transform motion-reduce:transition-none ${tracing ? 'rotate-90' : ''}`} />
             </button>
           </p>
+          {item.transcribed && (
+            <p data-testid="transcribed-tag" className="mt-1">
+              <span className="rounded-sm border border-warn-line/70 bg-warn-mark/45 px-2 py-0.5 text-[0.95rem] font-semibold">
+                {TRANSCRIPT_TAG} · {item.transcribed === 'voice' ? 'voice note' : 'screenshot'}
+              </span>
+            </p>
+          )}
           {tracing && <CheckTrace item={item} id={traceId} />}
           <QuoteWithValue item={item} className={confirmed && !userLabel ? 'lg:hidden' : ''} />
           {showSpeaker && item.speaker && <p className="mt-1 text-[0.95rem] text-ink-muted">— said by {item.speaker}</p>}

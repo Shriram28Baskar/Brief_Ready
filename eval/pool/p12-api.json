@@ -1,0 +1,6 @@
+{
+  "id": "p12-api",
+  "text": "We need a REST API for our inventory system with authentication and 10 endpoints, documented in Swagger. Deploy on AWS. Timeline 6 weeks.",
+  "projectType": "auto",
+  "chat": false
+}

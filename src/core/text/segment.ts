@@ -3,7 +3,9 @@
  * speaker each. Offsets are into the given text; `text === source.slice(span)` always.
  * Pure TypeScript: no React, Next or AI SDK imports.
  */
-import { QUOTED_SPEAKER, type DocId, type Segment } from '../types';
+import { fillLines, FILL_SPEAKER } from '../fill';
+import { transcriptLines } from '../transcripts';
+import { QUOTED_SPEAKER, type DocId, type Segment, type TranscriptSource } from '../types';
 
 export interface SegmentOptions { chat: boolean }
 
@@ -154,13 +156,19 @@ function idPrefix(doc: DocId): string {
 /** Splits `text` into trimmed sentence segments with ids and speakers. */
 export function segmentText(text: string, doc: DocId, opts: SegmentOptions): Segment[] {
   const lines = splitLines(text);
-  const chat = opts.chat ? parseChat(text, lines) : lines.map(() => null);
+  // A filled client-link reply (core/fill.ts): our header and questions are never the client's words.
+  const fill = fillLines(text);
+  const chat = fill
+    ? fill.map((f) => (f.kind === 'header' || f.kind === 'question' ? { speaker: FILL_SPEAKER, msgStart: f.msgStart } : { speaker: CLIENT, msgStart: f.msgStart }))
+    : opts.chat ? parseChat(text, lines) : lines.map(() => null);
   // In a chat, ">" and "On … wrote:" are message text; quoted history is an email thing.
-  const quoted = opts.chat ? lines.map(() => false) : quotedLines(text, lines);
+  const quoted = opts.chat || fill ? lines.map(() => false) : quotedLines(text, lines);
+  const transcribed = transcriptLines(lines.map((l) => text.slice(l.start, l.end)));
   const prefix = idPrefix(doc);
   const segments: Segment[] = [];
   let speaker = CLIENT;
   lines.forEach((line, i) => {
+    if (transcribed[i] === 'marker') return; // our own marker line, never anyone's words
     const c = chat[i];
     let msgStart = line.start;
     if (c) {
@@ -176,6 +184,7 @@ export function segmentText(text: string, doc: DocId, opts: SegmentOptions): Seg
         speaker: quoted[i] ? QUOTED_SPEAKER : speaker,
         span: { doc, start: r.start, end: r.end },
         text: text.slice(r.start, r.end),
+        ...(transcribed[i] ? { transcribed: transcribed[i] as TranscriptSource } : {}),
       });
     }
   });
@@ -194,6 +203,43 @@ export function isWhatsAppChat(text: string): boolean {
     const k = classify(text, line);
     return k.kind === 'wa' && k.chat.speaker !== SYSTEM_SPEAKER;
   });
+}
+
+/**
+ * Words that start labelled request lines ("Budget: 20k") or email boilerplate, never a speaker.
+ * Compared lowercase against the whole generic name.
+ */
+const LABEL_NAMES = new Set([
+  'budget', 'deadline', 'pages', 'page', 'timeline', 'note', 'notes', 'subject', 'scope', 'features', 'feature',
+  'project', 'requirements', 'requirement', 'deliverables', 'deliverable', 'design', 'content', 'platform', 'revisions',
+  'payment', 'price', 'cost', 'date', 'time', 'name', 'email', 'phone', 'website', 'app', 'address', 'hi', 'hello',
+  'hey', 'dear', 'thanks', 'regards', 're', 'fwd', 'to', 'from', 'cc', 'sent', 'ps', 'style', 'colours', 'colors',
+  'logo', 'fonts', 'size', 'goal', 'goals', 'audience', 'reference', 'references', 'example', 'examples', 'q', 'a',
+]);
+const MIN_GENERIC_LINES = 3;
+
+/**
+ * Turns chat mode on by itself (F5): a WhatsApp export, or generic `Name: message` lines that read
+ * as a conversation — at least two people, at least three such lines making up half the text, one
+ * person speaking more than once, and no "name" that is a field label. A request written as
+ * labelled lines ("Budget: 20k / Deadline: 20 Dec") never qualifies: labels don't take turns.
+ */
+export function isChatLike(text: string): boolean {
+  if (isWhatsAppChat(text)) return true;
+  const lines = splitLines(text).filter((l) => text.slice(l.start, l.end).trim() !== '');
+  const counts = new Map<string, number>();
+  let generic = 0;
+  for (const line of lines) {
+    const k = classify(text, line);
+    if (k.kind !== 'generic') continue;
+    if (LABEL_NAMES.has(k.chat.speaker.toLowerCase())) return false;
+    generic += 1;
+    counts.set(k.chat.speaker, (counts.get(k.chat.speaker) ?? 0) + 1);
+  }
+  return counts.size >= 2
+    && generic >= MIN_GENERIC_LINES
+    && generic * 2 >= lines.length
+    && [...counts.values()].some((n) => n >= 2);
 }
 
 export function detectChatSpeakers(text: string): string[] {

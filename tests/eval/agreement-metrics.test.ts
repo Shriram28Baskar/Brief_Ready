@@ -80,3 +80,23 @@ describe('agreement', () => {
     expect(r.cases).toBe(0);
   });
 });
+
+describe('readSheet (two-labeller benchmark)', () => {
+  const full = (id: string, v = 'missing') => ({ id, labels: Object.fromEntries(FIELDS.map((f) => [f, v])) });
+  it('accepts a complete sheet with a name', async () => {
+    const { readSheet } = await import('../../eval/agreement-metrics');
+    const r = readSheet({ labeller: 'A', requests: [full('x'), full('y', 'confirmed')] }, ['x', 'y']);
+    expect(r.ok && r.labels.y.budget).toBe('confirmed');
+  });
+  it('refuses blanks, unknown categories, missing requests and a missing name', async () => {
+    const { readSheet } = await import('../../eval/agreement-metrics');
+    const blank = full('x', ''); const odd = full('y', 'maybe');
+    const r = readSheet({ labeller: ' ', requests: [blank, odd] }, ['x', 'y', 'z']);
+    expect(r.ok).toBe(false);
+    const problems = r.ok ? [] : r.problems;
+    expect(problems).toContain('labeller: write your name in "labeller"');
+    expect(problems).toContain('x.deliverable: blank');
+    expect(problems).toContain('y.budget: "maybe" is not a category');
+    expect(problems).toContain('not labelled: z');
+  });
+});

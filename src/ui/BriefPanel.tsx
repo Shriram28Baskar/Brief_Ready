@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  buildBrief, buildChecklist, formatBrief, formatChecklist, formatScopeBoundaries, SCOPE_BOUNDARIES, USER_LABEL, type BriefFormat, type BriefLine,
+  buildBrief, buildChecklist, formatBrief, TRANSCRIBED_LABEL, formatChecklist, formatScopeBoundaries, SCOPE_BOUNDARIES, USER_LABEL, type BriefFormat, type BriefLine,
 } from '@/core/brief';
 import type { LedgerItem, ProjectType, Question } from '@/core/types';
 import { copyText, selectText, shareText } from './copy';
@@ -66,7 +66,7 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
                 onClick={() => onShowInText(line.itemIds[0])}
                 className="-mx-1 inline-flex min-h-11 items-center rounded-md px-1 py-1.5 text-left font-mono text-[0.95rem] text-ink-muted hover:bg-quote-bg hover:text-ink"
               >
-                <span className="sr-only">Show in text: </span>(client: “{line.quote}”)
+                <span className="sr-only">Show in text: </span>(client: “{line.quote}”{line.transcribed ? `, ${TRANSCRIBED_LABEL[line.transcribed]}` : ''})
               </button>
             )}
             <SeeQuestion n={line.questionNumber} onSeeQuestion={onSeeQuestion} />

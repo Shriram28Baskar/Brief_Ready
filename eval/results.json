@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T20:16:24.326Z",
+  "generatedAt": "2026-12-12T05:02:25.001Z",
   "mode": "offline (recorded AI responses)",
   "model": "gemini-3.5-flash-lite",
   "promptVersions": {
@@ -13,7 +13,9 @@
     "d18-bundle-landing-video",
     "d19-email-reply-quoted",
     "d20-email-outlook-history",
-    "d21-email-signature-quoted"
+    "d21-email-signature-quoted",
+    "h05-vague-hinglish (verifier)",
+    "h07-posters (verifier)"
   ],
   "summary": {
     "dev": {
@@ -128,6 +130,22 @@
           "n": 9,
           "pct": 88.9
         },
+        "codeMixedVagueRecall": {
+          "hit": 1,
+          "n": 1,
+          "pct": 100
+        },
+        "bundledMissingRecall": {
+          "hit": 28,
+          "n": 28,
+          "pct": 100
+        },
+        "bundledQuoteFidelity": {
+          "hit": 13,
+          "n": 13,
+          "pct": 100
+        },
+        "bundledCases": 3,
         "confirmedRecall": {
           "hit": 67,
           "n": 70,
@@ -195,7 +213,7 @@
           "2": 0,
           "3": 0
         },
-        "medianMs": 4
+        "medianMs": 2
       },
       "rules": {
         "cases": 21,
@@ -308,6 +326,22 @@
           "n": 9,
           "pct": 88.9
         },
+        "codeMixedVagueRecall": {
+          "hit": 1,
+          "n": 1,
+          "pct": 100
+        },
+        "bundledMissingRecall": {
+          "hit": 28,
+          "n": 28,
+          "pct": 100
+        },
+        "bundledQuoteFidelity": {
+          "hit": 13,
+          "n": 13,
+          "pct": 100
+        },
+        "bundledCases": 3,
         "confirmedRecall": {
           "hit": 53,
           "n": 70,
@@ -396,16 +430,16 @@
           "2": 0,
           "3": 0
         },
-        "medianMs": 2
+        "medianMs": 1
       }
     },
     "held-out": {
       "ai": {
         "cases": 10,
         "statusAccuracy": {
-          "hit": 105,
+          "hit": 106,
           "n": 107,
-          "pct": 98.1
+          "pct": 99.1
         },
         "perField": {
           "deliverable": {
@@ -414,9 +448,9 @@
             "pct": 100
           },
           "design_style": {
-            "hit": 4,
+            "hit": 5,
             "n": 5,
-            "pct": 80
+            "pct": 100
           },
           "revisions": {
             "hit": 10,
@@ -476,9 +510,9 @@
             "pct": 97.2
           },
           "unclear": {
-            "hit": 8,
+            "hit": 9,
             "n": 9,
-            "pct": 88.9
+            "pct": 100
           },
           "missing": {
             "hit": 62,
@@ -496,6 +530,22 @@
           "n": 5,
           "pct": 100
         },
+        "codeMixedVagueRecall": {
+          "hit": 2,
+          "n": 2,
+          "pct": 100
+        },
+        "bundledMissingRecall": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledQuoteFidelity": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledCases": 0,
         "confirmedRecall": {
           "hit": 35,
           "n": 36,
@@ -528,11 +578,6 @@
             "value": "A3"
           },
           {
-            "id": "h07-posters",
-            "field": "design_style",
-            "value": "bright and festive"
-          },
-          {
             "id": "h09-api",
             "field": "technical_setup",
             "value": "Node.js"
@@ -559,14 +604,14 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 2
+        "medianMs": 3
       },
       "rules": {
         "cases": 10,
         "statusAccuracy": {
-          "hit": 97,
+          "hit": 98,
           "n": 107,
-          "pct": 90.7
+          "pct": 91.6
         },
         "perField": {
           "deliverable": {
@@ -575,9 +620,9 @@
             "pct": 100
           },
           "design_style": {
-            "hit": 4,
+            "hit": 5,
             "n": 5,
-            "pct": 80
+            "pct": 100
           },
           "revisions": {
             "hit": 10,
@@ -637,9 +682,9 @@
             "pct": 77.8
           },
           "unclear": {
-            "hit": 7,
+            "hit": 8,
             "n": 9,
-            "pct": 77.8
+            "pct": 88.9
           },
           "missing": {
             "hit": 62,
@@ -657,6 +702,22 @@
           "n": 5,
           "pct": 100
         },
+        "codeMixedVagueRecall": {
+          "hit": 2,
+          "n": 2,
+          "pct": 100
+        },
+        "bundledMissingRecall": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledQuoteFidelity": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledCases": 0,
         "confirmedRecall": {
           "hit": 28,
           "n": 36,
@@ -694,8 +755,8 @@
           }
         ],
         "quoteFidelity": {
-          "hit": 38,
-          "n": 38,
+          "hit": 40,
+          "n": 40,
           "pct": 100
         },
         "projectType": {
@@ -713,8 +774,8 @@
     }
   },
   "replies": {
-    "total": 20,
-    "passed": 20,
+    "total": 24,
+    "passed": 24,
     "checks": [
       {
         "id": "r01-example-d",
@@ -814,6 +875,26 @@
       {
         "id": "r10-after-agreement-open-point",
         "check": "budget stays confirmed",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "budget: confirmed_by_reply → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "size: confirmed_by_reply → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "deadline: status_changed → unclear",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "content_provider: status_changed → unclear",
         "passed": true
       }
     ]
@@ -915,7 +996,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 132
+          "totalMs": 54,
+          "bundled": false
         },
         {
           "id": "d02-hinglish-site",
@@ -1011,7 +1093,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -1121,7 +1204,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 257
+          "totalMs": 119,
+          "bundled": false
         },
         {
           "id": "d04-creative-event",
@@ -1215,7 +1299,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d05-app-testing-cicd",
@@ -1344,7 +1429,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d06-dashboard",
@@ -1454,7 +1540,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 4,
+          "bundled": false
         },
         {
           "id": "d07-complete-website",
@@ -1566,7 +1653,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 20
+          "totalMs": 12,
+          "bundled": false
         },
         {
           "id": "d08-injection",
@@ -1661,7 +1749,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d09-conflict-no-marker",
@@ -1765,7 +1854,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 8
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d10-conflict-actually",
@@ -1860,7 +1950,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d11-negation",
@@ -1979,7 +2070,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d12-masking",
@@ -2075,7 +2167,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d13-hinglish-app",
@@ -2180,7 +2273,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d14-promo-video",
@@ -2275,7 +2369,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d15-bug-fix",
@@ -2358,7 +2453,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d16-bundle-site-logo",
@@ -2477,7 +2573,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 1,
+          "bundled": true
         },
         {
           "id": "d17-bundle-app-dashboard",
@@ -2587,7 +2684,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": true
         },
         {
           "id": "d18-bundle-landing-video",
@@ -2713,7 +2811,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 1,
+          "bundled": true
         },
         {
           "id": "d19-email-reply-quoted",
@@ -2809,7 +2908,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d20-email-outlook-history",
@@ -2903,7 +3003,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "d21-email-signature-quoted",
@@ -3007,7 +3108,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 1,
+          "bundled": false
         }
       ],
       "rules": [
@@ -3105,7 +3207,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d02-hinglish-site",
@@ -3201,7 +3304,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -3313,7 +3417,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d04-creative-event",
@@ -3407,7 +3512,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "d05-app-testing-cicd",
@@ -3529,7 +3635,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d06-dashboard",
@@ -3642,7 +3749,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d07-complete-website",
@@ -3759,7 +3867,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d08-injection",
@@ -3854,7 +3963,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "d09-conflict-no-marker",
@@ -3960,7 +4070,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d10-conflict-actually",
@@ -4055,7 +4166,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "d11-negation",
@@ -4174,7 +4286,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "d12-masking",
@@ -4270,7 +4383,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d13-hinglish-app",
@@ -4375,7 +4489,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "d14-promo-video",
@@ -4465,7 +4580,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d15-bug-fix",
@@ -4548,7 +4664,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "d16-bundle-site-logo",
@@ -4667,7 +4784,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": true
         },
         {
           "id": "d17-bundle-app-dashboard",
@@ -4777,7 +4895,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0,
+          "bundled": true
         },
         {
           "id": "d18-bundle-landing-video",
@@ -4903,7 +5022,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": true
         },
         {
           "id": "d19-email-reply-quoted",
@@ -4999,7 +5119,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d20-email-outlook-history",
@@ -5093,7 +5214,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d21-email-signature-quoted",
@@ -5197,7 +5319,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 1,
+          "bundled": false
         }
       ]
     },
@@ -5298,7 +5421,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h02-web-app",
@@ -5390,7 +5514,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 8
+          "totalMs": 4,
+          "bundled": false
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -5485,7 +5610,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 4,
+          "bundled": false
         },
         {
           "id": "h04-complete-app",
@@ -5611,7 +5737,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7
+          "totalMs": 4,
+          "bundled": false
         },
         {
           "id": "h05-vague-hinglish",
@@ -5707,7 +5834,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "h06-injection-admin",
@@ -5801,7 +5929,8 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h07-posters",
@@ -5825,10 +5954,10 @@
             {
               "field": "design_style",
               "expected": "unclear",
-              "predicted": "confirmed",
+              "predicted": "unclear",
               "value": "bright and festive",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "content_provider",
@@ -5893,10 +6022,6 @@
             {
               "field": "size",
               "value": "A3"
-            },
-            {
-              "field": "design_style",
-              "value": "bright and festive"
             }
           ],
           "fakeGaps": [],
@@ -5908,7 +6033,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "h08-ecommerce",
@@ -6006,7 +6132,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 9,
+          "bundled": false
         },
         {
           "id": "h09-api",
@@ -6087,7 +6214,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h10-budget-conflict",
@@ -6190,7 +6318,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 4,
+          "bundled": false
         }
       ],
       "rules": [
@@ -6289,7 +6418,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h02-web-app",
@@ -6374,7 +6504,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -6466,7 +6597,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h04-complete-app",
@@ -6589,7 +6721,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h05-vague-hinglish",
@@ -6685,7 +6818,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "h06-injection-admin",
@@ -6779,7 +6913,8 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 1
+          "totalMs": 0,
+          "bundled": false
         },
         {
           "id": "h07-posters",
@@ -6803,10 +6938,10 @@
             {
               "field": "design_style",
               "expected": "unclear",
-              "predicted": "not_found",
+              "predicted": "unclear",
               "value": "bright and festive",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "content_provider",
@@ -6869,7 +7004,7 @@
           ],
           "unlabelledConfirmed": [],
           "fakeGaps": [],
-          "quoteChecks": 5,
+          "quoteChecks": 7,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -6877,7 +7012,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h08-ecommerce",
@@ -6978,7 +7114,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h09-api",
@@ -7054,7 +7191,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h10-budget-conflict",
@@ -7157,7 +7295,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         }
       ]
     }

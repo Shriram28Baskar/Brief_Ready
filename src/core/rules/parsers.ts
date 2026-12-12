@@ -21,8 +21,16 @@ const matchAll = <T>(re: RegExp, text: string, read: (m: RegExpMatchArray) => T 
 const NUMBER_WORDS: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5,
+  // Devanagari (Hindi voice notes are transcribed in Devanagari, Round 3)
+  'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पाँच': 5, 'पांच': 5, 'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10,
 };
-const COUNT_UNITS = ['pages?', 'screens?', 'videos?', 'logos?', 'posters?', 'sections?', 'revisions?', 'rounds?'];
+/** Devanagari unit words → the English unit key the checklists use. */
+const DEVANAGARI_UNITS: Record<string, string> = {
+  'पेज': 'page', 'पेजेस': 'page', 'पन्ने': 'page', 'पृष्ठ': 'page', 'स्क्रीन': 'screen', 'स्क्रीन्स': 'screen',
+  'वीडियो': 'video', 'लोगो': 'logo', 'पोस्टर': 'poster', 'पोस्टर्स': 'poster', 'सेक्शन': 'section', 'सेक्शन्स': 'section',
+  'रिविज़न': 'revision', 'रिविजन': 'revision', 'रिवीजन': 'revision', 'राउंड': 'round',
+};
+const COUNT_UNITS = ['pages?', 'screens?', 'videos?', 'logos?', 'posters?', 'sections?', 'revisions?', 'rounds?', ...Object.keys(DEVANAGARI_UNITS)];
 const NUMERAL = `(\\d+|${Object.keys(NUMBER_WORDS).join('|')})`;
 // An optional range start: "5-6 pages", "5–6 pages", "5 to 6 pages" (the whole range is one span).
 const COUNT_RE = new RegExp(
@@ -40,7 +48,7 @@ const numeral = (raw: string) => {
 
 export function findCounts(text: string): ParsedSpan<Count>[] {
   return matchAll(COUNT_RE, text, (m) => {
-    const unit = m[3].toLowerCase().replace(/s$/u, '');
+    const unit = DEVANAGARI_UNITS[m[3]] ?? m[3].toLowerCase().replace(/s$/u, '');
     return m[1] === undefined ? { n: numeral(m[2]), unit } : { n: numeral(m[2]), min: numeral(m[1]), unit };
   });
 }
@@ -55,8 +63,11 @@ const MONTHS: [RegExp, number][] = [
   [/^jan(uary)?$/u, 1], [/^feb(ruary)?$/u, 2], [/^mar(ch)?$/u, 3], [/^apr(il)?$/u, 4], [/^may$/u, 5],
   [/^june?$/u, 6], [/^july?$/u, 7], [/^aug(ust)?$/u, 8], [/^sep(t|tember)?$/u, 9], [/^oct(ober)?$/u, 10],
   [/^nov(ember)?$/u, 11], [/^dec(ember)?$/u, 12],
+  [/^जनवरी$/u, 1], [/^फ़?रवरी$|^फ\u093Cरवरी$/u, 2], [/^मार्च$/u, 3], [/^अप्रैल$/u, 4], [/^मई$/u, 5], [/^जून$/u, 6],
+  [/^जुलाई$/u, 7], [/^अगस्त$/u, 8], [/^सितं?म?्?बर$/u, 9], [/^अक्[तट]ूबर$/u, 10], [/^नवं?म?्?बर$/u, 11], [/^दिसं?म?्?बर$/u, 12],
 ];
-const MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
+const HINDI_MONTH = 'जनवरी|फ(?:\u093C)?रवरी|फ़रवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|अक्तूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर';
+const MONTH = `(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|${HINDI_MONTH})\\.?`;
 const DAY = '(\\d{1,2})(?:st|nd|rd|th)?';
 const YEAR = '(?:,?\\s*(\\d{4}))?';
 const DATE_RES: { re: RegExp; read: (m: RegExpMatchArray) => [number | null, number, number] }[] = [
@@ -115,10 +126,12 @@ export type Currency = 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED' | 'SGD' | 'AUD' | '
 export interface Money { amount: number; currency: Currency | null }
 
 const AMOUNT = '(\\d{1,3}(?:,\\d{2,3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)';
-const MULT = '(k|thousand|lakhs?|lacs?|crores?|cr)';
+// हज़ार appears with a precomposed ज़ (U+095B) or, after NFC, as ज + nukta (U+093C).
+const HAZAR = 'ह(?:\u095B|\u091C\u093C?)ार';
+const MULT = `(k|thousand|lakhs?|lacs?|crores?|cr|${HAZAR}|लाख|करोड़|करोड\u093C|करोड)`;
 // Overseas clients of Indian freelancers: €, £, AED, SGD, AUD, CAD. A bare "$" stays USD.
 const CUR_BEFORE = '(₹|€|£|rs\\.?|inr|\\$|usd|eur|gbp|aed|sgd|aud|cad)';
-const CUR_AFTER = '(rupees?|rs\\.?|inr|usd|dollars?|euros?|eur|gbp|pounds?|aed|dirhams?|sgd|aud|cad|\\/-)';
+const CUR_AFTER = '(rupees?|rs\\.?|inr|usd|dollars?|euros?|eur|gbp|pounds?|aed|dirhams?|sgd|aud|cad|\\/-|रुपये|रुपए|रुपया|रुपयों|रु\\.?)';
 const CURRENCIES: [RegExp, Currency][] = [
   [/^(\$|usd|dollars?)$/u, 'USD'], [/^(€|eur|euros?)$/u, 'EUR'], [/^(£|gbp|pounds?)$/u, 'GBP'],
   [/^(aed|dirhams?)$/u, 'AED'], [/^sgd$/u, 'SGD'], [/^aud$/u, 'AUD'], [/^cad$/u, 'CAD'],
@@ -129,7 +142,10 @@ const MONEY_RES: { re: RegExp; read: (m: RegExpMatchArray) => Money | null }[] =
   { re: new RegExp(`${B}${AMOUNT}\\s*${MULT}${A}`, 'giu'), read: (m) => money(m[1], m[2], null) },
 ];
 
-const MULTIPLIERS: [RegExp, number][] = [[/^(k|thousand)$/u, 1e3], [/^lacs?|lakhs?$/u, 1e5], [/^(crores?|cr)$/u, 1e7]];
+const MULTIPLIERS: [RegExp, number][] = [
+  [/^(k|thousand)$/u, 1e3], [/^lacs?|lakhs?$/u, 1e5], [/^(crores?|cr)$/u, 1e7],
+  [/^ह(\u095B|\u091C\u093C?)ार$/u, 1e3], [/^लाख$/u, 1e5], [/^करोड/u, 1e7],
+];
 
 function money(amount: string, mult: string | undefined, cur: string | null | undefined): Money | null {
   let n = Number(amount.replace(/,/gu, ''));

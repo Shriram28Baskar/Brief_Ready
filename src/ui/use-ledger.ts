@@ -13,6 +13,7 @@ import { activeProjectTypes } from '@/core/checklists';
 import { mentionsAcross, type ThirdPartyMention } from '@/core/rules/third-party';
 import { attachQuestions, keepUserChoices, rememberChoice } from '@/core/questions';
 import { acceptChange, undoAccept, type AcceptRecord } from '@/core/scope';
+import { canUndoChange } from '@/core/timeline';
 import type { AnalysisResult, DocId, LedgerItem, Question } from '@/core/types';
 
 /** One client reply merged into the ledger (spec §7.5). */
@@ -134,7 +135,8 @@ export function useLedger(result: AnalysisResult, initial?: LedgerState): Ledger
     undoReplyChange: (doc, changeId) => {
       const rec = replies.find((r) => r.doc === doc);
       const change = rec?.changes.find((c) => c.id === changeId);
-      if (!rec || !change || rec.undone.includes(changeId)) return;
+      // Single changes undo only in the latest reply, so the timeline stays consistent (core/timeline.ts).
+      if (!rec || !change || rec.undone.includes(changeId) || !canUndoChange(replies, doc)) return;
       setCurrent((xs) => undoChange(xs, change));
       setReplies((rs) => rs.map((r) => (r.doc === doc ? { ...r, undone: [...r.undone, changeId] } : r)));
     },

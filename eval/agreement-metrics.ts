@@ -78,3 +78,37 @@ export function agreement(first: Record<string, Collapsed>, second: Record<strin
     disagreements,
   };
 }
+
+/** The target the Round 2 submission names for the benchmark (§12, improvement 3). */
+export const KAPPA_TARGET = 0.85;
+
+export type SheetRead =
+  | { ok: true; labeller: string; labels: Record<string, Collapsed> }
+  | { ok: false; problems: string[] };
+
+/**
+ * Reads one labeller's filled sheet. Refuses a sheet with no labeller name, a request missing, or
+ * any blank or unknown category, so a half-filled sheet can never produce an agreement number.
+ */
+export function readSheet(raw: unknown, ids: readonly string[]): SheetRead {
+  const problems: string[] = [];
+  const obj = (raw ?? {}) as { labeller?: unknown; requests?: unknown };
+  const labeller = typeof obj.labeller === 'string' ? obj.labeller.trim() : '';
+  if (!labeller) problems.push('labeller: write your name in "labeller"');
+  const requests = Array.isArray(obj.requests) ? (obj.requests as { id?: unknown; labels?: Record<string, unknown> }[]) : [];
+  const labels: Record<string, Collapsed> = {};
+  for (const r of requests) {
+    const id = typeof r.id === 'string' ? r.id : '';
+    if (!ids.includes(id)) { problems.push(`${id || '(no id)'}: not in this set`); continue; }
+    const c = {} as Collapsed;
+    for (const f of FIELDS) {
+      const v = r.labels?.[f];
+      if (typeof v === 'string' && (CATEGORIES as readonly string[]).includes(v)) c[f] = v as Category;
+      else problems.push(`${id}.${f}: ${v === '' || v === undefined ? 'blank' : `"${String(v)}" is not a category`}`);
+    }
+    labels[id] = c;
+  }
+  const missing = ids.filter((id) => !requests.some((r) => r.id === id));
+  if (missing.length) problems.push(`not labelled: ${missing.join(', ')}`);
+  return problems.length ? { ok: false, problems } : { ok: true, labeller, labels };
+}

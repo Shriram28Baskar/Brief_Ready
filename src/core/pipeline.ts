@@ -4,6 +4,7 @@
  *   → L3 context + conflicts → L4 status → checklist Missing.
  * Pure and deterministic for a given `now`; offsets are into `text` (masked on the server).
  */
+import { fillAnswerCandidates, fillNotice, FILL_NOTICE, FILL_SPEAKER, parseFillReply } from './fill';
 import { thirdPartyMentions } from './rules/third-party';
 import { checklistFor, detectProjectType, detectProjectTypes, isRetailContext, missingHint, typeForField } from './checklists';
 import { displayFor, missingDisplay } from './display';
@@ -115,6 +116,10 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
       }
     }
   }
+  // Answers from the client link, matched to their questions by code (core/fill.ts).
+  const fillCandidates = fillAnswerCandidates(docText, segments, candidates);
+  if (fillCandidates.length > 0 || segments.some((s) => s.speaker === FILL_SPEAKER)) notices.push(FILL_NOTICE);
+  candidates.push(...fillCandidates);
   const tRules = now();
 
   // Layer 1, then merge overlapping same-field values. Instruction-like segments are quarantined
@@ -217,6 +222,24 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
   if (looksLikeSeveralRequests(docText)) notices.push(NOTICES.oneRequest);
   const missingCount = items.length - clientItems.length;
   if (missingCount <= 2 && clientItems.filter((i) => i.status === 'confirmed').length >= 4) notices.push(NOTICES.littleMissing);
+
+  // Client-link reply: how many questions came back answered, and how many of those are now Confirmed.
+  const fill = parseFillReply(docText);
+  if (fill) {
+    const inAnswer = (i: LedgerItem) => i.quoteSpan !== null && fill.answers.some((a) => a.start <= i.quoteSpan!.start && i.quoteSpan!.start < a.end);
+    const confirmed = new Set(items.filter((i) => i.status === 'confirmed' && i.source === 'client' && inAnswer(i)).map((i) => i.field)).size;
+    const at = notices.indexOf(FILL_NOTICE);
+    const counted = fillNotice({ asked: fill.asked, answered: fill.answers.length, confirmed });
+    if (at >= 0) notices[at] = counted;
+    else notices.push(counted);
+  }
+
+  // Provenance (Round 3): a point quoted from transcribed text says so wherever it is shown.
+  for (const it of items) {
+    const at = it.quoteSpan?.start;
+    const seg = at === undefined ? undefined : segments.find((s) => s.transcribed && s.span.start <= at && at < s.span.end);
+    if (seg?.transcribed) it.transcribed = seg.transcribed;
+  }
 
   const asked = attachQuestions(items, projectType, projectTypes, thirdPartyMentions(segments, clientSpeaker));
   const tEnd = now();

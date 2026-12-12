@@ -31,6 +31,7 @@ describe('eval metrics', () => {
     const sum = summarise([s]);
     expect(sum.statusAccuracy).toEqual({ hit: 3, n: 4, pct: 75 });
     expect(sum.vagueRecall.pct).toBe(100);
+    expect(sum.codeMixedVagueRecall.n).toBe(0); // "modern" is English
     expect(sum.missingRecall).toEqual({ hit: 1, n: 1, pct: 100 });
   });
 
@@ -46,5 +47,15 @@ describe('eval metrics', () => {
     expect(quoteFidelity(r, TEXT).failures).toEqual([]);
     const tampered = { ...r, items: r.items.map((i) => (i.value === 'website' ? { ...i, value: 'web site' } : i)) };
     expect(quoteFidelity(tampered, TEXT).failures).toHaveLength(1);
+  });
+});
+
+describe('isCodeMixed', () => {
+  it('is true only for Hinglish or Devanagari vague words', async () => {
+    const { isCodeMixed } = await import('../../eval/metrics');
+    expect(isCodeMixed('jaldi')).toBe(true);
+    expect(isCodeMixed('जल्दी')).toBe(true);
+    expect(isCodeMixed('modern')).toBe(false);
+    expect(isCodeMixed(undefined)).toBe(false);
   });
 });

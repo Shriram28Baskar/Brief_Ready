@@ -30,6 +30,11 @@ function setSection(name: string, s: Record<'ai' | 'rules', SetSummary>): string
     `| Unclear accuracy | ${pct(ai.perStatus.unclear)} | ${pct(rules.perStatus.unclear)} |`,
     `| Missing recall | ${pct(ai.missingRecall)} | ${pct(rules.missingRecall)} |`,
     `| Vague-term recall | ${pct(ai.vagueRecall)} | ${pct(rules.vagueRecall)} |`,
+    `| Vague-term recall, Hinglish/Devanagari words only | ${pct(ai.codeMixedVagueRecall)} | ${pct(rules.codeMixedVagueRecall)} |`,
+    ...(ai.bundledCases ? [
+      `| Bundled requests (n = ${ai.bundledCases}): Missing recall | ${pct(ai.bundledMissingRecall)} | ${pct(rules.bundledMissingRecall)} |`,
+      `| Bundled requests: quotes/values found verbatim at their offsets | ${pct(ai.bundledQuoteFidelity)} | ${pct(rules.bundledQuoteFidelity)} |`,
+    ] : []),
     `| Confirmed items no label accounts for | ${ai.unlabelledConfirmed.length} | ${rules.unlabelledConfirmed.length} |`,
     `| Fake gaps (stated field shown Missing) | ${ai.fakeGaps.length} | ${rules.fakeGaps.length} |`,
     `| Project type correct | ${pct(ai.projectType)} | ${pct(rules.projectType)} |`,

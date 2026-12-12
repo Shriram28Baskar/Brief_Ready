@@ -1,5 +1,7 @@
 # Round 3: what was built against the Round 2 submission (§12)
 
+> Short version first? Read the [Round 3 report](../ROUND3_REPORT.md). This page is the clause-by-clause record. Below the three improvements: [what else was built in Round 3](#also-built-in-round-3-beyond-the-12-clauses) and [before/after numbers](#before-and-after-the-numbers).
+
 The commitment is the text of §12 in [BriefReady_Round2_Submission.pdf](../BriefReady_Round2_Submission.pdf),
 implemented as written (team decision, 12 Dec 2026; [DECISIONS.md](../DECISIONS.md)). Each clause is
 listed below with its status and the evidence. **Done** means built, tested and running in the app.
@@ -40,3 +42,32 @@ without a person or a paid account. Numbers come from scripts, with their n; sma
 | Target: 0 free-tier retention | **Not yet** | Production still calls the free tier until the switch above is made |
 | ≥ 60 independently labelled requests, `pnpm eval:agreement` | Built · **Waiting on people** | 60 texts (21 dev + 10 held-out + 29 pool, written with Claude Code, disclosed); blank per-person sheets and a `--pair` mode that refuses incomplete sheets |
 | Target: kappa ≥ 0.85 | **Not measured** | Needs two people to label all 60 |
+
+## Also built in Round 3 (beyond the §12 clauses)
+
+These came from the Round 3 plan ([plans/ROUND3_PLAN.md](../plans/ROUND3_PLAN.md)) and from a bug hunt on the Round 2 production site. Each is merged into `main` and covered by the tests named.
+
+| What | Why it matters | Evidence |
+|---|---|---|
+| **Agreed scope and change requests** | Ask the client to confirm the brief; their plain "yes" (English or Hinglish) locks the scope; later "can you also…" messages become change requests with a polite reply, accepted only if the user chooses (with undo). A "yes, but…" is never taken as agreement | `src/core/scope.ts`, `src/core/rules/agreement.ts`; `e2e/scope.spec.ts` (whole path, survives a reload) |
+| **Paid-service questions** | When the client names something that costs money (payment gateway, app store, hosting), who pays and owns it is asked and flagged before quoting | `e2e/bundled.spec.ts` (I2.c) |
+| **Email threads** | Quoted history ("On Mon, … wrote:") is shown dimmed and not counted as the client's current words | `e2e/email.spec.ts`; eval cases d19–d21 |
+| **WhatsApp export import** | Open the `.txt` from "Export chat → Without media"; read on the device; chat mode on; a `.zip` is refused with instructions | `e2e/chat-import.spec.ts` |
+| **Work saved on this device** | A reload, a closed tab or a reply hours later loses nothing; Resume card; can be switched off; deleted after 7 days; private mode and full storage handled with a one-line notice | `src/ui/autosave.ts`; `e2e/judge.spec.ts` (6 tests) |
+| **Honest retry when the AI is busy** | Our own rate limit and Gemini's free-tier "busy" answer both give a rules-only result with **Retry with AI**, which waits out `retry-after`; late or duplicate answers are ignored | `e2e/judge.spec.ts` (5 tests) |
+| **CI on every push and pull request** | Typecheck, lint, unit tests, e2e (replay mode), offline eval, and a check that committed eval results are reproducible | `.github/workflows/ci.yml` |
+| **Frontend redesign** | Brief and Questions workspaces, Fill form, Timeline, intake grid, status filters, select-all, Light/Dark toggle; then type-ramp alignment and two bugs found by cross-browser testing (Trim in Safari's engine, Save session download) | [TESTING.md](../TESTING.md#cross-browser-and-frontend-redesign-verification-12-dec-2026); [DECISIONS.md](../DECISIONS.md) |
+| **Share to BriefReady** (Android share sheet) | Built on branch `r3/i3c-share`; **not merged** until checked on a real Android phone | [DECISIONS.md](../DECISIONS.md) |
+
+## Before and after: the numbers
+
+| Gate | Start of Round 3 (`4562594`) | Now |
+|---|---|---|
+| Unit tests (`pnpm check`) | 568 in 37 files | **816 in 54 files** |
+| End-to-end tests (`pnpm e2e`, desktop + phone) | 110 passed, 1 failed (load flake), 3 skipped | **171 passed, 0 failed**, 9 skipped (opt-in or one-viewport) |
+| Scripted client-reply checks | 11/11 | **24/24** |
+| Dev set (requests) | 15 | **21** (bundled and email cases added) |
+| Held-out status accuracy, AI + rules | 98.1% | 99.1% (partly tuned, declared) |
+| Quote fidelity | 100% | **100%** |
+
+Raw start-of-round output: [baseline-round2/](baseline-round2/). Current runs: [TESTING.md](../TESTING.md).

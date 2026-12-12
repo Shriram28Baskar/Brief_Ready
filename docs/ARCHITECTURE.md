@@ -100,7 +100,7 @@ The browser keeps the original text and its index map. The server receives maske
 | Gemini → rules-only fallback chain; "Simulate AI down" toggle | Groq as a required backup | Rules-only is always available and honest; Groq structured output was unreliable in public reports (§0.1 #10) |
 | Instruction-like segments quarantined before Layer 1 | Treat injected text as client words | Spec §9: no Confirmed items from injected instructions |
 | Samples run the real pipeline on recorded AI responses (replay) | Precomputed results | Honest, instant, and the samples test the real code (§0.1 #14) |
-| No database; session export is a file the user downloads | `localStorage` auto-save | Nothing is stored without the user asking |
+| No database. Work is saved in the user's own browser (`localStorage`, on/off switch, 7-day expiry) and can be exported as a file (Round 3; supersedes the Round 2 file-only decision) | File export only; a server-side store | A reload or a reply days later must not lose work, and nothing may be stored on a server (DECISIONS.md, 2026-12-12) |
 | Thinking level `minimal`, temperature left at default, flat schema, limits enforced in code | Low temperature, constrained schema | Google's Gemini 3 guidance; schema complexity limits |
 
 ## Module map
@@ -115,5 +115,11 @@ The browser keeps the original text and its index map. The server receives maske
 | `src/core/checklists/`, `questions.ts`, `brief.ts`, `ledger.ts`, `trace.ts` | Missing items, questions, brief, reply merge and user edits, per-note "How checked" trace. |
 | `src/ai/` | Gemini proposer/verifier (`ai` 7 + `@ai-sdk/google`), versioned prompts, replay/record store keyed by sha256(prompt version + model + prompt). |
 | `src/app/api/analyze/` | The one server route: input guard, rate limit, pipeline, Zod-validated response. |
-| `src/app/page.tsx`, `src/ui/` | Paste and Review screens; `src/app/evidence/` renders `eval/results.json`. |
+| `src/core/scope.ts`, `rules/agreement.ts`, `timeline.ts`, `signoff.ts` | Round 3: the client's "yes" (rules only), agreed scope and change requests, Request → Reply timeline, Sign-Off with a SHA-256 lock code. |
+| `src/core/fill.ts`, `transcripts.ts` | Round 3: the client link's payload and reply matching; transcribed-text markers and their "verify wording" tag. |
+| `src/ai/gateway.ts` | Round 3: zero-retention Vercel AI Gateway route with a schema-checked backup model (built, not switched on). |
+| `src/app/page.tsx`, `src/ui/` | Paste, Review (Brief, Questions, Reply tabs) and Sign-Off screens; `src/ui/autosave.ts` saves work on the device; `src/ui/fill-link.ts` builds and reads client links. |
+| `src/ui/transcribe/` | Round 3: on-device screenshot OCR (tesseract.js) and voice transcription (Whisper in a worker). |
+| `src/app/fill/` | Round 3: the static client-link page (`/fill#…`); no server code. |
+| `src/app/evidence/` | Renders `eval/results.json` and the plain-AI comparison. |
 | `eval/` | Labelled dev/held-out/reply sets and the scorer; writes `eval/results.json` and `docs/EVALUATION.md`. |

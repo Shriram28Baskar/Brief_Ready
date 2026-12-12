@@ -1,6 +1,6 @@
 # Contributions
 
-BriefReady was built by a team of four for CodeAstra India 2026, Round 2. One member wrote and committed the code; the other three owned design, testing and documentation.
+BriefReady was built by a team of four for CodeAstra India 2026, in Round 2 and Round 3. One member wrote and committed the code; the other three owned design, testing and documentation. **All four kept the same roles in Round 3**; what each did in Round 3 is in [Round 3](#round-3) below.
 
 ## Team at a glance
 
@@ -58,8 +58,21 @@ Sherin worked on the project's written documentation.
 
 **Where this shows up in the repository:** the structure and prose of [`README.md`](../README.md) (16 numbered sections, the judge-criteria map in §3) and of the files in `docs/`: ARCHITECTURE.md, DECISIONS.md, EVALUATION.md, SERVICES.md, AI_DISCLOSURE.md, TESTING.md, USER_FEEDBACK.md and this file. Numbers in them are generated or copied from test and eval output and were later checked and updated by Shriram, with AI help ([AI_DISCLOSURE.md](AI_DISCLOSURE.md)).
 
+## Round 3
+
+The team kept its Round 2 roles: Shriram built, Shakthi on design, Sharvesh on testing, Sherin on documentation.
+
+**Shriram Baskaran** built the Round 3 code, recorded in git (`4562594..600eb9f`, **67 commits** on `main`, all from his accounts):
+
+- **The three §12 improvements:** on-device screenshot and voice intake with the "verify wording" gate, Devanagari rules and group-chat screenshots; the stateless client link, the Request → Reply timeline and the Scope-Locked Sign-Off; bundled requests, the zero-retention Gateway route with a backup model, and the 60-request benchmark with the two-labeller agreement tool.
+- **Beyond §12:** agreed scope and change requests, paid-service questions, email threads, WhatsApp export import, work saved on the device, honest retry when the AI is busy, and CI on every push.
+- **The frontend redesign** (Brief and Questions workspaces, Fill form, Timeline, intake grid, Light/Dark toggle), then its verification: cross-browser runs, two bugs found and fixed, README screenshots retaken.
+- Each change is listed with its evidence in [round3/CHANGES_ROUND3.md](round3/CHANGES_ROUND3.md); decisions are dated in [DECISIONS.md](DECISIONS.md).
+
+**Shakthi R, Sharvesh SS and Sherin Tiffany** continued in their Round 2 roles (design direction and review; hands-on testing; documentation). As in Round 2, their work reached the repository through Shriram's commits, so it does not appear under their names in git history.
+
 ## How the work shows up in the repository
 
-All commits were made from Shriram's accounts. `git shortlog -sn --all` at commit `cc3a997` (2026-12-07, before the changes that update this file): **Shriram28Baskar 95, Shriram28 1, 96 in total**. `Shriram28` is an earlier git identity of the same person, not a fifth contributor. Run `git shortlog -sn --all` for the current count. Design, testing and documentation work by Shakthi, Sharvesh and Sherin reached the repository through those commits, so it does not appear under their names in git history.
+All commits were made from Shriram's accounts. `git shortlog -sn --all` at commit `cc3a997` (2026-12-07, before the changes that update this file): **Shriram28Baskar 95, Shriram28 1, 96 in total**. `Shriram28` is an earlier git identity of the same person, not a fifth contributor. Round 3 on `main` (`4562594..600eb9f`): **Shriram28Baskar 64, Shriram28 3** (merge commits), 67 in total. Run `git shortlog -sn --all` for the current count. Design, testing and documentation work by Shakthi, Sharvesh and Sherin reached the repository through those commits, so it does not appear under their names in git history.
 
 Significant AI assistance (Claude Code) was used for code, tests and documentation, and is disclosed in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).

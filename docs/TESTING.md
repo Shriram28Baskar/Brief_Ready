@@ -6,14 +6,15 @@ How BriefReady is tested, what the latest runs showed, and what is still not cov
 
 | Check | Command | Latest result |
 |---|---|---|
-| Typecheck, lint, unit tests | `pnpm check` | **568 tests in 37 files pass**; typecheck and lint clean (2026-12-07) |
-| End-to-end, desktop + 390 px phone | `pnpm e2e` | **111 passed, 3 skipped** (the skips are viewport-specific tests) (2026-12-07) |
-| Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark |
-| Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **98.1%**; reply checks **11/11** |
-| Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07) |
-| Lighthouse, production | `npx lighthouse` | Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **85–93** mobile across two sessions (runs 67–99), **100** desktop (2026-12-07, 3 runs each per session) |
-| Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 62 files |
-| Firefox and WebKit | Playwright, manual run | All functional tests pass; one bug found and fixed (see [Cross-browser](#cross-browser-run)) |
+| Typecheck, lint, unit tests | `pnpm check` | **816 tests in 54 files pass**; typecheck and lint clean (2026-12-12) |
+| End-to-end, desktop + 390 px phone | `pnpm e2e` | **171 passed, 0 failed, 9 skipped** (opt-in voice and phone-speed tests, and tests that run on one viewport only) (2026-12-12) |
+| Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark; also 0 in Firefox (2026-12-12) |
+| Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **99.1%** (partly tuned, declared); reply checks **24/24** (2026-12-12) |
+| Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07, Round 2 code) |
+| Lighthouse, production | `npx lighthouse` | 2026-12-07: Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **85–93** mobile, **100** desktop. 2026-12-12 after the redesign: one clean run each, mobile **93**, desktop **100**; an A/B on local builds shows no slowdown ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) |
+| Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 94 files (2026-12-12) |
+| Safari engine (WebKit) and Firefox | Playwright, one-off run | Every failure explained (tool limits); one Safari-engine bug found and fixed ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) (2026-12-12) |
+| CI | `.github/workflows/ci.yml` | Check, e2e, offline eval and an eval-reproducibility check on every push and pull request |
 
 ## How to run
 

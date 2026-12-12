@@ -19,9 +19,9 @@
 
 1. [The problem](#1-the-problem)
 2. [What BriefReady does](#2-what-briefready-does)
-3. [For judges: where each criterion is shown](#3-for-judges-where-each-criterion-is-shown)
+3. [For judges: where each Round 3 criterion is shown](#3-for-judges-where-each-round-3-criterion-is-shown)
    - [Round 3: the three improvements from our Round 2 submission](#round-3-the-three-improvements-named-in-our-round-2-submission-12-in-60-seconds-each)
-4. [Round 2: the three improvements from our Round 1 submission](#4-the-three-improvements-in-60-seconds-each)
+4. [Round 2: the three improvements from our Round 1 submission](#4-round-2-the-three-improvements-from-our-round-1-submission)
 5. [How it works](#5-how-it-works)
 6. [Architecture](#6-architecture)
 7. [Results](#7-results)
@@ -61,23 +61,31 @@ You paste one request. BriefReady:
 6. **Updates from the client's reply**: paste their answer and see exactly what changed (Missing → Confirmed, Unclear → Confirmed…), with undo.
 7. **Works with the AI down.** The same pipeline runs on rules alone, in the browser.
 
+Added in Round 3:
+
+8. **Takes the messages freelancers really get:** WhatsApp exports, email threads (quoted history is not counted), chat screenshots and voice notes, read **on the device** and checked by you before use; bundled requests ("a website and a logo") get every deliverable's checklist.
+9. **Closes the loop with the client:** a client link they answer on their phone with no login, a Request → Reply 1 → Reply 2 timeline, the client's "yes" locking the agreed scope, later asks becoming **change requests**, and a Sign-Off saved as a PDF.
+10. **Keeps your work:** saved in your browser and resumed after a reload; honest **Retry with AI** when the free AI tier is busy.
+
 ![Review screen: the injection sample, with only the client's real requirements highlighted](docs/images/review-screen.png)
 
 *The "Injection attempt" sample: Kavya (the client) asks for a mobile app; Rohan (the freelancer) quotes ₹80,000; a line tries to inject a ₹5,00,000 budget. Only Kavya's real requirements are highlighted and Confirmed.*
 
-## 3. For judges: where each criterion is shown
+## 3. For judges: where each Round 3 criterion is shown
+
+**Short on time?** Read the two-page [Round 3 report](docs/ROUND3_REPORT.md), then try the live app with the steps below.
 
 | Criterion | Try this on the live site | Evidence in the repo |
 |---|---|---|
-| **Core workflow end to end (30)** | Paste *any* request — including a raw WhatsApp chat — (or a sample) → **Analyse** → Review (click a highlight) → edit / dismiss a note → **Brief** (copy) → **Questions** (copy WhatsApp / Email) → **Reply**. Then nonsense text, an empty box, over 6,000 characters, and footer **Simulate AI down**: every case gives a usable screen, never a blank one. | e2e flows (1)–(8) in [TESTING.md](docs/TESTING.md), run on desktop and 390 × 844 |
-| **Technical depth and reliability (25)** | Any note's badge → **How checked** (per-layer trace). **Injection attempt** sample → **Trust panel**. | [4-layer verification in code](#62-the-verification-pipeline); 816 unit tests (54 files) incl. fast-check property tests and 171 passing e2e tests on desktop and mobile Chromium (9 skipped: opt-in or one-viewport tests), plus a Safari (WebKit) and Firefox run ([TESTING.md](docs/TESTING.md#cross-browser-and-frontend-redesign-verification-12-dec-2026)); eval with *n* on every number ([EVALUATION.md](docs/EVALUATION.md)); the same model asked for a brief with no checks, scored side by side ([/evidence#baseline](https://brief-ready-smoky.vercel.app/evidence#baseline)); Gemini → rules-only fallback on timeout, bad JSON, 429 or 5xx |
-| **Progress against the plan (20)** | — | [Section 13](#13-round-1--round-2-progress-against-the-plan): every Round 1 promise with Done / Changed / Not done, MoSCoW delivery, Round 1 targets measured; every deviation dated in [DECISIONS.md](docs/DECISIONS.md) |
-| **The three improvements (15)** | [Round 3 improvements](#round-3-the-three-improvements-named-in-our-round-2-submission-12-in-60-seconds-each) · [Round 2 improvements](#4-the-three-improvements-in-60-seconds-each) | One metric per improvement; clause-by-clause status in [CHANGES_ROUND3.md](docs/round3/CHANGES_ROUND3.md) |
-| **Usability so far (10)** | Open on a phone; tab through with the keyboard; switch the OS to dark mode | axe WCAG 2.2 AA in e2e (light + dark, every tab); Lighthouse Accessibility 100, CLS 0 ([TESTING.md](docs/TESTING.md#performance-lighthouse)); freelancer feedback and an expert usability review, with fixes, in [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) |
+| **Completeness of the product (25)** | One request from first message to agreed scope: a sample → **Analyse** → Review → **Brief** → **Questions** (copy a message or a **client link**) → **Reply** (paste the answer; see the timeline) → Brief → **Ask the client to confirm** → **Paste their reply**: "haan theek hai, go ahead" → the scope is agreed → reply "Also need a logo, same price na?" → a **change request**, accepted or not by you → **Save Sign-Off as PDF**. Reload at any point: your work resumes | [Round 3 changes](docs/round3/CHANGES_ROUND3.md) (every clause and extra, with its test); e2e `scope.spec.ts` runs this whole path |
+| **The three improvements (20)** | [Round 3 improvements, 60 seconds each](#round-3-the-three-improvements-named-in-our-round-2-submission-12-in-60-seconds-each) | Clause-by-clause status, metric and what still waits on people: [CHANGES_ROUND3.md](docs/round3/CHANGES_ROUND3.md) |
+| **Reliability under normal use (20)** | Footer **Simulate AI down**, then analyse: still a full result. An empty box, nonsense, over 6,000 characters: a clear message, never a blank screen. Paste the same reply twice: nothing changes, and it says so | 816 unit tests (54 files) incl. property tests; 171 e2e tests on desktop and phone sizes, 0 failed; Safari-engine and Firefox runs; CI on every push; eval with *n* on every number ([TESTING.md](docs/TESTING.md), [EVALUATION.md](docs/EVALUATION.md)); AI → rules-only fallback with **Retry with AI** ([§6.6](#66-fallback-chain)) |
+| **Usability and real-world fit (20)** | Open it on a phone; paste a WhatsApp chat (it is recognised); open a `.txt` export, a chat screenshot or a voice note; switch to Hinglish; tab through with the keyboard; toggle **Dark** | Freelancer feedback, timed sessions and fixes ([USER_FEEDBACK.md](docs/USER_FEEDBACK.md)); WCAG 2.2 AA checks in every e2e run, light and dark; Lighthouse Accessibility 100 ([TESTING.md](docs/TESTING.md)) |
+| **Documentation and roadmap (15)** | — | [Round 3 report](docs/ROUND3_REPORT.md) · [privacy, security, accessibility and responsible design](docs/RESPONSIBLE_DESIGN.md) · [limitations and roadmap](docs/ROADMAP.md) · [decisions log](docs/DECISIONS.md) · [docs index](docs/README.md) · [team and contributions](docs/CONTRIBUTIONS.md) |
 
 Verify everything locally, no API key needed: `pnpm install && pnpm check && pnpm e2e && pnpm eval:offline` (AI responses are replayed from real recorded Gemini calls).
 
-## Round 3: the three improvements named in our Round 2 submission (§12), in 60 seconds each
+### Round 3: the three improvements named in our Round 2 submission (§12), in 60 seconds each
 
 Status of every clause, with evidence and what is still waiting on people: [docs/round3/CHANGES_ROUND3.md](docs/round3/CHANGES_ROUND3.md).
 
@@ -87,7 +95,7 @@ Status of every clause, with evidence and what is still waiting on people: [docs
 | **2. Close the loop with the client** | **Questions** → **Copy client link** → open it on a phone, answer, **Copy reply** → paste in **Reply** → **Update**. Reply again ("Actually make it 8 pages please.") to see the **Timeline** with before → after diffs. Mark agreed → **Save Sign-Off as PDF**. | No request carries the link's contents (e2e); 400-run property test for diff/undo consistency |
 | **3. Trust at scale** | Paste "Need a 5 page website for my bakery and a logo, by 20 Dec." and Analyse: both deliverables get their own checklist. The zero-retention Gateway route with a Claude backup is built (`AI_PROVIDER=gateway`). `pnpm eval:agreement -- --template --set benchmark --labeller <name>` makes a blank 60-request sheet. | Bundled Missing recall 100% (28/28, n = 3 requests), offset fidelity 100%; Gateway billing and two labellers still needed |
 
-## 4. The three improvements, in 60 seconds each
+## 4. Round 2: the three improvements from our Round 1 submission
 
 These are the three improvements named in our Round 1 submission (§7).
 
@@ -324,13 +332,15 @@ The labelled sets cover vague English, Hinglish, WhatsApp chats with two speaker
 
 | Layer | What | Count / result |
 |---|---|---|
-| Unit (Vitest) | Masking, segmentation, matching, rules, each layer, status precedence, questions, brief, reply merge, API route (errors, no logging, body cap, rate limit), AI adapter on a mock model | **568 tests, 37 files** |
+| Unit (Vitest) | Masking, segmentation, matching, rules, each layer, status precedence, questions, brief, reply merge, API route (errors, no logging, body cap, rate limit), AI adapter on a mock model | **816 tests, 54 files** |
 | Property (fast-check) | No-invention brief · offset map-back · masking round-trip · highlight runs | Inside the unit suite |
-| End to end (Playwright, replay mode) | Sample → review → click-to-source; paste → edit → copy (clipboard asserted); reply + undo; Simulate AI down; empty / too-long input; keyboard-only run; mobile tabs; masked-only server traffic; server failure → browser fallback | **111 passed, 3 skipped** (desktop + 390 × 844; skips are viewport-specific tests) |
+| End to end (Playwright, replay mode) | Sample → review → click-to-source; paste → edit → copy (clipboard asserted); reply + undo; Simulate AI down; empty / too-long input; keyboard-only run; mobile tabs; masked-only server traffic; server failure → browser fallback | **171 passed, 0 failed**, 9 skipped (opt-in voice/phone-speed tests and one-viewport tests), on desktop and 390 × 844 |
 | Accessibility | axe WCAG 2.2 AA on every screen and tab, light and dark | 0 violations |
 | Lighthouse (production, 2 sessions × 3 runs, 2026-12-07) | Accessibility, Best Practices, SEO · Performance | 100 / 100 / 100, CLS 0 · Performance median **85–93** on throttled mobile across two sessions (single runs 67–99, TBT medians 314–565 ms; mobile is noisy) and **100** on desktop; see [TESTING.md](docs/TESTING.md#performance-lighthouse) |
 | Evaluation | `pnpm eval:offline` and `pnpm eval` (live) | [Section 7](#7-results) |
-| Security | Three automated security reviews of the API route and masking; findings fixed with tests | [DECISIONS.md](docs/DECISIONS.md) |
+| Cross-browser | Full suite in Safari's engine (WebKit, iPhone profile) and Firefox; every failure explained; one Safari bug found and fixed | [TESTING.md](docs/TESTING.md#cross-browser-and-frontend-redesign-verification-12-dec-2026) |
+| CI | Typecheck, lint, unit, e2e, offline eval and an eval-reproducibility check on every push and pull request | `.github/workflows/ci.yml` |
+| Security | Three automated security reviews of the API route and masking; findings fixed with tests | [DECISIONS.md](docs/DECISIONS.md), [RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md#2-security-threats-and-defences) |
 
 Details, history and every run: [TESTING.md](docs/TESTING.md).
 
@@ -386,7 +396,7 @@ eval/                      labelled dev / held-out / reply sets, scorer, baselin
 fixtures/                  recorded Gemini responses (written only by `pnpm record`) and baseline runs
 scripts/                   fixture recording, OCR asset copy, review sheet, TS resolve hook
 public/                    self-hosted fonts
-docs/                      specification, architecture, decisions, evaluation, testing (index: docs/README.md)
+docs/                      Round 3 report, responsible design, roadmap, spec, architecture, decisions, evaluation, testing (index: docs/README.md)
 ├── round3/                what changed in Round 3, with screenshots and the build log
 └── plans/                 the Round 3 plan and the per-phase implementation plans
 ```
@@ -422,13 +432,18 @@ pnpm dev                       # http://localhost:3000
 
 ## 12. Privacy and responsible AI
 
-- **The server never sees phone numbers, emails or links** — they are masked in the browser before sending. Names and company details are *not* masked; the paste screen says so.
-- **Nothing is stored.** No database, no accounts, no analytics on content; request text is never logged (asserted in a unit test of the API route).
-- **Human in control.** Nothing is sent to the client from the app — you copy it. Every note can be edited, dismissed or downgraded, and your text is always labelled as yours. The brief is stamped "Draft — not agreed scope".
+Full explanation, with a data-flow table, threat model and accessibility evidence: [RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md).
+
+- **The server never sees phone numbers, emails or links.** They are masked in the browser before sending. Names and company details are *not* masked; the paste screen says so.
+- **Nothing is stored on a server.** No database, no accounts, no analytics on content; request text is never logged (asserted in a unit test of the API route). Your work in progress is saved **only in your own browser** (can be switched off; deleted after 7 days), and the client link carries its data after `#`, which is never sent to a server.
+- **Screenshots and voice notes are read on your device.** No image or audio is uploaded; transcribed text must be checked before it is used.
+- **Human in control.** Nothing is sent to the client from the app; you copy it. Every note can be edited, dismissed or downgraded, and your text is always labelled as yours. The brief is stamped "Draft — not agreed scope" until the client agrees.
 - **Prompt injection.** Pasted text is treated as data. Instruction-like lines are quarantined in code; the AI cannot set a status or write brief text, so injected text can at most appear as the client's own words.
-- **Gemini free tier:** content may be used by Google to improve its products. 18+ only. The Gemini API terms require paid services when serving users in the EEA, UK or Switzerland, so this deployment is not for them.
+- **Gemini free tier:** content may be used by Google to improve its products. 18+ only. The Gemini API terms require paid services when serving users in the EEA, UK or Switzerland, so this deployment is not for them. A zero-retention route is built and waits for paid credits ([ROADMAP.md](docs/ROADMAP.md)).
 
 ## 13. Round 1 → Round 2: progress against the plan
+
+*Round 2 → Round 3 progress (each §12 clause, everything else built, before/after numbers) is in [round3/CHANGES_ROUND3.md](docs/round3/CHANGES_ROUND3.md). This section is the Round 2 record.*
 
 ### What changed from the Round 1 plan, and why
 
@@ -440,7 +455,7 @@ pnpm dev                       # http://localhost:3000
 | Groq as backup | Rules-only is the guaranteed fallback; Groq not built | Changed / not done |
 | Ledger in memory only | Still true; optional user-triggered session file save / open | Done |
 | 25 labelled requests (15 / 10) | 15 dev + 10 held-out + 5 scripted replies | Done |
-| Verified quotes, completeness checklist, client-reply re-run | All three ([Section 4](#4-the-three-improvements-in-60-seconds-each)) | Done |
+| Verified quotes, completeness checklist, client-reply re-run | All three ([Section 4](#4-round-2-the-three-improvements-from-our-round-1-submission)) | Done |
 | User sessions (5+) | Written feedback from five freelancers (16 suggestions: 15 already covered, 1 gap found and fixed), an expert usability review (9 findings, 4 fixed, incl. a critical chat-detection bug), internal team testing, and **3 timed sessions on the live site (2026-12-07; n = 3, below the 5+ target)**: median 9.8 s from paste to copied questions, 20/20 questions kept (18/20 = 90% unedited), 5 issues found and fixed ([USER_FEEDBACK.md](docs/USER_FEEDBACK.md)) | Partly done (3 of 5+ sessions) |
 
 ### Plan items delivered (spec §3.2, MoSCoW)
@@ -464,17 +479,23 @@ pnpm dev                       # http://localhost:3000
 
 ## 14. Limitations
 
-- Matching proves the words exist and were said by the client — not that our reading of them is right.
-- Hinglish, sarcasm and code-mixed spelling may be missed; the Hinglish question templates and the eval labels were reviewed on 2026-12-07 by Shriram Baskaran, the lead developer, who wrote both, so this is a self-review: there is still no independent or native-speaker review and no inter-rater check.
-- Missing items depend on our per-project-type checklists, and a request is given one project type.
-- Numeric dates are read day / month (Indian order); US month / day is not supported.
-- The rate limit is in memory, so it is approximate on serverless.
+The full list, with the roadmap and what we will not do: [ROADMAP.md](docs/ROADMAP.md). The main ones:
+
+- Matching proves the words exist and were said by the client, not that our reading of them is right.
+- The Hinglish word list has no native-speaker review yet; sarcasm and unusual code-mixed spellings may be missed.
+- Small samples: 10 held-out requests, 3 bundled requests, 3 timed user sessions; labels have no independent second labeller yet.
+- Speed on a phone is measured with a laptop proxy, and real iPhone/Safari is untested (only the WebKit engine).
+- Production uses Gemini's free tier until the zero-retention route is switched on. Names are not masked.
+- Numeric dates are read day/month (Indian order); the rate limit is in memory, so it is approximate on serverless.
 
 ## 15. Documentation
 
 | Document | What it covers |
 |---|---|
 | [docs/README.md](docs/README.md) | **Index of every document below**, grouped by reference and Round 3 |
+| [ROUND3_REPORT.md](docs/ROUND3_REPORT.md) | **The Round 3 report**: problem, users, solution, workflow, technology, impact, what changed |
+| [RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md) | Privacy (what leaves the device), security (threats and defences), accessibility, responsible AI |
+| [ROADMAP.md](docs/ROADMAP.md) | Known limitations, roadmap (now / next / later) and what we will not do |
 | [BUILD_SPEC.md](docs/BUILD_SPEC.md) | The full Round 2 specification: problem, research, MoSCoW, UX, domain rules, API, testing, plan |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Pipeline diagram, guarantees, key decisions with rejected alternatives, module map |
 | [DECISIONS.md](docs/DECISIONS.md) | Every decision, dated, with alternatives and reasons |
@@ -484,9 +505,9 @@ pnpm dev                       # http://localhost:3000
 | [AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) | AI tools used to build it, templates, AI-generated components |
 | [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) | Freelancer feedback, expert usability review and fixes, internal testing, timed-session protocol |
 | [CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) | The team and who did what |
-| [round3/CHANGES_ROUND3.md](docs/round3/CHANGES_ROUND3.md) | Round 3: each committed clause with its status and evidence |
+| [round3/CHANGES_ROUND3.md](docs/round3/CHANGES_ROUND3.md) | Round 3: each committed clause with its status and evidence, everything else built, before/after numbers |
 | [plans/](docs/plans/README.md) | The Round 3 plan, execution plan and per-phase implementation plans |
-| [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Shot-by-shot script for the 2-minute demo video |
+| [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Shot-by-shot script for the Round 3 demo video |
 | [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) | Product brief and design system |
 
 ## 16. Team, contributions and AI disclosure

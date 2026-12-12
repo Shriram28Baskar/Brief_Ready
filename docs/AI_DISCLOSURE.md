@@ -48,6 +48,7 @@ None of these run in the deployed product.
 | Round 3 Hinglish additions | `src/core/lexicon/terms.ts` | Hinglish/Devanagari terms drafted with Claude Code; **not yet reviewed by a native speaker** (sheet: `docs/round3/HINGLISH_REVIEW.md`). |
 | Round 3 Devanagari rules | `src/core/rules/parsers.ts`, `deliverables.ts`, `extractors.ts` | Hindi number words, units, months, हज़ार/लाख/करोड़ and Devanagari deliverables drafted with Claude Code; tested on invented sentences, **not yet checked by a native speaker**. |
 | Round 3 scripted reply r11 | `eval/replies/r11-client-link-reply.json` | Invented client-link reply **written by Claude Code** (12 Dec 2026); its expected transitions follow the spec's status rules. No recorded AI for it, so it runs rules-only. |
+| Round 3 submission documents | `docs/ROUND3_REPORT.md`, `docs/RESPONSIBLE_DESIGN.md`, `docs/ROADMAP.md`, `docs/DEMO_SCRIPT.md` (Round 3 version), README §3 | Drafted by Claude Code on 12 Dec 2026 from the existing records (tests, eval, decisions, git history); every claim was checked against the code or a test, and every link was checked by script. |
 | Docs | `docs/**`, `README.md` | Drafted and structured by Sherin Tiffany with Claude Code. Every number comes from a script (`pnpm eval:offline`, `pnpm eval`) or a recorded test run. |
 
 ## Reviews and feedback

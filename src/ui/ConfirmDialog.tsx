@@ -46,7 +46,7 @@ export function ConfirmDialog({ open, title, body, cancelLabel, confirmLabel, on
         {body}
       </p>
       <div className="mt-6 flex flex-wrap justify-end gap-3">
-        <button type="button" autoFocus onClick={onCancel} className="min-h-11 rounded-lg bg-shell px-5 font-semibold text-shell-ink hover:bg-shell/90">
+        <button type="button" autoFocus onClick={onCancel} className="min-h-11 rounded-lg border border-shell-edge bg-shell px-5 font-semibold text-shell-ink hover:bg-shell/90">
           {cancelLabel}
         </button>
         <button type="button" onClick={onConfirm} className="min-h-11 rounded-lg border border-ink-muted px-5 font-semibold hover:bg-quote-bg">

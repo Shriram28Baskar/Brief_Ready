@@ -5,7 +5,7 @@ import { MAX_INPUT_CHARS } from '@/core/limits';
 import { detectChatSpeakers } from '@/core/text/segment';
 import type { ProjectType } from '@/core/types';
 import { TYPE_CHIPS } from './labels';
-import { BlankMark, NoteIcon, QueryMark, TickMark } from './marks';
+import { BlankMark, FileTextIcon, NoteIcon, QueryMark, TickMark } from './marks';
 import type { InputCheck } from './input-check';
 import { SAMPLES, type Sample } from './samples';
 import { MediaIntake, type Reader } from './transcribe/MediaIntake';
@@ -118,7 +118,7 @@ export function PasteScreen({
   }, [textareaRef, values.text, onChange]);
 
   return (
-    <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
+    <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-6 sm:px-8 sm:pt-10">
       <form
         noValidate
         onSubmit={(e) => {
@@ -128,13 +128,13 @@ export function PasteScreen({
         className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_23rem]"
       >
         <div className="min-w-0">
-          <h1 className="max-w-[22ch] text-[2.5rem] leading-[1.08] sm:text-[3.4rem]">Mark up a client’s request before you quote.</h1>
-          <p className="mt-3 max-w-[68ch] text-lg text-ink-muted">
+          <h1 className="max-w-[22ch] text-[2.2rem] leading-[1.08] sm:text-[3.3rem]">Mark up a client’s request before you quote.</h1>
+          <p className="mt-2.5 max-w-[68ch] text-[1.02rem] text-ink-muted sm:mt-3 sm:text-lg">
             Paste the message as it came. Every point the client made is marked, vague words are flagged, and the brief is built only from their own words. Anything else says <span className="font-display italic text-ink">To be confirmed</span>.
           </p>
 
           {/* One live-marked example line: the legend shown in use. Invented text. */}
-          <figure className="mt-5 overflow-hidden rounded-lg border border-sheet-edge bg-sheet">
+          <figure className="mt-4 overflow-hidden rounded-lg border border-sheet-edge bg-sheet sm:mt-5">
             <div aria-hidden="true" className="ruled sheet-text relative pl-[calc(var(--gutter)+1rem)] pr-5">
               <span className="absolute left-0 top-0 h-[var(--sheet-line)] w-[var(--gutter)]">
                 <TickMark draw delayMs={150} className="absolute left-[0.3rem] top-1/2 size-5 -translate-y-1/2 text-ok-ink" />
@@ -146,9 +146,9 @@ export function PasteScreen({
             </div>
             <figcaption className="border-t border-sheet-edge px-4 py-2 sm:px-5">
               <span className="sr-only">Example of a marked request. </span>
-              <ul className="flex flex-wrap gap-x-6 gap-y-1" aria-label="How points are marked">
+              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.95rem] sm:gap-x-6 sm:text-base" aria-label="How points are marked">
                 {LEGEND.map(({ Mark, ink, label, text }) => (
-                  <li key={label} className="flex items-center gap-2">
+                  <li key={label} className="flex items-center gap-1.5 sm:gap-2">
                     <Mark className={`size-5 ${ink}`} />
                     <span>
                       <span className={`font-semibold ${ink}`}>{label}</span> <span className="text-ink-muted">— {text}</span>
@@ -160,19 +160,19 @@ export function PasteScreen({
           </figure>
 
           {saveNotice && (
-            <p data-testid="save-notice" className="mt-6 flex items-start gap-2 rounded-lg border border-warn-line/60 bg-warn-mark/35 px-4 py-2.5">
+            <p data-testid="save-notice" className="mt-5 flex items-start gap-2 rounded-lg border border-warn-line/60 bg-warn-mark/35 px-4 py-2.5">
               <NoteIcon className="mt-0.5 size-5 shrink-0 text-warn-ink" />
               <span>{saveNotice}</span>
             </p>
           )}
 
           {resume && (
-            <section aria-labelledby={ids.resume} data-testid="resume-card" className="mt-6 rounded-lg border-2 border-shell bg-sheet px-5 py-4 shadow-sheet sm:px-6">
+            <section aria-labelledby={ids.resume} data-testid="resume-card" className="mt-5 rounded-lg border-2 border-shell bg-sheet px-5 py-4 shadow-sheet sm:px-6">
               <h2 id={ids.resume} className="text-2xl">Resume your last request</h2>
               <p className="text-ink-muted">Saved on this device {resume.ago}.</p>
               <p className="mt-1 truncate font-mono text-[0.95rem]">{resume.preview}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={onResume} className="min-h-11 rounded-lg bg-shell px-6 font-semibold text-shell-ink hover:bg-shell/90">
+                <button type="button" onClick={onResume} className="min-h-11 rounded-lg border border-shell-edge bg-shell px-6 font-semibold text-shell-ink hover:bg-shell/90">
                   Resume
                 </button>
                 <button type="button" onClick={onDeleteSaved} className="min-h-11 rounded-lg border border-ink px-4 font-semibold hover:bg-quote-bg">
@@ -182,7 +182,7 @@ export function PasteScreen({
             </section>
           )}
 
-          <div className="mt-6 overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
+          <div className="mt-5 overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-sheet-edge px-5 py-3 sm:px-6">
               <label htmlFor={ids.text} className="font-display text-2xl">
                 Client’s request
@@ -240,28 +240,11 @@ export function PasteScreen({
                 type="submit"
                 disabled={busy}
                 aria-describedby={ids.privacy}
-                className="min-h-12 rounded-lg bg-shell px-8 font-display text-[1.35rem] text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-progress disabled:opacity-80 max-sm:w-full"
+                className="min-h-12 rounded-lg border border-shell-edge bg-shell px-8 font-display text-[1.35rem] text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-progress disabled:opacity-80 max-sm:w-full"
               >
                 {busy ? 'Marking…' : 'Analyse'}
               </button>
             </div>
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3">
-            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-1 font-semibold underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
-              Open a WhatsApp export (.txt)
-              <input
-                type="file"
-                accept=".txt,text/plain"
-                className="sr-only"
-                aria-describedby="chat-import-hint"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = ''; // the same file can be picked again
-                  if (file) onOpenChat(file);
-                }}
-              />
-            </label>
-            <span id="chat-import-hint" className="text-[0.95rem] text-ink-muted">In WhatsApp: Export chat → Without media. Read on this device.</span>
           </div>
           <div role="status" aria-live="polite" className="sr-only">{live}</div>
           <MediaIntake
@@ -270,17 +253,39 @@ export function PasteScreen({
             onAdd={addOne}
             announce={setLive}
             blocked={showBlocked}
+            leading={
+              <div className="flex flex-col justify-between gap-2 rounded-lg border border-sheet-edge bg-sheet px-4 py-3">
+                <div>
+                  <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md font-semibold text-ink underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
+                    <FileTextIcon className="size-5 shrink-0 text-ink-muted" />
+                    <span>Open a WhatsApp export (.txt)</span>
+                    <input
+                      type="file"
+                      accept=".txt,text/plain"
+                      className="sr-only"
+                      aria-describedby="chat-import-hint"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = ''; // the same file can be picked again
+                        if (file) onOpenChat(file);
+                      }}
+                    />
+                  </label>
+                  <p id="chat-import-hint" className="text-[0.9rem] leading-snug text-ink-muted">Export chat → Without media. Read on this device.</p>
+                </div>
+              </div>
+            }
             readers={{
-              screenshot: { read: readScreenshot, label: 'Read a screenshot', accept: 'image/png,image/jpeg,image/webp', hint: 'Chat or email screenshots. Read on this device; the picture is never uploaded.' },
+              screenshot: { read: readScreenshot, label: 'Read a screenshot', accept: 'image/png,image/jpeg,image/webp', hint: 'Chat or email picture. Read on this device, never uploaded.' },
               voice: {
                 read: readVoice,
                 label: 'Transcribe a voice note',
                 accept: 'audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac,.webm',
-                hint: 'Up to 5 minutes. Heard on this device; the audio is never uploaded. If the note has any Hindi words, choose Hindi or Hinglish: English only can mistranslate them. The first one downloads a speech model (about 80 MB, once).',
+                hint: 'Up to 5 min, heard on this device. First use downloads ~80 MB.',
                 extra: (
-                  <label className="inline-flex min-h-11 items-center gap-2 text-[0.95rem]">
-                    Spoken in
-                    <select value={speechLang} onChange={(e) => setSpeechLang(e.target.value as SpeechLanguage)} className="min-h-11 rounded-md border border-sheet-edge bg-sheet px-2">
+                  <label className="flex min-h-11 items-center justify-between gap-2 text-[0.9rem] text-ink-muted">
+                    <span className="shrink-0 font-medium">Spoken in</span>
+                    <select value={speechLang} onChange={(e) => setSpeechLang(e.target.value as SpeechLanguage)} className="min-h-11 min-w-0 flex-1 rounded-md border border-sheet-edge bg-desk px-2 text-[0.9rem] text-ink">
                       <option value="english">English only</option>
                       <option value="hindi">Hindi or Hinglish (any Hindi words)</option>
                     </select>
@@ -290,7 +295,7 @@ export function PasteScreen({
             }}
           />
           {chatNotice && (
-            <p data-testid="chat-notice" className="mt-1 max-w-[70ch] text-[0.95rem] font-semibold">
+            <p data-testid="chat-notice" className="mt-2 max-w-[70ch] text-[0.95rem] font-semibold">
               {chatNotice}
             </p>
           )}
@@ -359,7 +364,7 @@ export function PasteScreen({
               {TYPE_CHIPS.map((c) => (
                 <label
                   key={c.value}
-                  className="flex min-h-11 cursor-pointer items-center rounded-md border border-sheet-edge bg-sheet px-3.5 font-medium hover:border-ink has-checked:border-shell has-checked:bg-shell has-checked:text-shell-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen"
+                  className="flex min-h-11 cursor-pointer items-center rounded-md border border-sheet-edge bg-sheet px-3.5 font-medium hover:border-ink has-checked:border-shell has-checked:bg-shell has-checked:text-shell-ink dark:has-checked:border-shell-muted/50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen"
                 >
                   <input
                     type="radio"

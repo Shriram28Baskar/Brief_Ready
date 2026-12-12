@@ -23,9 +23,15 @@ export function TimelinePanel({ steps }: { steps: readonly TimelineStep[] }) {
     <section aria-labelledby="timeline-heading" data-testid="timeline" className="rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet sm:px-6">
       <h3 id="timeline-heading" className="text-[1.35rem] leading-tight sm:text-[1.6rem]">Timeline</h3>
       <p className="text-[0.95rem] text-ink-muted">What each message changed, oldest first.</p>
-      <ol className="mt-3 space-y-4 border-l-2 border-sheet-edge pl-4">
+      <ol className="relative mt-4 space-y-4 before:absolute before:bottom-2 before:left-[0.4375rem] before:top-2 before:w-0.5 before:bg-sheet-edge">
         {steps.map((s) => (
-          <li key={s.doc} data-testid={`timeline-${s.doc}`}>
+          <li key={s.doc} data-testid={`timeline-${s.doc}`} className="relative pl-6">
+            <span
+              aria-hidden="true"
+              className={`absolute left-0 top-1.5 size-4 rounded-full border-2 ${
+                s.doc === 'request' ? 'border-ink bg-sheet' : 'border-shell bg-shell'
+              }`}
+            />
             <p className="font-semibold">
               {s.label} <span className="font-normal text-ink-muted">— {countsLine(s.counts)}</span>
             </p>

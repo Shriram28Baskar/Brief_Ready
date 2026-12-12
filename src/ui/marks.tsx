@@ -137,3 +137,57 @@ export function ChevronIcon(p: MarkProps) {
     </Svg>
   );
 }
+
+/** Chat / text document icon for WhatsApp .txt import. */
+export function FileTextIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <path d="M7 4h7l4 4v12H7z" />
+      <path d="M14 4v4h4" />
+      <path d="M10 12h5M10 16h5" />
+    </Svg>
+  );
+}
+
+/** Picture frame icon for on-device screenshot OCR. */
+export function ImageIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <rect x="4" y="5" width="16" height="14" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
+      <circle cx="9" cy="10" r="1.2" />
+      <path d="m6.5 16.5 4.2-4.2 3 3 2.3-2.3 2 3.5" />
+    </Svg>
+  );
+}
+
+/** Microphone icon for on-device voice transcription. */
+export function MicIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <rect x="9.5" y="4" width="5" height="9.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
+      <path d="M6.5 11.5a5.5 5.5 0 0 0 11 0" />
+      <path d="M12 17v3.5M9 20.5h6" />
+    </Svg>
+  );
+}
+
+/** Chain link icon for stateless client clarification link. */
+export function LinkIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.3 6.5" />
+      <path d="M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.5-1.5" />
+    </Svg>
+  );
+}
+
+/** Printer / document export icon. */
+export function PrintIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <path d="M7 9V4.5h10V9" />
+      <path d="M6 16H4.5v-5.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5V16H18" />
+      <path d="M7 14h10v5.5H7z" />
+    </Svg>
+  );
+}

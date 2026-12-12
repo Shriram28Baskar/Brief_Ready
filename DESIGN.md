@@ -266,7 +266,7 @@ Status is the whole product, so it is triple-coded everywhere it appears: a hand
 A warm paper-and-navy palette with three status inks and one red pen; hex values in the frontmatter are the light theme and are normative.
 
 ### Primary
-- **Answer-Booklet Navy** (shell): the top bar, the Analyse button, the selected project-type chip and the chat checkbox accent. It frames the sheet; it never marks content.
+- **Answer-Booklet Navy** (shell): the top bar, the Analyse button, the selected project-type chip and the chat checkbox accent. It frames the sheet; it never marks content. In dark mode, primary `shell` buttons carry a subtle `shell-edge` hairline border (`rgb(169 178 196 / 0.34)`) so they separate clearly from dark paper sheets.
 - **Booklet Cream** (shell-ink) and **Booklet Haze** (shell-muted): text and hairline outline on navy.
 - **Stamp Navy** (stamp): the rubber-stamp ink. It draws the Brief's "Draft — not agreed scope" stamp (2px border and text), fills the selected option of a segmented control (with sheet-paper text), and is the question checkbox accent. In light it matches the shell; in dark it lifts to a pale navy so the stamp reads on dark paper. It is navy on purpose: a draft stamp is not a correction, so it is never red.
 
@@ -386,7 +386,10 @@ Gently rounded paper corners (8px) on sheets, note groups and the primary button
 
 ### Navigation
 - **Top bar:** 64px navy, brand mark (tick in a pen circle) with the serif wordmark; Review actions sit right.
-- **Tab strip:** a sticky strip on the desk with a sheet-edge bottom rule: Review | Brief | Questions at the top of the right column on desktop, Original | Review | Brief | Questions on phones (scrolls sideways if needed). Tabs are 48px, semibold, 16px padding (20px from 640px); inactive tabs are Pencil Grey text, the selected tab becomes a paper tab with a sheet-edge border and 6px top corners, joined to the paper below. Arrow keys move between them.
+- **Before you quote & Trust banner:** compact sheet panels (`NoteIcon`) at the top of Review with `Next: choose questions` in a slim action bar so margin notes stay visible above the fold.
+- **Device intake strip (Paste screen):** WhatsApp `.txt` export, screenshot OCR and voice transcription sit in a 3-column paper tile grid beneath the request sheet; verified transcripts appear in cards tagged `Transcribed — verify wording` and never enter the request until checked.
+- **Agreement card, Timeline & Sign-Off PDF:** Brief opens with the scope-agreement card (whose `Save Sign-Off as PDF` print path uses `Tiro` / `Mukta` / `Courier Prime` editorial typography and a boxed SHA-256 lock code while `BriefPanel` steps down to `Print brief`); Reply includes a vertical node timeline (`Request → Reply 1 → Reply 2`).
+- **Tab strip:** a sticky strip on the desk with a sheet-edge bottom rule: Review | Brief | Questions | Reply at the top of the right column on desktop, Original | Review | Brief | Questions | Reply on phones (all five fit at 390 px, and scroll sideways below that). Tabs are 48px, semibold, 16px padding (20px from 640px); inactive tabs are Pencil Grey text, the selected tab becomes a paper tab with a sheet-edge border and 6px top corners, joined to the paper below. Arrow keys move between them.
 
 ### Ruled Sheet (signature)
 Sheet paper with 1px Feint Blue lines every 2.25rem and one 2px Correction Red margin rule at the gutter edge, both drawn as background gradients so they scroll with the text. Used for the request textarea, the live example line on the Paste screen and the client's text on Review.

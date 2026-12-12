@@ -207,7 +207,7 @@ export function ItemCard({ item, number, focused, showSpeaker, onShowInText, onE
               )}
               <p className="mt-1.5 text-[0.95rem] text-ink-muted">Shown as “{missing ? 'Added' : 'Edited'} by you”, never as the client’s words.</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={save} className="min-h-11 rounded-md bg-shell px-4 font-semibold text-shell-ink hover:bg-shell/90">
+                <button type="button" onClick={save} className="min-h-11 rounded-md border border-shell-edge bg-shell px-4 font-semibold text-shell-ink hover:bg-shell/90">
                   Save
                 </button>
                 <button type="button" onClick={close} className="min-h-11 rounded-md border border-sheet-edge px-4 font-semibold hover:border-ink">

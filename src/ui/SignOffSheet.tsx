@@ -18,7 +18,7 @@ function Sheet({ doc }: { doc: SignOffDoc }) {
       <header>
         <p className="signoff-kicker">BriefReady</p>
         <h1>{doc.title}</h1>
-        <p>Project: {doc.project}</p>
+        <p className="signoff-meta">Project: {doc.project}</p>
         <p className="signoff-agreed">{doc.agreedLine}</p>
       </header>
       <h2>Agreed scope</h2>

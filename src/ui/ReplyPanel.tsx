@@ -118,7 +118,7 @@ export function ReplyPanel({ replies, timeline, agreement, busy, onUpdate, onUnd
           <button
             type="submit"
             disabled={busy}
-            className="min-h-12 rounded-lg bg-shell px-8 font-display text-[1.35rem] text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-progress disabled:opacity-80 max-sm:w-full"
+            className="min-h-12 rounded-lg border border-shell-edge bg-shell px-8 font-display text-[1.35rem] text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-progress disabled:opacity-80 max-sm:w-full"
           >
             {busy ? 'Marking…' : 'Update'}
           </button>

@@ -46,7 +46,7 @@ interface Props {
   signOff?: SignOffDoc | null;
 }
 
-const PRIMARY = 'inline-flex min-h-11 items-center gap-2 rounded-lg bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90';
+const PRIMARY = 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-shell-edge bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90';
 const SECONDARY = 'inline-flex min-h-11 items-center rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg';
 const LINK = 'inline-flex min-h-11 items-center rounded-md px-2 font-semibold underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg';
 

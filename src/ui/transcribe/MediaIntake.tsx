@@ -8,7 +8,7 @@ import { useId, useRef, useState } from 'react';
 import {
   CHAT_CLIENT, CHAT_ME, checkMediaFile, LOW_CONFIDENCE, TRANSCRIPT_TAG, type Transcript, type TranscriptSource,
 } from '@/core/transcripts';
-import { NoteIcon } from '../marks';
+import { ImageIcon, MicIcon, NoteIcon } from '../marks';
 
 export interface Job { id: string; source: TranscriptSource; fileName: string; progress: number | null; phase: string }
 
@@ -20,14 +20,17 @@ interface Props {
   /** Adds one checked transcript to the request box now. */
   onAdd: (t: Transcript) => void;
   announce: (m: string) => void;
+  /** Optional leading intake tile (e.g. WhatsApp .txt export) rendered in the same strip. */
+  leading?: React.ReactNode;
   readers: Partial<Record<TranscriptSource, { read: Reader; label: string; accept: string; hint: string; extra?: React.ReactNode }>>;
   blocked: boolean;
 }
 
 let seq = 0;
 const SOURCE_NAME: Record<TranscriptSource, string> = { screenshot: 'Screenshot', voice: 'Voice note' };
+const SOURCE_ICON: Record<TranscriptSource, React.ComponentType<{ className?: string }>> = { screenshot: ImageIcon, voice: MicIcon };
 
-export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, readers, blocked }: Props) {
+export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, leading, readers, blocked }: Props) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const aborts = useRef(new Map<string, AbortController>());
@@ -83,33 +86,40 @@ export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, reade
   const firstUntickedId = transcripts.find((t) => !t.verified)?.id;
 
   return (
-    <div className="mt-2 space-y-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {(Object.entries(readers) as [TranscriptSource, NonNullable<Props['readers'][TranscriptSource]>][]).map(([source, r]) => (
-          <span key={source} className="inline-flex flex-wrap items-center gap-x-3">
-            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-1 font-semibold underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
-              {r.label}
-              <input
-                type="file"
-                accept={r.accept}
-                multiple
-                className="sr-only"
-                aria-describedby={`${uid}-${source}-hint`}
-                onChange={(e) => {
-                  const files = [...(e.target.files ?? [])].slice(0, 5);
-                  e.target.value = '';
-                  if (files.length) void run(source, files);
-                }}
-              />
-            </label>
-            <span id={`${uid}-${source}-hint`} className="text-[0.95rem] text-ink-muted">{r.hint}</span>
-            {r.extra}
-          </span>
-        ))}
+    <div className="mt-4 space-y-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {leading}
+        {(Object.entries(readers) as [TranscriptSource, NonNullable<Props['readers'][TranscriptSource]>][]).map(([source, r]) => {
+          const Icon = SOURCE_ICON[source];
+          return (
+            <div key={source} className="flex flex-col justify-between gap-2 rounded-lg border border-sheet-edge bg-sheet px-4 py-3">
+              <div>
+                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md font-semibold text-ink underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
+                  <Icon className="size-5 shrink-0 text-ink-muted" />
+                  <span>{r.label}</span>
+                  <input
+                    type="file"
+                    accept={r.accept}
+                    multiple
+                    className="sr-only"
+                    aria-describedby={`${uid}-${source}-hint`}
+                    onChange={(e) => {
+                      const files = [...(e.target.files ?? [])].slice(0, 5);
+                      e.target.value = '';
+                      if (files.length) void run(source, files);
+                    }}
+                  />
+                </label>
+                <p id={`${uid}-${source}-hint`} className="text-[0.9rem] leading-snug text-ink-muted">{r.hint}</p>
+              </div>
+              {r.extra && <div className="pt-1">{r.extra}</div>}
+            </div>
+          );
+        })}
       </div>
 
       {jobs.map((j) => (
-        <p key={j.id} data-testid="transcribe-progress" className="flex flex-wrap items-center gap-3 text-[0.95rem]">
+        <p key={j.id} data-testid="transcribe-progress" className="flex flex-wrap items-center gap-3 rounded-lg border border-sheet-edge bg-sheet px-4 py-2.5 text-[0.95rem]">
           <span className="font-semibold">{SOURCE_NAME[j.source]} · {j.fileName}</span>
           <span className="text-ink-muted">{j.phase}</span>
           {j.progress !== null && (
@@ -124,7 +134,7 @@ export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, reade
       ))}
 
       {errors.map((m) => (
-        <p key={m} role="alert" className="flex items-start gap-2 text-[0.95rem] font-semibold">
+        <p key={m} role="alert" className="flex items-start gap-2 rounded-lg border border-sheet-edge bg-quote-bg px-4 py-2.5 text-[0.95rem] font-semibold">
           <NoteIcon className="mt-0.5 size-5 shrink-0 text-warn-ink" />
           {m}
         </p>
@@ -157,7 +167,7 @@ export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, reade
                   rows={Math.min(8, Math.max(2, t.text.split('\n').length))}
                   onChange={(e) => patch(t.id, { text: e.target.value })}
                   spellCheck={false}
-                  className="mt-2 block w-full resize-y rounded-md border border-sheet-edge bg-desk px-3 py-2 font-mono text-[0.95rem] focus-visible:border-ink"
+                  className="mt-2 block w-full resize-y rounded-md border border-sheet-edge bg-sheet px-3 py-2 font-mono text-[0.95rem] focus-visible:border-ink"
                 />
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
@@ -174,7 +184,7 @@ export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, reade
                     type="button"
                     disabled={!t.verified || !t.text.trim()}
                     onClick={() => onAdd(t)}
-                    className="min-h-11 rounded-md bg-shell px-4 font-semibold text-shell-ink hover:bg-shell/90 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="min-h-11 rounded-md border border-shell-edge bg-shell px-4 font-semibold text-shell-ink hover:bg-shell/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Add to request
                   </button>

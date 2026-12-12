@@ -9,7 +9,7 @@ import { formatFillReply, type FillPayload } from '@/core/fill';
 import { copyText, shareText } from './copy';
 import { readFillFragment } from './fill-link';
 import { useCanShare } from './hooks';
-import { BrandMark, CopyIcon, NoteIcon, ShareIcon } from './marks';
+import { BrandMark, CopyIcon, NoteIcon, ShareIcon, TickMark } from './marks';
 
 const T = {
   en: {
@@ -127,8 +127,13 @@ export function FillForm() {
               {payload.confirmed.length === 0 ? (
                 <p className="mt-1 text-ink-muted">{t.noneYet}</p>
               ) : (
-                <ul data-testid="fill-confirmed" className="mt-2 list-disc space-y-1 pl-5">
-                  {payload.confirmed.map((c) => <li key={c}>{c}</li>)}
+                <ul data-testid="fill-confirmed" className="mt-2.5 space-y-1.5">
+                  {payload.confirmed.map((c) => (
+                    <li key={c} className="flex items-start gap-2">
+                      <TickMark className="mt-0.5 size-5 shrink-0 text-ok-ink" />
+                      <span>{c}</span>
+                    </li>
+                  ))}
                 </ul>
               )}
             </section>
@@ -165,7 +170,10 @@ export function FillForm() {
             </ol>
 
             <section aria-labelledby={`${uid}-preview`} className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
-              <h2 id={`${uid}-preview`} className="border-b border-sheet-edge px-5 py-3 text-[1.35rem] leading-tight sm:px-6">{t.preview}</h2>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-sheet-edge px-5 py-3 sm:px-6">
+                <h2 id={`${uid}-preview`} className="text-[1.35rem] leading-tight">{t.preview}</h2>
+                <span className="text-[0.95rem] tabular-nums text-ink-muted">{answeredCount} / {payload.questions.length}</span>
+              </div>
               <pre data-testid="fill-reply" tabIndex={0} aria-label={t.preview} className="max-h-80 overflow-auto whitespace-pre-wrap px-5 py-4 font-sans sm:px-6">
                 {answeredCount > 0 ? reply : <span className="text-ink-muted">{t.empty}</span>}
               </pre>
@@ -176,7 +184,7 @@ export function FillForm() {
                     type="button"
                     disabled={answeredCount === 0}
                     onClick={() => void copy()}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-shell-edge bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <CopyIcon className="size-5" />
                     {copied ? t.copied : t.copy}

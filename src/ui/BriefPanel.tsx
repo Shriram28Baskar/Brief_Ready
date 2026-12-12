@@ -6,7 +6,7 @@ import {
 import type { LedgerItem, ProjectType, Question } from '@/core/types';
 import { copyText, selectText, shareText } from './copy';
 import { useCanShare } from './hooks';
-import { CopyIcon, NoteIcon, PencilIcon, ShareIcon, TickMark } from './marks';
+import { CopyIcon, NoteIcon, PencilIcon, PrintIcon, ShareIcon, TickMark } from './marks';
 import { Segmented } from './Segmented';
 
 const FORMATS: readonly { value: BriefFormat; label: string }[] = [
@@ -31,6 +31,8 @@ interface Props {
   onFormat: (format: BriefFormat) => void;
   /** The stamp: draft, sent, or agreed (core/scope.ts agreementBanner). */
   banner: string;
+  /** True once the scope is agreed (AgreementCard owns the primary PDF Sign-Off button). */
+  agreed?: boolean;
   /** The agreement card, shown above the brief. */
   agreement?: ReactNode;
 }
@@ -103,7 +105,7 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
  * The fair copy: a clean sheet with the draft stamp. Client facts carry a tick and their quote,
  * open fields are fill-in blanks that point to their question, the user's own words are in pencil.
  */
-export function BriefPanel({ items, projectType, questions, notes, onNotes, onShowInText, onSeeQuestion, announce, format, onFormat, banner, agreement }: Props) {
+export function BriefPanel({ items, projectType, questions, notes, onNotes, onShowInText, onSeeQuestion, announce, format, onFormat, banner, agreed, agreement }: Props) {
   const [copied, setCopied] = useState<CopyTarget | null>(null);
   const brief = useMemo(() => ({ ...buildBrief(items, projectType, questions), banner }), [items, projectType, questions, banner]);
   const checklist = useMemo(() => buildChecklist(items, projectType), [items, projectType]);
@@ -149,14 +151,19 @@ export function BriefPanel({ items, projectType, questions, notes, onNotes, onSh
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-11 items-center rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg"
+            className={
+              agreed
+                ? 'inline-flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold text-ink-muted hover:bg-quote-bg hover:text-ink'
+                : 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-muted px-4 font-semibold hover:bg-quote-bg'
+            }
           >
-            Print or save as PDF
+            <PrintIcon className="size-5" />
+            {agreed ? 'Print brief' : 'Print or save as PDF'}
           </button>
           <button
             type="button"
             onClick={() => void copy('brief')}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-shell-edge bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90"
           >
             <CopyIcon className="size-5" />
             {copied === 'brief' ? 'Copied' : 'Copy brief'}

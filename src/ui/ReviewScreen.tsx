@@ -355,10 +355,10 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
   );
 
   return (
-    <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-6 sm:px-8 sm:pt-8 print-brief:p-0">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 print-brief:hidden">
-        <div>
-          <h1 ref={headingRef} tabIndex={-1} className="text-[2.1rem] leading-tight sm:text-[2.6rem]">
+    <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-5 sm:px-8 sm:pt-7 print-brief:p-0">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 print-brief:hidden">
+        <div className="min-w-0 flex-1">
+          <h1 ref={headingRef} tabIndex={-1} className="text-[2.1rem] leading-tight sm:text-[2.5rem]">
             {TYPE_LABEL[result.projectType]} request
           </h1>
           <p className="text-ink-muted">
@@ -379,22 +379,26 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
             />
           )}
           {/* A plain-words headline for "how ready is this brief"; the bar is decoration, the sentence carries it. */}
-          <p data-testid="progress" className="mt-2 font-semibold">
-            {count('confirmed')} of {items.length} points confirmed in the client’s words
-          </p>
-          <div aria-hidden="true" className="mt-1.5 h-2 w-full max-w-xs overflow-hidden rounded-sm border border-sheet-edge bg-sheet print-brief:hidden">
-            <div className="h-full bg-ok-ink" style={{ width: `${items.length ? Math.round((count('confirmed') / items.length) * 100) : 0}%` }} />
+          <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div>
+              <p data-testid="progress" className="font-semibold">
+                {count('confirmed')} of {items.length} points confirmed in the client’s words
+              </p>
+              <div aria-hidden="true" className="mt-1 h-2 w-56 max-w-full overflow-hidden rounded-sm border border-sheet-edge bg-sheet print-brief:hidden">
+                <div className="h-full bg-ok-ink" style={{ width: `${items.length ? Math.round((count('confirmed') / items.length) * 100) : 0}%` }} />
+              </div>
+            </div>
+            <p className="flex flex-wrap items-center gap-x-2 text-[0.9rem] text-ink-muted">
+              <button
+                type="button"
+                onClick={saveSession}
+                className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-sheet px-3 font-semibold text-ink hover:bg-quote-bg"
+              >
+                Save session
+              </button>
+              <span>Download a backup file to resume later.</span>
+            </p>
           </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[0.95rem] text-ink-muted">
-            <button
-              type="button"
-              onClick={saveSession}
-              className="-ml-2 inline-flex min-h-11 items-center rounded-md px-2 font-semibold text-ink underline decoration-ink-muted underline-offset-4 hover:bg-quote-bg"
-            >
-              Save session
-            </button>
-            <span>A file on this device, to pick up when the client replies. It contains their message.</span>
-          </p>
         </div>
 
         {!isDesktop && tally}
@@ -452,17 +456,17 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
               quoted={quotedBlocks(shownDoc === 'request' ? result.segments : ledger.replies.find((r) => r.doc === shownDoc)?.result.segments ?? [])}
             />
             {missingItems.length > 0 && (
-              <div className="border-t border-sheet-edge px-5 py-4 sm:px-6">
+              <div className="border-t border-sheet-edge px-5 py-3.5 sm:px-6">
                 <h3 className="text-lg">Not mentioned anywhere</h3>
-                <ul className="mt-2 flex flex-wrap gap-2">
+                <ul className="mt-2 flex flex-wrap gap-1.5">
                   {missingItems.map((i) => (
                     <li key={i.id}>
                       <button
                         type="button"
                         onClick={() => goTo(i.id, 'card')}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-miss-line bg-miss-bg px-3.5 font-medium text-miss-ink hover:border-solid"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-miss-line bg-miss-bg px-3 text-[0.95rem] font-medium text-miss-ink hover:border-solid"
                       >
-                        <BlankMark className="size-5" />
+                        <BlankMark className="size-4 shrink-0" />
                         {i.display.split(':')[0] || FIELD_LABELS[i.field]}
                       </button>
                     </li>
@@ -489,6 +493,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                 format={briefFormat}
                 onFormat={setBriefFormat}
                 banner={agreementBanner(agreement, dayLabel(agreement.state === 'sent' ? agreement.sentAt : agreement.agreedAt))}
+                agreed={agreement.state === 'agreed'}
                 agreement={
                   <AgreementCard
                     agreement={agreement}
@@ -582,26 +587,27 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
             <h2 id="ledger-heading" className="sr-only">
               Margin notes
             </h2>
-            <div className="space-y-8">
+            <div className="space-y-5">
               <BeforeYouQuote items={items} thirdParty={ledger.thirdParty} />
               <TrustBanner
                 rejections={[...result.rejections, ...ledger.replies.flatMap((r) => r.result.rejections)]}
                 onJump={() => setPending((p) => ({ target: 'trust', id: TRUST_ID, n: (p?.n ?? 0) + 1 }))}
               />
               {ledger.questions.some((q) => q.selected) && (
-                <p>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sheet-edge bg-sheet px-4 py-2 sm:px-5">
+                  <span className="text-[0.95rem] text-ink-muted">Checked what you need?</span>
                   <button
                     type="button"
                     onClick={() => {
                       setActive('questions');
                       requestAnimationFrame(() => tabRefs.current.get('questions')?.focus());
                     }}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-md border-[1.5px] border-ink px-4 font-semibold hover:bg-quote-bg"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md border border-shell-edge bg-shell px-4 text-[0.95rem] font-semibold text-shell-ink hover:bg-shell/90"
                   >
                     Next: choose questions ({ledger.questions.filter((q) => q.selected).length} ready)
                     <span aria-hidden="true">→</span>
                   </button>
-                </p>
+                </div>
               )}
               {groups.map(([status, xs]) => (
                 <section key={status} aria-labelledby={`group-${status}`}>

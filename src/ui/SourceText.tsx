@@ -149,9 +149,9 @@ export function SourceText({ text, items, numbers, focusedId, onSelect, quoted =
                 }}
               >
                 {chunk}
-                {endsHere.map((id) => (
+                {endsHere.map((id, k) => (
                   <span key={id} className="hl-num" aria-hidden="true">
-                    {numbers.get(id)}
+                    {k > 0 ? `,${numbers.get(id)}` : numbers.get(id)}
                   </span>
                 ))}
               </span>

@@ -6,7 +6,7 @@ import type { FieldKey, Question } from '@/core/types';
 import { copyText, selectText, shareText } from './copy';
 import { useCanShare } from './hooks';
 import { PencilNote } from './ItemCard';
-import { CopyIcon, NoteIcon, ShareIcon } from './marks';
+import { CopyIcon, LinkIcon, NoteIcon, ShareIcon } from './marks';
 import { Segmented } from './Segmented';
 import { fillUrl, newFillRef } from './fill-link';
 import type { QuestionPatch } from './use-ledger';
@@ -111,7 +111,7 @@ function QuestionRow({ q, n, lang, answered, onChange }: { q: Question; n: numbe
               </p>
             )}
             <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" onClick={save} className="min-h-11 rounded-md bg-shell px-4 font-semibold text-shell-ink hover:bg-shell/90">
+              <button type="button" onClick={save} className="min-h-11 rounded-md border border-shell-edge bg-shell px-4 font-semibold text-shell-ink hover:bg-shell/90">
                 Save
               </button>
               <button type="button" onClick={close} className="min-h-11 rounded-md border border-sheet-edge px-4 font-semibold text-ink hover:border-ink">
@@ -284,7 +284,7 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
             onClick={() => void copy()}
             disabled={!message}
             aria-describedby={hintId}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-shell-edge bg-shell px-4 font-semibold text-shell-ink shadow-sheet hover:bg-shell/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <CopyIcon className="size-5" />
             {copied ? 'Copied' : 'Copy message'}
@@ -333,7 +333,10 @@ function ClientLink({ questions, lang, confirmed, project, announce }: {
   };
   return (
     <section aria-labelledby="client-link-heading" data-testid="client-link" className="rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet sm:px-6">
-      <h3 id="client-link-heading" className="text-[1.35rem] leading-tight sm:text-[1.6rem]">Or send a link they fill in</h3>
+      <h3 id="client-link-heading" className="flex items-center gap-2 text-[1.35rem] leading-tight sm:text-[1.6rem]">
+        <LinkIcon className="size-5 shrink-0 text-ink-muted" />
+        Or send a link they fill in
+      </h3>
       <p id={hintId} className="mt-1">
         The client sees what you have understood and the selected questions, answers on their phone, and sends you a reply to paste in the Reply tab.
         The questions travel inside the link itself: no login, and nothing is stored on any server.

@@ -29,14 +29,14 @@ export function TrustBanner({ rejections, onJump }: { rejections: readonly Rejec
     <section
       aria-label="Suggestions the checks blocked"
       data-testid="trust-banner"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-sheet-edge bg-sheet px-5 py-3 shadow-sheet print-brief:hidden sm:px-6"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-sheet-edge bg-sheet px-4 py-2.5 shadow-sheet print-brief:hidden sm:px-5"
     >
       <NoteIcon className="size-5 shrink-0 text-ink-muted" />
-      <p className="min-w-0 flex-1">{text}</p>
+      <p className="min-w-0 flex-1 text-[0.98rem]">{text}</p>
       <button
         type="button"
         onClick={onJump}
-        className="inline-flex min-h-11 items-center rounded-md border-[1.5px] border-ink px-4 font-semibold hover:bg-quote-bg"
+        className="inline-flex min-h-11 items-center rounded-md border-[1.5px] border-ink px-3.5 text-[0.95rem] font-semibold hover:bg-quote-bg"
       >
         See what was blocked
       </button>

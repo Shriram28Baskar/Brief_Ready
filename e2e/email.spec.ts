@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-// I3.a (plans/ROUND3_EXECUTION.md §2): an email reply with quoted history. Only the current words
+// I3.a (docs/plans/ROUND3_EXECUTION.md §2): an email reply with quoted history. Only the current words
 // count; the quoted ones are shown dimmed and listed in the trust panel. Replay mode, rules-only.
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const THREAD = [

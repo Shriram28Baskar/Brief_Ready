@@ -85,7 +85,7 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 - Uncertain: before/after screenshots for I3.d/f not taken yet (planned with the I1 screenshots from production); the provider-429 path is tested with a mocked SDK error and a rewritten server response, not a real Gemini 429 (deliberately not provoked).
 
 ### I1 (H2–H5) — agreed scope and change requests — merged
-- Changed: see "What landed"; plan in `docs/superpowers/plans/2026-12-12-r3-i1-agreed-scope.md`.
+- Changed: see "What landed"; plan in `docs/plans/2026-12-12-r3-i1-agreed-scope.md`.
 - Verified: `pnpm check` (670), `pnpm e2e` (139/0/3), `pnpm eval:offline` (unchanged; replies 20/20), repro diff clean, on `a990bef`; `impeccable detect` 0 anti-patterns; screenshots looked at.
 - Uncertain: the 5 new reply eval cases have no recorded AI fixtures yet (rules-only offline); the 60-second path for I1 is written in the e2e but not yet in the README; no real client has said "yes" through it (needs testers).
 

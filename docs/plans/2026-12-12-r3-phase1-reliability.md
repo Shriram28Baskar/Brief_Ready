@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16.5, React 19.3, Zod 4, AI SDK 7 (`APICallError`, `RetryError` from `ai`, checked in `node_modules/ai/docs/07-reference/05-ai-sdk-errors/`), Vitest 5, Playwright 1.65.
 
-**Spec:** `plans/ROUND3_EXECUTION.md` §2 (I3.d–f), §3 (J1); `plans/ROUND3_PLAN.md` W1, W3, W5 data contract; `docs/BUILD_SPEC.md` §6–7.
+**Spec:** `docs/plans/ROUND3_EXECUTION.md` §2 (I3.d–f), §3 (J1); `docs/plans/ROUND3_PLAN.md` W1, W3, W5 data contract; `docs/BUILD_SPEC.md` §6–7.
 
 ## Global Constraints
 

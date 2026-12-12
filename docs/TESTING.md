@@ -308,3 +308,19 @@ Status of each clause: [CHANGES_ROUND3.md](CHANGES_ROUND3.md).
 | `pnpm build` | passes; `/fill` prerendered static |
 | Design scan | `npx impeccable detect src/`: **0 anti-patterns**, 24 advisories (was 29; new type sizes moved onto the DESIGN.md ramp) |
 | Not done | timing on a real phone (proxy only); live Gateway call (needs billing); native Hinglish review; two-person benchmark labels |
+
+### Full verification on the live site and a production build (12 Dec 2026, after the merge of PR #2)
+
+| Check | Result |
+|---|---|
+| Full e2e against the **live site**, desktop project, 1 worker | 78 passed, 5 failed, 5 skipped on the first run. All 5 failures were a missing trace file (ENOENT), not assertions: Claude Code started another Playwright run at the same time, which empties `test-results/`. The 5 re-run alone: **14/14 passed** (whole files). |
+| Full e2e against the **live site**, mobile project, 1 worker | **84 passed, 0 failed**, 4 skipped (desktop-only test, opt-in voice and phone proxy) |
+| Real Whisper on the **live site** | exact text, 3.5 s recognition; only GETs to Hugging Face |
+| Walkthrough on the live site (Playwright browser, by Claude Code) | Injection sample + trust panel; How checked; Questions; client link → answered on /fill → reply pasted → "answered 3 of 7; 1 is now Confirmed"; Reply 2 superseding 8 → 10 screens; timeline; agreement from "haan theek hai, go ahead"; Sign-Off sheet with lock code; /evidence. 0 console errors. **Found 3 bugs, fixed**: duplicate "Platform: iOS" note (merge), app question asking about payments already confirmed, request-screen notice on an agreement reply. |
+| Invented Hinglish voice clip (Windows Indian-English voice) | "English" mode mistranslated it (wrong year); "Hindi" mode kept the numbers. Voice language labels reworded; romanised numbers ("punch pages") now read |
+| Full e2e against a **local production build** with every fix (`next build` + `next start`, replay) | **169 passed, 0 failed, 9 skipped** (178 tests; +2 group-chat screenshot tests). Skips: 3 device-specific (they run on their own project), opt-in voice (2) and phone proxy (4) |
+| Opt-in tests on that build | real Whisper English (desktop + mobile) and Hinglish (Hindi mode): pass; phone proxy 4x/6x: screenshot 4.7 s / 8.5 s, voice recognition 9.4 s / 4.2 s |
+| `pnpm check` | **816 unit tests passed**, typecheck + lint clean |
+| `pnpm eval:offline` | replies 24/24, quote fidelity 100%, accuracy unchanged (one duplicate note fewer per set after the merge fix) |
+| Design scan | 0 anti-patterns, 24 advisories |
+| Not covered | Safari / iPhone and Firefox (Playwright projects are Chromium only); a real phone; real Hindi speech |

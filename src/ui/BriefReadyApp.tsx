@@ -360,7 +360,7 @@ export function BriefReadyApp() {
               if (patch.text !== undefined) setError(null);
             }}
             onSample={onSample}
-            onAnalyse={() => void analyse()}
+            onAnalyse={(patch) => void analyse(patch ? { ...values, ...patch } : values)}
             busy={busy}
             error={error}
             textareaRef={textareaRef}

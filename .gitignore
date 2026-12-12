@@ -54,3 +54,6 @@ next-env.d.ts
 
 # vitest cache
 /.vitest/
+
+# on-device OCR files, copied from node_modules by scripts/copy-ocr-assets.mjs
+/public/ocr/

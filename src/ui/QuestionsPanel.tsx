@@ -134,9 +134,9 @@ function QuestionRow({ q, n, lang, answered, onChange }: { q: Question; n: numbe
               </span>
             )}
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[0.9rem] text-ink-muted">{WHY[q.why]}</p>
+              <p className="text-[0.95rem] text-ink-muted">{WHY[q.why]}</p>
               {answered && !q.selected && (
-                <p data-testid="unticked-note" className="basis-full text-[0.9rem] text-ink-muted">
+                <p data-testid="unticked-note" className="basis-full text-[0.95rem] text-ink-muted">
                   Unticked because you added an answer — tick it if you want the client to confirm in writing.
                 </p>
               )}
@@ -148,7 +148,7 @@ function QuestionRow({ q, n, lang, answered, onChange }: { q: Question; n: numbe
                     setDraft(text);
                     setEditing(true);
                   }}
-                  className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-quote-bg/55 px-3 text-[0.875rem] font-medium text-ink hover:border-ink hover:bg-quote-bg"
+                  className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-quote-bg/55 px-3 text-[0.95rem] font-medium text-ink hover:border-ink hover:bg-quote-bg"
                 >
                   Edit<span className="sr-only"> {which}</span>
                 </button>
@@ -156,7 +156,7 @@ function QuestionRow({ q, n, lang, answered, onChange }: { q: Question; n: numbe
                   <button
                     type="button"
                     onClick={() => onChange({ userText: undefined })}
-                    className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-quote-bg/55 px-3 text-[0.875rem] font-medium text-ink hover:border-ink hover:bg-quote-bg"
+                    className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-quote-bg/55 px-3 text-[0.95rem] font-medium text-ink hover:border-ink hover:bg-quote-bg"
                   >
                     Undo<span className="sr-only"> your wording for {which}</span>
                   </button>
@@ -246,7 +246,7 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
               const target = selected === 0;
               for (const q of questions) if (q.selected !== target) onChange(q.id, { selected: target });
             }}
-            className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-sheet px-3 text-[0.9rem] font-semibold text-ink hover:border-ink hover:bg-quote-bg"
+            className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-sheet px-3 text-[0.95rem] font-semibold text-ink hover:border-ink hover:bg-quote-bg"
           >
             {selected > 0 ? 'Deselect all' : 'Select all'}
           </button>
@@ -292,7 +292,7 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
             {message || <span className="text-ink-muted">Select at least one question to build the message.</span>}
           </pre>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sheet-edge px-5 py-3 sm:px-6">
-            <p id={hintId} className="text-[0.9rem] text-ink-muted">
+            <p id={hintId} className="text-[0.95rem] text-ink-muted">
               {message ? (canShareNow ? 'Nothing is sent from here. You paste or share it yourself.' : 'Nothing is sent from here. You paste it yourself.') : 'Copy is off until a question is selected.'}
             </p>
             <div className="flex flex-wrap items-center gap-2">

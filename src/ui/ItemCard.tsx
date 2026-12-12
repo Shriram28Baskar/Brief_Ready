@@ -16,7 +16,7 @@ const EDIT_ERRORS: Record<Exclude<EditResult, { ok: true }>['error'], string> = 
   too_long: `Keep it under ${MAX_USER_TEXT} characters.`,
   not_allowed: 'This note can’t be changed.',
 };
-const ACTION = 'inline-flex min-h-11 items-center rounded-md px-2.5 text-[0.9rem] font-medium text-ink-muted hover:bg-quote-bg hover:text-ink';
+const ACTION = 'inline-flex min-h-11 items-center rounded-md px-2.5 text-[0.95rem] font-medium text-ink-muted hover:bg-quote-bg hover:text-ink';
 
 /** The quote with the value marked, both sliced by offsets (never retyped). */
 function QuoteWithValue({ item, className = '' }: { item: LedgerItem; className?: string }) {
@@ -221,7 +221,7 @@ export function ItemCard({ item, number, focused, showSpeaker, onShowInText, onE
                 <button
                   type="button"
                   onClick={() => onShowInText(item.id)}
-                  className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md border border-sheet-edge bg-quote-bg/55 px-3 text-[0.9rem] font-semibold text-ink hover:border-ink hover:bg-quote-bg"
+                  className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md border border-sheet-edge bg-quote-bg/55 px-3 text-[0.95rem] font-semibold text-ink hover:border-ink hover:bg-quote-bg"
                 >
                   <LocateIcon className="size-4" />
                   Show in text<span className="sr-only">: {item.value}</span>

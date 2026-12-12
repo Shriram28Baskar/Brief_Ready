@@ -59,7 +59,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       aria-label={label}
       title={label}
       data-testid="theme-toggle"
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-shell-muted/40 px-2.5 text-[0.9rem] font-medium text-shell-ink hover:bg-white/10 ${className}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-shell-muted/40 px-2.5 text-[0.95rem] font-medium text-shell-ink hover:bg-white/10 ${className}`}
     >
       {theme === 'dark' ? <SunIcon className="size-4.5 shrink-0" /> : <MoonIcon className="size-4.5 shrink-0" />}
       <span className="max-sm:sr-only">{theme === 'dark' ? 'Light' : 'Dark'}</span>

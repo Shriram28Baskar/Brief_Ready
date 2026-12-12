@@ -20,7 +20,7 @@ export function BeforeYouQuote({ items, thirdParty = [] }: { items: readonly Led
       data-testid="before-you-quote"
       className="overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet print-brief:hidden"
     >
-      <h3 id={headingId} className="flex items-center gap-2 border-b border-sheet-edge px-4 py-2.5 text-[1.15rem] leading-snug sm:px-5">
+      <h3 id={headingId} className="flex items-center gap-2 border-b border-sheet-edge px-4 py-2.5 text-[1.25rem] leading-snug sm:px-5">
         <NoteIcon className="size-5 shrink-0 text-ink-muted" />
         Before you quote
       </h3>

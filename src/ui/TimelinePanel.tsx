@@ -52,16 +52,16 @@ export function TimelinePanel({ steps }: { steps: readonly TimelineStep[] }) {
                     <span className={d.undone ? 'line-through decoration-ink-muted/70' : ''}>
                       <span className="font-semibold">{FIELD_LABELS[d.field]}:</span>{' '}
                       <span className="text-ink-muted">{stateText(d.field, d.before)}</span>{' '}
-                      <span className={`text-[0.85rem] font-semibold ${d.before ? STATUS_INK[d.before.status] : 'text-ink-muted'}`}>
+                      <span className={`text-[0.95rem] font-semibold ${d.before ? STATUS_INK[d.before.status] : 'text-ink-muted'}`}>
                         ({d.before ? STATUS_META[d.before.status].label : 'new'})
                       </span>
                       {' → '}
                       <span className="font-medium text-ink">{stateText(d.field, d.after)}</span>{' '}
-                      <span className={`text-[0.85rem] font-semibold ${STATUS_INK[d.after.status]}`}>
+                      <span className={`text-[0.95rem] font-semibold ${STATUS_INK[d.after.status]}`}>
                         ({STATUS_META[d.after.status].label}{d.kind === 'change_request' ? ', change request' : ''})
                       </span>
                     </span>
-                    {d.undone && <span className="ml-2 text-[0.875rem]">Undone</span>}
+                    {d.undone && <span className="ml-2 text-[0.95rem]">Undone</span>}
                   </li>
                 ))}
               </ul>

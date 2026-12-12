@@ -131,7 +131,7 @@ export function PasteScreen({
         className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_23rem]"
       >
         <div className="min-w-0">
-          <h1 className="max-w-[22ch] text-[2.2rem] leading-[1.08] sm:text-[3.3rem]">Mark up a client’s request before you quote.</h1>
+          <h1 className="max-w-[22ch] text-[2.5rem] leading-[1.08] sm:text-[3.4rem]">Mark up a client’s request before you quote.</h1>
           <p className="mt-2.5 max-w-[68ch] text-[1.02rem] text-ink-muted sm:mt-3 sm:text-lg">
             Paste the message as it came. Every point the client made is marked, vague words are flagged, and the brief is built only from their own words. Anything else says <span className="font-display italic text-ink">To be confirmed</span>.
           </p>
@@ -232,7 +232,7 @@ export function PasteScreen({
                 <label htmlFor={ids.text} className="font-display text-2xl">
                   Client’s request
                 </label>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-sheet-edge bg-quote-bg px-2.5 py-0.5 text-[0.8rem] font-semibold text-ink-muted">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-sheet-edge bg-quote-bg px-2.5 py-0.5 text-[0.95rem] font-semibold text-ink-muted">
                   <span aria-hidden="true" className={`size-2 rounded-full ${busy ? 'bg-warn-ink' : over ? 'bg-warn-ink' : 'bg-ok-ink'}`} />
                   {busy ? 'Marking…' : over ? 'Over limit' : values.chat ? 'Chat log' : 'Ready'}
                 </span>
@@ -245,7 +245,7 @@ export function PasteScreen({
                       onChange({ text: '' });
                       textareaRef.current?.focus();
                     }}
-                    className="inline-flex min-h-11 items-center rounded-md px-2.5 text-[0.9rem] font-medium text-ink-muted hover:bg-quote-bg hover:text-ink"
+                    className="inline-flex min-h-11 items-center rounded-md px-2.5 text-[0.95rem] font-medium text-ink-muted hover:bg-quote-bg hover:text-ink"
                   >
                     Clear
                   </button>
@@ -325,7 +325,7 @@ export function PasteScreen({
                   </span>
                   <span className="min-w-0">
                     <span className="block font-semibold text-ink group-hover:underline">Open a WhatsApp export (.txt)</span>
-                    <span id="chat-import-hint" className="mt-0.5 block text-[0.875rem] leading-snug text-ink-muted">Export chat → Without media. Read locally.</span>
+                    <span id="chat-import-hint" className="mt-0.5 block text-[0.95rem] leading-snug text-ink-muted">Export chat → Without media. Read locally.</span>
                   </span>
                   <input
                     type="file"
@@ -349,9 +349,9 @@ export function PasteScreen({
                 accept: 'audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac,.webm',
                 hint: 'Up to 5 min, heard on device (~80 MB first use).',
                 extra: (
-                  <label className="flex min-h-11 items-center justify-between gap-2 text-[0.875rem] text-ink-muted">
+                  <label className="flex min-h-11 items-center justify-between gap-2 text-[0.95rem] text-ink-muted">
                     <span className="shrink-0 font-medium">Spoken in</span>
-                    <select value={speechLang} onChange={(e) => setSpeechLang(e.target.value as SpeechLanguage)} className="min-h-11 min-w-0 flex-1 rounded-md border border-sheet-edge bg-desk px-2 text-[0.875rem] text-ink">
+                    <select value={speechLang} onChange={(e) => setSpeechLang(e.target.value as SpeechLanguage)} className="min-h-11 min-w-0 flex-1 rounded-md border border-sheet-edge bg-desk px-2 text-[0.95rem] text-ink">
                       <option value="english">English only</option>
                       <option value="hindi">Hindi or Hinglish (any Hindi words)</option>
                     </select>
@@ -387,7 +387,7 @@ export function PasteScreen({
                   >
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="font-semibold group-hover:underline">{s.label}</span>
-                      <span className="shrink-0 rounded-full border border-sheet-edge bg-quote-bg px-2.5 py-0.5 text-[0.8rem] font-medium text-ink-muted">{s.kind}</span>
+                      <span className="shrink-0 rounded-full border border-sheet-edge bg-quote-bg px-2.5 py-0.5 text-[0.95rem] font-medium text-ink-muted">{s.kind}</span>
                     </span>
                     <span className="truncate font-mono text-sm text-ink-muted">{s.text.split('\n')[0]}</span>
                   </button>
@@ -403,7 +403,7 @@ export function PasteScreen({
               </div>
               <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-2.5 font-semibold hover:bg-quote-bg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen">
                 <span>Open a saved session</span>
-                <span className="text-[0.875rem] font-normal text-ink-muted">.briefready.json</span>
+                <span className="text-[0.95rem] font-normal text-ink-muted">.briefready.json</span>
                 <input
                   type="file"
                   accept=".json,application/json"

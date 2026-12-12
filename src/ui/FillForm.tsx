@@ -120,7 +120,7 @@ export function FillForm() {
           <div className="space-y-7" lang={payload.lang === 'hinglish' ? 'hi-Latn' : 'en'}>
             <div>
               {payload.project && (
-                <p className="inline-block rounded-md border border-sheet-edge bg-sheet px-2.5 py-0.5 text-[0.9rem] font-semibold text-ink-muted">
+                <p className="inline-block rounded-md border border-sheet-edge bg-sheet px-2.5 py-0.5 text-[0.95rem] font-semibold text-ink-muted">
                   {payload.project}
                 </p>
               )}
@@ -175,7 +175,7 @@ export function FillForm() {
                             <button
                               type="button"
                               onClick={() => setAnswers((a) => ({ ...a, [q.n]: t.notSure }))}
-                              className={`mt-2 inline-flex min-h-11 items-center rounded-md border px-3 text-[0.875rem] font-medium transition-colors ${
+                              className={`mt-2 inline-flex min-h-11 items-center rounded-md border px-3 text-[0.95rem] font-medium transition-colors ${
                                 notSure
                                   ? 'border-ink bg-quote-bg font-semibold text-ink'
                                   : 'border-sheet-edge bg-quote-bg/55 text-ink-muted hover:border-ink hover:bg-quote-bg hover:text-ink'

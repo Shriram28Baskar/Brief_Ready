@@ -96,6 +96,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
   const [questionFormat, setQuestionFormat] = useState<CopyFormat>('whatsapp');
   const [lang, setLang] = useState<Lang>('en');
   const [sourceDoc, setSourceDoc] = useState<DocId>('request');
+  const [statusFilter, setStatusFilter] = useState<'all' | Status>('all');
   const [replyBusy, setReplyBusy] = useState(false);
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
 
@@ -202,6 +203,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
 
   const goTo = (id: string, target: 'card' | 'mark' | 'dismissed' | 'question') => {
     if (target === 'card' || target === 'mark') setFocusedId(id);
+    if (target === 'card') setStatusFilter('all');
     const doc = ledger.items.find((i) => i.id === id)?.valueSpan?.doc;
     if (target === 'mark' && doc) setSourceDoc(doc);
     if (target === 'question') setActive('questions');
@@ -386,8 +388,14 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
               <p data-testid="progress" className="font-semibold">
                 {count('confirmed')} of {items.length} points confirmed in the client’s words
               </p>
-              <div aria-hidden="true" className="mt-1 h-2 w-56 max-w-full overflow-hidden rounded-sm border border-sheet-edge bg-sheet print-brief:hidden">
-                <div className="h-full bg-ok-ink" style={{ width: `${items.length ? Math.round((count('confirmed') / items.length) * 100) : 0}%` }} />
+              <div className="mt-1 flex items-center gap-2.5 print-brief:hidden">
+                <div aria-hidden="true" className="flex h-2 w-56 max-w-full overflow-hidden rounded-sm border border-sheet-edge bg-sheet">
+                  <div className="h-full bg-ok-ink" style={{ width: `${items.length ? (count('confirmed') / items.length) * 100 : 0}%` }} />
+                  <div className="h-full bg-warn-line/85" style={{ width: `${items.length ? (count('unclear') / items.length) * 100 : 0}%` }} />
+                </div>
+                <span className="text-[0.85rem] tabular-nums text-ink-muted">
+                  {items.length ? Math.round((count('confirmed') / items.length) * 100) : 0}% confirmed
+                </span>
               </div>
             </div>
             <p className="flex flex-wrap items-center gap-x-2 text-[0.9rem] text-ink-muted">
@@ -437,6 +445,17 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
               <p className="text-[0.95rem] text-ink-muted">
                 {maskedCount > 0 ? `${maskedCount} contact detail${maskedCount === 1 ? '' : 's'} masked before sending` : 'Select a highlight to see its note'}
               </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-sheet-edge bg-quote-bg/35 px-5 py-1.5 text-[0.85rem] text-ink-muted sm:px-6">
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className="size-2 rounded-full bg-ok-ink" />
+                Confirmed phrase
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className="size-2 rounded-full bg-warn-ink" />
+                Unclear phrase
+              </span>
+              <span className="sm:ml-auto">Numbers match notes</span>
             </div>
             {docs.length > 1 && (
               <div className="border-b border-sheet-edge px-5 py-2 sm:px-6">
@@ -611,7 +630,41 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                   </button>
                 </div>
               )}
-              {groups.map(([status, xs]) => (
+              {groups.length > 1 && (
+                <div role="group" aria-label="Filter notes by status" className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-pressed={statusFilter === 'all'}
+                    onClick={() => setStatusFilter('all')}
+                    className={`min-h-11 rounded-md border px-3 text-[0.9rem] font-semibold ${
+                      statusFilter === 'all'
+                        ? 'border-shell bg-shell text-shell-ink dark:border-shell-muted/50'
+                        : 'border-sheet-edge bg-sheet text-ink-muted hover:border-ink hover:text-ink'
+                    }`}
+                  >
+                    All ({items.length})
+                  </button>
+                  {groups.map(([status, xs]) => (
+                    <button
+                      key={status}
+                      type="button"
+                      aria-pressed={statusFilter === status}
+                      onClick={() => setStatusFilter(status)}
+                      className={`min-h-11 rounded-md border px-3 text-[0.9rem] font-semibold ${
+                        statusFilter === status
+                          ? 'border-shell bg-shell text-shell-ink dark:border-shell-muted/50'
+                          : 'border-sheet-edge bg-sheet text-ink-muted hover:border-ink hover:text-ink'
+                      }`}
+                    >
+                      {STATUS_META[status].label} ({xs.length})
+                    </button>
+                  ))}
+                </div>
+              )}
+              {(statusFilter === 'all' || !groups.some(([s]) => s === statusFilter)
+                ? groups
+                : groups.filter(([s]) => s === statusFilter)
+              ).map(([status, xs]) => (
                 <section key={status} aria-labelledby={`group-${status}`}>
                   <h3 id={`group-${status}`} className="mb-3 flex items-center gap-2.5 text-[1.35rem] leading-tight sm:text-[1.6rem]">
                     <StatusMark status={status} className={`size-7 ${INK[status]}`} />

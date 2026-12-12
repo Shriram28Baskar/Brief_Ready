@@ -233,11 +233,23 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(22rem,1fr)] lg:items-start">
       <div className="min-w-0 space-y-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 className="text-2xl">Questions to send</h2>
-          <p className="text-ink-muted">
-            {selected} of {questions.length} selected
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h2 className="text-2xl">Questions to send</h2>
+            <p className="text-ink-muted">
+              {selected} of {questions.length} selected
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const target = selected === 0;
+              for (const q of questions) if (q.selected !== target) onChange(q.id, { selected: target });
+            }}
+            className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-sheet px-3 text-[0.9rem] font-semibold text-ink hover:border-ink hover:bg-quote-bg"
+          >
+            {selected > 0 ? 'Deselect all' : 'Select all'}
+          </button>
         </div>
 
         {groups.map((g) => (

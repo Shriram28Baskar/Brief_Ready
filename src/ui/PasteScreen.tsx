@@ -60,10 +60,12 @@ interface Props {
 const ZERO_RETENTION = process.env.NEXT_PUBLIC_AI_ZDR === '1';
 
 const LEGEND = [
-  { Mark: TickMark, ink: 'text-ok-ink', label: 'Confirmed', text: 'stated plainly by the client' },
-  { Mark: QueryMark, ink: 'text-warn-ink', label: 'Unclear', text: 'vague, hedged or missing a unit' },
-  { Mark: BlankMark, ink: 'text-miss-ink', label: 'Missing', text: 'never mentioned' },
+  { key: 'confirmed', Mark: TickMark, ink: 'text-ok-ink', label: 'Confirmed', text: 'stated plainly by the client', note: '“5 page website” gives an exact deliverable and page count — ready for the brief.' },
+  { key: 'unclear', Mark: QueryMark, ink: 'text-warn-ink', label: 'Unclear', text: 'vague, hedged or missing a unit', note: '“modern” is subjective — flagged Unclear and turned into a style question for the client.' },
+  { key: 'missing', Mark: BlankMark, ink: 'text-miss-ink', label: 'Missing', text: 'never mentioned', note: 'No budget or content owner mentioned — flagged Missing so you ask before quoting.' },
 ] as const;
+
+type PreviewKey = (typeof LEGEND)[number]['key'];
 
 export function PasteScreen({
   values, onChange, onSample, onAnalyse, busy, error, textareaRef, onOpenSession, sessionError, onOpenChat, chatNotice,
@@ -79,6 +81,7 @@ export function PasteScreen({
   const [blocked, setBlocked] = useState(false);
   const [live, setLive] = useState('');
   const [speechLang, setSpeechLang] = useState<SpeechLanguage>('english');
+  const [previewKey, setPreviewKey] = useState<PreviewKey | null>(null);
   const readVoice = useMemo(() => voiceReader(speechLang), [speechLang]);
   const pendingCount = unverified(transcripts).length;
   const showBlocked = blocked && pendingCount > 0;
@@ -133,29 +136,70 @@ export function PasteScreen({
             Paste the message as it came. Every point the client made is marked, vague words are flagged, and the brief is built only from their own words. Anything else says <span className="font-display italic text-ink">To be confirmed</span>.
           </p>
 
-          {/* One live-marked example line: the legend shown in use. Invented text. */}
+          {/* One live-marked example line: interactive preview of how BriefReady marks client text. */}
           <figure className="mt-4 overflow-hidden rounded-lg border border-sheet-edge bg-sheet sm:mt-5">
-            <div aria-hidden="true" className="ruled sheet-text relative pl-[calc(var(--gutter)+1rem)] pr-5">
-              <span className="absolute left-0 top-0 h-[var(--sheet-line)] w-[var(--gutter)]">
+            <div className="ruled sheet-text relative pl-[calc(var(--gutter)+1rem)] pr-5">
+              <span aria-hidden="true" className="absolute left-0 top-0 h-[var(--sheet-line)] w-[var(--gutter)]">
                 <TickMark draw delayMs={150} className="absolute left-[0.3rem] top-1/2 size-5 -translate-y-1/2 text-ok-ink" />
                 <QueryMark draw delayMs={330} className="absolute left-[calc(0.3rem+var(--mark-step))] top-1/2 size-5 -translate-y-1/2 text-warn-ink" />
               </span>
-              Need a <mark className="hl hl-confirmed">5 page website</mark>
-              <span className="hl-num">1</span> by 20 Dec, something <mark className="hl hl-unclear">modern</mark>
-              <span className="hl-num">2</span>.
+              Need a{' '}
+              <mark className={`hl hl-confirmed ${previewKey === 'confirmed' ? 'hl-focused' : ''}`}>
+                <button
+                  type="button"
+                  aria-pressed={previewKey === 'confirmed'}
+                  onClick={() => setPreviewKey((k) => (k === 'confirmed' ? null : 'confirmed'))}
+                  className="hl-btn"
+                >
+                  5 page website<span className="hl-num" aria-hidden="true">1</span>
+                </button>
+              </mark>{' '}
+              by 20 Dec, something{' '}
+              <mark className={`hl hl-unclear ${previewKey === 'unclear' ? 'hl-focused' : ''}`}>
+                <button
+                  type="button"
+                  aria-pressed={previewKey === 'unclear'}
+                  onClick={() => setPreviewKey((k) => (k === 'unclear' ? null : 'unclear'))}
+                  className="hl-btn"
+                >
+                  modern<span className="hl-num" aria-hidden="true">2</span>
+                </button>
+              </mark>
+              .
             </div>
             <figcaption className="border-t border-sheet-edge px-4 py-2 sm:px-5">
               <span className="sr-only">Example of a marked request. </span>
-              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.95rem] sm:gap-x-6 sm:text-base" aria-label="How points are marked">
-                {LEGEND.map(({ Mark, ink, label, text }) => (
-                  <li key={label} className="flex items-center gap-1.5 sm:gap-2">
-                    <Mark className={`size-5 ${ink}`} />
-                    <span>
-                      <span className={`font-semibold ${ink}`}>{label}</span> <span className="text-ink-muted">— {text}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.95rem] sm:gap-x-5 sm:text-base" aria-label="How points are marked">
+                  {LEGEND.map(({ key, Mark, ink, label, text }) => (
+                    <li key={label} className="flex items-center gap-1.5 sm:gap-2">
+                      <Mark className={`size-5 ${ink}`} />
+                      {key === 'missing' ? (
+                        <button
+                          type="button"
+                          aria-pressed={previewKey === 'missing'}
+                          onClick={() => setPreviewKey((k) => (k === 'missing' ? null : 'missing'))}
+                          className={`rounded px-1 text-left hover:bg-quote-bg ${previewKey === 'missing' ? 'bg-quote-bg font-semibold' : ''}`}
+                        >
+                          <span className={`font-semibold ${ink}`}>{label}</span> <span className="text-ink-muted">— {text}</span>
+                        </button>
+                      ) : (
+                        <span>
+                          <span className={`font-semibold ${ink}`}>{label}</span> <span className="text-ink-muted">— {text}</span>
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {previewKey && (
+                <p className="mt-2 rounded-md border border-sheet-edge bg-quote-bg px-3 py-1.5 text-[0.92rem] text-ink">
+                  <span className={`font-semibold ${LEGEND.find((x) => x.key === previewKey)!.ink}`}>
+                    {LEGEND.find((x) => x.key === previewKey)!.label}:
+                  </span>{' '}
+                  {LEGEND.find((x) => x.key === previewKey)!.note}
+                </p>
+              )}
             </figcaption>
           </figure>
 
@@ -184,9 +228,15 @@ export function PasteScreen({
 
           <div className="mt-5 overflow-hidden rounded-lg border border-sheet-edge bg-sheet shadow-sheet">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sheet-edge px-5 py-2.5 sm:px-6">
-              <label htmlFor={ids.text} className="font-display text-2xl">
-                Client’s request
-              </label>
+              <div className="flex items-center gap-2.5">
+                <label htmlFor={ids.text} className="font-display text-2xl">
+                  Client’s request
+                </label>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-sheet-edge bg-quote-bg px-2.5 py-0.5 text-[0.8rem] font-semibold text-ink-muted">
+                  <span aria-hidden="true" className={`size-2 rounded-full ${busy ? 'bg-warn-ink' : over ? 'bg-warn-ink' : 'bg-ok-ink'}`} />
+                  {busy ? 'Marking…' : over ? 'Over limit' : values.chat ? 'Chat log' : 'Ready'}
+                </span>
+              </div>
               <div className="flex items-center gap-3">
                 {values.text.length > 0 && (
                   <button
@@ -337,7 +387,7 @@ export function PasteScreen({
                   >
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="font-semibold group-hover:underline">{s.label}</span>
-                      <span className="shrink-0 rounded-sm border border-sheet-edge px-1.5 font-mono text-sm leading-5 text-ink-muted">{s.kind}</span>
+                      <span className="shrink-0 rounded-full border border-sheet-edge bg-quote-bg px-2.5 py-0.5 text-[0.8rem] font-medium text-ink-muted">{s.kind}</span>
                     </span>
                     <span className="truncate font-mono text-sm text-ink-muted">{s.text.split('\n')[0]}</span>
                   </button>

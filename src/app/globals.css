@@ -288,3 +288,30 @@ mark.hl-focused {
     margin: 16mm;
   }
 }
+
+/*
+ * Scope-Locked Sign-Off (Round 3 improvement 2): while it prints, the sheet (rendered into <body>)
+ * is the only thing on the page. Plain document styling: it is meant to be filed and compared.
+ */
+.signoff-sheet { display: none; }
+@media print {
+  body[data-print="signoff"] > :not(#signoff-sheet) { display: none !important; }
+  body[data-print="signoff"] { background: #fff; }
+  body[data-print="signoff"] .signoff-sheet {
+    display: block;
+    color: #111;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+  .signoff-sheet header { border-bottom: 1.5pt solid #111; padding-bottom: 8pt; margin-bottom: 10pt; }
+  .signoff-sheet h1 { font-family: var(--font-display, serif); font-size: 22pt; margin: 0 0 4pt; }
+  .signoff-sheet h2 { font-family: var(--font-display, serif); font-size: 14pt; margin: 14pt 0 4pt; }
+  .signoff-sheet h3 { font-size: 11pt; font-weight: 700; margin: 8pt 0 2pt; }
+  .signoff-sheet ul { margin: 0; padding-left: 14pt; list-style: disc; }
+  .signoff-sheet section { break-inside: avoid; }
+  .signoff-kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; }
+  .signoff-agreed { font-weight: 700; margin-top: 4pt; }
+  .signoff-quote { font-family: ui-monospace, monospace; font-size: 9.5pt; color: #333; }
+  .signoff-sheet footer { border-top: 1pt solid #111; margin-top: 16pt; padding-top: 6pt; font-size: 9.5pt; }
+  .signoff-lock { font-size: 11pt; }
+}

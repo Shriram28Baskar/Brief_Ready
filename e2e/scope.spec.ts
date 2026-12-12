@@ -94,3 +94,48 @@ test('a "yes, but…" is not an agreement: the user is asked, and their mark is 
   await page.getByTestId('agreement').getByRole('button', { name: 'Undo agreement' }).click();
   await expect(page.locator('.stamp')).toContainText('Draft — sent to the client to confirm on');
 });
+
+test('Scope-Locked Sign-Off: after the client\'s yes, Save as PDF prints only the sheet, and it renders as a PDF', async ({ page }) => {
+  const card = await sendForSignOff(page);
+  await card.getByRole('button', { name: 'Paste their reply' }).click();
+  await reply(page, 'haan theek hai, go ahead');
+  await expect(page.getByTestId('agreement-outcome')).toBeVisible();
+  await page.getByRole('tab', { name: 'Brief' }).click();
+  // Capture the sheet at the moment the print dialog would open (print is stubbed in the test).
+  await page.evaluate(() => {
+    const w = window as unknown as { __sheet?: string; __print?: string; __title?: string };
+    window.print = () => {
+      w.__sheet = document.getElementById('signoff-sheet')?.outerHTML;
+      w.__print = document.body.dataset.print;
+      w.__title = document.title;
+    };
+  });
+  await page.getByTestId('agreement').getByRole('button', { name: 'Save Sign-Off as PDF' }).click();
+  const captured = await page.evaluate(() => {
+    const w = window as unknown as { __sheet?: string; __print?: string; __title?: string };
+    return { sheet: w.__sheet ?? '', print: w.__print, title: w.__title ?? '' };
+  });
+  expect(captured.print).toBe('signoff');
+  expect(captured.title).toMatch(/^Scope-Locked Sign-Off · Website · [0-9a-f]{12}$/u);
+  expect(captured.sheet).toContain('Agreed by the client on');
+  expect(captured.sheet).toContain('haan theek hai, go ahead');
+  expect(captured.sheet).toContain('Deliverable: Website');
+  expect(captured.sheet).toMatch(/Lock code: <strong>[0-9a-f]{12}<\/strong>/u);
+  expect(captured.sheet).not.toContain('To be confirmed');
+  // The sheet is gone again and the page is back to normal.
+  await expect(page.getByTestId('signoff-sheet')).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.dataset.print)).toBeUndefined();
+
+  // Chromium renders the same sheet, alone, as a real PDF.
+  await page.evaluate((html) => {
+    document.body.insertAdjacentHTML('beforeend', html);
+    document.body.dataset.print = 'signoff';
+  }, captured.sheet);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByTestId('signoff-sheet')).toBeVisible();
+  await expect(page.getByTestId('agreement')).toBeHidden();
+  const pdf = await page.pdf({ format: 'A4' });
+  if (process.env.SIGNOFF_PDF_OUT) (await import('node:fs')).writeFileSync(process.env.SIGNOFF_PDF_OUT, pdf);
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(pdf.length).toBeGreaterThan(5_000);
+});

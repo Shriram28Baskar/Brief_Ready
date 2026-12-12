@@ -7,6 +7,7 @@ import { activeProjectTypes, fieldsOnlyFrom } from '@/core/checklists';
 import { detectAgreement } from '@/core/rules/agreement';
 import { agreedScope, agreementBanner, buildChangeReply } from '@/core/scope';
 import { buildTimeline } from '@/core/timeline';
+import { buildSignOffDoc } from '@/core/signoff';
 import { DRAFT_AGREEMENT, QUOTED_SPEAKER, type DocId, type LedgerItem, type ProjectType, type Question, type ScopeAgreement, type Segment, type Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard, type ItemActions } from './ItemCard';
@@ -72,6 +73,8 @@ interface Props {
 export const SNAPSHOT_DEBOUNCE_MS = 500;
 
 const DISMISSED_ID = 'dismissed-notes';
+/** "12 Dec 2026" for the sign-off, in the user's calendar. */
+const fullDate = (iso: string | undefined) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 export function ReviewScreen({ output, text, chat, headingRef, announce, onReply, replySpeaker, trustRequest, onUnsavedChange, initial, onSnapshot, retry }: Props) {
   // The screen loads on demand and is keyed per analysis, so it mounts once per result: keyboard and
@@ -498,6 +501,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                     onUndoAgreement={undoAgreement}
                     onPasteReply={() => setActive('reply')}
                     announce={announce}
+                    signOff={buildSignOffDoc(agreement, ledger.items, result.projectType, ledger.replies, fullDate(agreement.agreedAt))}
                   />
                 }
               />

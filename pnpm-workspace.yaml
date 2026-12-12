@@ -1,3 +1,8 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  # Round 3: not needed. onnxruntime-node downloads native Node binaries (voice runs in the
+  # browser via onnxruntime-web); protobufjs only checks versions; tesseract.js prints a donation note.
+  onnxruntime-node: false
+  protobufjs: false
+  tesseract.js: false

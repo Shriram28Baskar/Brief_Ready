@@ -18,11 +18,17 @@ const FIRST_PAINT_FONTS = [
   "/fonts/courier-prime-400-latin.woff2",
 ];
 
+// Apply an explicit light/dark preference before first paint to prevent a theme flash.
+const THEME_INIT = `try{var t=localStorage.getItem('briefready:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   for (const href of FIRST_PAINT_FONTS) preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
-    <html lang="en" className="antialiased">
-      <body>{children}</body>
+    <html lang="en" className="antialiased" suppressHydrationWarning>
+      <body>
+        {children}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </body>
     </html>
   );
 }

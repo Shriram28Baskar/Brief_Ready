@@ -7,6 +7,7 @@ import { useEngineRulesParam } from './hooks';
 import { engineLabel } from './labels';
 import { ArrowLeftIcon, BrandMark, NoteIcon } from './marks';
 import { PasteScreen, type PasteValues } from './PasteScreen';
+import { ThemeToggle } from './ThemeToggle';
 import { LOAD_FAILED, validateInput, type InputCheck } from './input-check';
 import type { RunOutput } from './run-analysis';
 import type { Sample } from './samples';
@@ -289,26 +290,29 @@ export function BriefReadyApp() {
       </div>
 
       <header className="bg-shell text-shell-ink print-brief:hidden">
-        <div className="mx-auto flex min-h-16 w-full max-w-[90rem] items-center gap-4 px-4 sm:px-8">
+        <div className="mx-auto flex min-h-16 w-full max-w-[90rem] items-center gap-2 sm:gap-4 px-4 sm:px-8">
           <p className="flex items-center gap-2.5">
             <BrandMark className="size-7 text-shell-ink sm:size-8" />
             <span className="font-display text-[1.3rem] leading-none tracking-tight sm:text-[1.55rem]">BriefReady</span>
           </p>
-          {reviewing && (
-            <nav aria-label="Review actions" className="ml-auto flex items-center gap-1 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => (unsaved ? setConfirmLeave('edit') : backToPaste())}
-                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-2 font-medium text-shell-ink hover:bg-white/10 sm:px-3"
-              >
-                <ArrowLeftIcon className="size-5" />
-                Edit<span className="max-sm:sr-only"> request</span>
-              </button>
-              <button type="button" onClick={() => (unsaved ? setConfirmLeave('startOver') : startOver())} className="min-h-11 whitespace-nowrap rounded-md border border-shell-muted/50 px-3 font-medium hover:bg-white/10">
-                Start over
-              </button>
-            </nav>
-          )}
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
+            {reviewing && (
+              <nav aria-label="Review actions" className="flex items-center gap-1 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={() => (unsaved ? setConfirmLeave('edit') : backToPaste())}
+                  className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-2 font-medium text-shell-ink hover:bg-white/10 sm:px-3"
+                >
+                  <ArrowLeftIcon className="size-5" />
+                  Edit<span className="max-sm:sr-only"> request</span>
+                </button>
+                <button type="button" onClick={() => (unsaved ? setConfirmLeave('startOver') : startOver())} className="min-h-11 whitespace-nowrap rounded-md border border-shell-muted/50 px-3 font-medium hover:bg-white/10">
+                  Start over
+                </button>
+              </nav>
+            )}
+          </div>
         </div>
       </header>
 

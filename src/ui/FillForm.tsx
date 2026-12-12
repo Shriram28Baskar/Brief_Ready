@@ -10,6 +10,7 @@ import { copyText, shareText } from './copy';
 import { readFillFragment } from './fill-link';
 import { useCanShare } from './hooks';
 import { BrandMark, CopyIcon, NoteIcon, ShareIcon, TickMark } from './marks';
+import { ThemeToggle } from './ThemeToggle';
 
 const T = {
   en: {
@@ -101,6 +102,7 @@ export function FillForm() {
         <div className="mx-auto flex min-h-16 w-full max-w-3xl items-center gap-2.5 px-4 sm:px-8">
           <BrandMark className="size-7 text-shell-ink" />
           <span className="font-display text-[1.3rem] leading-none tracking-tight">BriefReady</span>
+          <ThemeToggle className="ml-auto" />
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-8">

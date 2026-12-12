@@ -7,6 +7,7 @@ import type { Results } from '../../../eval/report';
 import offlineJson from '../../../eval/results.json';
 import liveJson from '../../../eval/results.live.json';
 import { BaselineSection } from './BaselineSection';
+import { ThemeToggle } from '@/ui/ThemeToggle';
 
 export const metadata: Metadata = {
   title: 'How we know it works · BriefReady',
@@ -141,9 +142,12 @@ export default function EvidencePage() {
           <Link href="/" className="font-display text-[1.3rem] leading-none tracking-tight sm:text-[1.55rem]">
             BriefReady
           </Link>
-          <Link href="/" className="ml-auto inline-flex min-h-11 items-center rounded-md px-3 font-medium hover:bg-white/10">
-            Back to the app
-          </Link>
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/" className="inline-flex min-h-11 items-center rounded-md px-3 font-medium hover:bg-white/10">
+              Back to the app
+            </Link>
+          </div>
         </div>
       </header>
 

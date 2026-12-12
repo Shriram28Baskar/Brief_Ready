@@ -191,3 +191,22 @@ export function PrintIcon(p: MarkProps) {
     </Svg>
   );
 }
+
+/** Sun icon for switching to light mode. */
+export function SunIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </Svg>
+  );
+}
+
+/** Crescent moon icon for switching to dark mode. */
+export function MoonIcon(p: MarkProps) {
+  return (
+    <Svg {...p}>
+      <path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" />
+    </Svg>
+  );
+}

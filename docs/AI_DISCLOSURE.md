@@ -55,6 +55,7 @@ None of these run in the deployed product.
 | What | Who did it |
 |---|---|
 | Expert usability review ([USER_FEEDBACK.md](USER_FEEDBACK.md) §2) | Claude Code, directed by the team. Labelled there as an AI-run review, not user testing. |
+| Cross-browser check (Safari engine and Firefox, 12 Dec 2026; [TESTING.md](TESTING.md)) | Claude Code: ran the suite in Playwright WebKit and Firefox, found and fixed the WebKit Trim bug. Not a test on a real iPhone. |
 | Freelancer feedback (USER_FEEDBACK.md §1) | Five real freelancers, contacted by the team over WhatsApp and Instagram. No AI involved in collecting it. |
 | Internal testing (USER_FEEDBACK.md §3) | Sharvesh SS, by hand. |
 

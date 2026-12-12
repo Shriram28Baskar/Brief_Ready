@@ -143,7 +143,8 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
     a.href = url;
     a.download = sessionFileName(savedAt);
     a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    // Revoking at once can cancel the download on a busy device (the browser has not read the blob yet).
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
     announce('Saved the session to a file on this device.');
   };
   const hasChanges =

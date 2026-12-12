@@ -118,8 +118,23 @@ export function mergeReply(
 ): { items: LedgerItem[]; changes: ReplyChange[] } {
   const items = [...prior];
   const changes: ReplyChange[] = [];
-  const record = (kind: ReplyChangeKind, r: LedgerItem, from: Status | null, to: Status, before: LedgerItem[], after: LedgerItem[]) =>
+  const record = (kind: ReplyChangeKind, r: LedgerItem, from: Status | null, to: Status, before: LedgerItem[], after: LedgerItem[]) => {
+    // Two values for one field in the same reply ("5 pages … 8 pages"): the second change works on
+    // the first one's item. Fold them into one change, so each change undoes on its own and the
+    // timeline stays consistent (Round 3 improvement 2).
+    const earlier = changes.find((c) => c.kind !== 'change_request' && kind !== 'change_request' && c.after.some((a) => before.some((b) => b.id === a.id)));
+    if (earlier) {
+      const consumed = new Set(before.map((b) => b.id));
+      const keptBefore = earlier.before;
+      Object.assign(earlier, {
+        kind, to,
+        before: [...keptBefore, ...before.filter((b) => !earlier.after.some((a) => a.id === b.id) && !keptBefore.some((k) => k.id === b.id))],
+        after: [...earlier.after.filter((a) => !consumed.has(a.id) && !after.some((x) => x.id === a.id)), ...after],
+      });
+      return;
+    }
     changes.push({ id: `${doc}:change-${changes.length + 1}`, kind, field: r.field, doc, from, to, before, after });
+  };
   const replaceAll = (olds: readonly LedgerItem[], next: LedgerItem) => {
     const at0 = items.indexOf(olds[0]);
     for (const o of olds) items.splice(items.indexOf(o), 1);

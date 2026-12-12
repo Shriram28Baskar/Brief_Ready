@@ -6,6 +6,7 @@ import type { CopyFormat, Lang } from '@/core/questions';
 import { activeProjectTypes, fieldsOnlyFrom } from '@/core/checklists';
 import { detectAgreement } from '@/core/rules/agreement';
 import { agreedScope, agreementBanner, buildChangeReply } from '@/core/scope';
+import { buildTimeline } from '@/core/timeline';
 import { DRAFT_AGREEMENT, QUOTED_SPEAKER, type DocId, type LedgerItem, type ProjectType, type Question, type ScopeAgreement, type Segment, type Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
 import { cardId, ItemCard, type ItemActions } from './ItemCard';
@@ -506,6 +507,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
             {rightTab === 'reply' && (
               <ReplyPanel
                 replies={ledger.replies}
+                timeline={buildTimeline(ledger.replies, ledger.items)}
                 busy={replyBusy}
                 onUpdate={updateFromReply}
                 onUndo={(doc, changeId) => {

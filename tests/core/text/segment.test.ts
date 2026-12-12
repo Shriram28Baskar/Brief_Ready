@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectChatSpeakers, isWhatsAppChat, segmentText } from '../../../src/core/text/segment';
+import { detectChatSpeakers, isChatLike, isWhatsAppChat, segmentText } from '../../../src/core/text/segment';
 import type { DocId, Segment } from '../../../src/core/types';
 
 /** Segments a text and asserts the span invariant for every segment. */
@@ -230,5 +230,36 @@ describe('isWhatsAppChat (auto-detects a pasted WhatsApp export)', () => {
   it('is false for plain text and for an export with only system lines', () => {
     expect(isWhatsAppChat('Build a modern website quickly.')).toBe(false);
     expect(isWhatsAppChat('[05/12/26, 11:00:00] Messages and calls are end-to-end encrypted.')).toBe(false);
+  });
+});
+
+describe('isChatLike (safe auto-detection of "Name: message" chats, F5)', () => {
+  it('is true for a WhatsApp export', () => {
+    expect(isChatLike('[05/12/26, 11:02:10] Nisha: need a website\n[05/12/26, 11:03:45] Karan: ₹30,000')).toBe(true);
+  });
+
+  it('is true for a back-and-forth between two people', () => {
+    expect(isChatLike('Priya: need a site for my bakery\nMe: sure, what budget?\nPriya: around 20k')).toBe(true);
+    expect(isChatLike('Rahul Sharma: hi\nAnita: hello, tell me\nRahul Sharma: need a logo\nAnita: ok')).toBe(true);
+  });
+
+  it('is false for a request written as labelled lines, even when there are many', () => {
+    expect(isChatLike('Budget: 20k\nDeadline: 20 Dec\nPages: 5')).toBe(false);
+    expect(isChatLike('Project: bakery site\nFeatures: menu, contact form\nDesign: modern\nBudget: 20k\nTimeline: 2 weeks')).toBe(false);
+  });
+
+  it('is false for labels that are not in the stop list but never repeat (no conversation)', () => {
+    expect(isChatLike('Colours: blue and white\nFonts: serif\nLogo: we have one')).toBe(false);
+  });
+
+  it('is false for one speaker, two lines, or mostly prose', () => {
+    expect(isChatLike('Priya: need a site\nPriya: by Friday\nPriya: 20k')).toBe(false);
+    expect(isChatLike('Priya: need a site\nRavi: ok, 15k')).toBe(false);
+    expect(isChatLike('Hi,\nWe run a bakery and need a website.\nIt should show the menu.\nAlso a contact form.\nPriya: menu\nRavi: ok\nPriya: thanks')).toBe(false);
+  });
+
+  it('is false for plain text and email greetings', () => {
+    expect(isChatLike('Build a modern website quickly.')).toBe(false);
+    expect(isChatLike('Hi: \nDear: Sir\nRegards: Priya\nHi: again')).toBe(false);
   });
 });

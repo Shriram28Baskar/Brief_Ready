@@ -53,10 +53,15 @@ test('voice note: heard on this device at 16 kHz, tagged, gated, then analysed',
   await expect(page.getByTestId('analyse-blocked')).toBeVisible();
   await card.getByRole('checkbox', { name: 'I checked the wording' }).check();
   await card.getByRole('button', { name: 'Add to request' }).click();
-  await expect(page.getByRole('textbox', { name: 'Client’s request' })).toHaveValue('Hi, I need a logo for my bakery. My budget is 8000 rupees.');
+  await expect(page.getByRole('textbox', { name: 'Client’s request' })).toHaveValue(
+    '--- Transcribed — verify wording (voice note) ---\nHi, I need a logo for my bakery. My budget is 8000 rupees.\n--- End of transcription ---',
+  );
   await expect(card).toHaveCount(0);
   await page.getByRole('button', { name: 'Analyse' }).click();
-  await expect(page.getByRole('article', { name: /Budget/u }).first()).toContainText('8000');
+  const budget = page.getByRole('article', { name: /Budget/u }).first();
+  await expect(budget).toContainText('8000');
+  // Provenance survives into Review: the note says it came from a voice note.
+  await expect(budget.getByTestId('transcribed-tag')).toHaveText('Transcribed — verify wording · voice note');
   expect(posts.every((u) => u.endsWith('/api/analyze'))).toBe(true);
 });
 

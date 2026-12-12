@@ -5,10 +5,17 @@
  */
 import { FIELD_LABELS, missingDisplay, openFieldLabel, PROJECT_TYPE_LABELS } from './display';
 import { dismissedClientFields } from './ledger';
-import { FIELD_KEYS, type FieldKey, type LedgerItem, type ProjectType, type Question } from './types';
+import { FIELD_KEYS, type FieldKey, type LedgerItem, type ProjectType, type Question, type TranscriptSource } from './types';
 
 export type BriefLineKind = 'template' | 'client' | 'edited' | 'added' | 'tbc';
-export interface BriefLine { kind: BriefLineKind; text: string; quote: string | null; itemIds: string[]; questionNumber: number | null }
+export interface BriefLine {
+  kind: BriefLineKind; text: string; quote: string | null; itemIds: string[]; questionNumber: number | null;
+  /** The client's words were transcribed from a screenshot or voice note (Round 3). */
+  transcribed?: TranscriptSource;
+}
+
+/** Template label for a client line read from a screenshot or voice note. */
+export const TRANSCRIBED_LABEL: Record<TranscriptSource, string> = { screenshot: 'transcribed from a screenshot', voice: 'transcribed from a voice note' };
 export interface BriefSection { title: string; lines: BriefLine[] }
 export interface Brief { banner: string; sections: BriefSection[] }
 export type BriefFormat = 'markdown' | 'plain' | 'whatsapp';
@@ -48,7 +55,7 @@ const excludedLine = (i: LedgerItem): BriefLine => {
 const userLine = (i: LedgerItem, kind: 'edited' | 'added'): BriefLine =>
   ({ kind, text: `${FIELD_LABELS[i.field]}: ${i.userText}`, quote: null, itemIds: [i.id], questionNumber: null });
 const clientLine = (i: LedgerItem): BriefLine =>
-  ({ kind: 'client', text: i.display, quote: i.quote, itemIds: [i.id], questionNumber: null });
+  ({ kind: 'client', text: i.display, quote: i.quote, itemIds: [i.id], questionNumber: null, ...(i.transcribed ? { transcribed: i.transcribed } : {}) });
 
 /** Lines for one field, excluding "Not wanted" items (they go to Constraints). Empty → the field is open or absent. */
 function factLines(items: readonly LedgerItem[]): BriefLine[] {
@@ -135,7 +142,7 @@ export function buildBrief(items: readonly LedgerItem[], projectType: ProjectTyp
 function suffix(l: BriefLine, f: BriefFormat): string {
   const see = l.questionNumber ? ` (see question ${l.questionNumber})` : '';
   switch (l.kind) {
-    case 'client': return (l.quote ? ` (client: "${l.quote}")` : '') + see;
+    case 'client': return (l.quote ? ` (client: "${l.quote}"${l.transcribed ? `, ${TRANSCRIBED_LABEL[l.transcribed]}` : ''})` : '') + see;
     case 'edited':
     case 'added': return (f === 'markdown' ? ` _(${USER_LABEL[l.kind]})_` : ` (${USER_LABEL[l.kind]})`) + see;
     case 'tbc': return see;

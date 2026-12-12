@@ -4,7 +4,8 @@
  * Pure TypeScript: no React, Next or AI SDK imports.
  */
 import { fillLines, FILL_SPEAKER } from '../fill';
-import { QUOTED_SPEAKER, type DocId, type Segment } from '../types';
+import { transcriptLines } from '../transcripts';
+import { QUOTED_SPEAKER, type DocId, type Segment, type TranscriptSource } from '../types';
 
 export interface SegmentOptions { chat: boolean }
 
@@ -162,10 +163,12 @@ export function segmentText(text: string, doc: DocId, opts: SegmentOptions): Seg
     : opts.chat ? parseChat(text, lines) : lines.map(() => null);
   // In a chat, ">" and "On … wrote:" are message text; quoted history is an email thing.
   const quoted = opts.chat || fill ? lines.map(() => false) : quotedLines(text, lines);
+  const transcribed = transcriptLines(lines.map((l) => text.slice(l.start, l.end)));
   const prefix = idPrefix(doc);
   const segments: Segment[] = [];
   let speaker = CLIENT;
   lines.forEach((line, i) => {
+    if (transcribed[i] === 'marker') return; // our own marker line, never anyone's words
     const c = chat[i];
     let msgStart = line.start;
     if (c) {
@@ -181,6 +184,7 @@ export function segmentText(text: string, doc: DocId, opts: SegmentOptions): Seg
         speaker: quoted[i] ? QUOTED_SPEAKER : speaker,
         span: { doc, start: r.start, end: r.end },
         text: text.slice(r.start, r.end),
+        ...(transcribed[i] ? { transcribed: transcribed[i] as TranscriptSource } : {}),
       });
     }
   });

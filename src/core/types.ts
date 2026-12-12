@@ -33,7 +33,14 @@ export type DocId = 'request' | `reply-${number}`;
 /** Offsets into the MASKED text of `doc` on the server; the browser converts to original offsets. */
 export interface Span { doc: DocId; start: number; end: number }
 
-export interface Segment { id: string; doc: DocId; speaker: string; span: Span; text: string }
+/** Where on-device transcribed text came from (Round 3, improvement 1). */
+export type TranscriptSource = 'screenshot' | 'voice';
+
+export interface Segment {
+  id: string; doc: DocId; speaker: string; span: Span; text: string;
+  /** Set when the words were transcribed from a screenshot or voice note (core/transcripts.ts markers). */
+  transcribed?: TranscriptSource;
+}
 
 /**
  * Speaker of quoted email history (`>` lines, "On … wrote:", forwarded blocks, signatures).
@@ -83,6 +90,8 @@ export interface LedgerItem {
   verification: Verification;
   userState?: 'edited' | 'added' | 'dismissed' | 'downgraded';
   userText?: string;              // what the user typed; shown with "Edited by you"
+  /** The quote comes from transcribed text (screenshot / voice note): shown with "Transcribed — verify wording". */
+  transcribed?: TranscriptSource;
   questionIds: string[];
   history: HistoryEvent[];
 }

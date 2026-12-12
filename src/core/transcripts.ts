@@ -6,7 +6,9 @@
  * unverified transcribed text.
  */
 
-export type TranscriptSource = 'screenshot' | 'voice';
+import type { TranscriptSource } from './types';
+
+export type { TranscriptSource };
 
 export interface Transcript {
   id: string;
@@ -21,6 +23,32 @@ export interface Transcript {
 }
 
 export const TRANSCRIPT_TAG = 'Transcribed — verify wording';
+const SOURCE_WORDS: Record<TranscriptSource, string> = { screenshot: 'screenshot', voice: 'voice note' };
+/** Visible marker lines around transcribed text in the request, so its source survives edits, autosave and sessions. */
+export const transcriptStart = (source: TranscriptSource) => `--- ${TRANSCRIPT_TAG} (${SOURCE_WORDS[source]}) ---`;
+export const TRANSCRIPT_END = '--- End of transcription ---';
+const START_LINE = /^[ \t]*--- Transcribed — verify wording \((screenshot|voice note)\) ---[ \t]*$/u;
+const END_LINE = /^[ \t]*--- End of transcription ---[ \t]*$/u;
+
+/**
+ * Per line: 'marker' for our marker lines (never segments), the source for lines inside a
+ * transcription, null otherwise. An unclosed start marker runs to the end of the text.
+ */
+export function transcriptLines(lineTexts: readonly string[]): ('marker' | TranscriptSource | null)[] {
+  let open: TranscriptSource | null = null;
+  return lineTexts.map((l) => {
+    const m = START_LINE.exec(l);
+    if (m) {
+      open = m[1] === 'screenshot' ? 'screenshot' : 'voice';
+      return 'marker';
+    }
+    if (END_LINE.test(l)) {
+      open = null;
+      return 'marker';
+    }
+    return open;
+  });
+}
 export const ANALYSE_BLOCKED = 'Check the transcribed wording first: tick "I checked the wording" on each one.';
 export const LOW_CONFIDENCE = 70;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -67,7 +95,7 @@ export function cleanTranscript(raw: string): string {
 
 /** Appends a checked transcript to the request box, separated by one blank line. */
 export function insertTranscript(text: string, t: Transcript): string {
-  const add = t.text.trim();
+  const add = `${transcriptStart(t.source)}\n${t.text.trim()}\n${TRANSCRIPT_END}`;
   const head = text.trimEnd();
   return head ? `${head}\n\n${add}` : add;
 }

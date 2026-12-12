@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  addTranscript, ANALYSE_BLOCKED, chatFromOcrLines, checkMediaFile, cleanTranscript, insertTranscript, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES,
+  addTranscript, ANALYSE_BLOCKED, chatFromOcrLines, TRANSCRIPT_END, transcriptStart, checkMediaFile, cleanTranscript, insertTranscript, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES,
   TRANSCRIPT_TAG, unverified, type OcrLine, type Transcript,
 } from '../../src/core/transcripts';
 import { isChatLike } from '../../src/core/text/segment';
@@ -14,17 +14,18 @@ describe('transcripts', () => {
     expect(ANALYSE_BLOCKED).toBe('Check the transcribed wording first: tick "I checked the wording" on each one.');
   });
 
+  const W = (t: string) => `${transcriptStart('screenshot')}\n${t}\n${TRANSCRIPT_END}`;
   it('appends with exactly one blank line, and into an empty box without one', () => {
-    expect(insertTranscript('', T())).toBe('Need a logo');
-    expect(insertTranscript('Hi\n\n\n', T())).toBe('Hi\n\nNeed a logo');
-    expect(insertTranscript('Hi', T({ text: '  Need a logo \n' }))).toBe('Hi\n\nNeed a logo');
+    expect(insertTranscript('', T())).toBe(W('Need a logo'));
+    expect(insertTranscript('Hi\n\n\n', T())).toBe(`Hi\n\n${W('Need a logo')}`);
+    expect(insertTranscript('Hi', T({ text: '  Need a logo \n' }))).toBe(`Hi\n\n${W('Need a logo')}`);
   });
 
-  it('property: the box keeps what it had and gains the transcript verbatim', () => {
+  it('property: the box keeps what it had and gains the transcript verbatim inside markers', () => {
     fc.assert(fc.property(fc.string(), fc.string({ minLength: 1 }).filter((s) => s.trim() !== ''), (box, text) => {
       const out = insertTranscript(box, T({ text }));
       expect(out.startsWith(box.trimEnd())).toBe(true);
-      expect(out.endsWith(text.trim())).toBe(true);
+      expect(out.endsWith(`${text.trim()}\n${TRANSCRIPT_END}`)).toBe(true);
     }));
   });
 
@@ -88,16 +89,62 @@ describe('chatFromOcrLines (chat screenshot → who said what)', () => {
 });
 
 describe('addTranscript', () => {
+  const W = (t: string) => `${transcriptStart('screenshot')}\n${t}\n${TRANSCRIPT_END}`;
   const chatT = T({ chat: true, text: 'Client: need a logo\nMe: budget?\nClient: 8000 rupees' });
   it('plain text is appended', () => {
-    expect(addTranscript({ text: 'Hi', chat: false }, T())).toEqual({ text: 'Hi\n\nNeed a logo', droppedMine: 0 });
+    expect(addTranscript({ text: 'Hi', chat: false }, T())).toEqual({ text: `Hi\n\n${W('Need a logo')}`, droppedMine: 0 });
   });
   it('a chat screenshot into an empty box turns chat on with Client selected', () => {
-    expect(addTranscript({ text: '', chat: false }, chatT)).toEqual({ text: chatT.text, chat: true, clientSpeaker: 'Client', droppedMine: 0 });
+    expect(addTranscript({ text: '', chat: false }, chatT)).toEqual({ text: W(chatT.text), chat: true, clientSpeaker: 'Client', droppedMine: 0 });
   });
   it('into a box with other text, only the client lines are added, without the label', () => {
     expect(addTranscript({ text: 'Email: we need a site', chat: false }, chatT)).toEqual({
-      text: 'Email: we need a site\n\nneed a logo\n8000 rupees', droppedMine: 1,
+      text: `Email: we need a site\n\n${W('need a logo\n8000 rupees')}`, droppedMine: 1,
     });
+  });
+});
+
+describe('provenance: transcribed text keeps its tag through the analysis', () => {
+  it('addTranscript wraps the text in visible marker lines', () => {
+    expect(addTranscript({ text: 'Hi', chat: false }, T({ source: 'voice', text: 'Budget 8000 rupees' })).text)
+      .toBe(`Hi\n\n${transcriptStart('voice')}\nBudget 8000 rupees\n${TRANSCRIPT_END}`);
+    expect(transcriptStart('screenshot')).toBe('--- Transcribed — verify wording (screenshot) ---');
+  });
+
+  it('segments inside markers are flagged; marker lines are never segments', async () => {
+    const { segmentText } = await import('../../src/core/text/segment');
+    const text = addTranscript({ text: 'We need a logo.', chat: false }, T({ source: 'voice', text: 'Budget 8000 rupees.' })).text + '\n\nBy Friday.';
+    const segs = segmentText(text, 'request', { chat: false });
+    expect(segs.map((s) => [s.text, s.transcribed ?? null])).toEqual([
+      ['We need a logo.', null], ['Budget 8000 rupees.', 'voice'], ['By Friday.', null],
+    ]);
+  });
+
+  it('works in chat mode, and an unclosed marker runs to the end', async () => {
+    const { segmentText } = await import('../../src/core/text/segment');
+    const text = `${transcriptStart('screenshot')}\nClient: need a logo\nMe: budget?\nClient: 8000 rupees`;
+    const segs = segmentText(text, 'request', { chat: true });
+    expect(segs.map((s) => [s.speaker, s.transcribed])).toEqual([['Client', 'screenshot'], ['Me', 'screenshot'], ['Client', 'screenshot']]);
+  });
+
+  it('a Confirmed point from a transcript carries the source; typed points do not', async () => {
+    const { analyze } = await import('../../src/core/pipeline');
+    const text = addTranscript({ text: 'Need a 5 page website.', chat: false }, T({ source: 'voice', text: 'Budget is Rs 25,000.' })).text;
+    const r = await analyze({ text, doc: 'request', projectType: 'auto', chat: false, now: new Date('2026-12-12') });
+    const by = (f: string) => r.items.find((i) => i.field === f && i.status !== 'missing');
+    expect(by('budget')?.transcribed).toBe('voice');
+    expect(by('size')?.transcribed).toBeUndefined();
+  });
+});
+
+describe('provenance in the brief', () => {
+  it('a transcribed client line says where it came from; typed lines do not', async () => {
+    const { analyze } = await import('../../src/core/pipeline');
+    const { buildBrief, formatBrief } = await import('../../src/core/brief');
+    const text = addTranscript({ text: 'Need a 5 page website.', chat: false }, T({ source: 'voice', text: 'Budget is Rs 25,000.' })).text;
+    const r = await analyze({ text, doc: 'request', projectType: 'auto', chat: false, now: new Date('2026-12-12') });
+    const out = formatBrief(buildBrief(r.items, r.projectType, r.questions), 'plain', '');
+    expect(out).toMatch(/Budget: .*\(client: "Budget is Rs 25,000\.?", transcribed from a voice note\)/u);
+    expect(out).not.toMatch(/5 page.*transcribed/u);
   });
 });

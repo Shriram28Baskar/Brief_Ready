@@ -223,6 +223,13 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
   const missingCount = items.length - clientItems.length;
   if (missingCount <= 2 && clientItems.filter((i) => i.status === 'confirmed').length >= 4) notices.push(NOTICES.littleMissing);
 
+  // Provenance (Round 3): a point quoted from transcribed text says so wherever it is shown.
+  for (const it of items) {
+    const at = it.quoteSpan?.start;
+    const seg = at === undefined ? undefined : segments.find((s) => s.transcribed && s.span.start <= at && at < s.span.end);
+    if (seg?.transcribed) it.transcribed = seg.transcribed;
+  }
+
   const asked = attachQuestions(items, projectType, projectTypes, thirdPartyMentions(segments, clientSpeaker));
   const tEnd = now();
   return {

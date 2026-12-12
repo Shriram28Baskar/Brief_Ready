@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { TRANSCRIBED_LABEL } from '@/core/brief';
 import type { SignOffDoc } from '@/core/signoff';
 
 export const SIGNOFF_SHEET_ID = 'signoff-sheet';
@@ -28,7 +29,7 @@ function Sheet({ doc }: { doc: SignOffDoc }) {
             {s.lines.map((l, k) => (
               <li key={k}>
                 {l.text}
-                {l.quote && <span className="signoff-quote"> (client: “{l.quote}”)</span>}
+                {l.quote && <span className="signoff-quote"> (client: “{l.quote}”{l.transcribed ? `, ${TRANSCRIBED_LABEL[l.transcribed]}` : ''})</span>}
               </li>
             ))}
           </ul>

@@ -62,6 +62,7 @@ test('screenshot: read on this device, tagged, Analyse refused until checked, ow
   await expect(page.getByTestId('counts')).toBeVisible();
   // Read as a chat with Client selected: "budget" comes from the client's line, and nothing from "Me".
   await expect(page.getByRole('article', { name: /Budget/u }).first()).toContainText('8000');
+  await expect(page.getByRole('article', { name: /Budget/u }).first().getByTestId('transcribed-tag')).toContainText('screenshot');
   await expect(page.getByRole('article').filter({ hasText: 'send a quote' })).toHaveCount(0); // your own message never becomes a point
 
   expect(offOrigin).toEqual([]);

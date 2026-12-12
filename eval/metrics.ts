@@ -3,6 +3,7 @@
  * Values match when, after case/space folding, one contains the other ("5 pages" ~ "5 page").
  */
 import type { AnalysisResult, FieldKey, LedgerItem, Status } from '../src/core/types';
+import { findLexiconHits } from '../src/core/lexicon';
 import type { Expected, Label } from './cases';
 
 const fold = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
@@ -93,6 +94,9 @@ export function scoreCase(label: Label, r: AnalysisResult, source: string): Case
   };
 }
 
+/** True when the labelled value contains a Hinglish or Devanagari lexicon term. */
+export const isCodeMixed = (value: string | undefined) => !!value && findLexiconHits(value).some((h) => h.entry.lang !== 'en');
+
 export interface Ratio { hit: number; n: number; pct: number | null }
 const ratio = (hit: number, n: number): Ratio => ({ hit, n, pct: n ? Math.round((hit / n) * 1000) / 10 : null });
 
@@ -103,6 +107,8 @@ export interface SetSummary {
   perStatus: Record<Status, Ratio>;
   missingRecall: Ratio;
   vagueRecall: Ratio;
+  /** Round 3 (Round 2 PDF §12): vague-term recall where the labelled vague word is Hinglish or Devanagari. */
+  codeMixedVagueRecall: Ratio;
   confirmedRecall: Ratio;
   unlabelledConfirmed: { id: string; field: FieldKey; value: string }[];
   fakeGaps: { id: string; field: FieldKey }[];
@@ -132,6 +138,7 @@ export function summarise(scores: readonly CaseScore[]): SetSummary {
     },
     missingRecall: count(entries.filter((e) => e.expected === 'missing')),
     vagueRecall: count(entries.filter((e) => e.vague)),
+    codeMixedVagueRecall: count(entries.filter((e) => e.vague && isCodeMixed(e.value))),
     confirmedRecall: count(entries.filter((e) => e.expected === 'confirmed')),
     unlabelledConfirmed: scores.flatMap((s) => s.unlabelledConfirmed.map((u) => ({ id: s.id, ...u }))),
     fakeGaps: scores.flatMap((s) => s.fakeGaps.map((field) => ({ id: s.id, field }))),

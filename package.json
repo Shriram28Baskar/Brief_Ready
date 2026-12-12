@@ -15,7 +15,8 @@
     "eval:offline": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve.mjs eval/run.ts --offline",
     "record": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve.mjs scripts/record-fixtures.ts",
     "eval:baseline": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve.mjs eval/baseline.ts",
-    "eval:agreement": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve.mjs eval/agreement.ts"
+    "eval:agreement": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve.mjs eval/agreement.ts",
+    "review:hinglish": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-resolve.mjs scripts/hinglish-review-sheet.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.132",

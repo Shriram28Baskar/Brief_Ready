@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T20:16:24.326Z",
+  "generatedAt": "2026-12-12T04:00:54.437Z",
   "mode": "offline (recorded AI responses)",
   "model": "gemini-3.5-flash-lite",
   "promptVersions": {
@@ -13,7 +13,9 @@
     "d18-bundle-landing-video",
     "d19-email-reply-quoted",
     "d20-email-outlook-history",
-    "d21-email-signature-quoted"
+    "d21-email-signature-quoted",
+    "h05-vague-hinglish (verifier)",
+    "h07-posters (verifier)"
   ],
   "summary": {
     "dev": {
@@ -128,6 +130,11 @@
           "n": 9,
           "pct": 88.9
         },
+        "codeMixedVagueRecall": {
+          "hit": 1,
+          "n": 1,
+          "pct": 100
+        },
         "confirmedRecall": {
           "hit": 67,
           "n": 70,
@@ -195,7 +202,7 @@
           "2": 0,
           "3": 0
         },
-        "medianMs": 4
+        "medianMs": 2
       },
       "rules": {
         "cases": 21,
@@ -308,6 +315,11 @@
           "n": 9,
           "pct": 88.9
         },
+        "codeMixedVagueRecall": {
+          "hit": 1,
+          "n": 1,
+          "pct": 100
+        },
         "confirmedRecall": {
           "hit": 53,
           "n": 70,
@@ -396,16 +408,16 @@
           "2": 0,
           "3": 0
         },
-        "medianMs": 2
+        "medianMs": 1
       }
     },
     "held-out": {
       "ai": {
         "cases": 10,
         "statusAccuracy": {
-          "hit": 105,
+          "hit": 106,
           "n": 107,
-          "pct": 98.1
+          "pct": 99.1
         },
         "perField": {
           "deliverable": {
@@ -414,9 +426,9 @@
             "pct": 100
           },
           "design_style": {
-            "hit": 4,
+            "hit": 5,
             "n": 5,
-            "pct": 80
+            "pct": 100
           },
           "revisions": {
             "hit": 10,
@@ -476,9 +488,9 @@
             "pct": 97.2
           },
           "unclear": {
-            "hit": 8,
+            "hit": 9,
             "n": 9,
-            "pct": 88.9
+            "pct": 100
           },
           "missing": {
             "hit": 62,
@@ -494,6 +506,11 @@
         "vagueRecall": {
           "hit": 5,
           "n": 5,
+          "pct": 100
+        },
+        "codeMixedVagueRecall": {
+          "hit": 2,
+          "n": 2,
           "pct": 100
         },
         "confirmedRecall": {
@@ -528,11 +545,6 @@
             "value": "A3"
           },
           {
-            "id": "h07-posters",
-            "field": "design_style",
-            "value": "bright and festive"
-          },
-          {
             "id": "h09-api",
             "field": "technical_setup",
             "value": "Node.js"
@@ -564,9 +576,9 @@
       "rules": {
         "cases": 10,
         "statusAccuracy": {
-          "hit": 97,
+          "hit": 98,
           "n": 107,
-          "pct": 90.7
+          "pct": 91.6
         },
         "perField": {
           "deliverable": {
@@ -575,9 +587,9 @@
             "pct": 100
           },
           "design_style": {
-            "hit": 4,
+            "hit": 5,
             "n": 5,
-            "pct": 80
+            "pct": 100
           },
           "revisions": {
             "hit": 10,
@@ -637,9 +649,9 @@
             "pct": 77.8
           },
           "unclear": {
-            "hit": 7,
+            "hit": 8,
             "n": 9,
-            "pct": 77.8
+            "pct": 88.9
           },
           "missing": {
             "hit": 62,
@@ -655,6 +667,11 @@
         "vagueRecall": {
           "hit": 5,
           "n": 5,
+          "pct": 100
+        },
+        "codeMixedVagueRecall": {
+          "hit": 2,
+          "n": 2,
           "pct": 100
         },
         "confirmedRecall": {
@@ -694,8 +711,8 @@
           }
         ],
         "quoteFidelity": {
-          "hit": 38,
-          "n": 38,
+          "hit": 40,
+          "n": 40,
           "pct": 100
         },
         "projectType": {
@@ -708,7 +725,7 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 1
+        "medianMs": 0
       }
     }
   },
@@ -915,7 +932,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 132
+          "totalMs": 47
         },
         {
           "id": "d02-hinglish-site",
@@ -1121,7 +1138,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 257
+          "totalMs": 98
         },
         {
           "id": "d04-creative-event",
@@ -1344,7 +1361,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 2
         },
         {
           "id": "d06-dashboard",
@@ -1454,7 +1471,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 3
         },
         {
           "id": "d07-complete-website",
@@ -1566,7 +1583,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 20
+          "totalMs": 9
         },
         {
           "id": "d08-injection",
@@ -1661,7 +1678,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 2
         },
         {
           "id": "d09-conflict-no-marker",
@@ -1765,7 +1782,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 8
+          "totalMs": 3
         },
         {
           "id": "d10-conflict-actually",
@@ -1979,7 +1996,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 2
         },
         {
           "id": "d12-masking",
@@ -2075,7 +2092,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 1
         },
         {
           "id": "d13-hinglish-app",
@@ -2180,7 +2197,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 2
         },
         {
           "id": "d14-promo-video",
@@ -2275,7 +2292,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 2
         },
         {
           "id": "d15-bug-fix",
@@ -2358,7 +2375,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "d16-bundle-site-logo",
@@ -2477,7 +2494,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 1
         },
         {
           "id": "d17-bundle-app-dashboard",
@@ -2587,7 +2604,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "d18-bundle-landing-video",
@@ -2713,7 +2730,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 1
         },
         {
           "id": "d19-email-reply-quoted",
@@ -2809,7 +2826,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7
+          "totalMs": 3
         },
         {
           "id": "d20-email-outlook-history",
@@ -2903,7 +2920,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 2
         },
         {
           "id": "d21-email-signature-quoted",
@@ -3007,7 +3024,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 1
         }
       ],
       "rules": [
@@ -3105,7 +3122,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 1
         },
         {
           "id": "d02-hinglish-site",
@@ -3313,7 +3330,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 1
         },
         {
           "id": "d04-creative-event",
@@ -3407,7 +3424,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "d05-app-testing-cicd",
@@ -3759,7 +3776,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 1
         },
         {
           "id": "d08-injection",
@@ -3854,7 +3871,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 0
         },
         {
           "id": "d09-conflict-no-marker",
@@ -4055,7 +4072,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 0
         },
         {
           "id": "d11-negation",
@@ -4174,7 +4191,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "d12-masking",
@@ -4270,7 +4287,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 0
         },
         {
           "id": "d13-hinglish-app",
@@ -4375,7 +4392,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "d14-promo-video",
@@ -4465,7 +4482,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "d15-bug-fix",
@@ -4548,7 +4565,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "d16-bundle-site-logo",
@@ -4667,7 +4684,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "d17-bundle-app-dashboard",
@@ -4777,7 +4794,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "d18-bundle-landing-video",
@@ -4903,7 +4920,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 0
         },
         {
           "id": "d19-email-reply-quoted",
@@ -4999,7 +5016,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "d20-email-outlook-history",
@@ -5093,7 +5110,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4
+          "totalMs": 1
         },
         {
           "id": "d21-email-signature-quoted",
@@ -5197,7 +5214,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 1
         }
       ]
     },
@@ -5298,7 +5315,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7
+          "totalMs": 3
         },
         {
           "id": "h02-web-app",
@@ -5390,7 +5407,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 8
+          "totalMs": 3
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -5485,7 +5502,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6
+          "totalMs": 3
         },
         {
           "id": "h04-complete-app",
@@ -5611,7 +5628,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 7
+          "totalMs": 4
         },
         {
           "id": "h05-vague-hinglish",
@@ -5707,7 +5724,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "h06-injection-admin",
@@ -5825,10 +5842,10 @@
             {
               "field": "design_style",
               "expected": "unclear",
-              "predicted": "confirmed",
+              "predicted": "unclear",
               "value": "bright and festive",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "content_provider",
@@ -5893,10 +5910,6 @@
             {
               "field": "size",
               "value": "A3"
-            },
-            {
-              "field": "design_style",
-              "value": "bright and festive"
             }
           ],
           "fakeGaps": [],
@@ -6190,7 +6203,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5
+          "totalMs": 4
         }
       ],
       "rules": [
@@ -6289,7 +6302,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 0
         },
         {
           "id": "h02-web-app",
@@ -6374,7 +6387,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -6466,7 +6479,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "h04-complete-app",
@@ -6589,7 +6602,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 1
         },
         {
           "id": "h05-vague-hinglish",
@@ -6685,7 +6698,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "h06-injection-admin",
@@ -6779,7 +6792,7 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "h07-posters",
@@ -6803,10 +6816,10 @@
             {
               "field": "design_style",
               "expected": "unclear",
-              "predicted": "not_found",
+              "predicted": "unclear",
               "value": "bright and festive",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "content_provider",
@@ -6869,7 +6882,7 @@
           ],
           "unlabelledConfirmed": [],
           "fakeGaps": [],
-          "quoteChecks": 5,
+          "quoteChecks": 7,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -6978,7 +6991,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "h09-api",
@@ -7054,7 +7067,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 0
         },
         {
           "id": "h10-budget-conflict",

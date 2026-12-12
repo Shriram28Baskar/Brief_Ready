@@ -106,3 +106,33 @@ describe('tokens', () => {
     expect(tokensBetween(toks, website, build)).toBe(2);
   });
 });
+
+describe('Round 3 code-mixed additions (Round 2 PDF §12)', () => {
+  it('"bright and festive" makes the look Unclear with both words (held-out h07, declared)', async () => {
+    const { analyze } = await import('../../src/core/pipeline');
+    const r = await analyze({ text: 'Need a bright and festive poster for our Diwali sale.', doc: 'request', projectType: 'auto', chat: false, now: new Date('2026-12-12T10:00:00Z') });
+    const style = r.items.filter((i) => i.field === 'design_style' && i.status === 'unclear').map((i) => i.value);
+    expect(style).toEqual(expect.arrayContaining(['bright', 'festive']));
+  });
+
+  it('finds Hinglish look, urgency, budget and hedge words', () => {
+    expect(hits('logo ekdum jhakaas chahiye, fatafat')).toEqual([
+      { term: 'jhakaas', category: 'style' }, { term: 'fatafat', category: 'urgency' },
+    ]);
+    expect(hits('thoda sasta ho to accha')).toContainEqual({ term: 'thoda sasta', category: 'budget' });
+    expect(hits('budget abhi pata nahi')).toContainEqual({ term: 'pata nahi', category: 'hedge' });
+    expect(hits('diwali se pehle chahiye')).toContainEqual({ term: 'diwali se pehle', category: 'relative_time' });
+    expect(hits('बढ़िया डिज़ाइन, जल्द')).toEqual([{ term: 'बढ़िया', category: 'style' }, { term: 'जल्द', category: 'urgency' }]);
+  });
+
+  it('never fires inside a longer word or a name', () => {
+    for (const t of ['master plan for Kalyan', 'Rangeela Studio', 'Mastani bakery', 'brightness slider', 'Festival Road shop']) {
+      expect(hits(t).map((h) => h.term)).not.toEqual(expect.arrayContaining(['mast', 'kal', 'rangeen', 'bright', 'festive']));
+    }
+  });
+
+  it('"cool" and "unique" only flag a nearby look value, never on their own', () => {
+    expect(LEXICON.find((e) => e.term === 'cool')?.standalone).toBe(false);
+    expect(LEXICON.find((e) => e.term === 'unique')?.standalone).toBe(false);
+  });
+});

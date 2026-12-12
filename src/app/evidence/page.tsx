@@ -50,6 +50,10 @@ function SetTable({ name, s }: { name: string; s: Record<'ai' | 'rules', SetSumm
     ['Unclear points marked Unclear', `${pct(ai.perStatus.unclear)} (${frac(ai.perStatus.unclear)})`, `${pct(rules.perStatus.unclear)} (${frac(rules.perStatus.unclear)})`],
     ['Missing recall', `${pct(ai.missingRecall)} (${frac(ai.missingRecall)})`, `${pct(rules.missingRecall)} (${frac(rules.missingRecall)})`],
     ['Vague-term recall', `${pct(ai.vagueRecall)} (${frac(ai.vagueRecall)})`, `${pct(rules.vagueRecall)} (${frac(rules.vagueRecall)})`],
+    // Older live results predate this metric; the row appears once the file has it.
+    ...(ai.codeMixedVagueRecall && rules.codeMixedVagueRecall
+      ? [['Vague-term recall, Hinglish and Devanagari words', `${pct(ai.codeMixedVagueRecall)} (${frac(ai.codeMixedVagueRecall)})`, `${pct(rules.codeMixedVagueRecall)} (${frac(rules.codeMixedVagueRecall)})`] as [string, string, string]]
+      : []),
     ['Confirmed items no label accounts for', String(ai.unlabelledConfirmed.length), String(rules.unlabelledConfirmed.length)],
     ['Stated fields wrongly shown Missing', String(ai.fakeGaps.length), String(rules.fakeGaps.length)],
     ['Project type correct', `${pct(ai.projectType)} (${frac(ai.projectType)})`, `${pct(rules.projectType)} (${frac(rules.projectType)})`],

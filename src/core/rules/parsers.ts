@@ -21,6 +21,8 @@ const matchAll = <T>(re: RegExp, text: string, read: (m: RegExpMatchArray) => T 
 const NUMBER_WORDS: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5,
+  // Romanised Hindi as speech recognition spells it ("punch pages"); counted only before a unit word.
+  panch: 5, punch: 5, chhah: 6, chhe: 6, saat: 7, aath: 8, nau: 9, das: 10,
   // Devanagari (Hindi voice notes are transcribed in Devanagari, Round 3)
   'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पाँच': 5, 'पांच': 5, 'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10,
 };

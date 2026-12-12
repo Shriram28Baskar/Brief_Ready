@@ -52,6 +52,29 @@ const APP_SETUP_ASK: Text = {
   hinglish: 'Users ko login karna hoga? Aur kya payments ya koi aur services connect karni hain?',
 };
 
+const LOGIN_RE = /(?<![\p{L}\p{N}])(log ?in|login|sign ?in|sign ?up|accounts?|लॉगिन)(?![\p{L}\p{N}])/iu;
+const PAYMENT_RE = /(?<![\p{L}\p{N}])(payments?|pay|checkout|upi|razorpay|stripe|पेमेंट)(?![\p{L}\p{N}])/iu;
+
+/** The app setup question without what the client's Confirmed features already settle (login, payments). */
+function appSetupAsk(features: readonly string[]): Text {
+  const login = features.some((f) => LOGIN_RE.test(f));
+  const payments = features.some((f) => PAYMENT_RE.test(f));
+  if (login && payments) {
+    return {
+      en: 'Should it connect to any other services besides login and payments, like maps, SMS or WhatsApp?',
+      hinglish: 'Login aur payments ke alawa koi aur services connect karni hain, jaise maps, SMS ya WhatsApp?',
+    };
+  }
+  if (payments) {
+    return {
+      en: 'Do users need to log in, and should it connect to any other services besides payments?',
+      hinglish: 'Users ko login karna hoga? Aur payments ke alawa koi aur services connect karni hain?',
+    };
+  }
+  if (login) return { en: 'Should it take payments or connect to any other services?', hinglish: 'Kya payments ya koi aur services connect karni hain?' };
+  return APP_SETUP_ASK;
+}
+
 const ASK_BY_TYPE: Partial<Record<ProjectType, Partial<Record<FieldKey, Text>>>> = {
   website: { size: { en: 'How many pages do you need?', hinglish: 'Kitne pages chahiye?' } },
   mobile_app: {
@@ -215,13 +238,19 @@ export function buildQuestions(
   }));
   ranked.sort((a, b) => b.score - a.score || tieRank(a.field) - tieRank(b.field));
   const retail = isRetailContext(items);
+  const features = items.filter((i) => i.field === 'features' && i.status === 'confirmed' && i.userState !== 'dismissed' && i.polarity !== 'excluded')
+    .map((i) => i.userText ?? i.value ?? '');
+  const textFor = (field: FieldKey, xs: LedgerItem[]): Text => {
+    const t = questionText(field, typeForField(types, field), xs, retail, types);
+    return t === APP_SETUP_ASK ? appSetupAsk(features) : t;
+  };
   const list: Question[] = ranked.map(({ field, xs, score }) => ({
     id: `q:${field}`,
     field,
     itemIds: xs.map((i) => i.id),
     priority: 'P1' as const,
     score,
-    text: field === 'size' && gap ? sizeGapText(gap.said, gap.type) : questionText(field, typeForField(types, field), xs, retail, types),
+    text: field === 'size' && gap ? sizeGapText(gap.said, gap.type) : textFor(field, xs),
     why: WHY[field] ?? 'scope',
     selected: true,
   }));

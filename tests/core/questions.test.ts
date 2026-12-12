@@ -213,3 +213,30 @@ describe('askFor — wording fits the project type (expert review, persona walkt
     }
   });
 });
+
+describe('app setup question skips what the client already said', () => {
+  // Only open technical_setup plus confirmed features, so the setup question is in the top 7.
+  const setupQ = (features: string[]) => {
+    const items = [item('technical_setup', 'missing', null), ...features.map((f) => item('features', 'confirmed', f))];
+    return buildQuestions(items, 'mobile_app').find((q) => q.field === 'technical_setup')?.text;
+  };
+
+  it('nothing said: asks about login, payments and other services', () => {
+    expect(setupQ([])?.en).toBe('Do users need to log in, and should it take payments or connect to any other services?');
+    expect(setupQ(['class booking'])?.en).toBe('Do users need to log in, and should it take payments or connect to any other services?');
+  });
+
+  it('payments confirmed: does not ask about payments again', () => {
+    const t = setupQ(['class booking', 'payments']);
+    expect(t?.en).toBe('Do users need to log in, and should it connect to any other services besides payments?');
+    expect(t?.hinglish).toBe('Users ko login karna hoga? Aur payments ke alawa koi aur services connect karni hain?');
+  });
+
+  it('login confirmed: asks about payments and other services only', () => {
+    expect(setupQ(['user login'])?.en).toBe('Should it take payments or connect to any other services?');
+  });
+
+  it('login and payments confirmed: asks only about other services', () => {
+    expect(setupQ(['sign in', 'online payment'])?.en).toBe('Should it connect to any other services besides login and payments, like maps, SMS or WhatsApp?');
+  });
+});

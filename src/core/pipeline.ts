@@ -39,6 +39,7 @@ export interface AnalyzeDeps { proposer?: Proposer; verifier?: Verifier }
 
 export const NOTICES = {
   nothingFound: 'Nothing project-related found. Add what you need, by when and for how much.',
+  nothingNewInReply: 'No new project details in this reply.',
   oneRequest: 'One request at a time works best.',
   littleMissing: 'Little is missing — you can quote.',
   aiDown: 'AI is unavailable, so these are rules-only results.',
@@ -218,7 +219,7 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
 
   // Notices.
   const clientItems = items.filter((i) => i.status !== 'missing');
-  if (clientItems.length === 0) notices.push(NOTICES.nothingFound);
+  if (clientItems.length === 0) notices.push(doc === 'request' ? NOTICES.nothingFound : NOTICES.nothingNewInReply);
   if (looksLikeSeveralRequests(docText)) notices.push(NOTICES.oneRequest);
   const missingCount = items.length - clientItems.length;
   if (missingCount <= 2 && clientItems.filter((i) => i.status === 'confirmed').length >= 4) notices.push(NOTICES.littleMissing);
@@ -306,6 +307,17 @@ function merge(anchored: readonly Anchored[]): Working[] {
         existing.anchored = a;
         existing.valueSpan = a.valueSpan;
         existing.quoteSpan = a.quoteSpan;
+        // The wider value may now cover other items of this field ("Android and iOS" over a separate
+        // "iOS"): fold them in, so one stretch of text is never two notes.
+        for (let k = out.length - 1; k >= 0; k--) {
+          const o = out[k];
+          if (o === existing || o.field !== field || !overlaps(o.valueSpan, existing.valueSpan)) continue;
+          for (const f of o.foundBy) if (!existing.foundBy.includes(f)) existing.foundBy.push(f);
+          existing.foundBy.sort((x, y) => (x === 'rule' ? -1 : y === 'rule' ? 1 : 0));
+          existing.lexicon = existing.lexicon && o.lexicon;
+          if (o.ruleMatch && (!existing.ruleMatch || len(o.ruleMatch.valueSpan) > len(existing.ruleMatch.valueSpan))) existing.ruleMatch = o.ruleMatch;
+          out.splice(k, 1);
+        }
       }
       continue;
     }

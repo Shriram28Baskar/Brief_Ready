@@ -276,13 +276,13 @@ export function PasteScreen({
                 read: readVoice,
                 label: 'Transcribe a voice note',
                 accept: 'audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac,.webm',
-                hint: 'Up to 5 minutes. Heard on this device; the audio is never uploaded. The first one downloads a speech model (about 80 MB, once).',
+                hint: 'Up to 5 minutes. Heard on this device; the audio is never uploaded. If the note has any Hindi words, choose Hindi or Hinglish: English only can mistranslate them. The first one downloads a speech model (about 80 MB, once).',
                 extra: (
                   <label className="inline-flex min-h-11 items-center gap-2 text-[0.95rem]">
                     Spoken in
                     <select value={speechLang} onChange={(e) => setSpeechLang(e.target.value as SpeechLanguage)} className="min-h-11 rounded-md border border-sheet-edge bg-sheet px-2">
-                      <option value="english">English</option>
-                      <option value="hindi">Hindi / Hinglish (written in Devanagari)</option>
+                      <option value="english">English only</option>
+                      <option value="hindi">Hindi or Hinglish (any Hindi words)</option>
                     </select>
                   </label>
                 ),

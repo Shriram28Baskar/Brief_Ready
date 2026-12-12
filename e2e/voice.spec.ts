@@ -19,7 +19,9 @@ const STUB = (text: string, hold: boolean) => `(() => {
   window.__speech = { runs: [] };
   window.Worker = class extends EventTarget {
     constructor(url, opts) {
-      if (!String(url).includes('speech-worker')) return new Real(url, opts);
+      // Dev names the worker after its file; production builds name it turbopack-worker-<hash>.js.
+      // The speech worker is the app's only bundled worker (OCR loads /ocr/worker.min.js).
+      if (!/speech-worker|turbopack-worker/.test(String(url))) return new Real(url, opts);
       super();
       this.onmessage = null; this.onerror = null;
     }

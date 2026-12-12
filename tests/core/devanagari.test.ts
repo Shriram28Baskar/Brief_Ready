@@ -15,6 +15,12 @@ describe('Devanagari parsers', () => {
     expect(findCounts('दो वीडियो').map((c) => c.value)).toEqual([{ n: 2, unit: 'video' }]);
   });
 
+  it('romanised Hindi numbers as Whisper spells them, only next to a unit', () => {
+    expect(findCounts('punch pages').map((c) => c.value)).toEqual([{ n: 5, unit: 'page' }]);
+    expect(findCounts('panch screens, saat posters, das videos').map((c) => c.value.n)).toEqual([5, 7, 10]);
+    expect(findCounts('a punch line on the page')).toEqual([]);
+  });
+
   it('Hindi month names', () => {
     expect(findDates('20 दिसंबर तक', NOW).map((d) => d.value)).toEqual(['2026-12-20']);
     expect(findDates('15 जनवरी 2027', NOW).map((d) => d.value)).toEqual(['2027-01-15']);

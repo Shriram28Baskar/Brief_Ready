@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  decodeFillPayload, encodeFillPayload, FILL_NOTICE, fillNotice, FILL_SPEAKER, formatFillReply, parseFillReply, type FillPayload,
+  decodeFillPayload, encodeFillPayload, fillNotice, FILL_SPEAKER, formatFillReply, parseFillReply, type FillPayload,
 } from '../../src/core/fill';
 import { mergeReply } from '../../src/core/ledger';
 import { analyze } from '../../src/core/pipeline';

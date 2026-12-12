@@ -1,5 +1,6 @@
 'use client';
 import { useId, useRef, useState } from 'react';
+import { buildFillPayload } from '@/core/fill';
 import { formatQuestions, type CopyFormat, type Lang } from '@/core/questions';
 import type { FieldKey, Question } from '@/core/types';
 import { copyText, selectText, shareText } from './copy';
@@ -7,6 +8,7 @@ import { useCanShare } from './hooks';
 import { PencilNote } from './ItemCard';
 import { CopyIcon, NoteIcon, ShareIcon } from './marks';
 import { Segmented } from './Segmented';
+import { fillUrl, newFillRef } from './fill-link';
 import type { QuestionPatch } from './use-ledger';
 
 const FORMATS: readonly { value: CopyFormat; label: string }[] = [
@@ -177,13 +179,15 @@ interface Props {
   onFormat: (format: CopyFormat) => void;
   lang: Lang;
   onLang: (lang: Lang) => void;
+  /** For the client link (Round 3 improvement 2): the brief's Confirmed client lines and the project label. */
+  clientLink?: { confirmed: readonly string[]; project: string };
 }
 
 /**
  * The question paper: ranked questions in two groups, each one tickable and editable, and the
  * exact message that will be copied, rebuilt live underneath.
  */
-export function QuestionsPanel({ questions, answeredFields, onChange, announce, format, onFormat, lang, onLang }: Props) {
+export function QuestionsPanel({ questions, answeredFields, onChange, announce, format, onFormat, lang, onLang, clientLink }: Props) {
   const [copied, setCopied] = useState(false);
   const previewRef = useRef<HTMLPreElement | null>(null);
   const message = formatQuestions(questions, format, lang);
@@ -300,6 +304,53 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
           </div>
         </div>
       </section>
+
+      {clientLink && <ClientLink questions={questions} lang={lang} confirmed={clientLink.confirmed} project={clientLink.project} announce={announce} />}
     </div>
+  );
+}
+
+/** "Copy client link": the questions travel inside the link (after #); nothing is stored anywhere. */
+function ClientLink({ questions, lang, confirmed, project, announce }: {
+  questions: readonly Question[]; lang: Lang; confirmed: readonly string[]; project: string; announce: (m: string) => void;
+}) {
+  const [link, setLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const linkRef = useRef<HTMLParagraphElement | null>(null);
+  const hintId = useId();
+  const any = questions.some((q) => q.selected);
+  const make = async () => {
+    const url = await fillUrl(window.location.origin, buildFillPayload(confirmed, project, questions, lang, newFillRef()));
+    setLink(url);
+    if (await copyText(url)) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      announce('Copied the client link. Send it to the client; paste their reply in the Reply tab.');
+    } else {
+      requestAnimationFrame(() => selectText(linkRef.current));
+      announce('Your browser blocked the clipboard. The link is selected; press Ctrl+C to copy it.');
+    }
+  };
+  return (
+    <section aria-labelledby="client-link-heading" data-testid="client-link" className="rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet sm:px-6">
+      <h3 id="client-link-heading" className="text-[1.35rem] leading-tight sm:text-[1.6rem]">Or send a link they fill in</h3>
+      <p id={hintId} className="mt-1">
+        The client sees what you have understood and the selected questions, answers on their phone, and sends you a reply to paste in the Reply tab.
+        The questions travel inside the link itself: no login, and nothing is stored on any server.
+      </p>
+      <button
+        type="button"
+        onClick={() => void make()}
+        disabled={!any}
+        aria-describedby={hintId}
+        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink px-4 font-semibold hover:bg-quote-bg disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <CopyIcon className="size-5" />
+        {copied ? 'Copied' : 'Copy client link'}
+      </button>
+      {link && (
+        <p ref={linkRef} tabIndex={-1} data-testid="client-link-url" className="mt-2 break-all font-mono text-[0.9rem] text-ink-muted">{link}</p>
+      )}
+    </section>
   );
 }

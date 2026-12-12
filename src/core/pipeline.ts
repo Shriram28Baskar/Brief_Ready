@@ -4,6 +4,7 @@
  *   → L3 context + conflicts → L4 status → checklist Missing.
  * Pure and deterministic for a given `now`; offsets are into `text` (masked on the server).
  */
+import { fillAnswerCandidates, FILL_NOTICE, FILL_SPEAKER } from './fill';
 import { thirdPartyMentions } from './rules/third-party';
 import { checklistFor, detectProjectType, detectProjectTypes, isRetailContext, missingHint, typeForField } from './checklists';
 import { displayFor, missingDisplay } from './display';
@@ -115,6 +116,10 @@ export async function analyze(input: AnalyzeInput, deps: AnalyzeDeps = {}): Prom
       }
     }
   }
+  // Answers from the client link, matched to their questions by code (core/fill.ts).
+  const fillCandidates = fillAnswerCandidates(docText, segments, candidates);
+  if (fillCandidates.length > 0 || segments.some((s) => s.speaker === FILL_SPEAKER)) notices.push(FILL_NOTICE);
+  candidates.push(...fillCandidates);
   const tRules = now();
 
   // Layer 1, then merge overlapping same-field values. Instruction-like segments are quarantined

@@ -7,6 +7,8 @@ import { activeProjectTypes, fieldsOnlyFrom } from '@/core/checklists';
 import { detectAgreement } from '@/core/rules/agreement';
 import { agreedScope, agreementBanner, buildChangeReply } from '@/core/scope';
 import { buildTimeline } from '@/core/timeline';
+import { buildBrief } from '@/core/brief';
+import { PROJECT_TYPE_LABELS } from '@/core/display';
 import { buildSignOffDoc } from '@/core/signoff';
 import { DRAFT_AGREEMENT, QUOTED_SPEAKER, type DocId, type LedgerItem, type ProjectType, type Question, type ScopeAgreement, type Segment, type Status } from '@/core/types';
 import { prefersReducedMotion, useMediaQuery } from './hooks';
@@ -562,6 +564,10 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
             {rightTab === 'questions' && (
               <QuestionsPanel
                 questions={ledger.questions}
+                clientLink={{
+                  confirmed: buildBrief(ledger.items, result.projectType, []).sections.flatMap((s) => s.lines.filter((l) => l.kind === 'client').map((l) => l.text)),
+                  project: PROJECT_TYPE_LABELS[result.projectType],
+                }}
                 answeredFields={new Set(ledger.active.filter((i) => i.userText !== undefined).map((i) => i.field))}
                 onChange={ledger.setQuestion}
                 announce={announce}

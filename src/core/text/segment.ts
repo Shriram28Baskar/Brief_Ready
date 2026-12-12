@@ -3,6 +3,7 @@
  * speaker each. Offsets are into the given text; `text === source.slice(span)` always.
  * Pure TypeScript: no React, Next or AI SDK imports.
  */
+import { fillLines, FILL_SPEAKER } from '../fill';
 import { QUOTED_SPEAKER, type DocId, type Segment } from '../types';
 
 export interface SegmentOptions { chat: boolean }
@@ -154,9 +155,13 @@ function idPrefix(doc: DocId): string {
 /** Splits `text` into trimmed sentence segments with ids and speakers. */
 export function segmentText(text: string, doc: DocId, opts: SegmentOptions): Segment[] {
   const lines = splitLines(text);
-  const chat = opts.chat ? parseChat(text, lines) : lines.map(() => null);
+  // A filled client-link reply (core/fill.ts): our header and questions are never the client's words.
+  const fill = fillLines(text);
+  const chat = fill
+    ? fill.map((f) => (f.kind === 'header' || f.kind === 'question' ? { speaker: FILL_SPEAKER, msgStart: f.msgStart } : { speaker: CLIENT, msgStart: f.msgStart }))
+    : opts.chat ? parseChat(text, lines) : lines.map(() => null);
   // In a chat, ">" and "On … wrote:" are message text; quoted history is an email thing.
-  const quoted = opts.chat ? lines.map(() => false) : quotedLines(text, lines);
+  const quoted = opts.chat || fill ? lines.map(() => false) : quotedLines(text, lines);
   const prefix = idPrefix(doc);
   const segments: Segment[] = [];
   let speaker = CLIENT;

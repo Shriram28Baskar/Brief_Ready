@@ -6,7 +6,7 @@ Kept current after every phase and before every push. Numbers are copied from co
 
 | Gate | Latest result | Commit | When |
 |---|---|---|---|
-| `pnpm check` | typecheck + lint clean; **724 unit tests passed** (46 files) | `25894a8` | 12 Dec 01:55 IST |
+| `pnpm check` | typecheck + lint clean; **725 unit tests passed** (46 files) | `5957b24` | 12 Dec 05:51 IST |
 | `pnpm e2e` | **149 passed, 0 failed, 3 skipped** (152) | `25894a8` | 12 Dec ~02:00 IST |
 | `pnpm eval:offline` | dev **n=21** AI 97.6% / rules 92.3% (6 new Round 3 cases, rules-only until recorded); held-out AI 98.1% / rules 90.7% (unchanged); replies 20/20; quote fidelity 100%; reproducibility diff clean | `25894a8` | 12 Dec ~02:00 IST |
 | GitHub CI | first run **success** on `5518495` | `5518495` | 12 Dec |
@@ -14,6 +14,8 @@ Kept current after every phase and before every push. Numbers are copied from co
 | Round 2 baseline | 568 unit; e2e 110 passed, 1 failed (load timeout; 6/6 alone), 3 skipped; eval as above | `4562594` | 12 Dec 00:00 |
 
 Live Gemini calls used today (limit 500 RPD, my stop line 400): **≤ 18**: ≤ 6 while exploring (1 analysis + 2 replies); ≤ 12 from the production smoke after the I1 deploy (production is replay-first, so the 3 unrecorded I1 replies × 2 viewports reached Gemini). The phase-1 smoke used only recorded texts. From now on the production smoke uses recorded texts only, plus at most one live analysis.
+
+**Correction (12 Dec ~03:00 IST): running total is now ≤ 22.** My mistake: the production smoke after `5957b24` included `e2e/email.spec.ts`, whose email-thread text has no recorded fixture. Production is replay-first, so it went to live Gemini (≤ 2 calls, one per viewport). That broke my own rule above. `email.spec.ts` stays out of the production smoke until its text is recorded.
 
 ## What landed
 
@@ -97,8 +99,8 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 - Verified: `pnpm check` (724), `pnpm e2e` (149/0/3), `pnpm eval:offline` (dev n=21, repro clean) on `25894a8`; email cases Round 2 code 23/33 → 32/33 (rules only).
 - Uncertain: blind-set email cases (E3) blocked on human writers; real WhatsApp exports from other phone locales (date formats like `12/12/26, 10:00 pm` are covered by the existing parser tests, others are not tested).
 
-### CI red on main for two pushes — found and fixed (12 Dec ~02:15 IST)
-- **What happened:** GitHub Actions e2e failed on `4d6a5d3` and `343cd9a` (2 tests × mobile in `judge.spec.ts`, "body.notices is not iterable" / rules-only after Retry). Local gates were green on those commits; I checked Vercel and the production smoke after each push but **did not check the CI result before pushing the next commit**. Production was not affected (production smoke passed each time).
+### CI red on main for three pushes — found and fixed (12 Dec ~02:15 IST)
+- **What happened:** GitHub Actions e2e failed on `4d6a5d3`, `343cd9a` and `cf77ada` (corrected: an earlier version of this entry said two pushes and left out `cf77ada`) (2 tests × mobile in `judge.spec.ts`, "body.notices is not iterable" / rules-only after Retry). Local gates were green on those commits; I checked Vercel and the production smoke after each push but **did not check the CI result before pushing the next commit**. Production was not affected (production smoke passed each time).
 - **Cause:** every e2e test comes from one IP; with Round 3's added tests the CI runner passed the real 30-analyses-a-minute limit and the server answered 429.
 - **Fix:** `E2E_ANALYZE_LIMIT` for the e2e server only (ignored on Vercel); unit test pins it. From now on: wait for the CI result of each push before the next one.
 
@@ -106,3 +108,4 @@ See `docs/DECISIONS.md` → "Decided while the user was away". Short list:
 - Branch `r3/i3c-share` (`d258ec0`, `caefde7`), pushed; Vercel preview built (find its URL in the Vercel dashboard under the branch). **Not merged to main.**
 - **To test (needs the Android phone):** open the preview in Chrome → menu → Install app → open WhatsApp, long-press a client message → Share → BriefReady. Expected: BriefReady opens with the text in the box and "Opened what you shared. Nothing has been sent yet…". Also share an exported chat (.txt). If it works, merge the branch (gates are green on it); if not, or if nobody tests by H48, declare it not shipped with the plan's wording.
 - Security review finding (cross-site form post) fixed with a referrer check; the gap that remains is in DECISIONS.
+- **Gates on the branch (re-run 12 Dec ~06:00–06:45 IST on `caefde7`, local only):** GitHub Actions has **not** run on this branch (`ci.yml` triggers only on push to `main` and PRs to `main`); it will run when a PR is opened or the branch is merged. The earlier "e2e 155 passed" was from before `caefde7`, which added 1 test × 2 viewports; the full suite on `caefde7` (160 tests): **156 passed, 1 failed, 3 skipped**. The failure (`[mobile] edits.spec.ts:94` axe with an editor open) is not in share code and passed 3/3 when re-run alone, so it is flaky, not a regression. `pnpm exec vitest run --maxWorkers=4`: **730 passed**. With default workers on a laptop running on battery, fast-check property tests intermittently hit the 5 s timeout, on `main` too (passes alone in ~2 s); environment, not code.

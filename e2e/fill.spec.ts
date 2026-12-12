@@ -37,7 +37,8 @@ test('client link: open on another device, answer, paste the reply back → fiel
   await answer(/(by when|deadline|live)/iu, 'by 20/12/2026');
   await client.getByRole('button', { name: 'Copy reply' }).click();
   const reply = await clipboard(client);
-  expect(reply.split('\n')[0]).toMatch(/^BriefReady reply · ref [A-Z0-9]{6}$/u);
+  const [, answered, asked] = reply.split('\n')[0].match(/^BriefReady reply · ref [A-Z0-9]{6} · answered (\d) of (\d)$/u) ?? [];
+  expect(Number(answered)).toBeGreaterThan(0);
   expect(reply).toContain('A');
 
   // Nothing the client typed, and nothing from the fragment, ever left the page.
@@ -56,7 +57,7 @@ test('client link: open on another device, answer, paste the reply back → fiel
   await page.getByRole('button', { name: 'Update' }).click();
   const changes = page.getByTestId('changes-reply-1');
   await expect(changes).toBeVisible();
-  await expect(changes).toContainText('Read as answers from your client link');
+  await expect(changes).toContainText(new RegExp(`your client answered ${answered} of ${asked} questions; \\d+ (is|are) now Confirmed`, 'u'));
   await expect(changes).toContainText('₹25,000');
   await expect(page.getByTestId('counts')).not.toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
   // Our question text never became the client's words.

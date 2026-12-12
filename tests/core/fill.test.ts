@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  decodeFillPayload, encodeFillPayload, FILL_NOTICE, FILL_SPEAKER, formatFillReply, parseFillReply, type FillPayload,
+  decodeFillPayload, encodeFillPayload, FILL_NOTICE, fillNotice, FILL_SPEAKER, formatFillReply, parseFillReply, type FillPayload,
 } from '../../src/core/fill';
 import { mergeReply } from '../../src/core/ledger';
 import { analyze } from '../../src/core/pipeline';
@@ -50,7 +50,7 @@ describe('client link payload', () => {
 describe('filled reply', () => {
   it('has the exact format; unanswered questions are left out; answers are one line', () => {
     expect(formatFillReply(PAYLOAD, { 1: '  ₹25,000 ', 3: 'by 20 Dec\n2026', 4: '' })).toBe([
-      'BriefReady reply · ref K7Q2XA',
+      'BriefReady reply · ref K7Q2XA · answered 2 of 4',
       'Q1 · Budget: What budget do you have in mind?',
       'A1: ₹25,000',
       'Q3 · Deadline: By when do you need it live?',
@@ -83,7 +83,8 @@ describe('filled reply', () => {
     const request = await analyze({ text: 'Build a modern website quickly.', doc: 'request', projectType: 'auto', chat: false, now: NOW });
     const text = formatFillReply(PAYLOAD, { 1: 'I can pay ₹25,000 for this', 2: '5 pages', 3: 'jaldi', 4: 'We will send all the text and photos' });
     const reply = await analyze({ text, doc: 'reply-1', projectType: 'website', chat: false, now: NOW });
-    expect(reply.notices).toContain(FILL_NOTICE);
+    expect(reply.notices).toContain(fillNotice({ asked: 4, answered: 4, confirmed: 3 }));
+    expect(fillNotice({ asked: 4, answered: 4, confirmed: 3 })).toBe('Read as answers from your client link: your client answered 4 of 4 questions; 3 are now Confirmed. Check each one below.');
     const byField = (f: string) => reply.items.filter((i) => i.field === f && i.source === 'client');
     expect(byField('budget').map((i) => [i.status, i.value])).toEqual([['confirmed', '₹25,000']]);
     expect(byField('size').map((i) => [i.status, i.value])).toEqual([['confirmed', '5 pages']]);
@@ -101,5 +102,24 @@ describe('filled reply', () => {
     expect(parseFillReply(text)!.answers).toEqual([]);
     const reply = await analyze({ text, doc: 'reply-1', projectType: 'website', chat: false, now: NOW });
     expect(reply.items.some((i) => i.quote?.includes('Who will provide'))).toBe(false);
+  });
+});
+
+describe('client link: resolution count', () => {
+  it('the header carries how many were answered; old headers without it still parse', () => {
+    expect(parseFillReply(formatFillReply(PAYLOAD, { 2: '5 pages' }))).toMatchObject({ ref: 'K7Q2XA', asked: 4 });
+    expect(parseFillReply('BriefReady reply · ref K7Q2XA\nQ2 · Size: pages?\nA2: 5 pages')).toMatchObject({ ref: 'K7Q2XA', asked: null });
+  });
+
+  it('wording: singular, none Confirmed, and an old reply without the count', () => {
+    expect(fillNotice({ asked: 3, answered: 1, confirmed: 1 })).toBe('Read as answers from your client link: your client answered 1 of 3 questions; 1 is now Confirmed. Check each one below.');
+    expect(fillNotice({ asked: 2, answered: 2, confirmed: 0 })).toBe('Read as answers from your client link: your client answered 2 of 2 questions; none is Confirmed yet. Check each one below.');
+    expect(fillNotice({ asked: null, answered: 2, confirmed: 1 })).toBe('Read as answers from your client link: your client answered 2 questions; 1 is now Confirmed. Check each one below.');
+  });
+
+  it('a "Not sure yet" answer counts as answered but never as Confirmed', async () => {
+    const text = formatFillReply(PAYLOAD, { 1: '₹25,000', 3: 'Not sure yet' });
+    const reply = await analyze({ text, doc: 'reply-1', projectType: 'website', chat: false, now: NOW });
+    expect(reply.notices).toContain(fillNotice({ asked: 4, answered: 2, confirmed: 1 }));
   });
 });

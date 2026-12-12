@@ -1,0 +1,32 @@
+{
+  "id": "r11-client-link-reply",
+  "note": "Scripted (written by Claude Code, invented): a reply copied from the client link (/fill). Answers are matched to their questions by number and field label; precise answers become Confirmed; the vague 'jaldi' stays Unclear; 'Not sure yet' moves Content from Missing to Unclear, never Confirmed.",
+  "request": {
+    "text": "Build a modern website for my yoga studio quickly.",
+    "projectType": "auto",
+    "chat": false
+  },
+  "reply": "BriefReady reply · ref K7Q2XA · answered 4 of 5\nQ1 · Budget: What budget do you have in mind?\nA1: I can pay ₹25,000 for this\nQ2 · Size: How many pages do you need?\nA2: 5 pages\nQ3 · Deadline: By when do you need it live?\nA3: jaldi\nQ4 · Content: Who will provide the text and photos?\nA4: Not sure yet",
+  "expected": [
+    {
+      "field": "budget",
+      "kind": "confirmed_by_reply",
+      "to": "confirmed"
+    },
+    {
+      "field": "size",
+      "kind": "confirmed_by_reply",
+      "to": "confirmed"
+    },
+    {
+      "field": "deadline",
+      "kind": "status_changed",
+      "to": "unclear"
+    },
+    {
+      "field": "content_provider",
+      "kind": "status_changed",
+      "to": "unclear"
+    }
+  ]
+}

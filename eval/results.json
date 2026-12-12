@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:53:34.766Z",
+  "generatedAt": "2026-12-12T05:02:25.001Z",
   "mode": "offline (recorded AI responses)",
   "model": "gemini-3.5-flash-lite",
   "promptVersions": {
@@ -774,8 +774,8 @@
     }
   },
   "replies": {
-    "total": 20,
-    "passed": 20,
+    "total": 24,
+    "passed": 24,
     "checks": [
       {
         "id": "r01-example-d",
@@ -875,6 +875,26 @@
       {
         "id": "r10-after-agreement-open-point",
         "check": "budget stays confirmed",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "budget: confirmed_by_reply → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "size: confirmed_by_reply → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "deadline: status_changed → unclear",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "content_provider: status_changed → unclear",
         "passed": true
       }
     ]
@@ -976,7 +996,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 52,
+          "totalMs": 54,
           "bundled": false
         },
         {
@@ -1073,7 +1093,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 3,
           "bundled": false
         },
         {
@@ -1184,7 +1204,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 109,
+          "totalMs": 119,
           "bundled": false
         },
         {
@@ -1409,7 +1429,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3,
+          "totalMs": 2,
           "bundled": false
         },
         {
@@ -1520,7 +1540,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5,
+          "totalMs": 4,
           "bundled": false
         },
         {
@@ -1633,7 +1653,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 10,
+          "totalMs": 12,
           "bundled": false
         },
         {
@@ -1834,7 +1854,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5,
+          "totalMs": 3,
           "bundled": false
         },
         {
@@ -2983,7 +3003,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 3,
           "bundled": false
         },
         {
@@ -3492,7 +3512,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 0,
           "bundled": false
         },
         {
@@ -3943,7 +3963,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 0,
           "bundled": false
         },
         {
@@ -4050,7 +4070,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0,
+          "totalMs": 1,
           "bundled": false
         },
         {
@@ -4560,7 +4580,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0,
+          "totalMs": 1,
           "bundled": false
         },
         {
@@ -5002,7 +5022,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0,
+          "totalMs": 1,
           "bundled": true
         },
         {
@@ -5099,7 +5119,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 1,
           "bundled": false
         },
         {
@@ -5590,7 +5610,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5,
+          "totalMs": 4,
           "bundled": false
         },
         {
@@ -5717,7 +5737,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5,
+          "totalMs": 4,
           "bundled": false
         },
         {
@@ -5909,7 +5929,7 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 2,
+          "totalMs": 1,
           "bundled": false
         },
         {
@@ -6112,7 +6132,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3,
+          "totalMs": 9,
           "bundled": false
         },
         {
@@ -6194,7 +6214,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 3,
           "bundled": false
         },
         {
@@ -6398,7 +6418,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0,
+          "totalMs": 1,
           "bundled": false
         },
         {
@@ -6992,7 +7012,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 3,
           "bundled": false
         },
         {

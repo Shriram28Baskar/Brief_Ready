@@ -65,22 +65,22 @@ const oneLine = (s: string) => s.replace(/\s+/gu, ' ').trim();
 
 /**
  * The reply the client sends back. Exactly:
- *   BriefReady reply · ref <ref>
+ *   BriefReady reply · ref <ref> · answered <k> of <n>   (the count is optional when parsing)
  *   Q<n> · <Field label>: <question>
  *   A<n>: <answer>
  * Unanswered questions are left out; an answer is one line.
  */
 export function formatFillReply(p: FillPayload, answers: Readonly<Record<number, string>>): string {
-  const out = [`${FILL_HEADER} ${p.ref}`];
+  const out: string[] = [];
   for (const q of p.questions) {
     const a = oneLine(answers[q.n] ?? '');
     if (!a) continue;
     out.push(`Q${q.n} · ${FIELD_LABELS[q.field]}: ${oneLine(q.text)}`, `A${q.n}: ${a}`);
   }
-  return out.join('\n');
+  return [`${FILL_HEADER} ${p.ref} · answered ${out.length / 2} of ${p.questions.length}`, ...out].join('\n');
 }
 
-const HEADER_RE = /^[ \t]*BriefReady reply · ref ([A-Z0-9]{4,10})[ \t]*$/u;
+const HEADER_RE = /^[ \t]*BriefReady reply · ref ([A-Z0-9]{4,10})(?: · answered \d{1,2} of (\d{1,2}))?[ \t]*$/u;
 const Q_RE = /^[ \t]*Q(\d{1,2}) · ([^:\n]{1,40}): /u;
 const A_RE = /^[ \t]*A(\d{1,2}):[ \t]*/u;
 const FIELD_BY_LABEL = new Map(Object.entries(FIELD_LABELS).map(([k, v]) => [v.toLowerCase(), k as FieldKey] as const));
@@ -118,11 +118,13 @@ export function fillLines(text: string): FillLine[] | null {
 export interface FillAnswer { n: number; field: FieldKey; start: number; end: number }
 
 /** The ref and each answer matched to its question's field (by the field label we wrote). */
-export function parseFillReply(text: string): { ref: string; answers: FillAnswer[] } | null {
+export function parseFillReply(text: string): { ref: string; asked: number | null; answers: FillAnswer[] } | null {
   const lines = fillLines(text);
   if (!lines) return null;
   const header = lines.find((l) => l.kind === 'header')!;
-  const ref = HEADER_RE.exec(text.slice(header.start, header.end))![1];
+  const h = HEADER_RE.exec(text.slice(header.start, header.end))!;
+  const ref = h[1];
+  const asked = h[2] === undefined ? null : Number(h[2]);
   const fields = new Map<number, FieldKey>();
   const answers: FillAnswer[] = [];
   for (const l of lines) {
@@ -137,7 +139,7 @@ export function parseFillReply(text: string): { ref: string; answers: FillAnswer
       if (field && end > l.msgStart && !answers.some((x) => x.n === l.n)) answers.push({ n: l.n!, field, start: l.msgStart, end });
     }
   }
-  return { ref, answers };
+  return { ref, asked, answers };
 }
 
 /**
@@ -161,6 +163,13 @@ export function fillAnswerCandidates(text: string, segments: readonly Segment[],
 }
 
 export const FILL_NOTICE = 'Read as answers from your client link: each answer is matched to its question.';
+
+/** The resolution count shown after a client-link reply is analysed. `asked` is null for an old reply without the count. */
+export function fillNotice(c: { asked: number | null; answered: number; confirmed: number }): string {
+  const of = c.asked === null ? `${c.answered} question${c.answered === 1 ? '' : 's'}` : `${c.answered} of ${c.asked} question${c.asked === 1 ? '' : 's'}`;
+  const conf = c.confirmed === 0 ? 'none is Confirmed yet' : `${c.confirmed} ${c.confirmed === 1 ? 'is' : 'are'} now Confirmed`;
+  return `Read as answers from your client link: your client answered ${of}; ${conf}. Check each one below.`;
+}
 
 const clip = (s: string) => {
   const t = oneLine(s);

@@ -56,6 +56,9 @@ interface Props {
   saveNotice: string | null;
 }
 
+// Set at build time with AI_PROVIDER=gateway (docs/SERVICES.md), so the privacy note matches the server.
+const ZERO_RETENTION = process.env.NEXT_PUBLIC_AI_ZDR === '1';
+
 const LEGEND = [
   { Mark: TickMark, ink: 'text-ok-ink', label: 'Confirmed', text: 'stated plainly by the client' },
   { Mark: QueryMark, ink: 'text-warn-ink', label: 'Unclear', text: 'vague, hedged or missing a unit' },
@@ -418,7 +421,11 @@ export function PasteScreen({
               <summary className="min-h-11 cursor-pointer content-center font-semibold">About your data</summary>
               <div className="space-y-2 pb-2 text-ink-muted">
                 <p>For adults (18+). Text is masked in your browser, then sent to our server for this one analysis. Nothing is stored on our server and request text is never logged.</p>
-                <p>When AI is on, the masked text goes to Google’s Gemini API (free tier), which may use it to improve its products. Switch on “Simulate AI down” to keep everything in your browser.</p>
+                {ZERO_RETENTION ? (
+                  <p>When AI is on, the masked text goes through Vercel AI Gateway only to AI providers with a zero-data-retention agreement (Gemini, or Claude as a backup); they do not keep or train on it. Switch on “Simulate AI down” to keep everything in your browser.</p>
+                ) : (
+                  <p>When AI is on, the masked text goes to Google’s Gemini API (free tier), which may use it to improve its products. Switch on “Simulate AI down” to keep everything in your browser.</p>
+                )}
                 <label className="flex min-h-11 cursor-pointer items-start gap-3 pt-1 text-ink">
                   <input
                     type="checkbox"

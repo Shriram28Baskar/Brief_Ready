@@ -48,8 +48,13 @@ export function classifyAiError(e: unknown): unknown {
   return e;
 }
 
-async function structured<S extends z.ZodType>(
-  model: LanguageModel, schema: S, system: string, prompt: string, timeout: number,
+/** Provider options sent with every call; the gateway adapter adds zero-retention routing. */
+export type CallOptions = NonNullable<Parameters<typeof generateText>[0]['providerOptions']>;
+const GOOGLE_OPTIONS: CallOptions = { google: { thinkingConfig: { thinkingLevel: 'minimal' } } };
+
+/** One schema-checked call with one repair retry; errors are classified (busy / timeout). */
+export async function structured<S extends z.ZodType>(
+  model: LanguageModel, schema: S, system: string, prompt: string, timeout: number, providerOptions: CallOptions = GOOGLE_OPTIONS,
 ): Promise<z.infer<S>> {
   const call = (p: string) =>
     generateText({
@@ -60,7 +65,7 @@ async function structured<S extends z.ZodType>(
       maxOutputTokens: 4096,
       maxRetries: 1,
       timeout,
-      providerOptions: { google: { thinkingConfig: { thinkingLevel: 'minimal' } } },
+      providerOptions,
     });
   try {
     try {

@@ -43,6 +43,7 @@ export function layerLabel(layer: Rejection['layer']): string {
 export function engineLabel(engine: AnalysisResult['engine']): string {
   switch (engine) {
     case 'gemini': return 'Gemini';
+    case 'claude': return 'Claude (backup)';
     case 'groq': return 'Groq';
     case 'replay': return 'Sample · recorded AI';
     case 'rules-only': return 'Rules only';

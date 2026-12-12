@@ -100,7 +100,7 @@ export interface Question {
   selected: boolean; userText?: string;
 }
 
-export const ENGINES = ['gemini', 'groq', 'rules-only', 'replay'] as const;
+export const ENGINES = ['gemini', 'claude', 'groq', 'rules-only', 'replay'] as const;
 
 /** Why the AI stage fell back to rules, when it did for a reason worth a retry (Round 3, I3.e/f). */
 export interface AiFallback { reason: 'busy' | 'timeout' | 'error'; retryAfterS?: number }

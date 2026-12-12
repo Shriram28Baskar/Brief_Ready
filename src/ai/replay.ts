@@ -115,17 +115,22 @@ export function recordingVerifier(live: Verifier, store: FixtureStore, model: st
  */
 export function replayFirstProposer(store: FixtureStore, model: string, live: Proposer): Proposer {
   let engine: Proposer['engine'] = live.engine;
+  let answeredBy: string | null = model;
   return {
     get engine() { return engine; },
-    model,
+    get model() { return answeredBy; },
     async propose(req) {
       const out = readProposer(store, model, req);
       if (out) {
         engine = 'replay';
+        answeredBy = model;
         return out;
       }
+      const res = await live.propose(req);
+      // Read after the call: a gateway proposer names the model that answered (primary or backup).
       engine = live.engine;
-      return live.propose(req);
+      answeredBy = live.model;
+      return res;
     },
   };
 }

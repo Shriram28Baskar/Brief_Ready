@@ -282,7 +282,11 @@ export function PasteScreen({
                 {error.code === 'too_long' && (
                   <button
                     type="button"
-                    onClick={() => onChange({ text: values.text.slice(0, MAX_INPUT_CHARS) })}
+                    onClick={() => {
+                      onChange({ text: values.text.slice(0, MAX_INPUT_CHARS) });
+                      // This button disappears once the text fits; keep keyboard focus in the box (spec §4.3).
+                      textareaRef.current?.focus({ preventScroll: true });
+                    }}
                     className="min-h-11 rounded-md border border-ink px-4 font-semibold text-ink hover:bg-sheet"
                   >
                     Trim to {MAX_INPUT_CHARS.toLocaleString('en-IN')} characters

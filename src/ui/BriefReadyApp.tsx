@@ -121,7 +121,9 @@ export function BriefReadyApp() {
     const check = validateInput(v.text);
     if (!check.ok) {
       setError(check);
-      textareaRef.current?.focus();
+      // preventScroll: in WebKit, focusing a long text scrolls to its caret and the scroll snaps back
+      // on the next press, so the press lands off the Trim button (seen in Safari/iPhone e2e).
+      textareaRef.current?.focus({ preventScroll: true });
       return;
     }
     setError(null);

@@ -76,6 +76,16 @@ You paste one request. BriefReady:
 
 Verify everything locally, no API key needed: `pnpm install && pnpm check && pnpm e2e && pnpm eval:offline` (AI responses are replayed from real recorded Gemini calls).
 
+## Round 3: the three improvements named in our Round 2 submission (§12), in 60 seconds each
+
+Status of every clause, with evidence and what is still waiting on people: [docs/CHANGES_ROUND3.md](docs/CHANGES_ROUND3.md).
+
+| Improvement | Steps on the site | Evidence |
+|---|---|---|
+| **1. Privacy-safe intake** | Under the request box: **Read a screenshot** (a chat or email picture) or **Transcribe a voice note**. Each comes back in a card tagged *Transcribed — verify wording*; **Analyse** is refused until you tick *I checked the wording*. A chat screenshot comes back as `Client:` / `Me:` lines. Paste `Priya: need a site` / `Me: budget?` / `Priya: 20k` and *This is a chat log* ticks itself. | Read on the device; e2e checks for no off-origin request. Lexicon 242 terms (100 Hinglish/Devanagari, native review pending) |
+| **2. Close the loop with the client** | **Questions** → **Copy client link** → open it on a phone, answer, **Copy reply** → paste in **Reply** → **Update**. Reply again ("Actually make it 8 pages please.") to see the **Timeline** with before → after diffs. Mark agreed → **Save Sign-Off as PDF**. | No request carries the link's contents (e2e); 400-run property test for diff/undo consistency |
+| **3. Trust at scale** | Paste "Need a 5 page website for my bakery and a logo, by 20 Dec." and Analyse: both deliverables get their own checklist. The zero-retention Gateway route with a Claude backup is built (`AI_PROVIDER=gateway`). `pnpm eval:agreement -- --template --set benchmark --labeller <name>` makes a blank 60-request sheet. | Bundled Missing recall 100% (28/28, n = 3 requests), offset fidelity 100%; Gateway billing and two labellers still needed |
+
 ## 4. The three improvements, in 60 seconds each
 
 These are the three improvements named in our Round 1 submission (§7).

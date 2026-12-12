@@ -117,7 +117,7 @@ export function FillForm() {
         {payload && (
           <div className="space-y-8" lang={payload.lang === 'hinglish' ? 'hi-Latn' : 'en'}>
             <div>
-              <h1 className="text-[2rem] leading-tight sm:text-[2.4rem]">{t.heading}</h1>
+              <h1 className="text-[2.1rem] leading-tight sm:text-[2.6rem]">{t.heading}</h1>
               {payload.project && <p className="mt-1 font-semibold">{payload.project}</p>}
               <p className="mt-2">{t.intro}</p>
             </div>
@@ -139,8 +139,8 @@ export function FillForm() {
                 return (
                   <li key={q.n} className="rounded-lg border border-sheet-edge bg-sheet px-5 py-4 shadow-sheet sm:px-6">
                     <label htmlFor={id} className="flex items-baseline gap-2">
-                      <span className="font-display text-[1.3rem]">{q.n}.</span>
-                      <span className="text-[1.1rem] font-semibold">{q.text}</span>
+                      <span className="font-display text-[1.25rem]">{q.n}.</span>
+                      <span className="text-[1.0625rem] font-semibold">{q.text}</span>
                     </label>
                     <p className="ml-7 text-[0.95rem] text-ink-muted">{q.priority === 'P1' ? t.p1 : t.p2}</p>
                     <textarea

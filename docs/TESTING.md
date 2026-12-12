@@ -289,3 +289,19 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | Full suite on `caefde7` | `pnpm check` 730 passed; `CI=1 pnpm e2e` 155 passed / 0 failed / 3 skipped (before the referrer fix; the share spec was re-run after it) |
 | Real Android phone (E5) | **Not done: BLOCKED (needs a person)** |
 | Lighthouse installability | Not run: Lighthouse 12 removed the PWA category; the web.dev install criteria were checked by hand (name, icons 192/512, start_url, display standalone, HTTPS) |
+
+### Round 2 PDF §12 commitments (branch `r3/pdf-commitments`, 12 Dec 2026)
+
+Status of each clause: [CHANGES_ROUND3.md](CHANGES_ROUND3.md).
+
+| Check | Result |
+|---|---|
+| `pnpm check` | typecheck + lint clean; **789 unit tests passed** (53 files) |
+| `pnpm e2e` (full, 170 tests = 152 on main + 18 new) | **165 passed, 0 failed, 5 skipped** (4.5 min). The skips are the 3 known ones plus the opt-in real-Whisper test on both projects. A first full run had 1 failure (`judge.spec.ts` › refresh, desktop) while I briefly stashed files mid-run; that test then passed 6/6 alone, and the clean re-run above passed |
+| New e2e | `intake.spec.ts` (F5; screenshot read on the device, gate, Client/Me split, no off-origin request), `voice.spec.ts` (stubbed recogniser: 16 kHz mono, gate, cancel, non-audio refused), `fill.spec.ts` (client link round trip, axe, no request carries the fragment or answers; damaged link), `reply.spec.ts` (timeline), `scope.spec.ts` (Sign-Off rendered to a real PDF) |
+| Real speech model (opt-in `voice-real.spec.ts`, laptop) | 11 s invented clip (Windows TTS): exact text; ~9 s recognition after a one-time ~77 MB download (31–40 s total on the first run); English and Hindi settings both run; only GETs to huggingface.co / us.aws.cdn.hf.co |
+| Property tests added | timeline replay/undo consistency (400 runs; found the same-field-twice-in-one-reply bug, fixed in `ledger.ts`); SHA-256 vs node:crypto; client link never decodes random input; transcript insertion; audio mixdown |
+| `pnpm eval:offline` | quote fidelity 100%; held-out status accuracy AI 99.1% (was 98.1%: the declared h07 leak, see DECISIONS.md); bundled Missing recall 100% (28/28, n = 3); Hinglish/Devanagari vague recall 100% (dev 1/1, held-out 2/2) |
+| `pnpm build` | passes; `/fill` prerendered static |
+| Design scan | `npx impeccable detect src/`: **0 anti-patterns**, 24 advisories (was 29; new type sizes moved onto the DESIGN.md ramp) |
+| Not done | phone timing for screenshot/voice (target < 30 s); live Gateway call (needs billing); native Hinglish review; two-person benchmark labels |

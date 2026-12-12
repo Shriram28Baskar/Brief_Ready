@@ -141,7 +141,7 @@ export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, reade
                   <label htmlFor={boxId} className="font-semibold">
                     {SOURCE_NAME[t.source]} · <span className="font-normal">{t.fileName}</span>
                   </label>
-                  <span className="rounded-sm border border-warn-line/70 bg-warn-mark/45 px-2 py-0.5 text-[0.9rem] font-semibold">{TRANSCRIPT_TAG}</span>
+                  <span className="rounded-sm border border-warn-line/70 bg-warn-mark/45 px-2 py-0.5 text-[0.95rem] font-semibold">{TRANSCRIPT_TAG}</span>
                 </div>
                 {t.confidence !== undefined && t.confidence < LOW_CONFIDENCE && (
                   <p className="mt-1 text-[0.95rem] font-semibold">Low confidence ({t.confidence}%): read it against the original carefully.</p>

@@ -349,7 +349,7 @@ function ClientLink({ questions, lang, confirmed, project, announce }: {
         {copied ? 'Copied' : 'Copy client link'}
       </button>
       {link && (
-        <p ref={linkRef} tabIndex={-1} data-testid="client-link-url" className="mt-2 break-all font-mono text-[0.9rem] text-ink-muted">{link}</p>
+        <p ref={linkRef} tabIndex={-1} data-testid="client-link-url" className="mt-2 break-all font-mono text-[0.95rem] text-ink-muted">{link}</p>
       )}
     </section>
   );

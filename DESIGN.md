@@ -286,7 +286,7 @@ A warm paper-and-navy palette with three status inks and one red pen; hex values
 - **Quote Paper** (quote-bg): quote blocks, the input-error band, hover fill on sample rows, note actions, segmented options and quiet buttons, and the focused note.
 - **Examiner Ink** (ink) and **Pencil Grey** (ink-muted): body text and secondary text.
 
-Dark mode (prefers-color-scheme) keeps every role and swaps values: desk #14161b, sheet #1c2029, sheet-edge #2c3240, rule-feint #283041, ink #ece6da, ink-muted #b2b7c4, shell #1d2c4c, shell-ink #ece6da, shell-muted #a9b2c4, pen #ef7a6f, stamp #a9bbdc, ok-ink #97dba8, ok-mark #2b4a33, ok-line #7fcf93, warn-ink #f3c46a, warn-mark #574219, warn-line #e5b04f, miss-ink #b0c6da, miss-bg #212833, miss-line #6e8499, quote-bg #232733.
+Dark mode (the OS `prefers-color-scheme` by default; the top-bar Light/Dark toggle overrides it and is remembered on this device) keeps every role and swaps values: desk #14161b, sheet #1c2029, sheet-edge #2c3240, rule-feint #283041, ink #ece6da, ink-muted #b2b7c4, shell #1d2c4c, shell-ink #ece6da, shell-muted #a9b2c4, pen #ef7a6f, stamp #a9bbdc, ok-ink #97dba8, ok-mark #2b4a33, ok-line #7fcf93, warn-ink #f3c46a, warn-mark #574219, warn-line #e5b04f, miss-ink #b0c6da, miss-bg #212833, miss-line #6e8499, quote-bg #232733.
 
 ### Named Rules
 **The Red Pen Rule.** Correction red marks only the tally, the margin rule and focus (focus ring and caret). It is never a fill, a button colour, an error colour, a stamp or a status colour. Errors are written in ink on quote paper with the note icon.

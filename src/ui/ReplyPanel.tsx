@@ -19,7 +19,7 @@ import type { ReplyRecord } from './use-ledger';
 
 export const replyLabel = (doc: DocId) => `Reply ${doc.slice('reply-'.length)}`;
 
-const ACTION = 'inline-flex min-h-11 items-center gap-1.5 rounded-md border border-sheet-edge bg-quote-bg/55 px-2.5 text-[0.875rem] font-medium text-ink hover:border-ink hover:bg-quote-bg';
+const ACTION = 'inline-flex min-h-11 items-center gap-1.5 rounded-md border border-sheet-edge bg-quote-bg/55 px-2.5 text-[0.95rem] font-medium text-ink hover:border-ink hover:bg-quote-bg';
 
 /** Group title for a change: what happened to the field, in words. */
 function transition(c: ReplyChange): string {
@@ -115,7 +115,7 @@ export function ReplyPanel({ replies, timeline, agreement, busy, onUpdate, onUnd
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sheet-edge px-5 py-3 sm:px-6">
-          <p className="text-[0.9rem] text-ink-muted">Paste WhatsApp, email, or a filled client link reply.</p>
+          <p className="text-[0.95rem] text-ink-muted">Paste WhatsApp, email, or a filled client link reply.</p>
           <button
             type="submit"
             disabled={busy}
@@ -245,10 +245,10 @@ function ReplyChanges({ reply, latest, agreement, onUndo, onUndoAll, onShowInTex
                             <span className="text-ink-muted">({STATUS_META[now.status].label})</span>
                           </p>
                           {quote && (
-                            <p className="mt-0.5 font-mono text-[0.9rem] text-ink-muted">“{quote}”</p>
+                            <p className="mt-0.5 font-mono text-[0.95rem] text-ink-muted">“{quote}”</p>
                           )}
-                          {undone && <p className="text-[0.9rem]">Undone</p>}
-                          {isAccepted && <p className="text-[0.9rem] font-semibold text-ok-ink">Accepted into scope</p>}
+                          {undone && <p className="text-[0.95rem]">Undone</p>}
+                          {isAccepted && <p className="text-[0.95rem] font-semibold text-ok-ink">Accepted into scope</p>}
                         </div>
                         {request && agreement && (
                           <div className="flex gap-1.5">
@@ -257,7 +257,7 @@ function ReplyChanges({ reply, latest, agreement, onUndo, onUndoAll, onShowInTex
                                 Undo<span className="sr-only"> accepting {FIELD_LABELS[c.field]}</span>
                               </button>
                             ) : (
-                              <button type="button" onClick={() => agreement.onAccept(reply.doc, c.id)} className="inline-flex min-h-11 items-center rounded-md border border-ink px-3 text-[0.9rem] font-semibold hover:bg-quote-bg">
+                              <button type="button" onClick={() => agreement.onAccept(reply.doc, c.id)} className="inline-flex min-h-11 items-center rounded-md border border-ink px-3 text-[0.95rem] font-semibold hover:bg-quote-bg">
                                 Accept into scope<span className="sr-only">: {FIELD_LABELS[c.field]}</span>
                               </button>
                             )}

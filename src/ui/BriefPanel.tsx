@@ -43,7 +43,7 @@ function SeeQuestion({ n, onSeeQuestion }: { n: number | null; onSeeQuestion: Pr
     <button
       type="button"
       onClick={() => onSeeQuestion(n)}
-      className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-quote-bg/55 px-2.5 text-[0.875rem] font-semibold text-ink hover:border-ink hover:bg-quote-bg print-brief:hidden"
+      className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-quote-bg/55 px-2.5 text-[0.95rem] font-semibold text-ink hover:border-ink hover:bg-quote-bg print-brief:hidden"
     >
       See question {n}
     </button>
@@ -68,7 +68,7 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
               <button
                 type="button"
                 onClick={() => onShowInText(line.itemIds[0])}
-                className="-mx-1 inline-flex min-h-11 items-center rounded-md px-1.5 py-1 text-left font-mono text-[0.9rem] text-ink-muted hover:bg-quote-bg hover:text-ink"
+                className="-mx-1 inline-flex min-h-11 items-center rounded-md px-1.5 py-1 text-left font-mono text-[0.95rem] text-ink-muted hover:bg-quote-bg hover:text-ink"
               >
                 <span className="sr-only">Show in text: </span>(client: “{line.quote}”{line.transcribed ? `, ${TRANSCRIBED_LABEL[line.transcribed]}` : ''})
               </button>
@@ -91,7 +91,7 @@ function Line({ line, onShowInText, onSeeQuestion }: { line: BriefLine; onShowIn
               <p>
                 <span className="font-semibold">{label}:</span>{' '}
                 <span className="underline decoration-ink-muted decoration-dotted underline-offset-4">{value}</span>{' '}
-                <span className="text-[0.9rem] font-semibold text-ink-muted">({USER_LABEL[line.kind]})</span>
+                <span className="text-[0.95rem] font-semibold text-ink-muted">({USER_LABEL[line.kind]})</span>
               </p>
               <SeeQuestion n={line.questionNumber} onSeeQuestion={onSeeQuestion} />
             </div>

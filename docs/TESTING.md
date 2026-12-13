@@ -6,14 +6,15 @@ How BriefReady is tested, what the latest runs showed, and what is still not cov
 
 | Check | Command | Latest result |
 |---|---|---|
-| Typecheck, lint, unit tests | `pnpm check` | **568 tests in 37 files pass**; typecheck and lint clean (2026-12-07) |
-| End-to-end, desktop + 390 px phone | `pnpm e2e` | **111 passed, 3 skipped** (the skips are viewport-specific tests) (2026-12-07) |
-| Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark |
-| Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **98.1%**; reply checks **11/11** |
-| Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07) |
-| Lighthouse, production | `npx lighthouse` | Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **85–93** mobile across two sessions (runs 67–99), **100** desktop (2026-12-07, 3 runs each per session) |
-| Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 62 files |
-| Firefox and WebKit | Playwright, manual run | All functional tests pass; one bug found and fixed (see [Cross-browser](#cross-browser-run)) |
+| Typecheck, lint, unit tests | `pnpm check` | **816 tests in 54 files pass**; typecheck and lint clean (2026-12-12) |
+| End-to-end, desktop + 390 px phone | `pnpm e2e` | **171 passed, 0 failed, 9 skipped** (opt-in voice and phone-speed tests, and tests that run on one viewport only) (2026-12-12) |
+| Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark; also 0 in Firefox (2026-12-12) |
+| Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **99.1%** (partly tuned, declared); reply checks **24/24** (2026-12-12) |
+| Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07, Round 2 code) |
+| Lighthouse, production | `npx lighthouse` | 2026-12-07: Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **85–93** mobile, **100** desktop. 2026-12-12 after the redesign: one clean run each, mobile **93**, desktop **100**; an A/B on local builds shows no slowdown ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) |
+| Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 94 files (2026-12-12) |
+| Safari engine (WebKit) and Firefox | Playwright, one-off run | Every failure explained (tool limits); one Safari-engine bug found and fixed ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) (2026-12-12) |
+| CI | `.github/workflows/ci.yml` | Check, e2e, offline eval and an eval-reproducibility check on every push and pull request |
 
 ## How to run
 
@@ -194,6 +195,7 @@ After the 2026-12-06 deploy, on https://brief-ready-smoky.vercel.app:
 
 - **First compile in `next dev`:** the first e2e tests can time out while the dev server compiles a route. `e2e/global-setup.ts` warms the server with one sample first, and Playwright runs 2 workers by default. With those, full runs pass; an occasional timeout in `edits.spec.ts` passes on re-run.
 - **Not covered by tests:** the timing of the pen-draw animation (not watched live), and the Hinglish wording (self-reviewed by the lead developer on 2026-12-07; no independent or native-speaker review).
+- **Firefox and WebKit:** not part of `pnpm e2e` (Chromium only). In a one-off run (12 Dec, see the Verification log) Playwright's Firefox crashed inside some axe scans, and its Windows WebKit build has no Web Audio; both are tool limits, recorded there with what was checked instead.
 - **The brief property test** has an explicit 20 s timeout: it takes ~1.2 s alone, but once went over Vitest's 5 s default with all files running in parallel.
 
 ## Verification log
@@ -324,3 +326,25 @@ Status of each clause: [CHANGES_ROUND3.md](round3/CHANGES_ROUND3.md).
 | `pnpm eval:offline` | replies 24/24, quote fidelity 100%, accuracy unchanged (one duplicate note fewer per set after the merge fix) |
 | Design scan | 0 anti-patterns, 24 advisories |
 | Not covered | Safari / iPhone and Firefox (Playwright projects are Chromium only); a real phone; real Hindi speech |
+
+### Cross-browser and frontend redesign verification (12 Dec 2026)
+
+After the frontend redesign (`feat/frontend-10-10`, merged to `main`) and the fixes it led to (branch `chore/polish-and-verify`). Run by Claude Code on a Windows laptop, replay mode.
+
+| Check | Result |
+|---|---|
+| `pnpm check` | **816 unit tests passed** (54 files); typecheck and lint clean |
+| `pnpm e2e` (desktop + mobile Chromium) | **171 passed, 0 failed, 9 skipped** (180 tests). Skips: opt-in voice (2) and phone proxy (4), and tests that run on one viewport only (3) |
+| `pnpm build` | passes |
+| `pnpm eval:offline` | unchanged: replies 24/24, quote fidelity 100%, status accuracy AI 97.6% (dev) / 99.1% (held-out) |
+| Design scan | `npx impeccable detect src/`: **0 anti-patterns**. The redesign had raised advisories from 24 to 57 (labels at 0.8–0.9rem, headlines off the ramp); after putting them back on the DESIGN.md type ramp: **21**. The rest are the documented headline/evidence sizes, the ruled-line radii, and the print-only `2pt` Sign-Off stamp radius |
+| Phone and desktop screenshots (390px, 1366px) | Paste, Review, Questions, Brief, Reply, /fill, /evidence: no horizontal overflow at either width |
+| **Safari engine** (Playwright WebKit, iPhone 13 profile) and **Firefox** (desktop), full suite, temporary config | Before fixes: 152 passed, 19 failed, 9 skipped. The 19, one by one: **1 real bug, fixed** (below); 5 tests read the clipboard back, which WebKit does not allow tests to do (the copy buttons themselves ran); 2 use `page.pdf()`, Chromium-only in Playwright; 3 voice tests: Playwright's WebKit build on Windows has no Web Audio API (`AudioContext` undefined), so no audio can be decoded there; the app shows its "Could not read… type it in" message instead of failing; 8 Firefox tests: the browser process crashed inside the axe scan after every app assertion in the test had passed |
+| Firefox accessibility, run outside the suite | axe (WCAG 2.2 AA tags) on Paste, and on Review, Questions, Brief and Reply in light **and** dark: **0 violations** on every screen |
+| Bug found in WebKit: **Trim did nothing** | Over-long request → Analyse → "Trim to 6,000 characters" failed 6–8 times in 8 in WebKit (never in Chromium or Firefox). Cause: the app focused the over-long text, WebKit scrolled the page to its caret, and the next press undid that scroll, so the release landed off the button. Fixed with `focus({ preventScroll: true })`: **0 failures in 40** across WebKit (phone and desktop), Firefox and Chromium. After trimming, focus now returns to the request box instead of falling to `<body>`; `e2e/review.spec.ts` checks this and fails without the fix. Passes 10/10 in WebKit and Firefox |
+| Bug found by a flaky test: **Save session could be cancelled** | One full e2e run failed with `download.path: canceled`. Cause: the blob URL was revoked after 0 ms, before a busy browser had read it. Now revoked after 60 s; the test then passed **30/30** with 6 parallel workers (3x the usual load) |
+| Performance after the redesign: Lighthouse | Production, Lighthouse 13.8.0, mobile: **one clean run, Performance 93**, Accessibility, Best Practices and SEO 100, TBT 306 ms, CLS 0 (7 Dec median: 93, TBT 314 ms). Desktop: one clean run, **100** on all four, CLS 0.001. Most runs on this laptop stopped with `NO_NAVSTART` (a broken trace, not a page error), likely because COOP `same-origin` (added 12 Dec) swaps the page into a new process during load; two runs under Chrome's default process model gave mobile 78 with TBT ~950 ms. Too few clean runs for a median, so not used as a headline number |
+| Performance after the redesign: A/B | To check whether the redesign costs anything, independent of Lighthouse: local production builds of `5253d45` (before) and this branch, Chromium at 4x CPU, phone viewport, 5 alternating loads each, long tasks summed as in TBT. Median blocking time **782 ms before → 427 ms after** (noisy, overlapping ranges: before 250–833, after 88–661); script transferred 199 → 200 KB; first paint 837 → 883 ms. **No regression from the redesign** |
+| Code review of the redesign (`5253d45..600eb9f`, logic only) | Theme script and toggle, status filters, select-all and renumbering, Brief restructure, Fill form P1/P2 grouping, reply quote de-duplication, intake grid. No new defect beyond the three fixed above. Checked by measurement: the theme script sits at the end of `<body>`, but with Dark saved, a light OS, 6x CPU and a slow network, no frame painted the light theme. Checked in code: the Fill form groups only P1/P2, and the link schema allows only those two (`src/core/fill.ts`), so no question can be dropped |
+| README screenshots | Retaken on the redesigned UI from a production build (same four states as before) |
+| Not covered | A real iPhone / real Safari (Playwright WebKit is the same engine, not Safari); whether Safari honours COEP `credentialless` (in Playwright WebKit the page is not cross-origin isolated, so voice would run on 1 thread, as `speechThreads` allows); real phone timing |

@@ -99,7 +99,7 @@ export function MediaIntake({ transcripts, onTranscripts, onAdd, announce, leadi
                 </span>
                 <span className="min-w-0">
                   <span className="block font-semibold text-ink group-hover:underline">{r.label}</span>
-                  <span id={`${uid}-${source}-hint`} className="mt-0.5 block text-[0.875rem] leading-snug text-ink-muted">{r.hint}</span>
+                  <span id={`${uid}-${source}-hint`} className="mt-0.5 block text-[0.95rem] leading-snug text-ink-muted">{r.hint}</span>
                 </span>
                 <input
                   type="file"

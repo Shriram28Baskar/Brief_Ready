@@ -143,7 +143,8 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
     a.href = url;
     a.download = sessionFileName(savedAt);
     a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    // Revoking at once can cancel the download on a busy device (the browser has not read the blob yet).
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
     announce('Saved the session to a file on this device.');
   };
   const hasChanges =
@@ -362,7 +363,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
     <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-5 sm:px-8 sm:pt-7 print-brief:p-0">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 print-brief:hidden">
         <div className="min-w-0 flex-1">
-          <h1 ref={headingRef} tabIndex={-1} className="text-[2.1rem] leading-tight sm:text-[2.5rem]">
+          <h1 ref={headingRef} tabIndex={-1} className="text-[2.1rem] leading-tight sm:text-[2.6rem]">
             {TYPE_LABEL[result.projectType]} request
           </h1>
           <p className="text-ink-muted">
@@ -393,12 +394,12 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                   <div className="h-full bg-ok-ink" style={{ width: `${items.length ? (count('confirmed') / items.length) * 100 : 0}%` }} />
                   <div className="h-full bg-warn-line/85" style={{ width: `${items.length ? (count('unclear') / items.length) * 100 : 0}%` }} />
                 </div>
-                <span className="text-[0.85rem] tabular-nums text-ink-muted">
+                <span className="text-[0.95rem] tabular-nums text-ink-muted">
                   {items.length ? Math.round((count('confirmed') / items.length) * 100) : 0}% confirmed
                 </span>
               </div>
             </div>
-            <p className="flex flex-wrap items-center gap-x-2 text-[0.9rem] text-ink-muted">
+            <p className="flex flex-wrap items-center gap-x-2 text-[0.95rem] text-ink-muted">
               <button
                 type="button"
                 onClick={saveSession}
@@ -446,7 +447,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                 {maskedCount > 0 ? `${maskedCount} contact detail${maskedCount === 1 ? '' : 's'} masked before sending` : 'Select a highlight to see its note'}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-sheet-edge bg-quote-bg/35 px-5 py-1.5 text-[0.85rem] text-ink-muted sm:px-6">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-sheet-edge bg-quote-bg/35 px-5 py-1.5 text-[0.95rem] text-ink-muted sm:px-6">
               <span className="inline-flex items-center gap-1.5">
                 <span aria-hidden="true" className="size-2 rounded-full bg-ok-ink" />
                 Confirmed phrase
@@ -636,7 +637,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                     type="button"
                     aria-pressed={statusFilter === 'all'}
                     onClick={() => setStatusFilter('all')}
-                    className={`min-h-11 rounded-md border px-3 text-[0.9rem] font-semibold ${
+                    className={`min-h-11 rounded-md border px-3 text-[0.95rem] font-semibold ${
                       statusFilter === 'all'
                         ? 'border-shell bg-shell text-shell-ink dark:border-shell-muted/50'
                         : 'border-sheet-edge bg-sheet text-ink-muted hover:border-ink hover:text-ink'
@@ -650,7 +651,7 @@ export function ReviewScreen({ output, text, chat, headingRef, announce, onReply
                       type="button"
                       aria-pressed={statusFilter === status}
                       onClick={() => setStatusFilter(status)}
-                      className={`min-h-11 rounded-md border px-3 text-[0.9rem] font-semibold ${
+                      className={`min-h-11 rounded-md border px-3 text-[0.95rem] font-semibold ${
                         statusFilter === status
                           ? 'border-shell bg-shell text-shell-ink dark:border-shell-muted/50'
                           : 'border-sheet-edge bg-sheet text-ink-muted hover:border-ink hover:text-ink'

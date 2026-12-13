@@ -76,6 +76,8 @@ test.describe('flow 5 — empty and too-long input', () => {
     await page.getByRole('button', { name: 'Analyse' }).click();
     await page.getByRole('button', { name: 'Trim to 6,000 characters' }).click();
     await expect(page.getByText('6,000 / 6,000 characters')).toBeVisible();
+    // The button goes away once the text fits; focus must not fall back to <body>.
+    await expect(page.getByLabel('Client’s request')).toBeFocused();
   });
 });
 

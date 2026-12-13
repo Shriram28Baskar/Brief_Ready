@@ -228,7 +228,7 @@ The checks run at each build phase, oldest first. Counts are as they were at the
 
 ### Round 2 baseline (run 2026-12-12 00:00 IST on `4562594`, before any Round 3 code)
 
-Raw output: [`docs/round3/baseline-round2/`](round3/baseline-round2/).
+Raw output: `docs/round3/baseline-round2/` at the tag [`round3-working-docs`](https://github.com/Shriram28Baskar/Brief_Ready/tree/round3-working-docs/docs/round3/baseline-round2).
 
 | Gate | Result |
 |---|---|
@@ -261,7 +261,7 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | e2e | `e2e/scope.spec.ts` (desktop + mobile, axe): ask → client "haan theek hai, go ahead" → agreed → "Also need a logo, same price na?" is a change request, counts unchanged → Accept / Undo / Accept → stamp "Agreed with the client on …" → reload → Resume keeps it; "yes but add a blog" → "Couldn't tell…" → Mark as agreed → labelled as the user's → Undo agreement; Email + Hinglish message |
 | Eval | reply cases r06–r10 (plain yes, yes-but, new deliverable, budget change, open point after agreement): replies **20/20** (was 11/11). r06–r10 have no recorded AI fixtures yet, so offline they run rules-only; they will be recorded in the one late live session |
 | Design scan | `npx impeccable detect src/`: first run flagged 2 side-stripe borders I had added (agreed state); changed to a full border → **0 anti-patterns** (73 files, 17 advisories: the documented type-ramp sizes and ruled-line radii) |
-| Screenshots | `docs/round3/screenshots/i1-*` (before = tag `round2-final`, after = this branch, replay mode) |
+| Screenshots | `docs/round3/screenshots/i1-*` at the tag `round3-working-docs` (before = tag `round2-final`, after = this branch, replay mode) |
 
 ### I2 — bundled requests and money-trap questions (branch `r3/i2-bundled`)
 
@@ -272,7 +272,7 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | Eval | dev set now n=18 (3 bundled cases labelled from the spec rules before running): rules-only on those 3 cases, **Round 2 code 36/41 → now 40/41** (the miss: "30 second" is not parsed by rules). Dev totals: AI 97.7% / rules 91.6% (was 90.2% on n=15). The 3 new cases have no recorded AI yet, so their "AI" column is the rules fallback |
 | Found and fixed on the way | "a landing page for our app launch" added Mobile app (fixed); "live on our domain" asked who owns the domain (fixed: possessives); Questions message preview not keyboard-scrollable on mobile (fixed, axe) |
 | Design scan | `npx impeccable detect --no-advisory src/`: **0 anti-patterns** |
-| Screenshots | `docs/round3/screenshots/i2-*`, `i2c-*` (before = `round2-final`, after = this branch, replay mode) |
+| Screenshots | `docs/round3/screenshots/i2-*`, `i2c-*` at the tag `round3-working-docs` (before = `round2-final`, after = this branch, replay mode) |
 
 ### I3.a email threads and I3.b WhatsApp export (branch `r3/i3a-email`)
 

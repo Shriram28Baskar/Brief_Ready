@@ -35,7 +35,8 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { font-family: "Mukta", "Nirmala UI", system-ui, sans-serif; font-size: 10pt; line-height: 1.45; color: var(--ink); margin: 0; }
 h1, h2, h3 { font-family: "Tiro Devanagari Hindi", Georgia, serif; font-weight: 400; color: var(--ink); line-height: 1.15; }
 h1 { font-size: 40pt; margin: 4pt 0 6pt; }
-h2 { font-size: 19pt; margin: 0 0 8pt; padding-bottom: 4pt; border-bottom: 1.5pt solid var(--ink); break-before: page; break-after: avoid; }
+h2 { font-size: 19pt; margin: 18pt 0 8pt; padding-bottom: 4pt; border-bottom: 1.5pt solid var(--ink); break-after: avoid; }
+.cover + h2 { margin-top: 0; }
 h3 { font-size: 13pt; margin: 12pt 0 5pt; break-after: avoid; }
 p { margin: 0 0 7pt; }
 a { color: #22304a; }
@@ -46,7 +47,8 @@ th, td { text-align: left; vertical-align: top; padding: 3.5pt 5pt; border-botto
 th { background: #efe8d6; font-weight: 700; }
 td strong { font-weight: 700; }
 img { max-width: 100%; display: block; margin: 4pt auto 3pt; border: 0.6pt solid var(--rule); border-radius: 3pt; }
-p > em:only-child { display: block; font-size: 8.6pt; color: var(--muted); margin: -1pt 0 9pt; }
+/* Image captions: an italic-only paragraph inside a figure block. */
+.figs p > em:only-child { display: block; font-size: 8.6pt; color: var(--muted); margin: -1pt 0 9pt; }
 .cover { break-after: page; }
 .cover .kicker { font-size: 9.5pt; letter-spacing: .08em; text-transform: uppercase; color: var(--red); font-weight: 700; margin-top: 4mm; }
 .cover .tagline { font-size: 14pt; color: var(--muted); margin: 0 0 8pt; }

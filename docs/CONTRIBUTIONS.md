@@ -62,17 +62,18 @@ Sherin worked on the project's written documentation.
 
 The team kept its Round 2 roles: Shriram built, Shakthi on design, Sharvesh on testing, Sherin on documentation.
 
-**Shriram Baskaran** built the Round 3 code, recorded in git (`4562594..600eb9f`, **67 commits** on `main`, all from his accounts):
+**Shriram Baskaran** built the Round 3 code, recorded in git (`4562594..1660038`, **76 commits** on `main` up to the merge of PR #5, all from his accounts):
 
 - **The three §12 improvements:** on-device screenshot and voice intake with the "verify wording" gate, Devanagari rules and group-chat screenshots; the stateless client link, the Request → Reply timeline and the Scope-Locked Sign-Off; bundled requests, the zero-retention Gateway route with a backup model, and the 60-request benchmark with the two-labeller agreement tool.
 - **Beyond §12:** agreed scope and change requests, paid-service questions, email threads, WhatsApp export import, work saved on the device, honest retry when the AI is busy, and CI on every push.
 - **The frontend redesign** (Brief and Questions workspaces, Fill form, Timeline, intake grid, Light/Dark toggle), then its verification: cross-browser runs, two bugs found and fixed, README screenshots retaken.
+- **The submission package:** the Round 3 report, responsible-design and roadmap documents, the complete features list and the final product PDF.
 - Each change is listed with its evidence in [round3/CHANGES_ROUND3.md](round3/CHANGES_ROUND3.md); decisions are dated in [DECISIONS.md](DECISIONS.md).
 
 **Shakthi R, Sharvesh SS and Sherin Tiffany** continued in their Round 2 roles (design direction and review; hands-on testing; documentation). As in Round 2, their work reached the repository through Shriram's commits, so it does not appear under their names in git history.
 
 ## How the work shows up in the repository
 
-All commits were made from Shriram's accounts. `git shortlog -sn --all` at commit `cc3a997` (2026-12-07, before the changes that update this file): **Shriram28Baskar 95, Shriram28 1, 96 in total**. `Shriram28` is an earlier git identity of the same person, not a fifth contributor. Round 3 on `main` (`4562594..600eb9f`): **Shriram28Baskar 64, Shriram28 3** (merge commits), 67 in total. Run `git shortlog -sn --all` for the current count. Design, testing and documentation work by Shakthi, Sharvesh and Sherin reached the repository through those commits, so it does not appear under their names in git history.
+All commits were made from Shriram's accounts. `git shortlog -sn --all` at commit `cc3a997` (2026-12-07, before the changes that update this file): **Shriram28Baskar 95, Shriram28 1, 96 in total**. `Shriram28` is an earlier git identity of the same person, not a fifth contributor. Round 3 on `main` (`4562594..1660038`): **Shriram28Baskar 72, Shriram28 4** (merge commits), 76 in total. Run `git shortlog -sn --all` for the current count. Design, testing and documentation work by Shakthi, Sharvesh and Sherin reached the repository through those commits, so it does not appear under their names in git history.
 
 Significant AI assistance (Claude Code) was used for code, tests and documentation, and is disclosed in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).

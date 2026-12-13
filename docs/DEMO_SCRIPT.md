@@ -1,5 +1,7 @@
 # Demo video: Round 3 script and shot list (about 3 minutes)
 
+> **Optional.** The Round 3 submission asks for no video, slides or presentation; the [final product PDF](round3/BriefReady-Round3.pdf) carries the story. This script is kept for a live demo or a walkthrough if one is asked for.
+
 Record on the live site, https://brief-ready-smoky.vercel.app, in a fresh browser window (light mode, 1920 × 1080, zoom 110% so text is readable). Use only the built-in samples and invented text. **Never paste, photograph or record a real client's message.**
 
 Read the numbers off the `/evidence` page when you record; do not rely on this file, because the page is generated from the latest eval run.

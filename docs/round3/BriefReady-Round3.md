@@ -101,7 +101,7 @@ The full list, with where to try each feature and the test that proves it, is in
 | Journey step | Features |
 |---|---|
 | **Intake** | Paste or built-in samples · chat detection ("Name: message"; the freelancer's lines never count) · **R3** WhatsApp `.txt` export import · **R3** screenshot OCR on the device, with Client/Me split and group-chat sender names · **R3** voice notes transcribed on the device (English, Hindi → Devanagari) · **R3** "Transcribed — verify wording" gate that follows each point into the brief · **R3** email threads (quoted history not counted) |
-| **Review** | Confirmed / Unclear / Missing with exact quotes at their positions · click to source both ways · four verification layers · "How checked" per note · trust panel and banner · prompt-injection quarantine · vague terms affect only their own field (242 terms, 100 Hinglish/Devanagari) · **R3** bundled requests (every deliverable's checklist) · **R3** paid-service questions (gateway, store, hosting) · "Before you quote" risks · edit, dismiss, downgrade (labelled *Edited by you*) · **R3** status filters |
+| **Review** | Confirmed / Unclear / Missing with exact quotes at their positions · click to source both ways · four verification layers · "How checked" per note · trust panel and banner · prompt-injection quarantine · vague terms affect only their own field (315 terms, 173 Hinglish/Devanagari) · **R3** bundled requests (every deliverable's checklist) · **R3** paid-service questions (gateway, store, hosting) · "Before you quote" risks · edit, dismiss, downgrade (labelled *Edited by you*) · **R3** status filters |
 | **Brief** | Brief and checklist from Confirmed points only (*To be confirmed* otherwise) · checklists per project type · print · save and open a session file |
 | **Questions** | Up to 7, ranked · WhatsApp or email, English or Hinglish · phone share sheet · **R3** select all · **R3** stateless client link (`/fill#…`) |
 | **Reply** | Reply re-run with before → after and undo · **R3** Request → Reply 1 → Reply 2 timeline · **R3** "answered 3 of 5; 2 now Confirmed" for link replies · same reply twice changes nothing |
@@ -169,7 +169,7 @@ Round 3 delivers the three improvements named in §12 of our Round 2 submission,
 | Voice notes transcribed on the device | **Done** | Whisper in a worker; real-model test: exact text, 4.1 s recognition for an 11 s clip on a laptop; no audio sent |
 | Screenshots read on the device | **Done** | tesseract.js served from our own origin; chat bubbles split Client/Me; group chats keep names; no off-origin request (e2e) |
 | Tagged "Transcribed — verify wording" | **Done** | Text joins the request only after "I checked the wording"; the tag follows each point into the brief and Sign-Off |
-| Native-reviewed Hinglish / code-mixed list | Built · **waiting on people** | Lexicon 162 → 242 terms (Hinglish + Devanagari 48 → 100); review sheet ready for a native speaker |
+| Native-reviewed Hinglish / code-mixed list | Built · **waiting on people** | Lexicon 162 → 315 terms (Hinglish + Devanagari 48 → 173); review sheet ready for a native speaker |
 | Safe auto-detect of "Name: message" chats | **Done** | Label-style lines never trigger it (6 unit tests, e2e) |
 | Target: under 30 s on a phone | **Proxy only** | Laptop with 4x/6x CPU throttling: screenshot 4.9 s / 9.0 s; a real phone run is still needed |
 | Target: Hinglish vague recall ≥ 95% | **Met on a tiny sample** | 100% (3/3); n is too small to support the claim |

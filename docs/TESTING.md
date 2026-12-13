@@ -1,6 +1,10 @@
 # Testing
 
-How BriefReady is tested, what the latest runs showed, and what is still not covered. The test plan is spec §10; the evaluation numbers are in [EVALUATION.md](EVALUATION.md), which a script generates.
+How BriefReady is tested, what the latest runs showed, and what is still not covered. The evaluation numbers are in [EVALUATION.md](EVALUATION.md), which a script generates. The original test plan is §10 of the Round 2 build spec ([`BUILD_SPEC.md`](https://github.com/Shriram28Baskar/Brief_Ready/blob/round3-working-docs/docs/BUILD_SPEC.md), kept at the tag `round3-working-docs`); "spec §…" below refers to it.
+
+**How this page is organised.** The top half describes the suite **as it is now** (Round 3, `main`): what runs, the latest result, and the counts per file. The [verification log](#verification-log) at the end keeps every earlier run with its date, so counts there are the counts **at the time**.
+
+**Re-checked on 13 Dec 2026** on `main` while the docs were audited: `pnpm check` 816 tests in 54 files passed, typecheck and lint clean; `pnpm exec playwright test --list` lists 180 tests in 16 files; `npx impeccable detect src/` 0 anti-patterns in 94 files. No app code (`src/`) has changed since the last full e2e run and the fresh-clone run (`1660038`); since then only comments in five e2e files and the two PDF scripts have changed, so those e2e results still apply.
 
 ## At a glance
 
@@ -13,7 +17,7 @@ How BriefReady is tested, what the latest runs showed, and what is still not cov
 | Fresh clone from the README | the README §11 commands | A new clone of the public repository on Windows: install, check, e2e, eval:offline and build all pass, with the same numbers ([below](#fresh-clone-run-from-the-readme-13-dec-2026)) (2026-12-13) |
 | Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07, Round 2 code) |
 | Lighthouse, production | `npx lighthouse` | 2026-12-07: Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **85–93** mobile, **100** desktop. 2026-12-12 after the redesign: one clean run each, mobile **93**, desktop **100**; an A/B on local builds shows no slowdown ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) |
-| Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 94 files (2026-12-12) |
+| Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 94 files, 21 advisories (2026-12-12; same result re-run 2026-12-13) |
 | Safari engine (WebKit) and Firefox | Playwright, one-off run | Every failure explained (tool limits); one Safari-engine bug found and fixed ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) (2026-12-12) |
 | CI | `.github/workflows/ci.yml` | Check, e2e, offline eval and an eval-reproducibility check on every push and pull request |
 
@@ -31,88 +35,139 @@ Unit tests and e2e never reach the network: every AI call replays a real recorde
 
 ## Unit tests
 
+Vitest, `tests/**/*.test.ts`, always offline. **816 tests in 54 files**, counted from the run on 13 Dec 2026 (`pnpm exec vitest run --reporter=json`). **R3** marks a file added in Round 3; files from Round 2 that grew in Round 3 say what was added.
+
 | Area | File | Tests |
 |---|---|---|
+| **Core: text and words** | | |
 | `src/core` import boundary (no React, Next or AI SDK) | `tests/core/boundary.test.ts` | 2 |
-| Contract schemas | `tests/core/schemas.test.ts` | 14 |
-| Segmentation: plain text, WhatsApp, generic chat, system lines, Hindi danda | `tests/core/text/segment.test.ts` | 30 |
+| Contract schemas | `tests/core/schemas.test.ts` | 16 |
+| Segmentation: plain text, WhatsApp, generic chat, system lines, Hindi danda; R3: safe "Name: message" chat detection (label lines like "Budget: 20k" never trigger it) | `tests/core/text/segment.test.ts` | 36 |
 | Normalising and quote/value matching, including repaired quotes | `tests/core/text/match.test.ts` | 31 |
 | Masking: phones, emails, links; protected money and dates; round-trip property; security regressions | `tests/core/text/masking.test.ts` | 55 |
 | Prompt-injection quarantine | `tests/core/text/injection.test.ts` | 18 |
-| Vague-term lexicon: Unicode boundaries, Hinglish and Hindi, non-standalone terms | `tests/core/lexicon.test.ts` | 15 |
-| Parsers and Layer 2a: counts, dates, money, currencies | `tests/core/rules/parsers.test.ts` | 66 |
+| Vague-term lexicon: Unicode boundaries, Hinglish and Devanagari, non-standalone terms | `tests/core/lexicon.test.ts` | 19 |
+| **R3** Email threads: `>` quotes, "On … wrote:", forwards, Outlook headers, footers; property: no Confirmed quote inside quoted text | `tests/core/email-thread.test.ts` | 11 |
+| **Core: rules** | | |
+| Parsers and Layer 2a: counts, dates, money, currencies, creative sizes | `tests/core/rules/parsers.test.ts` | 66 |
 | Rule extractors | `tests/core/rules/extractors.test.ts` | 14 |
 | Layers 1, 3 and 4, including the status-precedence truth table and conflicts | `tests/core/rules/layers.test.ts` | 28 |
-| Full pipeline: spec examples, negation, injection, AI port seams | `tests/core/pipeline.test.ts` | 28 |
+| **R3** The client's "yes": plain yes in English, Hinglish and emoji; "yes but", "haan lekin", "ok?", "maybe", negation, long replies; a freelancer's "ok" in a chat | `tests/core/rules/agreement.test.ts` | 40 |
+| **R3** Paid services (payment gateway, app store, hosting, domain): every lexicon term, owner phrases ("our domain"), freelancer lines ignored, question in English and Hinglish | `tests/core/rules/third-party.test.ts` | 22 |
+| **R3** Devanagari: Hindi number words, units, months, हज़ार / लाख / करोड़, whole requests read by rules only | `tests/core/devanagari.test.ts` | 8 |
+| **Core: pipeline, ledger and outputs** | | |
+| Full pipeline: spec examples, negation, injection, AI port seams | `tests/core/pipeline.test.ts` | 30 |
+| **R3** Bundled requests: type detection, union checklist (property: no field twice), size question per deliverable | `tests/core/project-types.test.ts` | 16 |
 | Checklists and display templates | `tests/core/checklists-display.test.ts` | 10 |
-| Questions: ranking, wording per project type, Hinglish | `tests/core/questions.test.ts` | 30 |
+| Questions: ranking, wording per project type, Hinglish; R3: the app setup question skips login or payments the client already confirmed | `tests/core/questions.test.ts` | 34 |
 | Brief and scope boundaries | `tests/core/brief.test.ts` | 26 |
 | **No-invention property:** only Confirmed client words and labelled user text reach the brief and checklist | `tests/core/brief.property.test.ts` | 1 (property) |
 | User edits: edit, dismiss, downgrade, restore, undo | `tests/core/ledger.test.ts` | 12 |
 | Client-reply merge: every §7.5 transition, undo one and undo all | `tests/core/reply.test.ts` | 12 |
-| Five scripted client replies (`eval/replies`), rules only | `tests/core/scripted-replies.test.ts` | 6 |
+| Scripted client replies (`eval/replies`, r01–r11), rules only | `tests/core/scripted-replies.test.ts` | 12 |
 | "Before you quote" scope risks | `tests/core/risk.test.ts` | 9 |
 | "How checked" per-note trace | `tests/core/trace.test.ts` | 6 |
 | Fixes from the clothing-brand live run | `tests/core/review-clothing-brand.test.ts` | 16 |
 | **Map-back property:** masked offsets map back to the exact original text | `tests/core/mapback.test.ts` | 6 |
-| API route: errors, no logging, body cap, rate limit, IP handling | `tests/api/analyze-route.test.ts` | 21 |
-| AI layer: Gemini adapter on a mock model, Zod rejection of bad output, replay keys, record/replay | `tests/ai/ai.test.ts` | 12 |
-| Browser runner: masked-only POST, every fallback path | `tests/ui/run-analysis.test.ts` | 8 |
-| **Highlight property:** highlight runs cover the text exactly | `tests/ui/highlight.test.ts` | 5 |
-| Session file save and open (S4) | `tests/ui/session.test.ts` | 8 |
-| Built-in samples (incl. a kind tag on each) | `tests/ui/samples.test.ts` | 3 |
-| Eval metrics: matching, scoring, fidelity check | `tests/eval/metrics.test.ts` | 4 |
 | Vague feature scope ("all necessary features" and similar), from freelancer feedback | `tests/core/vague-feature-scope.test.ts` | 13 |
 | Fixes from the 3 timed user sessions (2026-12-07) | `tests/core/feedback-2026-12-07.test.ts` | 28 |
+| **Core: agreement, client link, timeline, transcripts (all R3)** | | |
+| **R3** Agreed scope and change requests; no-invention properties for the Sign-Off and the change-request reply | `tests/core/scope.test.ts` | 13 |
+| **R3** Merge after agreement; property: no reply changes an agreed item | `tests/core/scope-merge.test.ts` | 7 |
+| **R3** Sign-Off: SHA-256 against FIPS 180-4 vectors and `node:crypto` (property); built only once agreed; never says the client agreed when the freelancer marked it | `tests/core/signoff.test.ts` | 8 |
+| **R3** Timeline: replay/undo consistency (property, 400 runs); undo only in the latest reply | `tests/core/timeline.test.ts` | 4 |
+| **R3** Client link payload: round trip, tampered / oversized / wrong-version links refused, never throws on random input (property); reply parsing | `tests/core/fill.test.ts` | 11 |
+| **R3** Transcripts: markers, "verify wording" gate, file checks, chat screenshots → `Client:` / `Me:` lines, group-chat senders | `tests/core/transcripts.test.ts` | 21 |
+| **Server and AI** | | |
+| API route: errors, no logging, body cap, rate limit, IP handling | `tests/api/analyze-route.test.ts` | 22 |
+| AI layer: Gemini adapter on a mock model, Zod rejection of bad output, replay keys, record/replay | `tests/ai/ai.test.ts` | 17 |
+| **R3** Gateway route: zero retention on every call; busy or schema-failing primary → backup under the same schema; both fail → rules-only | `tests/ai/gateway.test.ts` | 9 |
+| **Browser (`src/ui`)** | | |
+| Browser runner: masked-only POST, every fallback path; R3: honest retry, 35 s time limit, cancel | `tests/ui/run-analysis.test.ts` | 14 |
+| **Highlight property:** highlight runs cover the text exactly | `tests/ui/highlight.test.ts` | 5 |
+| Session file save and open (S4); R3: Round 2 files still open, agreed sessions and accepted change requests round-trip | `tests/ui/session.test.ts` | 13 |
+| **R3** Work saved on this device: save/load, 7-day expiry, corrupt data, newer version, full storage | `tests/ui/autosave.test.ts` | 16 |
+| Built-in samples (incl. a kind tag on each) | `tests/ui/samples.test.ts` | 3 |
 | Guard: the paste screen does not statically import the rules engine, zod or Review screen | `tests/ui/first-load.test.ts` | 1 |
-| Plain-AI baseline scoring: unverbatim values, speaker, injection, vague-as-fact, recall | `tests/eval/baseline-metrics.test.ts` | 10 |
 | Trust banner summary sentence | `tests/ui/trust-banner.test.ts` | 4 |
 | Plain labels for checks and rejections (F7) | `tests/ui/labels.test.ts` | 2 |
-| Inter-rater agreement: collapsing labels, Cohen's kappa, disagreements | `tests/eval/agreement-metrics.test.ts` | 10 |
 | Native share helper: unsupported, shared, cancelled, failed | `tests/ui/share.test.ts` | 4 |
-| **Total** | **37 files** | **568** |
+| **R3** WhatsApp export: message starts, long exports keep the latest messages, `.zip` / other / > 5 MB / not-a-chat refused | `tests/ui/chat-import.test.ts` | 5 |
+| **R3** Client link URL: compressed round trip, Unicode, broken links refused, decompression bomb stopped | `tests/ui/fill-link.test.ts` | 6 |
+| **R3** The same reply twice is detected (ignoring spacing and case) | `tests/ui/reply-guard.test.ts` | 3 |
+| **R3** Audio mixdown to mono (property) and speech thread count | `tests/ui/audio.test.ts` | 4 |
+| **Evaluation scorers** | | |
+| Eval metrics: matching, scoring, fidelity check | `tests/eval/metrics.test.ts` | 5 |
+| Plain-AI baseline scoring: unverbatim values, speaker, injection, vague-as-fact, recall | `tests/eval/baseline-metrics.test.ts` | 10 |
+| Inter-rater agreement: collapsing labels, Cohen's kappa, disagreements, incomplete sheets refused | `tests/eval/agreement-metrics.test.ts` | 12 |
+| **Total** | **54 files** (37 from Round 2, 17 added in Round 3) | **816** |
 
-The property tests use fast-check, so a failure shrinks to the smallest counterexample. The map-back property runs 200 random cases.
+The property tests use fast-check, so a failure shrinks to the smallest counterexample. The map-back property runs 200 random cases; the timeline property 400.
 
 ## End-to-end tests
 
-Playwright, projects `desktop` and `mobile` (390 × 844), on the dev server with recorded AI.
+Playwright, projects `desktop` and `mobile` (390 × 844), on the dev server with recorded AI (`AI_MODE=replay`), 2 workers. axe (WCAG 2.2 AA) runs inside the specs.
 
-| Spec §10.2 flow | Covered by |
+| Flow | Covered by |
 |---|---|
+| **Round 2 flows (spec §10.2)** | |
 | (1) Sample A → counts, live announcement, click-to-source both ways; the chat sample ignores the freelancer's price | `e2e/review.spec.ts` |
 | (2) Paste custom text → edit → copy questions | `e2e/edits.spec.ts`, `e2e/outputs.spec.ts` |
 | (3) Client reply re-run and undo (example D: undo one, undo all, axe) | `e2e/reply.spec.ts` |
 | (4) Simulate AI down and `?engine=rules` → rules-only result in the browser, with a notice | `e2e/review.spec.ts` |
-| (5) Empty input (no request sent); over-long input (Trim button) | `e2e/review.spec.ts` |
+| (5) Empty input (no request sent); over-long input (Trim button, focus returns to the box) | `e2e/review.spec.ts` |
 | (6) Keyboard only: sample → review → highlight → item | `e2e/review.spec.ts` (desktop) |
 | (7) axe WCAG 2.2 AA on Paste and Review, light and dark | `e2e/smoke.spec.ts`, `e2e/review.spec.ts`, `e2e/outputs.spec.ts` |
 | (8) Mobile tabs, including arrow keys; all five tabs fit at 390 px | `e2e/review.spec.ts` |
-| Extra: the server only ever receives masked text; a server error falls back to rules-only | `e2e/review.spec.ts` |
-| Extra: a pasted WhatsApp chat turns chat mode on, so the freelancer's price and timestamps confirm nothing | `e2e/review.spec.ts` |
-| Extra: trust panel lists rejected AI suggestions; evidence page shows the eval numbers | `e2e/trust-evidence.spec.ts` |
-| Extra: brief, checklist, questions, copy formats, blocked clipboard, print, session save/open | `e2e/outputs.spec.ts`, `e2e/edits.spec.ts` |
+| The server only ever receives masked text; a server error falls back to rules-only | `e2e/review.spec.ts` |
+| A pasted WhatsApp chat turns chat mode on, so the freelancer's price and timestamps confirm nothing | `e2e/review.spec.ts` |
+| Trust panel lists rejected AI suggestions; evidence page shows the eval numbers and the plain-AI comparison | `e2e/trust-evidence.spec.ts` |
+| Brief, checklist, questions, copy formats, blocked clipboard, print, share sheet, session save/open | `e2e/outputs.spec.ts`, `e2e/edits.spec.ts` |
+| **Round 3 flows** | |
+| Ask the client to confirm → "haan theek hai, go ahead" → agreed → "Also need a logo, same price na?" is a change request → accept / undo → reload keeps it; "yes but…" asks the user; Sign-Off rendered to a real PDF | `e2e/scope.spec.ts` |
+| Screenshot read on the device; "verify wording" gate; `Client:` / `Me:` split; group chats; "Name: message" chats detected; no off-origin request | `e2e/intake.spec.ts` |
+| Voice note with a stubbed recogniser (16 kHz mono, gate, cancel, non-audio refused); the page is cross-origin isolated | `e2e/voice.spec.ts` |
+| Client link: open `/fill#…`, answer, copy the reply, paste it back; no request carries the fragment or the answers; a damaged link says so | `e2e/fill.spec.ts` |
+| Timeline: Request → Reply 1 → Reply 2 | `e2e/reply.spec.ts` |
+| Bundled request (website + logo): every checklist, removable chips; paid-service question and risk | `e2e/bundled.spec.ts` |
+| Email thread: quoted history dimmed and listed in the trust panel | `e2e/email.spec.ts` |
+| WhatsApp export opened; nothing sent before Analyse; `.zip` refused | `e2e/chat-import.spec.ts` |
+| Every way a judge might try to break it: reload and resume, saving switched off, corrupt or blocked storage, two tabs, our rate limit and a busy free tier with **Retry with AI**, late answers ignored, the same reply twice | `e2e/judge.spec.ts` |
+| Light/Dark toggle persists on reload | `e2e/smoke.spec.ts` |
+| Opt-in: the real Whisper model (`VOICE_WAV=<file>`), phone-speed proxy under CPU throttling (`PHONE_PROXY=1`) | `e2e/voice-real.spec.ts`, `e2e/phone-proxy.spec.ts` |
 
-| File | Tests (desktop + mobile) |
-|---|---|
-| `e2e/review.spec.ts` | 36 |
-| `e2e/outputs.spec.ts` | 36 (axe runs in light and dark; 3 share-sheet tests) |
-| `e2e/edits.spec.ts` | 22 |
-| `e2e/trust-evidence.spec.ts` | 14 |
-| `e2e/reply.spec.ts` | 4 |
-| `e2e/smoke.spec.ts` | 2 |
-| **Total** | **114** (111 passed, 3 skipped) |
+| File | Tests (desktop + mobile) | Added |
+|---|---|---|
+| `e2e/review.spec.ts` | 36 | R2 |
+| `e2e/outputs.spec.ts` | 36 | R2 |
+| `e2e/edits.spec.ts` | 22 | R2 |
+| `e2e/judge.spec.ts` | 22 | R3 |
+| `e2e/trust-evidence.spec.ts` | 14 | R2 |
+| `e2e/scope.spec.ts` | 8 | R3 |
+| `e2e/intake.spec.ts` | 6 | R3 |
+| `e2e/reply.spec.ts` | 6 | R2 (timeline added in R3) |
+| `e2e/voice.spec.ts` | 6 | R3 |
+| `e2e/bundled.spec.ts` | 4 | R3 |
+| `e2e/chat-import.spec.ts` | 4 | R3 |
+| `e2e/fill.spec.ts` | 4 | R3 |
+| `e2e/smoke.spec.ts` | 4 | R2 (theme test added in R3) |
+| `e2e/phone-proxy.spec.ts` | 4 (opt-in) | R3 |
+| `e2e/email.spec.ts` | 2 | R3 |
+| `e2e/voice-real.spec.ts` | 2 (opt-in) | R3 |
+| **Total** | **180 in 16 files**: latest full run **171 passed, 0 failed, 9 skipped** | |
 
-Each test is listed once per project (`pnpm exec playwright test --list` reports 102 in 6 files); viewport-specific tests skip on the other one.
+The 9 skips: the two opt-in specs (2 + 4) and 3 tests that run on one viewport only and skip on the other. Each test is listed once per project (`pnpm exec playwright test --list` reports "Total: 180 tests in 16 files"). The share-target spec (`e2e/share-target.spec.ts`, 8 tests) lives on the unmerged branch `r3/i3c-share` and is not counted here.
 
 ## Accessibility
 
-- **Automated:** axe WCAG 2.2 AA on the Paste screen, every Review tab, open editors, the trust panel and the evidence page, in light and dark mode. 0 violations.
-- **Keyboard:** a full keyboard-only e2e path; skip link; focus moves to each new screen's heading; Escape closes editors and returns focus.
+- **Automated:** axe WCAG 2.2 AA on the Paste screen, every Review tab, open editors, the trust panel and the evidence page, in light and dark mode; Round 3 added axe to the client-link page (`/fill`), the agreement and change-request states, bundled and email requests, the WhatsApp export and the judge-proofing states (the screenshot and voice specs do not run axe). 0 violations in the latest run (12 Dec 2026), and 0 in a separate Firefox run.
+- **Keyboard:** a full keyboard-only e2e path; skip link; focus moves to each new screen's heading; Escape closes editors and returns focus; after Trim, focus returns to the request box (checked in `e2e/review.spec.ts`).
 - **Not covered by axe, checked by hand:** control contrast for the "Simulate AI down" switch (WCAG 1.4.11): it now has an ink-muted border and knob when off and an ink fill when on.
-- **Found by axe and fixed:** the evidence tables scroll sideways at 390 px but could not be reached by keyboard; they are now a focusable, labelled region.
+- **Found by axe and fixed:** the evidence tables (Round 2) and the Questions message preview (Round 3) scroll sideways or down on a phone but could not be reached by keyboard; both are now focusable, labelled regions.
 
 ## Performance (Lighthouse)
+
+**Latest, 12 Dec 2026, after the Round 3 redesign:** one clean production run each, mobile **93** (TBT 306 ms, CLS 0) and desktop **100**; Accessibility, Best Practices and SEO 100. Too few clean runs for a median, so the headline stays the 7 Dec medians below; a separate A/B on local builds showed no slowdown from the redesign ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)). The tables below are the Round 2 measurements, oldest first.
 
 Production, https://brief-ready-smoky.vercel.app/ (paste screen), Lighthouse 12, 2026-12-06, before and after the font-preload fix (expert review F3):
 
@@ -158,20 +213,20 @@ Second production measurement, commit `ec88bf1` (the UI refinements), 2026-12-07
 
 ## Design checks
 
-`npx impeccable detect src/` was run at the end of every UI phase. Latest: **0 anti-patterns across 62 files**. The remaining advisories are type-ramp sizes and the ruled-line radii, which are part of the design. Earlier runs flagged a cream page background (changed to a warm buff) and a `#fff` print background (removed). The `repeating-stripes-gradient` advisory is kept on purpose: the ruled answer-sheet lines are the design's signature.
+`npx impeccable detect src/` was run at the end of every UI phase. **Latest (re-run 13 Dec 2026): 0 anti-patterns across 94 files, 21 advisories.** The advisories are the documented headline and evidence sizes, the ruled-line radii and the print-only `2pt` Sign-Off stamp radius, which are part of the design (DESIGN.md). The detector scans `.css`, `.ts` and `.tsx` files with pattern matching only, so rules that need a rendered page (tiny text, low contrast) do not run on it; contrast is covered by the axe checks above instead. History: 60 files (6 Dec) → 62 → 73 (I1) → 94 after the Round 3 redesign; the redesign raised advisories from 24 to 57, and putting labels and headlines back on the DESIGN.md type ramp brought them to 21 ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)). Earlier runs flagged a cream page background (changed to a warm buff), a `#fff` print background (removed) and two side-stripe borders (changed to full borders). The `repeating-stripes-gradient` advisory is kept on purpose: the ruled answer-sheet lines are the design's signature.
 
-## Cross-browser run
+## Cross-browser runs
 
-The committed suite runs in Chromium. On 2026-12-06 the same tests were run once in Firefox and WebKit (Playwright builds, 2 workers):
-- **WebKit:** everything passes except the 4 tests that read the clipboard back, because WebKit blocks `navigator.clipboard.readText` in tests (the "Copied" step before it passes). The run found one real bug: text typed before the page finished loading was lost. It is fixed in `PasteScreen` and covered by a Chromium test that simulates the missed input event.
-- **Firefox:** every functional test passes. Axe scans sometimes ended in "Page crashed" inside Playwright's Firefox; the same scan passed on the next run, and every scan that completed reported 0 violations.
+The committed suite runs in Chromium (desktop and phone sizes). Safari's engine and Firefox are checked with one-off runs, not permanent projects (DECISIONS.md, 2026-12-12).
+
+- **Latest, 12 Dec 2026 (after the Round 3 redesign):** the full suite in Playwright WebKit (iPhone 13 profile) and Firefox. Every one of the 19 failures is explained: **1 real bug, fixed** (Trim did nothing in WebKit; 0 failures in 40 runs after the fix), 5 clipboard read-backs WebKit does not allow in tests, 2 `page.pdf()` calls (Chromium-only), 3 voice tests (Playwright's Windows WebKit has no Web Audio), and 8 Firefox crashes inside the axe scan after the app's assertions had passed. A separate Firefox axe run found **0 violations** on every screen, light and dark. Full table: [Cross-browser and frontend redesign verification](#cross-browser-and-frontend-redesign-verification-12-dec-2026).
+- **Earlier, 6 Dec 2026 (Round 2):** WebKit passed everything except 4 clipboard read-backs and found one real bug (text typed before the page finished loading was lost; fixed in `PasteScreen`, covered by a Chromium test). Firefox passed every functional test; some axe scans crashed the browser, and every scan that completed reported 0 violations.
+- **Not covered:** a real iPhone or real Safari (Playwright WebKit is the same engine, not Safari).
 
 ## Production checks
 
-After the 2026-12-06 deploy, on https://brief-ready-smoky.vercel.app:
-- The WhatsApp auto-detect, mobile five-tab, sample A and chat-sample e2e tests run against production (`E2E_BASE_URL`): 7 passed, 1 skipped (a mobile-only test on desktop).
-- `/` and `/evidence` return 200; an invented request through `/api/analyze` returned `engine: gemini` with `gemini-3.5-flash-lite`.
-- By hand, with live Gemini: an invented gym-app request with a phone number and an email gave 2 contacts masked, 4 Confirmed / 4 Unclear / 5 Missing, "around 50k?" Unclear (hedged), "before New Year" Unclear and 7 ranked questions. Nonsense text ("asdf qwer 12345 ????") gave the "Nothing project-related found" notice, 0 Confirmed and every field Missing.
+- **Latest, 12 Dec 2026, after the merge of PR #2:** the full e2e suite against the live site (mobile project 84 passed, 0 failed; desktop 78 passed and 5 failed on a missing trace file caused by a second Playwright run at the same time, and those files then passed 14/14 alone), real Whisper on the live site, and a walkthrough of the whole journey that found and fixed 3 bugs. Details: [Full verification on the live site](#full-verification-on-the-live-site-and-a-production-build-12-dec-2026-after-the-merge-of-pr-2).
+- **Round 2, after the 2026-12-06 deploy:** the WhatsApp auto-detect, mobile five-tab, sample A and chat-sample e2e tests against production (`E2E_BASE_URL`): 7 passed, 1 skipped (a mobile-only test on desktop). `/` and `/evidence` returned 200; an invented request through `/api/analyze` returned `engine: gemini` with `gemini-3.5-flash-lite`. By hand, with live Gemini: an invented gym-app request with a phone number and an email gave 2 contacts masked, 4 Confirmed / 4 Unclear / 5 Missing, "around 50k?" Unclear (hedged), "before New Year" Unclear and 7 ranked questions. Nonsense text ("asdf qwer 12345 ????") gave the "Nothing project-related found" notice, 0 Confirmed and every field Missing.
 - GitHub renders all README diagrams and the ARCHITECTURE.md diagram.
 
 ## Bugs found by testing
@@ -180,28 +235,40 @@ After the 2026-12-06 deploy, on https://brief-ready-smoky.vercel.app:
 |---|---|---|
 | A WhatsApp export pasted without ticking "This is a chat log" confirmed the freelancer's ₹30,000 as the budget and a timestamp as the deadline | Expert usability review F1 | WhatsApp exports are auto-detected (`isWhatsAppChat`, 5 unit tests); the e2e test fails on the old build and passes on the fix, desktop and 390 px |
 | At 390 px the Review tab bar overflowed by 89 px and hid the Reply tab | Capturing README screenshots | `ReviewScreen.tsx`; e2e "mobile: all five tabs fit at 390 px" fails on the old build (overflow 89 px) and passes on the fix |
-| Text typed before hydration was lost | WebKit run | `PasteScreen`; Chromium test simulating the missed input event |
+| Text typed before hydration was lost | WebKit run (6 Dec) | `PasteScreen`; Chromium test simulating the missed input event |
 | Evidence tables not reachable by keyboard at 390 px | axe | Focusable labelled region |
 | Desktop layout shift of 0.288 | Lighthouse | Font preload; CLS 0 |
 | Masking leaked digits in "+91 98765 43210 rs" | Automated security review | Phone detectors share one grammar; regression tests in `masking.test.ts` |
 | Code-review findings in Phase 4 (4 important, e.g. a dismissed note hiding that a field is unknown, an edited "Not wanted" item entering the checklist) | Whole-branch code review | Each fixed with a failing test first; see DECISIONS.md |
-
 | Two creative size specs ("1080 × 1920", "9:16") replaced each other in Reply; "30 seconds" and "MP4" were Unclear | Timed session 1 (2026-12-07) | `parseCreativeSpec`, `mergeReply`; unit tests written first |
 | "I will provide the text, images, and logo" made Deliverable: Logo Confirmed and cut Content short | Timed session 2 | `extractors.ts`; unit tests written first; also removed a false Confirmed "logo" in held-out `h07-posters` |
 | "android first, ios later maybe" flagged android Unclear | Timed session 3 | `layer3.ts` clause boundary; unit tests written first |
 | Add answer left its question ticked; "Budget — Budget:" label repeated | Timed session 2 | `use-ledger.ts`, `QuestionsPanel.tsx`, `ReplyPanel.tsx`; e2e test and unit tests |
-| `pnpm e2e` silently ran only `edits.spec.ts` (22 of 98 tests) when the other spec files were OneDrive cloud placeholders (reparse points), which Playwright skips | Found while running the suite on 2026-12-07 | Not a code bug: the files were re-saved byte-for-byte so they are real files; the full run then found all 98 tests. If `pnpm e2e` reports far fewer than 98 tests on a OneDrive folder, check `Get-ChildItem e2e` for `ReparsePoint` |
+| `pnpm e2e` silently ran only `edits.spec.ts` (22 of 98 tests) when the other spec files were OneDrive cloud placeholders (reparse points), which Playwright skips | Found while running the suite on 2026-12-07 | Not a code bug: the files were re-saved byte-for-byte so they are real files. If `pnpm e2e` reports far fewer than 180 tests in a OneDrive folder, check `Get-ChildItem e2e` for `ReparsePoint` |
+| **Round 3** | | |
+| Reloading the page lost all work; the same reply pasted twice recorded an empty "Reply 2" and spent 2 AI calls; no client time limit, so a hung server left "Analysing…" up | Judge-proofing bug hunt on the Round 2 site (J-1 to J-4) | Autosave + Resume; duplicate replies detected in the browser; 35 s budget → rules-only + Retry; `e2e/judge.spec.ts` |
+| Two values for one field in one reply broke timeline replay | Timeline property test (400 runs) | `ledger.ts`; the property test |
+| "Platform: iOS" shown twice (also on the client link and the Sign-Off) | Walkthrough on the live site | Merge absorbs narrower same-field items; eval: one duplicate fewer per set, accuracy unchanged |
+| The app question asked "should it take payments?" after the client said "payments" | Walkthrough on the live site | Setup question skips what is already Confirmed; unit tests |
+| An agreement reply showed the request-screen hint | Walkthrough on the live site | Reply-specific wording |
+| Trim did nothing in WebKit (6–8 failures in 8) | Cross-browser run (12 Dec) | `focus({ preventScroll: true })`; 0 failures in 40; `e2e/review.spec.ts` fails without the fix |
+| Save session could be cancelled on a busy browser (`download.path: canceled`) | A flaky full e2e run | Blob URL revoked after 60 s, not 0 ms; 30/30 with 6 workers |
+| CI went red: all e2e tests from one IP passed the real 30/min limiter | CI on `4d6a5d3` and `343cd9a` | `E2E_ANALYZE_LIMIT` for the e2e server only, ignored on Vercel |
+| The Questions message preview was not keyboard-scrollable on mobile | axe, with the longer Hinglish message | Focusable, labelled region |
 
 ## Known issues and flakes
 
-- **First compile in `next dev`:** the first e2e tests can time out while the dev server compiles a route. `e2e/global-setup.ts` warms the server with one sample first, and Playwright runs 2 workers by default. With those, full runs pass; an occasional timeout in `edits.spec.ts` passes on re-run.
-- **Not covered by tests:** the timing of the pen-draw animation (not watched live), and the Hinglish wording (self-reviewed by the lead developer on 2026-12-07; no independent or native-speaker review).
-- **Firefox and WebKit:** not part of `pnpm e2e` (Chromium only). In a one-off run (12 Dec, see the Verification log) Playwright's Firefox crashed inside some axe scans, and its Windows WebKit build has no Web Audio; both are tool limits, recorded there with what was checked instead.
+- **First compile in `next dev`:** the first e2e tests can time out while the dev server compiles a route. `e2e/global-setup.ts` warms the server with one sample first, and Playwright runs 2 workers by default. With those, full runs pass; an occasional timeout passes on re-run.
+- **OneDrive folders on Windows:** with Files On-Demand, Node 26 reports placeholder files as links and Playwright skips them ("No tests found" or far fewer than 180 tests). Run e2e in a folder outside OneDrive (Round 3 used a git worktree), or make the files local first. CI runs on Ubuntu.
+- **Not covered by tests:** the timing of the pen-draw animation (not watched live); the Hinglish wording (self-reviewed by the lead developer on 2026-12-07; no independent or native-speaker review); status filters and select-all in Questions have no dedicated test (checked in the redesign code review).
+- **Firefox and WebKit:** not part of `pnpm e2e` (Chromium only); see [Cross-browser runs](#cross-browser-runs).
 - **The brief property test** has an explicit 20 s timeout: it takes ~1.2 s alone, but once went over Vitest's 5 s default with all files running in parallel.
 
 ## Verification log
 
-The checks run at each build phase, oldest first. Counts are as they were at the time.
+The checks run at each build phase, oldest first. **Counts are as they were at the time**; the current suite is described above.
+
+### Round 2 (5–7 Dec 2026)
 
 | Date | Phase | Result |
 |---|---|---|
@@ -224,9 +291,9 @@ The checks run at each build phase, oldest first. Counts are as they were at the
 | 2026-12-07 | Plain-AI baseline (`pnpm eval:baseline`), Trust banner on Review, `/evidence#baseline` section, Paste-screen link | Scorer and banner sentence written test-first (14 new unit tests; the first run failed on the missing modules). `pnpm check`: 552 tests in 34 files pass, typecheck and lint clean. `pnpm e2e`: 105 passed, 3 skipped (6 new tests: banner present/absent/jump + axe, baseline section numbers read from `eval/baseline.json` + axe, on desktop and mobile). 54 live Gemini calls recorded into `fixtures/baseline/` (one 503 "high demand" mid-run; the script retries and resumes). `pnpm eval:offline` not re-run: no `src/core` code changed, so its numbers are unchanged. |
 | 2026-12-07 | F6 (hedged budget), F7 (plain check labels), Share button, inter-rater tooling, demo script | F6 and F7 tests were changed first and failed for the expected reasons (1 risk test; 5 trace/label tests) before the code moved; the share helper and agreement scorer were written with their tests in the same step. `pnpm check`: 568 tests in 37 files pass, typecheck and lint clean. `pnpm e2e`: 111 passed, 3 skipped (114 tests; 3 new share-sheet tests with a stubbed `navigator.share`, desktop and mobile). `pnpm eval:offline`: dev 97.7%, held-out 98.1%, replies 11/11, quote fidelity 100% (unchanged; the timing-only file changes were not committed). `pnpm eval:agreement` was exercised on a scratch sheet and with an invalid value (rejected, nothing written); no real second labeller yet. |
 
-## Round 3
+### Round 3 (12–13 Dec 2026)
 
-### Round 2 baseline (run 2026-12-12 00:00 IST on `4562594`, before any Round 3 code)
+#### Round 2 baseline (run 2026-12-12 00:00 IST on `4562594`, before any Round 3 code)
 
 Raw output: `docs/round3/baseline-round2/` at the tag [`round3-working-docs`](https://github.com/Shriram28Baskar/Brief_Ready/tree/round3-working-docs/docs/round3/baseline-round2).
 
@@ -238,7 +305,7 @@ Raw output: `docs/round3/baseline-round2/` at the tag [`round3-working-docs`](ht
 
 **Environment note.** On this Windows machine the repository sits in OneDrive with Files On-Demand. Node 26 reports those files as symbolic links, and Playwright's test discovery skips them, so `pnpm e2e` in the OneDrive folder reported "No tests found". Round 3 runs e2e in a git worktree outside OneDrive (same commit); CI runs on Ubuntu.
 
-### Judge-proofing (Workstream J) — bug list from the Round 2 production site
+#### Judge-proofing (Workstream J) — bug list from the Round 2 production site
 
 Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright MCP (AI-run exploration, not user testing). Bad-input rows used `?engine=rules` so they spent no Gemini quota.
 
@@ -253,7 +320,7 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | — | Same action twice | Double-clicked Analyse | One request | Pass | — |
 | — | Clipboard | Read `copy.ts` | Clipboard failure selects the text with a "Press Ctrl+C" prompt (Round 2 e2e covers it) | Pass | — |
 
-### I1 — agreed scope and change requests (branch `r3/i1-agreed-scope`)
+#### I1 — agreed scope and change requests (branch `r3/i1-agreed-scope`)
 
 | Check | Result |
 |---|---|
@@ -263,7 +330,7 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | Design scan | `npx impeccable detect src/`: first run flagged 2 side-stripe borders I had added (agreed state); changed to a full border → **0 anti-patterns** (73 files, 17 advisories: the documented type-ramp sizes and ruled-line radii) |
 | Screenshots | `docs/round3/screenshots/i1-*` at the tag `round3-working-docs` (before = tag `round2-final`, after = this branch, replay mode) |
 
-### I2 — bundled requests and money-trap questions (branch `r3/i2-bundled`)
+#### I2 — bundled requests and money-trap questions (branch `r3/i2-bundled`)
 
 | Check | Result |
 |---|---|
@@ -274,7 +341,7 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | Design scan | `npx impeccable detect --no-advisory src/`: **0 anti-patterns** |
 | Screenshots | `docs/round3/screenshots/i2-*`, `i2c-*` at the tag `round3-working-docs` (before = `round2-final`, after = this branch, replay mode) |
 
-### I3.a email threads and I3.b WhatsApp export (branch `r3/i3a-email`)
+#### I3.a email threads and I3.b WhatsApp export (branch `r3/i3a-email`)
 
 | Check | Result |
 |---|---|
@@ -282,7 +349,7 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | e2e | `e2e/email.spec.ts` (desktop + mobile, axe): current words confirm, quoted block labelled "Earlier message (quoted) — not counted", trust panel lists the quoted 8 pages. `e2e/chat-import.spec.ts`: export opened, chat mode on, **no request before Analyse**, recorded analysis as for the sample; .zip refused |
 | Eval | dev n=21 (3 email-thread cases labelled before running): rules-only on those 3, **Round 2 code 23/33 → now 32/33** (Round 2 confirmed the quoted budget, deadline and revisions and made the current values Unclear; the remaining miss is "60 seconds", not parsed by rules). No existing case changed (reproducibility diff clean before the new cases were added) |
 
-### I3.c Share to BriefReady (branch `r3/i3c-share`, not merged)
+#### I3.c Share to BriefReady (branch `r3/i3c-share`, not merged)
 
 | Check | Result |
 |---|---|
@@ -293,7 +360,7 @@ Explored on 2026-12-12 at https://brief-ready-smoky.vercel.app with Playwright M
 | Real Android phone (E5) | **Not done: BLOCKED (needs a person)** |
 | Lighthouse installability | Not run: Lighthouse 12 removed the PWA category; the web.dev install criteria were checked by hand (name, icons 192/512, start_url, display standalone, HTTPS) |
 
-### Round 2 PDF §12 commitments (branch `r3/pdf-commitments`, 12 Dec 2026)
+#### Round 2 PDF §12 commitments (branch `r3/pdf-commitments`, 12 Dec 2026)
 
 Status of each clause: [CHANGES_ROUND3.md](round3/CHANGES_ROUND3.md).
 
@@ -312,7 +379,7 @@ Status of each clause: [CHANGES_ROUND3.md](round3/CHANGES_ROUND3.md).
 | Design scan | `npx impeccable detect src/`: **0 anti-patterns**, 24 advisories (was 29; new type sizes moved onto the DESIGN.md ramp) |
 | Not done | timing on a real phone (proxy only); live Gateway call (needs billing); native Hinglish review; two-person benchmark labels |
 
-### Full verification on the live site and a production build (12 Dec 2026, after the merge of PR #2)
+#### Full verification on the live site and a production build (12 Dec 2026, after the merge of PR #2)
 
 | Check | Result |
 |---|---|
@@ -328,7 +395,7 @@ Status of each clause: [CHANGES_ROUND3.md](round3/CHANGES_ROUND3.md).
 | Design scan | 0 anti-patterns, 24 advisories |
 | Not covered | Safari / iPhone and Firefox (Playwright projects are Chromium only); a real phone; real Hindi speech |
 
-### Cross-browser and frontend redesign verification (12 Dec 2026)
+#### Cross-browser and frontend redesign verification (12 Dec 2026)
 
 After the frontend redesign (`feat/frontend-10-10`, merged to `main`) and the fixes it led to (branch `chore/polish-and-verify`). Run by Claude Code on a Windows laptop, replay mode.
 
@@ -350,7 +417,7 @@ After the frontend redesign (`feat/frontend-10-10`, merged to `main`) and the fi
 | README screenshots | Retaken on the redesigned UI from a production build (same four states as before) |
 | Not covered | A real iPhone / real Safari (Playwright WebKit is the same engine, not Safari); whether Safari honours COEP `credentialless` (in Playwright WebKit the page is not cross-origin isolated, so voice would run on 1 thread, as `speechThreads` allows); real phone timing |
 
-### Fresh clone run from the README (13 Dec 2026)
+#### Fresh clone run from the README (13 Dec 2026)
 
 The organisers' rule: someone else must be able to clone the repository and run it from the README. A new clone of the public repository (`https://github.com/Shriram28Baskar/Brief_Ready`, `main` at `1660038`) into an empty folder on a Windows 11 laptop, outside the working copy, running the README §11 commands in order (Node 26.13.1, pnpm 12.26.0). Run by Claude Code; output kept from the run.
 

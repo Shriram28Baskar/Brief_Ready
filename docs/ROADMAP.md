@@ -9,7 +9,7 @@ What BriefReady does not do yet, what we plan next and why, and what we will not
 ### What the product can and cannot claim
 
 - **Matching proves the words exist and were said by the client, not that our reading of them is right.** A Confirmed point is the client's exact words; the field it was filed under is still an interpretation.
-- **Hinglish and code-mixed text.** The lexicon has 242 terms (100 Hinglish/Devanagari), but the Hinglish list has **no native-speaker review** yet, and sarcasm or unusual spellings may be missed.
+- **Hinglish and code-mixed text.** The lexicon has 315 terms (173 Hinglish/Devanagari), but the Hinglish list has **no native-speaker review** yet, and sarcasm or unusual spellings may be missed.
 - **Checklists are per project type** (website, mobile app, web app, dashboard/data, video/design, other). A bundled request gets every type's checklist, but a kind of work outside these types gets only the general one.
 - **Dates are read day/month** (Indian order). US month/day is not supported.
 - **Names are not masked** before text is sent to the AI (phone numbers, emails and links are).

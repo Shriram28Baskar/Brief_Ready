@@ -1,5 +1,9 @@
 # BriefReady — instructions for Claude Code
-Read docs/BUILD_SPEC.md fully before coding. It is the source of truth. §0.1 lists v2 changes.
+Read the build spec fully before coding. It is the source of truth. §0.1 lists v2 changes.
+The spec and tooling guide were moved off main on 13 Dec 2026 and are kept at the tag round3-working-docs:
+`git show round3-working-docs:docs/BUILD_SPEC.md` and `git show round3-working-docs:docs/TOOLING.md`
+(https://github.com/Shriram28Baskar/Brief_Ready/tree/round3-working-docs/docs). "The spec" / "spec §" below means that file.
+Round 3 commitments: §12 of the Round 2 PDF (same tag, docs/BriefReady_Round2_Submission.pdf); status in docs/round3/CHANGES_ROUND3.md.
 
 ## Non-negotiables
 - The AI returns only {field, segmentId, quote, value}. It never sets status, never writes claim/brief text, never decides the speaker.
@@ -21,10 +25,10 @@ Read docs/BUILD_SPEC.md fully before coding. It is the source of truth. §0.1 li
 ## Commands
 pnpm dev | pnpm build | pnpm check | pnpm test | pnpm e2e | pnpm eval | pnpm eval:offline
 
-## Tooling (see docs/TOOLING.md)
-- Design is final in docs/BUILD_SPEC.md: do NOT run brainstorming; use superpowers writing-plans per phase, then test-driven-development for all src/core code.
+## Tooling (see TOOLING.md at the tag round3-working-docs)
+- Design is final in the spec (BUILD_SPEC.md at the tag): do NOT run brainstorming; use superpowers writing-plans per phase, then test-driven-development for all src/core code.
 - Look up library APIs with Context7 before writing code that uses them (AI SDK, @ai-sdk/google, Next.js, Zod, Playwright).
-- UI work: use the Impeccable skill (/impeccable commands), not frontend-design. Wherever docs/BUILD_SPEC.md says "frontend-design", use Impeccable. The "annotated document" direction in spec §4.2 (warm paper, serif headings, mono quotes, marker highlights) is explicitly requested; refine it, don't replace it. Spec §4.3 accessibility rules override styling suggestions. Keep PRODUCT.md and DESIGN.md consistent with the spec.
+- UI work: use the Impeccable skill (/impeccable commands), not frontend-design. Wherever the spec says "frontend-design", use Impeccable. The "annotated document" direction in spec §4.2 (warm paper, serif headings, mono quotes, marker highlights) is explicitly requested; refine it, don't replace it. Spec §4.3 accessibility rules override styling suggestions. Keep PRODUCT.md and DESIGN.md consistent with the spec.
 - Run `npx impeccable detect src/` at the end of each UI phase and record the result in docs/TESTING.md.
 - Use Playwright MCP to explore the running app (AI_MODE=replay), then write real e2e tests; MCP clicks are not tests.
 - Deploy and manage env vars with the Vercel plugin. Never paste real client text into any tool.

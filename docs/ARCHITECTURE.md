@@ -2,7 +2,7 @@
 
 BriefReady turns one pasted client request into a ledger of **Confirmed / Unclear / Missing** points, a brief built from Confirmed points only, and ranked questions. The design goal is one guarantee: **every line in the brief is the client's own words, fixed template text, or text the user typed and that is labelled as theirs.** The AI can point at words; code decides everything else.
 
-Spec: [BUILD_SPEC.md](BUILD_SPEC.md) (§6 domain rules, §7 server and reply flow). Every decision with its alternatives: [DECISIONS.md](DECISIONS.md).
+Round 2 spec: [`docs/BUILD_SPEC.md`](https://github.com/Shriram28Baskar/Brief_Ready/blob/round3-working-docs/docs/BUILD_SPEC.md) (§6 domain rules, §7 server and reply flow; kept at the tag `round3-working-docs`; the § numbers on this page refer to it). Every decision with its alternatives: [DECISIONS.md](DECISIONS.md).
 
 ## In one minute
 
@@ -75,6 +75,16 @@ The browser keeps the original text and its index map. The server receives maske
 
 **Client reply** (`core/ledger.ts mergeReply`): the reply is masked and analysed like a request (doc `reply-n`), then merged into the existing ledger in the browser with the §7.5 transition table, a "What changed" diff and undo.
 
+## Round 3 additions
+
+Round 3 extends the same pipeline at both ends; the AI contract and the four layers did not change.
+
+- **Before the pipeline: more ways in, all on the device.** Screenshots (tesseract.js) and voice notes (Whisper base via transformers.js) are read in web workers in the browser; nothing is uploaded. Their text joins the request only after "I checked the wording", between visible marker lines (`core/transcripts.ts`); points quoted from inside the markers carry a "Transcribed — verify wording" tag into the brief and the Sign-Off. WhatsApp `.txt` exports are read in the browser (`ui/chat-import.ts`). Pages are cross-origin isolated (COOP `same-origin`, COEP `credentialless`) so Whisper can use threads.
+- **Inside segmentation: who really said it.** Email quoted history (`>` lines, "On … wrote:", forwards, Outlook headers) and our own client-link question lines are given a non-client speaker in `core/text/segment.ts`, so Layer 1 rejects them like a freelancer's line. Bundled requests get one checklist per deliverable type, de-duplicated (`core/checklists/`).
+- **After the pipeline: the rest of the conversation, in the browser.** A reply that is a plain "yes" is read by rules only (`core/rules/agreement.ts`) and locks the agreed scope; later new or changed values become change requests the user accepts or not (`core/scope.ts`). Each reply is a step in the timeline (`core/timeline.ts`), and a property test checks that replaying and undoing steps always agree. The Sign-Off (`core/signoff.ts`) is built only from the agreed scope, with a SHA-256 lock code. The client link (`core/fill.ts`, `ui/fill-link.ts`) carries its questions after the `#`, so `/fill` is a static page with no server code.
+- **Around the AI call: a zero-retention option.** `src/ai/gateway.ts` sends the same prompt and schema through Vercel AI Gateway with `zeroDataRetention: true`, falling back to a Claude model under the same Zod schema and then to rules. It is built and unit-tested with mock models, and switched off until Gateway credits are bought.
+- **Saved work.** The session (text, result, ledger, replies, agreement) is saved in this browser's `localStorage` (`ui/autosave.ts`; on/off switch, 7-day expiry) and can still be saved as a file (`ui/session.ts`); both are checked on load, and quotes must still match the saved text at their offsets.
+
 ## Why the AI cannot invent a fact
 
 | Guarantee | Where it is enforced |
@@ -109,10 +119,10 @@ The browser keeps the original text and its index map. The server receives maske
 |---|---|
 | `src/core/` | Pure TypeScript domain logic. No React, Next or AI SDK imports, enforced by `tests/core/boundary.test.ts`. AI is injected through the `Proposer` / `Verifier` ports (`core/ports.ts`). |
 | `src/core/types.ts`, `schemas.ts` | The contract (spec §6.1) and its Zod schemas, used on both ends. |
-| `src/core/text/` | Normalise, mask, segment, match, injection quarantine. |
-| `src/core/rules/` | Extractors, parsers (count/date/money), Layers 1, 2a, 3, 4. |
-| `src/core/lexicon/` | Vague terms, hedges, negations, supersede markers (English, Hinglish, some Devanagari). |
-| `src/core/checklists/`, `questions.ts`, `brief.ts`, `ledger.ts`, `trace.ts` | Missing items, questions, brief, reply merge and user edits, per-note "How checked" trace. |
+| `src/core/text/` | Normalise, mask, segment (incl. chat speakers and email quoted history), match, injection quarantine. |
+| `src/core/rules/` | Extractors, parsers (count/date/money, incl. Devanagari), Layers 1, 2a, 3, 4; Round 3: `agreement.ts` (the client's "yes"), `third-party.ts` (paid-service questions), `deliverables.ts`. |
+| `src/core/lexicon/` | Vague terms (315: 142 English, 87 Hinglish, 86 Devanagari), hedges, negations, supersede markers. |
+| `src/core/checklists/`, `questions.ts`, `brief.ts`, `ledger.ts`, `trace.ts`, `risk.ts` | Missing items per project type, questions, brief, reply merge and user edits, per-note "How checked" trace, "Before you quote" risks. |
 | `src/ai/` | Gemini proposer/verifier (`ai` 7 + `@ai-sdk/google`), versioned prompts, replay/record store keyed by sha256(prompt version + model + prompt). |
 | `src/app/api/analyze/` | The one server route: input guard, rate limit, pipeline, Zod-validated response. |
 | `src/core/scope.ts`, `rules/agreement.ts`, `timeline.ts`, `signoff.ts` | Round 3: the client's "yes" (rules only), agreed scope and change requests, Request → Reply timeline, Sign-Off with a SHA-256 lock code. |

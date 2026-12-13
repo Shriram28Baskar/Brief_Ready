@@ -1,6 +1,6 @@
 # Services, APIs, models and libraries
 
-Everything BriefReady depends on, with versions as installed (`package.json` and `node_modules`, 2026-12-06). AI tools used only during development are listed in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
+Everything BriefReady depends on, with versions as installed (`package.json`, `node_modules` and `pnpm-lock.yaml`). First written 2026-12-06; Round 3 packages added 2026-12-12; every version below re-checked against the lockfile on 2026-12-13. AI tools used only during development are listed in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
 
 BriefReady has **no database and no accounts**. It uses one AI API (Gemini, directly or through Vercel AI Gateway with a Claude backup) and one host (Vercel), and it stores nothing on the server. Screenshots and voice notes are read **on the device** (Round 3); only the speech model's weights are downloaded from Hugging Face, once.
 
@@ -24,7 +24,7 @@ BriefReady has **no database and no accounts**. It uses one AI API (Gemini, dire
 | Vercel AI SDK (`ai`) | 7.1.0 | `generateText` with `Output.object` structured output, retries, timeouts | Apache-2.0 |
 | `@ai-sdk/google` | 4.0.132 | Gemini provider (`thinkingConfig.thinkingLevel: 'minimal'`) | Apache-2.0 |
 | `@ai-sdk/gateway` | 4.0.162 (bundled with `ai`) | AI Gateway routing and zero-retention option | Apache-2.0 |
-| tesseract.js (+ tesseract.js-core) | 7.0.0 (core 7.x) | On-device OCR of screenshots, in a worker; files copied to `public/ocr` by `scripts/copy-ocr-assets.mjs` | Apache-2.0 |
+| tesseract.js (+ tesseract.js-core) | 7.0.0 (core 7.0.0) | On-device OCR of screenshots, in a worker; files copied to `public/ocr` by `scripts/copy-ocr-assets.mjs` | Apache-2.0 |
 | `@tesseract.js-data/eng`, `/hin` | 1.0.0 (`4.0.0_best_int` data, 3.0 MB + 1.4 MB) | English and Hindi OCR language data (dev dependency, copied to `public/ocr/lang`) | MIT package; Tesseract data Apache-2.0 |
 | `@huggingface/transformers` | 4.3.2 | On-device speech recognition (Whisper) in a module worker | Apache-2.0 |
 | onnxruntime-web | 1.31.0-dev.20260914 (pinned by transformers) | WASM runtime for Whisper, served from `public/asr` | MIT |

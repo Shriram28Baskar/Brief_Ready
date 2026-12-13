@@ -96,7 +96,7 @@ Status of every clause, with evidence and what is still waiting on people: [docs
 
 | Improvement | Steps on the site | Evidence |
 |---|---|---|
-| **1. Privacy-safe intake** | Under the request box: **Read a screenshot** (a chat or email picture) or **Transcribe a voice note**. Each comes back in a card tagged *Transcribed — verify wording*; **Analyse** is refused until you tick *I checked the wording*. A chat screenshot comes back as `Client:` / `Me:` lines. Paste `Priya: need a site` / `Me: budget?` / `Priya: 20k` and *This is a chat log* ticks itself. | Read on the device; e2e checks for no off-origin request. Lexicon 242 terms (100 Hinglish/Devanagari, native review pending) |
+| **1. Privacy-safe intake** | Under the request box: **Read a screenshot** (a chat or email picture) or **Transcribe a voice note**. Each comes back in a card tagged *Transcribed — verify wording*; **Analyse** is refused until you tick *I checked the wording*. A chat screenshot comes back as `Client:` / `Me:` lines. Paste `Priya: need a site` / `Me: budget?` / `Priya: 20k` and *This is a chat log* ticks itself. | Read on the device; e2e checks for no off-origin request. Lexicon 315 terms (173 Hinglish/Devanagari, native review pending) |
 | **2. Close the loop with the client** | **Questions** → **Copy client link** → open it on a phone, answer, **Copy reply** → paste in **Reply** → **Update**. Reply again ("Actually make it 8 pages please.") to see the **Timeline** with before → after diffs. Mark agreed → **Save Sign-Off as PDF**. | No request carries the link's contents (e2e); 400-run property test for diff/undo consistency |
 | **3. Trust at scale** | Paste "Need a 5 page website for my bakery and a logo, by 20 Dec." and Analyse: both deliverables get their own checklist. The zero-retention Gateway route with a Claude backup is built (`AI_PROVIDER=gateway`). `pnpm eval:agreement -- --template --set benchmark --labeller <name>` makes a blank 60-request sheet. | Bundled Missing recall 100% (28/28, n = 3 requests), offset fidelity 100%; Gateway billing and two labellers still needed |
 
@@ -323,7 +323,7 @@ Round 3 note: held-out accuracy was 98.1% in Round 2. It rose to 99.1% because "
 
 **Against a plain AI prompt.** The same `gemini-3.5-flash-lite` was asked for a brief in one prompt, with no checks: a plain prompt ("don't make anything up") and a careful one that also names the freelancer, injection and vague-wording traps. Both are scored by the same string checks as BriefReady, with no AI judge (`pnpm eval:baseline`; recorded responses in `fixtures/baseline/`; shown on [/evidence](https://brief-ready-smoky.vercel.app/evidence#baseline)).
 
-| Same model, same masked requests (n = 26) | BriefReady | Plain prompt | Careful prompt |
+| Same model, same masked requests (n = 26; recorded 2026-12-07 on the Round 2 code) | BriefReady | Plain prompt | Careful prompt |
 |---|---|---|---|
 | Vague wording stated as a plain fact (24 labelled Unclear points) | 1 of 24 | 21 of 24 | 18 of 24 |
 | Values from an injected instruction taken as requirements | 0 | 2 | 0 |
@@ -331,11 +331,11 @@ Round 3 note: held-out accuracy was 98.1% in Round 2. It rose to 99.1% because "
 | Values that are not the client's exact words | 0 of 101 | 8 of 111 | 6 of 107 |
 | Client-stated points the brief contains (85 labelled Confirmed points) | 81 of 85 | 75 of 85 | 75 of 85 |
 
-What it shows: vague wording becomes a fact even when the prompt says to leave it out; the plain prompt followed an instruction hidden in the request (h06) and took the freelancer's ₹80,000 from the injection sample; and the model rewrites the client's words, which BriefReady never does. What it does **not** show: the model did not invent numbers, pages or prices on these requests. A plain brief has no Unclear label, so the first row is partly built in. BriefReady missed “bright and festive” (h07-posters), which is not in our vague-word lexicon. The last row ignores which field a point was filed under (our labels use BriefReady's field names), which favours the plain prompt. One run per request, our own prompts, small samples.
+What it shows: vague wording becomes a fact even when the prompt says to leave it out; the plain prompt followed an instruction hidden in the request (h06) and took the freelancer's ₹80,000 from the injection sample; and the model rewrites the client's words, which BriefReady never does. What it does **not** show: the model did not invent numbers, pages or prices on these requests. A plain brief has no Unclear label, so the first row is partly built in. BriefReady missed “bright and festive” (h07-posters), which was not in the vague-word lexicon at the time; both words were added in Round 3 and the held-out leak is declared above. The last row ignores which field a point was filed under (our labels use BriefReady's field names), which favours the plain prompt. One run per request, our own prompts, small samples.
 
 The labelled sets cover vague English, Hinglish, WhatsApp chats with two speakers, a dashboard, a well-specified request, prompt injection, conflicts with and without "actually", and negation ("no login needed"). All texts are invented.
 
-**Honest caveats.** Labels are our own single-pass labels, re-read on 2026-12-07 by their author (Shriram Baskaran) but with no independent inter-rater check yet (a blank second-labeller sheet and `pnpm eval:agreement` are ready in `eval/second-labels/`; no one has labelled it); samples are small. Held-out case `h06` was used to fix the injection quarantine (a spec bug), so it is no longer unseen; before that fix held-out accuracy was 95.3%. Likewise `h07` was inspected on 2026-12-07 to check the "I will provide … logo" fix (a bug found in a user session, not tuned to the label): held-out accuracy rose from 96.3% to 98.1% as a side effect, so treat the held-out number as partly tuned. AI + rules produced 7 Confirmed items on held-out that no label accounts for — each is the client's own words, listed in [EVALUATION.md](docs/EVALUATION.md) for human review. Full tables, per-field accuracy and method: [EVALUATION.md](docs/EVALUATION.md).
+**Honest caveats.** Labels are our own single-pass labels, re-read on 2026-12-07 by their author (Shriram Baskaran) but with no independent inter-rater check yet (a blank second-labeller sheet and `pnpm eval:agreement` are ready in `eval/second-labels/`; no one has labelled it); samples are small. Held-out case `h06` was used to fix the injection quarantine (a spec bug), so it is no longer unseen; before that fix held-out accuracy was 95.3%. Likewise `h07` was inspected on 2026-12-07 to check the "I will provide … logo" fix (a bug found in a user session, not tuned to the label): held-out accuracy rose from 96.3% to 98.1% as a side effect, so treat the held-out number as partly tuned. AI + rules produced 6 Confirmed items on held-out that no label accounts for (7 in Round 2) — each is the client's own words, listed in [EVALUATION.md](docs/EVALUATION.md) for human review. Full tables, per-field accuracy and method: [EVALUATION.md](docs/EVALUATION.md).
 
 ## 8. Testing and quality
 
@@ -363,7 +363,7 @@ Details, history and every run: [TESTING.md](docs/TESTING.md).
 | Validation | Zod 4 on both ends | The AI's output, the API request and response, and session files are all schema-checked |
 | Tests | Vitest 5, fast-check, Playwright, @axe-core/playwright | Unit, property, end-to-end and accessibility |
 | Hosting | Vercel (Hobby), Node.js runtime | Production deploys from `main` |
-| Storage | **None** | No database, no accounts, no logging of request text; sessions are files the user saves |
+| Storage | **No server storage** | No database, no accounts, no logging of request text; work is saved only in the user's own browser (`localStorage`, can be switched off, 7-day expiry) or as a file the user downloads |
 
 Versions, licences and free-tier notes: [SERVICES.md](docs/SERVICES.md). Datasets: the evaluation sets in `eval/` are written by us and fully invented; no external dataset is used. Template: `create-next-app@16.5.0`.
 
@@ -405,11 +405,11 @@ eval/                      labelled dev / held-out / reply sets, scorer, baselin
 fixtures/                  recorded Gemini responses (written only by `pnpm record`) and baseline runs
 scripts/                   fixture recording, OCR asset copy, review sheet, TS resolve hook, product PDF build
 public/                    self-hosted fonts
-docs/                      Round 3 report, responsible design, roadmap, spec, architecture, decisions, evaluation, testing (index: docs/README.md)
+docs/                      Round 3 report, features, responsible design, roadmap, architecture, decisions, evaluation, testing (index: docs/README.md)
 └── round3/                the final product PDF and its source, what changed in Round 3, the Hinglish review sheet
 ```
 
-The build plans, the Round 3 build log, the start-of-round baselines and the before/after screenshots were removed from `main` on 13 Dec 2026 to keep `docs/` to what judges need; they are kept at the tag [`round3-working-docs`](https://github.com/Shriram28Baskar/Brief_Ready/tree/round3-working-docs).
+The Round 2 build spec, tooling guide, Round 2 PDF, build plans, Round 3 build log, start-of-round baselines and before/after screenshots were removed from `main` on 13 Dec 2026 to keep `docs/` to what judges need; they are kept at the tag [`round3-working-docs`](https://github.com/Shriram28Baskar/Brief_Ready/tree/round3-working-docs).
 
 Files for AI coding tools, kept as part of the AI disclosure: `CLAUDE.md`, `AGENTS.md`, `.claude/` (hooks), `.impeccable/`, `PRODUCT.md`, `DESIGN.md`.
 
@@ -467,12 +467,12 @@ Full explanation, with a data-flow table, threat model and accessibility evidenc
 | AI proposes items with quotes | AI cites a numbered segment and returns field, quote, value; it writes no text that reaches the brief | Changed: stronger no-invention guarantee |
 | Layer 2 = a second AI call per item | One batched verifier call after cheap code checks | Changed: free-tier limits and latency |
 | Groq as backup | Rules-only is the guaranteed fallback; Groq not built | Changed / not done |
-| Ledger in memory only | Still true; optional user-triggered session file save / open | Done |
+| Ledger in memory only | Round 2: in memory, with an optional user-triggered session file save / open (Round 3 added saving in the browser, still nothing on a server) | Done |
 | 25 labelled requests (15 / 10) | 15 dev + 10 held-out + 5 scripted replies | Done |
 | Verified quotes, completeness checklist, client-reply re-run | All three ([Section 4](#4-round-2-the-three-improvements-from-our-round-1-submission)) | Done |
 | User sessions (5+) | Written feedback from five freelancers (16 suggestions: 15 already covered, 1 gap found and fixed), an expert usability review (9 findings, 4 fixed, incl. a critical chat-detection bug), internal team testing, and **3 timed sessions on the live site (2026-12-07; n = 3, below the 5+ target)**: median 9.8 s from paste to copied questions, 20/20 questions kept (18/20 = 90% unedited), 5 issues found and fixed ([USER_FEEDBACK.md](docs/USER_FEEDBACK.md)) | Partly done (3 of 5+ sessions) |
 
-### Plan items delivered (spec §3.2, MoSCoW)
+### Plan items delivered (MoSCoW, §3.2 of the [Round 2 build spec](https://github.com/Shriram28Baskar/Brief_Ready/blob/round3-working-docs/docs/BUILD_SPEC.md))
 
 | Priority | Delivered | Not delivered |
 |---|---|---|
@@ -512,7 +512,6 @@ The full list, with the roadmap and what we will not do: [ROADMAP.md](docs/ROADM
 | [ROUND3_REPORT.md](docs/ROUND3_REPORT.md) | **The Round 3 report**: problem, users, solution, workflow, technology, impact, what changed |
 | [RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md) | Privacy (what leaves the device), security (threats and defences), accessibility, responsible AI |
 | [ROADMAP.md](docs/ROADMAP.md) | Known limitations, roadmap (now / next / later) and what we will not do |
-| [BUILD_SPEC.md](docs/BUILD_SPEC.md) | The full Round 2 specification: problem, research, MoSCoW, UX, domain rules, API, testing, plan |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Pipeline diagram, guarantees, key decisions with rejected alternatives, module map |
 | [DECISIONS.md](docs/DECISIONS.md) | Every decision, dated, with alternatives and reasons |
 | [EVALUATION.md](docs/EVALUATION.md) | Generated eval report: per-set and per-field numbers, method, limits |

@@ -2,7 +2,7 @@
 
 **Live app:** https://brief-ready-smoky.vercel.app · **Evidence page:** https://brief-ready-smoky.vercel.app/evidence · **Repository:** this one · **Event:** CodeAstra India 2026, Round 3
 
-This is the short version: problem, users, solution, workflow, technology and impact, then what changed in Round 3. Every number links to the script or test that produced it. Small samples are stated as small.
+This is the short version: problem, users, solution, workflow, technology and impact, then what changed in Round 3. The [final product PDF](round3/BriefReady-Round3.pdf) has the same story with screenshots; every feature, with where to try it and its test, is in [FEATURES.md](FEATURES.md). Every number links to the script or test that produced it. Small samples are stated as small.
 
 ---
 

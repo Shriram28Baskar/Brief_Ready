@@ -49,6 +49,7 @@ None of these run in the deployed product.
 | Round 3 Devanagari rules | `src/core/rules/parsers.ts`, `deliverables.ts`, `extractors.ts` | Hindi number words, units, months, हज़ार/लाख/करोड़ and Devanagari deliverables drafted with Claude Code; tested on invented sentences, **not yet checked by a native speaker**. |
 | Round 3 scripted reply r11 | `eval/replies/r11-client-link-reply.json` | Invented client-link reply **written by Claude Code** (12 Dec 2026); its expected transitions follow the spec's status rules. No recorded AI for it, so it runs rules-only. |
 | Round 3 submission documents | `docs/ROUND3_REPORT.md`, `docs/RESPONSIBLE_DESIGN.md`, `docs/ROADMAP.md`, `docs/DEMO_SCRIPT.md` (Round 3 version), README §3 | Drafted by Claude Code on 12 Dec 2026 from the existing records (tests, eval, decisions, git history); every claim was checked against the code or a test, and every link was checked by script. |
+| Final product PDF and features list | `docs/round3/BriefReady-Round3.md` (→ `.pdf`), `docs/FEATURES.md`, `scripts/capture-product-screens.mjs`, `scripts/build-product-pdf.mjs` | Drafted by Claude Code on 13 Dec 2026 from the documents above; each feature's test reference was checked against the test files, and features with no dedicated test say so. Screenshots were taken from the live site with invented text only. |
 | Docs | `docs/**`, `README.md` | Drafted and structured by Sherin Tiffany with Claude Code. Every number comes from a script (`pnpm eval:offline`, `pnpm eval`) or a recorded test run. |
 
 ## Reviews and feedback

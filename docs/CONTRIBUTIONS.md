@@ -15,7 +15,7 @@ BriefReady was built by a team of four for CodeAstra India 2026, in Round 2 and 
 
 Shriram designed and built the product end to end.
 
-- **Product and plan.** Wrote the Round 2 build specification ([BUILD_SPEC.md](BUILD_SPEC.md)): the problem, MoSCoW scope, UX, domain rules, API contract, test plan and schedule. Kept the decisions log ([DECISIONS.md](DECISIONS.md)) as the build went, with the alternatives considered for each decision.
+- **Product and plan.** Wrote the Round 2 build specification ([`docs/BUILD_SPEC.md`](https://github.com/Shriram28Baskar/Brief_Ready/blob/round3-working-docs/docs/BUILD_SPEC.md), kept at tag `round3-working-docs`): the problem, MoSCoW scope, UX, domain rules, API contract, test plan and schedule. Kept the decisions log ([DECISIONS.md](DECISIONS.md)) as the build went, with the alternatives considered for each decision.
 - **Architecture.** Designed the core guarantee: *the AI may only point at words; code decides status*. Built the pure-TypeScript core (`src/core`), kept free of React, Next.js and the AI SDK, with the AI injected through two small interfaces. The same core runs on the server, in the browser (rules-only fallback) and in tests.
 - **Verification pipeline.** Implemented segmentation with speaker detection, browser-side masking with offset map-back, rule extractors, the four verification layers, status precedence, prompt-injection quarantine, checklists per project type, ranked question templates (English and Hinglish), the brief builder and the client-reply merge with undo.
 - **AI integration.** Wired Gemini 3.5 Flash-Lite through the Vercel AI SDK with a flat, schema-validated output, versioned prompts, timeouts, a repair retry and record/replay fixtures, so every test and the offline eval use real recorded responses.
@@ -62,7 +62,7 @@ Sherin worked on the project's written documentation.
 
 The team kept its Round 2 roles: Shriram built, Shakthi on design, Sharvesh on testing, Sherin on documentation.
 
-**Shriram Baskaran** built the Round 3 code, recorded in git (`4562594..1660038`, **76 commits** on `main` up to the merge of PR #5, all from his accounts):
+**Shriram Baskaran** built the Round 3 code, recorded in git (`4562594..21d884b`, **85 commits** on `main` up to the merge of PR #7 on 13 Dec 2026, all from his accounts):
 
 - **The three §12 improvements:** on-device screenshot and voice intake with the "verify wording" gate, Devanagari rules and group-chat screenshots; the stateless client link, the Request → Reply timeline and the Scope-Locked Sign-Off; bundled requests, the zero-retention Gateway route with a backup model, and the 60-request benchmark with the two-labeller agreement tool.
 - **Beyond §12:** agreed scope and change requests, paid-service questions, email threads, WhatsApp export import, work saved on the device, honest retry when the AI is busy, and CI on every push.
@@ -74,6 +74,6 @@ The team kept its Round 2 roles: Shriram built, Shakthi on design, Sharvesh on t
 
 ## How the work shows up in the repository
 
-All commits were made from Shriram's accounts. `git shortlog -sn --all` at commit `cc3a997` (2026-12-07, before the changes that update this file): **Shriram28Baskar 95, Shriram28 1, 96 in total**. `Shriram28` is an earlier git identity of the same person, not a fifth contributor. Round 3 on `main` (`4562594..1660038`): **Shriram28Baskar 72, Shriram28 4** (merge commits), 76 in total. Run `git shortlog -sn --all` for the current count. Design, testing and documentation work by Shakthi, Sharvesh and Sherin reached the repository through those commits, so it does not appear under their names in git history.
+All commits were made from Shriram's accounts. `git shortlog -sn --all` at commit `cc3a997` (2026-12-07, before the changes that update this file): **Shriram28Baskar 95, Shriram28 1, 96 in total**. `Shriram28` is an earlier git identity of the same person, not a fifth contributor. Round 3 on `main` (`4562594..21d884b`, up to the merge of PR #7): **Shriram28Baskar 79, Shriram28 6** (merge commits), 85 in total. All branches at that point (`git shortlog -sn --all`, 13 Dec 2026): **Shriram28Baskar 184, Shriram28 7, 191 in total**. Run the same command for the current count. Design, testing and documentation work by Shakthi, Sharvesh and Sherin reached the repository through those commits, so it does not appear under their names in git history.
 
 Significant AI assistance (Claude Code) was used for code, tests and documentation, and is disclosed in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).

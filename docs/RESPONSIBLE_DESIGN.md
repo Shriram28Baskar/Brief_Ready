@@ -61,7 +61,7 @@ Target: **WCAG 2.2 AA**.
 | Language | Questions and the client form in English or Hinglish; Devanagari text is read by the rules |
 | Lighthouse | Accessibility 100 on desktop and mobile |
 
-**Gaps:** no testing with real screen-reader users or on real assistive devices; real iPhone/Safari not tested (only the WebKit engine in Playwright).
+**Gaps:** no testing with real screen-reader users or on real assistive devices; real iPhone/Safari not tested (only the WebKit engine in Playwright); the screenshot and voice-note cards are not covered by an axe scan (their e2e specs check behaviour and network only).
 
 ## 4. Responsible AI
 

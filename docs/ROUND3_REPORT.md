@@ -61,7 +61,7 @@ Full detail: [ARCHITECTURE.md](ARCHITECTURE.md), [SERVICES.md](SERVICES.md).
 
 ## 7. What changed in Round 3
 
-Round 3 delivers the three improvements named in §12 of our [Round 2 submission](BriefReady_Round2_Submission.pdf), and carries the same guarantee past the first quote, through agreement and later changes.
+Round 3 delivers the three improvements named in §12 of our [Round 2 submission](https://github.com/Shriram28Baskar/Brief_Ready/blob/round3-working-docs/docs/BriefReady_Round2_Submission.pdf), and carries the same guarantee past the first quote, through agreement and later changes.
 
 | Improvement (Round 2 §12) | Delivered | Waiting on people or payment |
 |---|---|---|

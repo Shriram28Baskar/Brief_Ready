@@ -1,6 +1,6 @@
 # User testing and feedback
 
-This page collects every piece of feedback BriefReady has had so far, what we did about it, and what is still not measured (spec §10.4). All requests used in testing were invented; no real client text and no personal data appear here.
+This page collects every piece of feedback BriefReady has had so far, what we did about it, and what is still not measured (§10.4 of the Round 2 build spec, [kept at the tag `round3-working-docs`](https://github.com/Shriram28Baskar/Brief_Ready/blob/round3-working-docs/docs/BUILD_SPEC.md)). All requests used in testing were invented; no real client text and no personal data appear here.
 
 ## Summary
 
@@ -12,6 +12,8 @@ This page collects every piece of feedback BriefReady has had so far, what we di
 | [4](#4-timed-user-sessions) | **Timed user sessions** | Sessions in which freelancers and students use the app unaided, with the invented prompts below | **3 timed sessions run (2026-12-07): median 9.8 s (8.4–10.1 s); 20/20 questions selected (18/20 = 90% unedited)**; 5 issues found and fixed (n = 3, below the 5+ target) |
 
 **What is measured, and how little.** Two Round 1 targets need people using the app under observation: *questions kept ≥ 70%* and *paste → copied questions in under 30 s*. Sources 1–3 do not measure either (written feedback, an AI-run review, untimed team testing). Section 4 does, on **3 sessions (n = 3)**: both thresholds were met on those 3 runs, but the Round 1 plan asked for 5 or more, so this is a small-sample result, not proof. One participant was a student rather than a working freelancer, and all three used our invented prompts rather than their own requests.
+
+**Round 3 (12–13 Dec 2026).** No new user sessions were run in Round 3, so the user numbers on this page are still the Round 2 ones. The Round 3 bug hunt on the production site and the walkthroughs of the live site were run by Claude Code (AI-run, not user testing) and are recorded in [TESTING.md](TESTING.md#verification-log), not here. More sessions (≥ 12 freelancers on their own requests and phones) are in the "Now" part of the [roadmap](ROADMAP.md).
 
 ---
 
@@ -79,12 +81,12 @@ The five responses were consolidated into one priority list:
 | App developer | Separate must-have features from nice-to-haves | "Which features are a must-have?" | Covered |
 | Agency freelancer | Handle informal English and Hinglish chats | Hinglish vague-term list and a Hinglish question toggle; pasted WhatsApp exports are detected automatically (F1 below) | Covered; the Hinglish wording was self-reviewed by the lead developer on 2026-12-07, with no independent or native-speaker review (F9) |
 | Agency freelancer | Show which open questions a later reply answered, and what changed | Reply tab: "What changed", grouped by change (e.g. Missing → Confirmed) with the client's quotes, Undo and Undo all; answered points leave the question list | Covered; whether it is clear enough needs the timed sessions |
-| Agency freelancer | Easy copying and sharing on a phone | All five Review tabs fit at 390 px (F2); WhatsApp, Email and Plain copy buttons | Covered; no native share sheet |
+| Agency freelancer | Easy copying and sharing on a phone | All five Review tabs fit at 390 px (F2); WhatsApp, Email and Plain copy buttons | Covered; a native **Share…** button was added on 2026-12-07 (see the end of this page) |
 
 ### Outcome
 - **15 of 16 suggestions are already covered.** Several are covered by the question-wording changes of 2026-12-06 (logos, videos, apps).
 - **1 gap was found and fixed:** phrasing like "all necessary features" was not flagged as vague; now it is.
-- **Smaller additions** (naming voiceover, asking about user roles, a native share sheet) should be confirmed in the timed sessions before anyone builds them.
+- **Smaller additions** (naming voiceover, asking about user roles) should be confirmed in timed sessions before anyone builds them. The third, a native share sheet, was built on 2026-12-07.
 - **Next step:** the timed sessions in section 4 have started (3 run); the five freelancers above are still the natural participants to test their P1 points (phone use, reply tracking) on their own devices.
 
 ---

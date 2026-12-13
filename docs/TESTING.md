@@ -10,6 +10,7 @@ How BriefReady is tested, what the latest runs showed, and what is still not cov
 | End-to-end, desktop + 390 px phone | `pnpm e2e` | **171 passed, 0 failed, 9 skipped** (opt-in voice and phone-speed tests, and tests that run on one viewport only) (2026-12-12) |
 | Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark; also 0 in Firefox (2026-12-12) |
 | Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **99.1%** (partly tuned, declared); reply checks **24/24** (2026-12-12) |
+| Fresh clone from the README | the README §11 commands | A new clone of the public repository on Windows: install, check, e2e, eval:offline and build all pass, with the same numbers ([below](#fresh-clone-run-from-the-readme-13-dec-2026)) (2026-12-13) |
 | Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07, Round 2 code) |
 | Lighthouse, production | `npx lighthouse` | 2026-12-07: Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **85–93** mobile, **100** desktop. 2026-12-12 after the redesign: one clean run each, mobile **93**, desktop **100**; an A/B on local builds shows no slowdown ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) |
 | Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 94 files (2026-12-12) |
@@ -348,3 +349,19 @@ After the frontend redesign (`feat/frontend-10-10`, merged to `main`) and the fi
 | Code review of the redesign (`5253d45..600eb9f`, logic only) | Theme script and toggle, status filters, select-all and renumbering, Brief restructure, Fill form P1/P2 grouping, reply quote de-duplication, intake grid. No new defect beyond the three fixed above. Checked by measurement: the theme script sits at the end of `<body>`, but with Dark saved, a light OS, 6x CPU and a slow network, no frame painted the light theme. Checked in code: the Fill form groups only P1/P2, and the link schema allows only those two (`src/core/fill.ts`), so no question can be dropped |
 | README screenshots | Retaken on the redesigned UI from a production build (same four states as before) |
 | Not covered | A real iPhone / real Safari (Playwright WebKit is the same engine, not Safari); whether Safari honours COEP `credentialless` (in Playwright WebKit the page is not cross-origin isolated, so voice would run on 1 thread, as `speechThreads` allows); real phone timing |
+
+### Fresh clone run from the README (13 Dec 2026)
+
+The organisers' rule: someone else must be able to clone the repository and run it from the README. A new clone of the public repository (`https://github.com/Shriram28Baskar/Brief_Ready`, `main` at `1660038`) into an empty folder on a Windows 11 laptop, outside the working copy, running the README §11 commands in order (Node 26.13.1, pnpm 12.26.0). Run by Claude Code; output kept from the run.
+
+| Step | Result |
+|---|---|
+| `git clone` | `main` at `1660038` (merge of PR #5) |
+| `pnpm install --frozen-lockfile` | Passes (3 min 52 s on a cold store). pnpm prints a notice that some packages' install scripts await approval (`pnpm approve`); none is needed: check, e2e, eval and build all pass without approving them. The install scripts the project does not need are listed and denied in `pnpm-workspace.yaml` |
+| `cp .env.example .env.local` | Replay mode, no API key |
+| `pnpm check` | Typecheck and lint clean; **816 unit tests passed** (54 files) |
+| `pnpm eval:offline` | Same numbers as committed: dev 97.6% (AI) vs 92.3% (rules), held-out 99.1% vs 91.6%, replies 24/24, quote fidelity 100% (hard assertion passed). The regenerated `eval/results.json` and `docs/EVALUATION.md` differ from the committed ones only in the timestamp and the per-request timings (3 → 5 ms, 4 → 6 ms) |
+| `pnpm exec playwright install chromium`, then `CI=1 pnpm e2e` | **171 passed, 0 failed, 9 skipped** (7.1 min) |
+| `pnpm build` | Passes |
+| Ubuntu | CI (`.github/workflows/ci.yml`) runs the same steps on every push; it passed on the same commit |
+

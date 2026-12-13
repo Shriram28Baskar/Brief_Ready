@@ -17,7 +17,7 @@ How BriefReady is tested, what the latest runs showed, and what is still not cov
 | Fresh clone from the README | the README §11 commands | A new clone of the public repository on Windows: install, check, e2e, eval:offline and build all pass, with the same numbers ([below](#fresh-clone-run-from-the-readme-13-dec-2026)) (2026-12-13) |
 | Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07, Round 2 code) |
 | Lighthouse, production | `npx lighthouse` | 2026-12-07: Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **85–93** mobile, **100** desktop. 2026-12-12 after the redesign: one clean run each, mobile **93**, desktop **100**; an A/B on local builds shows no slowdown ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) |
-| Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 94 files, 21 advisories (2026-12-12; same result re-run 2026-12-13) |
+| Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 94 files, 23 advisories (re-run 2026-12-13 after the evidence page redesign; [details](#evidence-page-redesign-13-dec-2026)) |
 | Safari engine (WebKit) and Firefox | Playwright, one-off run | Every failure explained (tool limits); one Safari-engine bug found and fixed ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) (2026-12-12) |
 | CI | `.github/workflows/ci.yml` | Check, e2e, offline eval and an eval-reproducibility check on every push and pull request |
 
@@ -213,7 +213,7 @@ Second production measurement, commit `ec88bf1` (the UI refinements), 2026-12-07
 
 ## Design checks
 
-`npx impeccable detect src/` was run at the end of every UI phase. **Latest (re-run 13 Dec 2026): 0 anti-patterns across 94 files, 21 advisories.** The advisories are the documented headline and evidence sizes, the ruled-line radii and the print-only `2pt` Sign-Off stamp radius, which are part of the design (DESIGN.md). The detector scans `.css`, `.ts` and `.tsx` files with pattern matching only, so rules that need a rendered page (tiny text, low contrast) do not run on it; contrast is covered by the axe checks above instead. History: 60 files (6 Dec) → 62 → 73 (I1) → 94 after the Round 3 redesign; the redesign raised advisories from 24 to 57, and putting labels and headlines back on the DESIGN.md type ramp brought them to 21 ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)). Earlier runs flagged a cream page background (changed to a warm buff), a `#fff` print background (removed) and two side-stripe borders (changed to full borders). The `repeating-stripes-gradient` advisory is kept on purpose: the ruled answer-sheet lines are the design's signature.
+`npx impeccable detect src/` was run at the end of every UI phase. **Latest (re-run 13 Dec 2026, after the evidence page redesign): 0 anti-patterns across 94 files, 23 advisories.** The advisories are the documented headline and evidence sizes, the ruled-line radii and the print-only `2pt` Sign-Off stamp radius, which are part of the design (DESIGN.md). The detector scans `.css`, `.ts` and `.tsx` files with pattern matching only, so rules that need a rendered page (tiny text, low contrast) do not run on it; contrast is covered by the axe checks above instead. History: 60 files (6 Dec) → 62 → 73 (I1) → 94 after the Round 3 redesign; the redesign raised advisories from 24 to 57, and putting labels and headlines back on the DESIGN.md type ramp brought them to 21 ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)). Earlier runs flagged a cream page background (changed to a warm buff), a `#fff` print background (removed) and two side-stripe borders (changed to full borders). The `repeating-stripes-gradient` advisory is kept on purpose: the ruled answer-sheet lines are the design's signature.
 
 ## Cross-browser runs
 
@@ -432,3 +432,14 @@ The organisers' rule: someone else must be able to clone the repository and run 
 | `pnpm build` | Passes |
 | Ubuntu | CI (`.github/workflows/ci.yml`) runs the same steps on every push; it passed on the same commit |
 
+#### Evidence page redesign (13 Dec 2026)
+
+The "How we know it works" page (`/evidence`) was rewritten to read at a glance: a results sheet that marks each claim Confirmed, Unclear or Missing (with the app's own pen marks and a tally box), a tighter plain-AI comparison with the BriefReady column shaded, one compact table per set with secondary measures in a disclosure, and short "Run it yourself" and "Limits" blocks. Every number is still read from `eval/results.json`, `eval/results.live.json` and `eval/baseline.json`. The stale sentence "It is not in our vague-word lexicon" (about "bright and festive") now says the words were not in the list when the baseline ran and were added later.
+
+| Check | Result |
+|---|---|
+| `pnpm check` | typecheck + lint clean; **816 unit tests passed** (54 files) |
+| e2e `trust-evidence.spec.ts` + `smoke.spec.ts`, desktop and mobile, against the running dev server (`E2E_BASE_URL=http://localhost:3000`) | **18 passed** (includes axe on `/evidence` in light mode) |
+| axe (WCAG 2.2 AA tags) on `/evidence` with every disclosure open, by script | **0 violations**: dark 1366 px, dark 390 px, light 390 px |
+| Screenshots | 1366×900 and 390×844, light and dark (AI-run visual check). At 390 px the comparison table fits without scrolling; at 360 px it scrolls 17 px inside its focusable region, the page itself does not scroll sideways |
+| `npx impeccable detect src/` | **0 anti-patterns**, 94 files, 23 advisories (was 21). Both new advisories are type-ramp notes on sizes the app already uses (Title 1.5rem, Headline 2.1rem) |

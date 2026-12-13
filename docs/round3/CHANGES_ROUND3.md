@@ -45,7 +45,7 @@ without a person or a paid account. Numbers come from scripts, with their n; sma
 
 ## Also built in Round 3 (beyond the §12 clauses)
 
-These came from the Round 3 plan ([plans/ROUND3_PLAN.md](../plans/ROUND3_PLAN.md)) and from a bug hunt on the Round 2 production site. Each is merged into `main` and covered by the tests named.
+These came from the Round 3 plan (`docs/plans/ROUND3_PLAN.md`, kept at the tag [`round3-working-docs`](https://github.com/Shriram28Baskar/Brief_Ready/tree/round3-working-docs/docs/plans)) and from a bug hunt on the Round 2 production site. Each is merged into `main` and covered by the tests named.
 
 | What | Why it matters | Evidence |
 |---|---|---|
@@ -70,4 +70,4 @@ These came from the Round 3 plan ([plans/ROUND3_PLAN.md](../plans/ROUND3_PLAN.md
 | Held-out status accuracy, AI + rules | 98.1% | 99.1% (partly tuned, declared) |
 | Quote fidelity | 100% | **100%** |
 
-Raw start-of-round output: [baseline-round2/](baseline-round2/). Current runs: [TESTING.md](../TESTING.md).
+Raw start-of-round output: `docs/round3/baseline-round2/` at the tag [`round3-working-docs`](https://github.com/Shriram28Baskar/Brief_Ready/tree/round3-working-docs/docs/round3/baseline-round2). Current runs: [TESTING.md](../TESTING.md).

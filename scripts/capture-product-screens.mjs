@@ -1,7 +1,8 @@
 // Captures the screenshots used in the Round 3 product PDF (docs/round3/BriefReady-Round3.md).
 // Drives the same steps as the e2e tests, against the live site by default, with invented text only.
 //   node scripts/capture-product-screens.mjs [baseUrl]
-// Writes docs/round3/pdf-images/*.png. Non-sample text calls the live AI (a few free-tier calls).
+// Writes the pictures the PDF uses to docs/round3/pdf-images/*.png. The replies are not samples, so
+// they call the live AI (a few free-tier calls).
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
@@ -54,11 +55,10 @@ await page.getByRole('button', { name: /Trust panel/u }).first().click();
 await page.waitForTimeout(600);
 await shot('03-trust-panel');
 
-// 4. Review: Vague website.
+// 4. Review: Vague website (no picture; the next steps start here).
 await page.goto(BASE);
 await page.getByRole('button', { name: /^Vague website/u }).click();
 await counts().waitFor();
-await shot('04-review-vague');
 
 // 5. Questions.
 await page.getByRole('tab', { name: 'Questions' }).click();
@@ -111,7 +111,6 @@ await page.getByTestId('changes-reply-2').screenshot({ path: `${OUT}/08-change-r
 console.log('wrote 08-change-request');
 await page.getByRole('tab', { name: 'Brief' }).click();
 await page.getByTestId('agreement').waitFor();
-await shot('09-brief-agreed');
 
 // 10. The Sign-Off sheet as it prints.
 await page.evaluate(() => {
@@ -130,13 +129,6 @@ await page.getByTestId('signoff-sheet').screenshot({ path: `${OUT}/10-signoff.pn
 console.log('wrote 10-signoff');
 await page.emulateMedia({ media: 'screen' });
 
-// 11. Bundled request (live AI call).
-await page.goto(BASE);
-await page.getByRole('textbox', { name: 'Client’s request' }).fill('Need a 5 page website for my bakery and a logo, by 20 Dec.');
-await page.getByRole('button', { name: 'Analyse' }).click();
-await counts().waitFor({ timeout: 60_000 });
-await shot('11-bundled');
-
 // 12. Screenshot intake: read on the device, tagged, gated.
 const shotPage = await context.newPage();
 await shotPage.setViewportSize({ width: 720, height: 560 });
@@ -148,22 +140,5 @@ await page.getByLabel('Read a screenshot').setInputFiles({ name: 'chat.png', mim
 await page.getByTestId('transcript').waitFor({ timeout: 90_000 });
 await page.getByTestId('transcript').scrollIntoViewIfNeeded();
 await shot('12-screenshot-intake');
-
-// 13. Evidence page.
-await page.goto(`${BASE}/evidence`);
-await page.waitForLoadState('networkidle');
-await shot('13-evidence');
-
-// 14. Review on a phone, dark mode.
-const dark = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
-const m = await dark.newPage();
-await m.goto(BASE);
-await m.evaluate(() => localStorage.setItem('briefready:theme', 'dark'));
-await m.reload();
-await m.getByRole('button', { name: /^Vague website/u }).click();
-await m.getByTestId('counts').waitFor();
-await m.waitForTimeout(400);
-await m.screenshot({ path: `${OUT}/14-phone-dark.png` });
-console.log('wrote 14-phone-dark');
 
 await browser.close();

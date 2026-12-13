@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-// Workstream J (docs/plans/ROUND3_EXECUTION.md §3): every way a judge might try to break the app,
+// Workstream J (Round 3 execution plan §3; docs/plans/ROUND3_EXECUTION.md at the tag round3-working-docs): every way a judge might try to break the app,
 // kept as a permanent test. Replay mode: no Gemini quota is spent.
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const KEY = 'briefready:last-session';

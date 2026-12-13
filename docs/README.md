@@ -30,7 +30,6 @@ Start with the [project README](../README.md). It has the live app, a map of the
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | AI tools used to build it, and AI-generated components |
 | [USER_FEEDBACK.md](USER_FEEDBACK.md) | Freelancer feedback, timed sessions, usability review and the fixes made |
 | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) | The team and who did what, in Round 2 and Round 3 |
-| [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | Optional 3-minute walkthrough script (Round 3 asks for no video; kept for live demos) |
 | [TOOLING.md](TOOLING.md) | The Claude Code skills, plugins and MCP servers used to build it |
 | [BriefReady_Round2_Submission.pdf](BriefReady_Round2_Submission.pdf) | The Round 2 submission; its §12 is the Round 3 commitment |
 | [images/](images/) | Screenshots used in the README |
@@ -41,8 +40,6 @@ Start with the [project README](../README.md). It has the live app, a map of the
 |---|---|
 | [round3/BriefReady-Round3.pdf](round3/BriefReady-Round3.pdf) · [.md](round3/BriefReady-Round3.md) | The final product PDF and its Markdown source; screenshots in [round3/pdf-images/](round3/pdf-images/), taken from the live site by `node scripts/capture-product-screens.mjs` |
 | [round3/CHANGES_ROUND3.md](round3/CHANGES_ROUND3.md) | Each committed clause with its status and evidence |
-| [round3/OVERNIGHT_LOG.md](round3/OVERNIGHT_LOG.md) | Build log, phase by phase, with numbers copied from command output |
 | [round3/HINGLISH_REVIEW.md](round3/HINGLISH_REVIEW.md) | Review sheet for the Hinglish and Devanagari lexicon (waiting for a native speaker) |
-| [round3/screenshots/](round3/screenshots/) | Before / after screenshots for each improvement |
-| [round3/baseline-round2/](round3/baseline-round2/) | Check, e2e and eval output at the start of Round 3 |
-| [plans/](plans/README.md) | The Round 3 plan, the execution plan and the per-phase implementation plans |
+
+Working documents (the build plans, the Round 3 build log, the start-of-round output and the before/after screenshots) were removed from `main` on 13 Dec 2026 so this folder holds only what judges need. They are kept, unchanged, at the tag [`round3-working-docs`](https://github.com/Shriram28Baskar/Brief_Ready/tree/round3-working-docs).

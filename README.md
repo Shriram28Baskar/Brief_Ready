@@ -406,9 +406,10 @@ fixtures/                  recorded Gemini responses (written only by `pnpm reco
 scripts/                   fixture recording, OCR asset copy, review sheet, TS resolve hook, product PDF build
 public/                    self-hosted fonts
 docs/                      Round 3 report, responsible design, roadmap, spec, architecture, decisions, evaluation, testing (index: docs/README.md)
-├── round3/                the final product PDF and its source, what changed in Round 3, screenshots, build log
-└── plans/                 the Round 3 plan and the per-phase implementation plans
+└── round3/                the final product PDF and its source, what changed in Round 3, the Hinglish review sheet
 ```
+
+The build plans, the Round 3 build log, the start-of-round baselines and the before/after screenshots were removed from `main` on 13 Dec 2026 to keep `docs/` to what judges need; they are kept at the tag [`round3-working-docs`](https://github.com/Shriram28Baskar/Brief_Ready/tree/round3-working-docs).
 
 Files for AI coding tools, kept as part of the AI disclosure: `CLAUDE.md`, `AGENTS.md`, `.claude/` (hooks), `.impeccable/`, `PRODUCT.md`, `DESIGN.md`.
 
@@ -521,8 +522,6 @@ The full list, with the roadmap and what we will not do: [ROADMAP.md](docs/ROADM
 | [USER_FEEDBACK.md](docs/USER_FEEDBACK.md) | Freelancer feedback, expert usability review and fixes, internal testing, timed-session protocol |
 | [CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) | The team and who did what |
 | [round3/CHANGES_ROUND3.md](docs/round3/CHANGES_ROUND3.md) | Round 3: each committed clause with its status and evidence, everything else built, before/after numbers |
-| [plans/](docs/plans/README.md) | The Round 3 plan, execution plan and per-phase implementation plans |
-| [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Optional: a 3-minute walkthrough script (Round 3 asks for no video) |
 | [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) | Product brief and design system |
 
 ## 16. Team, contributions and AI disclosure

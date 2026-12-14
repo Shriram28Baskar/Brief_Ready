@@ -284,14 +284,15 @@ export function keepUserChoices(next: readonly Question[], prev: readonly Questi
 }
 
 /**
- * The user's choices after a change to question `id`: the shown questions (with the patch)
+ * The user's choices after a change to question(s) `id`: the shown questions (with the patch)
  * plus every remembered choice for a question not shown now, e.g. one whose item is dismissed.
  */
 export function rememberChoice(
-  prev: readonly Question[], shown: readonly Question[], id: string, patch: Partial<Pick<Question, 'selected' | 'userText'>>,
+  prev: readonly Question[], shown: readonly Question[], id: string | readonly string[], patch: Partial<Pick<Question, 'selected' | 'userText'>>,
 ): Question[] {
   const ids = new Set(shown.map((q) => q.id));
-  return [...prev.filter((q) => !ids.has(q.id)), ...shown.map((q) => (q.id === id ? { ...q, ...patch } : q))];
+  const targets = new Set(typeof id === 'string' ? [id] : id);
+  return [...prev.filter((q) => !ids.has(q.id)), ...shown.map((q) => (targets.has(q.id) ? { ...q, ...patch } : q))];
 }
 
 const COPY = {

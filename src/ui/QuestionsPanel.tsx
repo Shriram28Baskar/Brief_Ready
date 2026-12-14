@@ -174,7 +174,7 @@ interface Props {
   questions: readonly Question[];
   /** Fields where the user typed their own answer (Added/Edited by you). */
   answeredFields: ReadonlySet<FieldKey>;
-  onChange: (id: string, patch: QuestionPatch) => void;
+  onChange: (id: string | readonly string[], patch: QuestionPatch) => void;
   announce: (message: string) => void;
   /** Held by the Review screen so they survive tab switches. */
   format: CopyFormat;
@@ -244,7 +244,10 @@ export function QuestionsPanel({ questions, answeredFields, onChange, announce, 
             type="button"
             onClick={() => {
               const target = selected === 0;
-              for (const q of questions) if (q.selected !== target) onChange(q.id, { selected: target });
+              const ids = questions.filter((q) => q.selected !== target).map((q) => q.id);
+              if (ids.length === 0) return;
+              onChange(ids, { selected: target });
+              announce(target ? `Selected all ${questions.length} questions.` : 'Deselected all questions.');
             }}
             className="inline-flex min-h-11 items-center rounded-md border border-sheet-edge bg-sheet px-3 text-[0.95rem] font-semibold text-ink hover:border-ink hover:bg-quote-bg"
           >

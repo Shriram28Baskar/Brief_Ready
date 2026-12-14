@@ -1,0 +1,28 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Need a mobile app for my gym members and a dashboard for my staff.",
+        "value": "mobile app"
+      },
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Need a mobile app for my gym members and a dashboard for my staff.",
+        "value": "dashboard"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S2",
+        "quote": "Launch by 15 Jan 2027.",
+        "value": "15 Jan 2027"
+      }
+    ],
+    "projectTypeGuess": "mobile_app"
+  }
+}

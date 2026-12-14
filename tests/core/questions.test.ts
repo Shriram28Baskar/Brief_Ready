@@ -135,6 +135,17 @@ describe('rememberChoice', () => {
     expect(out.filter((q) => q.id === qs[0].id)).toHaveLength(1);
     expect(out.find((q) => q.id === qs[0].id)?.selected).toBe(true);
   });
+  it('patches all given question ids in one call (Select all / Deselect all) without losing edits or hidden choices', () => {
+    const qs = buildQuestions(sampleA.items, 'website');
+    const hidden: Question = { ...qs[2], userText: 'Which features, exactly?' };
+    const shown = qs.filter((q) => q.id !== hidden.id).map((q, k) => (k === 0 ? { ...q, userText: 'Rough budget?' } : q));
+    const deselected = rememberChoice([hidden], shown, shown.map((q) => q.id), { selected: false });
+    expect(deselected.filter((q) => shown.some((s) => s.id === q.id)).every((q) => !q.selected)).toBe(true);
+    expect(deselected.find((q) => q.id === shown[0].id)?.userText).toBe('Rough budget?');
+    expect(deselected.find((q) => q.id === hidden.id)?.userText).toBe('Which features, exactly?');
+    const reselected = rememberChoice(deselected, deselected.filter((q) => q.id !== hidden.id), shown.map((q) => q.id), { selected: true });
+    expect(reselected.filter((q) => shown.some((s) => s.id === q.id)).every((q) => q.selected)).toBe(true);
+  });
 });
 
 describe('formatQuestions (spec §6.6 copy formats)', () => {

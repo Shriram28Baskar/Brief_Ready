@@ -4,18 +4,18 @@ How BriefReady is tested, what the latest runs showed, and what is still not cov
 
 **How this page is organised.** The top half describes the suite **as it is now** (Round 3, `main`): what runs, the latest result, and the counts per file. The [verification log](#verification-log) at the end keeps every earlier run with its date, so counts there are the counts **at the time**.
 
-**Re-checked on 13 Dec 2026** on `main` while the docs were audited: `pnpm check` 816 tests in 54 files passed, typecheck and lint clean; `pnpm exec playwright test --list` lists 180 tests in 16 files; `npx impeccable detect src/` 0 anti-patterns in 94 files. No app code (`src/`) has changed since the last full e2e run and the fresh-clone run (`1660038`); since then only comments in five e2e files and the two PDF scripts have changed, so those e2e results still apply.
+**Re-checked on 14 Dec 2026** on `main` after fixing the Questions `Deselect all` / `Select all` batching bug and adding dedicated e2e tests for status filters and `Select all / Deselect all`: `pnpm check` **817 tests in 54 files** passed, typecheck and lint clean; `pnpm build` passed; `pnpm e2e` against the local production build passed (**175 passed, 0 failed, 9 skipped**, 184 tests in 16 files); `pnpm exec playwright test --list` lists 184 tests in 16 files.
 
 ## At a glance
 
 | Check | Command | Latest result |
 |---|---|---|
-| Typecheck, lint, unit tests | `pnpm check` | **816 tests in 54 files pass**; typecheck and lint clean (2026-12-12) |
-| End-to-end, desktop + 390 px phone | `pnpm e2e` | **171 passed, 0 failed, 9 skipped** (opt-in voice and phone-speed tests, and tests that run on one viewport only) (2026-12-12) |
+| Typecheck, lint, unit tests | `pnpm check` | **817 tests in 54 files pass**; typecheck and lint clean (2026-12-14) |
+| End-to-end, desktop + 390 px phone | `pnpm e2e` | **175 passed, 0 failed, 9 skipped** (opt-in voice and phone-speed tests, and tests that run on one viewport only) (2026-12-14, against local production build) |
 | Accessibility | axe inside `pnpm e2e` | **0 WCAG 2.2 AA violations** on every screen and tab, light and dark; also 0 in Firefox (2026-12-12) |
-| Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **99.1%** (partly tuned, declared); reply checks **24/24** (2026-12-12) |
+| Offline evaluation (recorded AI) | `pnpm eval:offline` | Quote fidelity **100%**; held-out status accuracy **99.1%** (partly tuned, declared); dev **97.6%** (0 AI fallbacks); reply checks **24/24** (2026-12-14) |
 | Fresh clone from the README | the README §11 commands | A new clone of the public repository on Windows: install, check, e2e, eval:offline and build all pass, with the same numbers ([below](#fresh-clone-run-from-the-readme-13-dec-2026)) (2026-12-13) |
-| Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **98.1%**, dev **98.3%**, quote fidelity **100%**; median **2.0 s** (dev) / **1.8 s** (held-out) per request; no AI fallbacks (2026-12-07, Round 2 code) |
+| Live evaluation (real Gemini calls) | `pnpm eval` | Held-out **97.2%** (104/107), dev **96%** (237/247), quote fidelity **100%**; median **2.7 s** (dev) / **2.6 s** (held-out) per request; 3 AI fallbacks (`d07`, `d16`, `h08`) (2026-12-14, Round 3 code) |
 | Lighthouse, production | `npx lighthouse` | 2026-12-07: Accessibility, Best Practices and SEO **100** on desktop and mobile; CLS **0**; Performance median **85–93** mobile, **100** desktop. 2026-12-12 after the redesign: one clean run each, mobile **93**, desktop **100**; an A/B on local builds shows no slowdown ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) |
 | Design anti-pattern scan | `npx impeccable detect src/` | **0 anti-patterns** across 94 files, 23 advisories (re-run 2026-12-13 after the evidence page redesign; [details](#evidence-page-redesign-13-dec-2026)) |
 | Safari engine (WebKit) and Firefox | Playwright, one-off run | Every failure explained (tool limits); one Safari-engine bug found and fixed ([details](#cross-browser-and-frontend-redesign-verification-12-dec-2026)) (2026-12-12) |
@@ -35,7 +35,7 @@ Unit tests and e2e never reach the network: every AI call replays a real recorde
 
 ## Unit tests
 
-Vitest, `tests/**/*.test.ts`, always offline. **816 tests in 54 files**, counted from the run on 13 Dec 2026 (`pnpm exec vitest run --reporter=json`). **R3** marks a file added in Round 3; files from Round 2 that grew in Round 3 say what was added.
+Vitest, `tests/**/*.test.ts`, always offline. **817 tests in 54 files**, counted from the run on 14 Dec 2026 (`pnpm check`). **R3** marks a file added in Round 3; files from Round 2 that grew in Round 3 say what was added.
 
 | Area | File | Tests |
 |---|---|---|
@@ -59,7 +59,7 @@ Vitest, `tests/**/*.test.ts`, always offline. **816 tests in 54 files**, counted
 | Full pipeline: spec examples, negation, injection, AI port seams | `tests/core/pipeline.test.ts` | 30 |
 | **R3** Bundled requests: type detection, union checklist (property: no field twice), size question per deliverable | `tests/core/project-types.test.ts` | 16 |
 | Checklists and display templates | `tests/core/checklists-display.test.ts` | 10 |
-| Questions: ranking, wording per project type, Hinglish; R3: the app setup question skips login or payments the client already confirmed | `tests/core/questions.test.ts` | 34 |
+| Questions: ranking, wording per project type, Hinglish; R3: the app setup question skips login or payments the client already confirmed, batch selection (`rememberChoice`) | `tests/core/questions.test.ts` | 35 |
 | Brief and scope boundaries | `tests/core/brief.test.ts` | 26 |
 | **No-invention property:** only Confirmed client words and labelled user text reach the brief and checklist | `tests/core/brief.property.test.ts` | 1 (property) |
 | User edits: edit, dismiss, downgrade, restore, undo | `tests/core/ledger.test.ts` | 12 |
@@ -100,7 +100,7 @@ Vitest, `tests/**/*.test.ts`, always offline. **816 tests in 54 files**, counted
 | Eval metrics: matching, scoring, fidelity check | `tests/eval/metrics.test.ts` | 5 |
 | Plain-AI baseline scoring: unverbatim values, speaker, injection, vague-as-fact, recall | `tests/eval/baseline-metrics.test.ts` | 10 |
 | Inter-rater agreement: collapsing labels, Cohen's kappa, disagreements, incomplete sheets refused | `tests/eval/agreement-metrics.test.ts` | 12 |
-| **Total** | **54 files** (37 from Round 2, 17 added in Round 3) | **816** |
+| **Total** | **54 files** (37 from Round 2, 17 added in Round 3) | **817** |
 
 The property tests use fast-check, so a failure shrinks to the smallest counterexample. The map-back property runs 200 random cases; the timeline property 400.
 
@@ -138,8 +138,8 @@ Playwright, projects `desktop` and `mobile` (390 × 844), on the dev server with
 
 | File | Tests (desktop + mobile) | Added |
 |---|---|---|
-| `e2e/review.spec.ts` | 36 | R2 |
-| `e2e/outputs.spec.ts` | 36 | R2 |
+| `e2e/review.spec.ts` | 38 | R2 (status filters added in R3) |
+| `e2e/outputs.spec.ts` | 38 | R2 (Select all / Deselect all added in R3) |
 | `e2e/edits.spec.ts` | 22 | R2 |
 | `e2e/judge.spec.ts` | 22 | R3 |
 | `e2e/trust-evidence.spec.ts` | 14 | R2 |
@@ -154,9 +154,9 @@ Playwright, projects `desktop` and `mobile` (390 × 844), on the dev server with
 | `e2e/phone-proxy.spec.ts` | 4 (opt-in) | R3 |
 | `e2e/email.spec.ts` | 2 | R3 |
 | `e2e/voice-real.spec.ts` | 2 (opt-in) | R3 |
-| **Total** | **180 in 16 files**: latest full run **171 passed, 0 failed, 9 skipped** | |
+| **Total** | **184 in 16 files**: latest full run **175 passed, 0 failed, 9 skipped** | |
 
-The 9 skips: the two opt-in specs (2 + 4) and 3 tests that run on one viewport only and skip on the other. Each test is listed once per project (`pnpm exec playwright test --list` reports "Total: 180 tests in 16 files"). The share-target spec (`e2e/share-target.spec.ts`, 8 tests) lives on the unmerged branch `r3/i3c-share` and is not counted here.
+The 9 skips: the two opt-in specs (2 + 4) and 3 tests that run on one viewport only and skip on the other. Each test is listed once per project (`pnpm exec playwright test --list` reports "Total: 184 tests in 16 files"). The share-target spec (`e2e/share-target.spec.ts`, 8 tests) lives on the unmerged branch `r3/i3c-share` and is not counted here.
 
 ## Accessibility
 
@@ -255,12 +255,13 @@ The committed suite runs in Chromium (desktop and phone sizes). Safari's engine 
 | Save session could be cancelled on a busy browser (`download.path: canceled`) | A flaky full e2e run | Blob URL revoked after 60 s, not 0 ms; 30/30 with 6 workers |
 | CI went red: all e2e tests from one IP passed the real 30/min limiter | CI on `4d6a5d3` and `343cd9a` | `E2E_ANALYZE_LIMIT` for the e2e server only, ignored on Vercel |
 | The Questions message preview was not keyboard-scrollable on mobile | axe, with the longer Hinglish message | Focusable, labelled region |
+| **Deselect all / Select all** in Questions only toggled the last question (`rememberChoice` overwrote earlier loop iterations from the render closure) | Code inspection while closing untested R3 UI controls (14 Dec) | `rememberChoice` accepts `id: string \| readonly string[]` so `QuestionsPanel` updates all target questions atomically; unit test + `e2e/outputs.spec.ts` |
 
 ## Known issues and flakes
 
 - **First compile in `next dev`:** the first e2e tests can time out while the dev server compiles a route. `e2e/global-setup.ts` warms the server with one sample first, and Playwright runs 2 workers by default. With those, full runs pass; an occasional timeout passes on re-run.
-- **OneDrive folders on Windows:** with Files On-Demand, Node 26 reports placeholder files as links and Playwright skips them ("No tests found" or far fewer than 180 tests). Run e2e in a folder outside OneDrive (Round 3 used a git worktree), or make the files local first. CI runs on Ubuntu.
-- **Not covered by tests:** the timing of the pen-draw animation (not watched live); the Hinglish wording (self-reviewed by the lead developer on 2026-12-07; no independent or native-speaker review); status filters and select-all in Questions have no dedicated test (checked in the redesign code review).
+- **OneDrive folders on Windows:** with Files On-Demand, Node 26 reports placeholder files as links and Playwright skips them ("No tests found" or far fewer than 184 tests). Run e2e in a folder outside OneDrive (Round 3 used a git worktree), or make the files local first. CI runs on Ubuntu.
+- **Not covered by tests:** the timing of the pen-draw animation (not watched live); the Hinglish wording (self-reviewed by the lead developer on 2026-12-07; no independent or native-speaker review).
 - **Firefox and WebKit:** not part of `pnpm e2e` (Chromium only); see [Cross-browser runs](#cross-browser-runs).
 - **The brief property test** has an explicit 20 s timeout: it takes ~1.2 s alone, but once went over Vitest's 5 s default with all files running in parallel.
 
@@ -443,3 +444,15 @@ The "How we know it works" page (`/evidence`) was rewritten to read at a glance:
 | axe (WCAG 2.2 AA tags) on `/evidence` with every disclosure open, by script | **0 violations**: dark 1366 px, dark 390 px, light 390 px |
 | Screenshots | 1366×900 and 390×844, light and dark (AI-run visual check). At 390 px the comparison table fits without scrolling; at 360 px it scrolls 17 px inside its focusable region, the page itself does not scroll sideways |
 | `npx impeccable detect src/` | **0 anti-patterns**, 94 files, 23 advisories (was 21). Both new advisories are type-ramp notes on sizes the app already uses (Title 1.5rem, Headline 2.1rem) |
+
+#### Final polish: Select all fix and missing UI e2e tests (14 Dec 2026)
+
+Closed the last two untested UI controls reported in [FEATURES.md](FEATURES.md) (Review status filters and Questions `Select all / Deselect all`). Inspecting `QuestionsPanel` + `rememberChoice` uncovered a stale-closure bug where `Deselect all` only deselected the last question in the loop; updated `rememberChoice` to patch multiple question IDs atomically.
+
+| Check | Result |
+|---|---|
+| `pnpm check` | typecheck + lint clean; **817 unit tests passed** (54 files) |
+| `pnpm build` | passes |
+| `pnpm e2e` (against local production build, `AI_MODE=replay`) | **175 passed, 0 failed, 9 skipped** (184 tests in 16 files, including the new status-filter and Select all / Deselect all tests on desktop and mobile) |
+| `pnpm eval:offline` | dev 97.6% (AI) vs 92.3% (rules), held-out 99.1% vs 91.6%, replies 24/24 (all recorded AI + rules, 0 fallbacks), quote fidelity 100% |
+| `pnpm eval` (live Gemini) | held-out 97.2% (104/107), dev 96% (237/247), quote fidelity 100%, 3 AI fallbacks (`d07`, `d16`, `h08`) |

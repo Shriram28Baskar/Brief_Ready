@@ -243,3 +243,32 @@ test('sample cards carry a kind tag', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Hinglish.*Mixed language/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Injection attempt.*Trust test/ })).toBeVisible();
 });
+
+test('status filters show only the chosen status, and clicking a highlight clears the filter', async ({ page }, info) => {
+  const mobile = isMobile(info.project.name);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Vague website' }).click();
+  await expect(page.getByTestId('counts')).toHaveText('1 Confirmed · 2 Unclear · 8 Missing');
+
+  const filters = page.getByRole('group', { name: 'Filter notes by status' });
+  await filters.getByRole('button', { name: 'Confirmed (1)' }).click();
+  await expect(page.getByRole('article', { name: 'Deliverable: Website' })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Style: modern' })).toHaveCount(0);
+  await expect(page.getByRole('article', { name: 'Budget: To be confirmed' })).toHaveCount(0);
+
+  await filters.getByRole('button', { name: 'Unclear (2)' }).click();
+  await expect(page.getByRole('article', { name: 'Style: modern' })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Deliverable: Website' })).toHaveCount(0);
+
+  await filters.getByRole('button', { name: 'Missing (8)' }).click();
+  await expect(page.getByRole('article', { name: 'Budget: To be confirmed' })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Style: modern' })).toHaveCount(0);
+
+  // Jumping from a highlight in the request clears the filter so the target note is visible and focused.
+  await openOriginal(page, mobile);
+  await page.locator('mark').getByRole('button', { name: 'modern' }).click();
+  await expect(filters.getByRole('button', { name: 'All (11)' })).toHaveAttribute('aria-pressed', 'true');
+  const styleCard = page.getByRole('article', { name: 'Style: modern' });
+  await expect(styleCard).toBeVisible();
+  await expect(styleCard).toBeFocused();
+});

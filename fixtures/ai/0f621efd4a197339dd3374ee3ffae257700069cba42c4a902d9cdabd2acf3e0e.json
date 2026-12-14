@@ -1,0 +1,34 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "budget",
+        "segmentId": "R1-S3",
+        "quote": "I can pay ₹25,000 for this",
+        "value": "₹25,000"
+      },
+      {
+        "field": "size",
+        "segmentId": "R1-S5",
+        "quote": "5 pages",
+        "value": "5 pages"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "R1-S7",
+        "quote": "jaldi",
+        "value": "jaldi"
+      },
+      {
+        "field": "content_provider",
+        "segmentId": "R1-S9",
+        "quote": "Not sure yet",
+        "value": "Not sure yet"
+      }
+    ],
+    "projectTypeGuess": null
+  }
+}

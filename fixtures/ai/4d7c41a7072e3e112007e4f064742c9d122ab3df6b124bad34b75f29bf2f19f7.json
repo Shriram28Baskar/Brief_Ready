@@ -1,0 +1,34 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Landing page for our app launch plus a 30 second promo video for Instagram.",
+        "value": "Landing page"
+      },
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Landing page for our app launch plus a 30 second promo video for Instagram.",
+        "value": "promo video"
+      },
+      {
+        "field": "platform",
+        "segmentId": "S1",
+        "quote": "Landing page for our app launch plus a 30 second promo video for Instagram.",
+        "value": "Instagram"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S2",
+        "quote": "Budget 60k.",
+        "value": "60k"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

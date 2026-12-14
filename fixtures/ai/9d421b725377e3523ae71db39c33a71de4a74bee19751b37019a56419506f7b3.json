@@ -1,0 +1,40 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Need a website with 5 pages and a logo for my bakery.",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "Need a website with 5 pages and a logo for my bakery.",
+        "value": "5 pages"
+      },
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Need a website with 5 pages and a logo for my bakery.",
+        "value": "logo"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S2",
+        "quote": "Budget ₹40,000, needed by 20 Dec 2026.",
+        "value": "₹40,000"
+      },
+      {
+        "field": "deadline",
+        "segmentId": "S2",
+        "quote": "Budget ₹40,000, needed by 20 Dec 2026.",
+        "value": "20 Dec 2026"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

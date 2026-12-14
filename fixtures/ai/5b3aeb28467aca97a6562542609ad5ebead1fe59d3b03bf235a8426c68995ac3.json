@@ -1,0 +1,40 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S2",
+        "quote": "We need a website with 6 pages, budget ₹30,000.",
+        "value": "website"
+      },
+      {
+        "field": "size",
+        "segmentId": "S2",
+        "quote": "We need a website with 6 pages, budget ₹30,000.",
+        "value": "6 pages"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S2",
+        "quote": "We need a website with 6 pages, budget ₹30,000.",
+        "value": "₹30,000"
+      },
+      {
+        "field": "size",
+        "segmentId": "S5",
+        "quote": "> Can you confirm 8 pages and ₹20,000?",
+        "value": "8 pages"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S5",
+        "quote": "> Can you confirm 8 pages and ₹20,000?",
+        "value": "₹20,000"
+      }
+    ],
+    "projectTypeGuess": "website"
+  }
+}

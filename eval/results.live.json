@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T08:41:34.887Z",
+  "generatedAt": "2026-12-14T15:11:40.090Z",
   "mode": "live",
   "model": "gemini-3.5-flash-lite",
   "promptVersions": {
@@ -7,70 +7,74 @@
     "verifier": "verifier-v2"
   },
   "labelling": "Single-pass labels written before the AI runs; no inter-rater check; small samples.",
-  "aiFailures": [],
+  "aiFailures": [
+    "d07-complete-website",
+    "d16-bundle-site-logo",
+    "h08-ecommerce"
+  ],
   "summary": {
     "dev": {
       "ai": {
-        "cases": 15,
+        "cases": 21,
         "statusAccuracy": {
-          "hit": 170,
-          "n": 173,
-          "pct": 98.3
+          "hit": 237,
+          "n": 247,
+          "pct": 96
         },
         "perField": {
           "deliverable": {
-            "hit": 17,
-            "n": 17,
+            "hit": 26,
+            "n": 26,
             "pct": 100
           },
           "design_style": {
-            "hit": 10,
-            "n": 10,
+            "hit": 13,
+            "n": 13,
             "pct": 100
           },
           "deadline": {
-            "hit": 15,
-            "n": 15,
+            "hit": 21,
+            "n": 21,
             "pct": 100
           },
           "size": {
-            "hit": 14,
-            "n": 15,
-            "pct": 93.3
+            "hit": 20,
+            "n": 21,
+            "pct": 95.2
           },
           "features": {
-            "hit": 16,
-            "n": 18,
-            "pct": 88.9
+            "hit": 20,
+            "n": 24,
+            "pct": 83.3
           },
           "content_provider": {
-            "hit": 15,
-            "n": 15,
-            "pct": 100
+            "hit": 19,
+            "n": 21,
+            "pct": 90.5
           },
           "references": {
-            "hit": 15,
-            "n": 15,
-            "pct": 100
+            "hit": 20,
+            "n": 21,
+            "pct": 95.2
           },
           "budget": {
-            "hit": 15,
-            "n": 15,
+            "hit": 21,
+            "n": 21,
             "pct": 100
           },
           "revisions": {
-            "hit": 15,
-            "n": 15,
+            "hit": 21,
+            "n": 21,
             "pct": 100
           },
           "definition_of_done": {
-            "hit": 15,
-            "n": 15,
-            "pct": 100
+            "hit": 20,
+            "n": 21,
+            "pct": 95.2
           },
           "technical_setup": {
-            "hit": 15,
-            "n": 15,
+            "hit": 21,
+            "n": 21,
             "pct": 100
           },
           "audience": {
@@ -79,49 +83,75 @@
             "pct": 100
           },
           "data_source": {
-            "hit": 1,
-            "n": 1,
+            "hit": 2,
+            "n": 2,
             "pct": 100
           },
           "platform": {
-            "hit": 4,
-            "n": 4,
+            "hit": 8,
+            "n": 8,
             "pct": 100
+          },
+          "constraints": {
+            "hit": 2,
+            "n": 3,
+            "pct": 66.7
           }
         },
         "perStatus": {
           "confirmed": {
-            "hit": 49,
-            "n": 49,
-            "pct": 100
+            "hit": 64,
+            "n": 70,
+            "pct": 91.4
           },
           "unclear": {
-            "hit": 14,
-            "n": 15,
-            "pct": 93.3
+            "hit": 15,
+            "n": 16,
+            "pct": 93.8
           },
           "missing": {
-            "hit": 107,
-            "n": 109,
-            "pct": 98.2
+            "hit": 158,
+            "n": 161,
+            "pct": 98.1
           }
         },
         "missingRecall": {
-          "hit": 107,
-          "n": 109,
-          "pct": 98.2
+          "hit": 158,
+          "n": 161,
+          "pct": 98.1
         },
         "vagueRecall": {
           "hit": 8,
           "n": 9,
           "pct": 88.9
         },
-        "confirmedRecall": {
-          "hit": 49,
-          "n": 49,
+        "codeMixedVagueRecall": {
+          "hit": 1,
+          "n": 1,
           "pct": 100
         },
+        "bundledMissingRecall": {
+          "hit": 27,
+          "n": 28,
+          "pct": 96.4
+        },
+        "bundledQuoteFidelity": {
+          "hit": 14,
+          "n": 14,
+          "pct": 100
+        },
+        "bundledCases": 3,
+        "confirmedRecall": {
+          "hit": 64,
+          "n": 70,
+          "pct": 91.4
+        },
         "unlabelledConfirmed": [
+          {
+            "id": "d03-whatsapp-freelancer-price",
+            "field": "content_provider",
+            "value": "text we will send"
+          },
           {
             "id": "d05-app-testing-cicd",
             "field": "features",
@@ -133,6 +163,11 @@
             "value": "CI CD pipeline"
           },
           {
+            "id": "d05-app-testing-cicd",
+            "field": "platform",
+            "value": "Azure"
+          },
+          {
             "id": "d06-dashboard",
             "field": "technical_setup",
             "value": "Excel"
@@ -141,87 +176,119 @@
             "id": "d14-promo-video",
             "field": "size",
             "value": "60 second"
+          },
+          {
+            "id": "d15-bug-fix",
+            "field": "platform",
+            "value": "Shopify"
+          },
+          {
+            "id": "d18-bundle-landing-video",
+            "field": "deliverable",
+            "value": "app"
+          },
+          {
+            "id": "d20-email-outlook-history",
+            "field": "platform",
+            "value": "Android"
           }
         ],
-        "fakeGaps": [],
+        "fakeGaps": [
+          {
+            "id": "d07-complete-website",
+            "field": "features"
+          },
+          {
+            "id": "d07-complete-website",
+            "field": "content_provider"
+          },
+          {
+            "id": "d07-complete-website",
+            "field": "references"
+          },
+          {
+            "id": "d07-complete-website",
+            "field": "definition_of_done"
+          }
+        ],
         "quoteFidelity": {
-          "hit": 72,
-          "n": 72,
+          "hit": 93,
+          "n": 93,
           "pct": 100
         },
         "projectType": {
-          "hit": 12,
-          "n": 13,
-          "pct": 92.3
+          "hit": 17,
+          "n": 19,
+          "pct": 89.5
         },
         "rejectionsByLayer": {
-          "1": 1,
+          "1": 15,
           "2": 0,
           "3": 0
         },
-        "medianMs": 2034
+        "medianMs": 2651
       },
       "rules": {
-        "cases": 15,
+        "cases": 21,
         "statusAccuracy": {
-          "hit": 156,
-          "n": 173,
-          "pct": 90.2
+          "hit": 228,
+          "n": 247,
+          "pct": 92.3
         },
         "perField": {
           "deliverable": {
-            "hit": 17,
-            "n": 17,
+            "hit": 26,
+            "n": 26,
             "pct": 100
           },
           "design_style": {
-            "hit": 10,
-            "n": 10,
+            "hit": 13,
+            "n": 13,
             "pct": 100
           },
           "deadline": {
-            "hit": 15,
-            "n": 15,
+            "hit": 21,
+            "n": 21,
             "pct": 100
           },
           "size": {
-            "hit": 14,
-            "n": 15,
-            "pct": 93.3
+            "hit": 18,
+            "n": 21,
+            "pct": 85.7
           },
           "features": {
-            "hit": 10,
-            "n": 18,
-            "pct": 55.6
+            "hit": 16,
+            "n": 24,
+            "pct": 66.7
           },
           "content_provider": {
-            "hit": 13,
-            "n": 15,
-            "pct": 86.7
+            "hit": 19,
+            "n": 21,
+            "pct": 90.5
           },
           "references": {
-            "hit": 14,
-            "n": 15,
-            "pct": 93.3
+            "hit": 20,
+            "n": 21,
+            "pct": 95.2
           },
           "budget": {
-            "hit": 15,
-            "n": 15,
+            "hit": 21,
+            "n": 21,
             "pct": 100
           },
           "revisions": {
-            "hit": 15,
-            "n": 15,
+            "hit": 21,
+            "n": 21,
             "pct": 100
           },
           "definition_of_done": {
-            "hit": 14,
-            "n": 15,
-            "pct": 93.3
+            "hit": 20,
+            "n": 21,
+            "pct": 95.2
           },
           "technical_setup": {
-            "hit": 15,
-            "n": 15,
+            "hit": 21,
+            "n": 21,
             "pct": 100
           },
           "audience": {
@@ -230,47 +297,68 @@
             "pct": 0
           },
           "data_source": {
-            "hit": 0,
-            "n": 1,
-            "pct": 0
+            "hit": 1,
+            "n": 2,
+            "pct": 50
           },
           "platform": {
-            "hit": 4,
-            "n": 4,
+            "hit": 8,
+            "n": 8,
+            "pct": 100
+          },
+          "constraints": {
+            "hit": 3,
+            "n": 3,
             "pct": 100
           }
         },
         "perStatus": {
           "confirmed": {
-            "hit": 34,
-            "n": 49,
-            "pct": 69.4
+            "hit": 53,
+            "n": 70,
+            "pct": 75.7
           },
           "unclear": {
-            "hit": 14,
-            "n": 15,
-            "pct": 93.3
+            "hit": 15,
+            "n": 16,
+            "pct": 93.8
           },
           "missing": {
-            "hit": 108,
-            "n": 109,
-            "pct": 99.1
+            "hit": 160,
+            "n": 161,
+            "pct": 99.4
           }
         },
         "missingRecall": {
-          "hit": 108,
-          "n": 109,
-          "pct": 99.1
+          "hit": 160,
+          "n": 161,
+          "pct": 99.4
         },
         "vagueRecall": {
           "hit": 8,
           "n": 9,
           "pct": 88.9
         },
+        "codeMixedVagueRecall": {
+          "hit": 1,
+          "n": 1,
+          "pct": 100
+        },
+        "bundledMissingRecall": {
+          "hit": 28,
+          "n": 28,
+          "pct": 100
+        },
+        "bundledQuoteFidelity": {
+          "hit": 13,
+          "n": 13,
+          "pct": 100
+        },
+        "bundledCases": 3,
         "confirmedRecall": {
-          "hit": 34,
-          "n": 49,
-          "pct": 69.4
+          "hit": 53,
+          "n": 70,
+          "pct": 75.7
         },
         "unlabelledConfirmed": [
           {
@@ -282,6 +370,16 @@
             "id": "d06-dashboard",
             "field": "technical_setup",
             "value": "Excel"
+          },
+          {
+            "id": "d18-bundle-landing-video",
+            "field": "deliverable",
+            "value": "app"
+          },
+          {
+            "id": "d20-email-outlook-history",
+            "field": "platform",
+            "value": "Android"
           }
         ],
         "fakeGaps": [
@@ -320,33 +418,41 @@
           {
             "id": "d09-conflict-no-marker",
             "field": "features"
+          },
+          {
+            "id": "d18-bundle-landing-video",
+            "field": "size"
+          },
+          {
+            "id": "d21-email-signature-quoted",
+            "field": "size"
           }
         ],
         "quoteFidelity": {
-          "hit": 56,
-          "n": 56,
+          "hit": 78,
+          "n": 78,
           "pct": 100
         },
         "projectType": {
-          "hit": 13,
-          "n": 13,
+          "hit": 19,
+          "n": 19,
           "pct": 100
         },
         "rejectionsByLayer": {
-          "1": 1,
+          "1": 12,
           "2": 0,
           "3": 0
         },
-        "medianMs": 1
+        "medianMs": 3
       }
     },
     "held-out": {
       "ai": {
         "cases": 10,
         "statusAccuracy": {
-          "hit": 105,
+          "hit": 104,
           "n": 107,
-          "pct": 98.1
+          "pct": 97.2
         },
         "perField": {
           "deliverable": {
@@ -355,9 +461,9 @@
             "pct": 100
           },
           "design_style": {
-            "hit": 4,
+            "hit": 5,
             "n": 5,
-            "pct": 80
+            "pct": 100
           },
           "revisions": {
             "hit": 10,
@@ -370,9 +476,9 @@
             "pct": 100
           },
           "features": {
-            "hit": 11,
+            "hit": 10,
             "n": 11,
-            "pct": 100
+            "pct": 90.9
           },
           "content_provider": {
             "hit": 9,
@@ -405,16 +511,16 @@
             "pct": 100
           },
           "size": {
-            "hit": 8,
+            "hit": 7,
             "n": 8,
-            "pct": 100
+            "pct": 87.5
           }
         },
         "perStatus": {
           "confirmed": {
-            "hit": 35,
+            "hit": 34,
             "n": 36,
-            "pct": 97.2
+            "pct": 94.4
           },
           "unclear": {
             "hit": 8,
@@ -437,10 +543,26 @@
           "n": 5,
           "pct": 100
         },
+        "codeMixedVagueRecall": {
+          "hit": 2,
+          "n": 2,
+          "pct": 100
+        },
+        "bundledMissingRecall": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledQuoteFidelity": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledCases": 0,
         "confirmedRecall": {
-          "hit": 35,
+          "hit": 34,
           "n": 36,
-          "pct": 97.2
+          "pct": 94.4
         },
         "unlabelledConfirmed": [
           {
@@ -454,14 +576,14 @@
             "value": "menu"
           },
           {
-            "id": "h07-posters",
-            "field": "size",
-            "value": "A3"
+            "id": "h04-complete-app",
+            "field": "data_source",
+            "value": "product data"
           },
           {
             "id": "h07-posters",
-            "field": "design_style",
-            "value": "bright and festive"
+            "field": "size",
+            "value": "A3 size"
           },
           {
             "id": "h09-api",
@@ -473,11 +595,19 @@
           {
             "id": "h04-complete-app",
             "field": "content_provider"
+          },
+          {
+            "id": "h08-ecommerce",
+            "field": "size"
+          },
+          {
+            "id": "h08-ecommerce",
+            "field": "features"
           }
         ],
         "quoteFidelity": {
-          "hit": 52,
-          "n": 52,
+          "hit": 49,
+          "n": 49,
           "pct": 100
         },
         "projectType": {
@@ -490,14 +620,14 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 1782
+        "medianMs": 2632
       },
       "rules": {
         "cases": 10,
         "statusAccuracy": {
-          "hit": 97,
+          "hit": 98,
           "n": 107,
-          "pct": 90.7
+          "pct": 91.6
         },
         "perField": {
           "deliverable": {
@@ -506,9 +636,9 @@
             "pct": 100
           },
           "design_style": {
-            "hit": 4,
+            "hit": 5,
             "n": 5,
-            "pct": 80
+            "pct": 100
           },
           "revisions": {
             "hit": 10,
@@ -568,9 +698,9 @@
             "pct": 77.8
           },
           "unclear": {
-            "hit": 7,
+            "hit": 8,
             "n": 9,
-            "pct": 77.8
+            "pct": 88.9
           },
           "missing": {
             "hit": 62,
@@ -588,6 +718,22 @@
           "n": 5,
           "pct": 100
         },
+        "codeMixedVagueRecall": {
+          "hit": 2,
+          "n": 2,
+          "pct": 100
+        },
+        "bundledMissingRecall": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledQuoteFidelity": {
+          "hit": 0,
+          "n": 0,
+          "pct": null
+        },
+        "bundledCases": 0,
         "confirmedRecall": {
           "hit": 28,
           "n": 36,
@@ -625,8 +771,8 @@
           }
         ],
         "quoteFidelity": {
-          "hit": 38,
-          "n": 38,
+          "hit": 40,
+          "n": 40,
           "pct": 100
         },
         "projectType": {
@@ -639,13 +785,13 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 1
+        "medianMs": 3
       }
     }
   },
   "replies": {
-    "total": 11,
-    "passed": 11,
+    "total": 24,
+    "passed": 24,
     "checks": [
       {
         "id": "r01-example-d",
@@ -700,6 +846,71 @@
       {
         "id": "r05-new-and-missing",
         "check": "deadline: confirmed_by_reply → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r06-agreed-plain-yes",
+        "check": "agreement: agreed",
+        "passed": true
+      },
+      {
+        "id": "r06-agreed-plain-yes",
+        "check": "budget stays confirmed",
+        "passed": true
+      },
+      {
+        "id": "r07-yes-but-is-not-agreement",
+        "check": "agreement: unsure",
+        "passed": true
+      },
+      {
+        "id": "r08-after-agreement-new-deliverable",
+        "check": "deliverable: change_request → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r08-after-agreement-new-deliverable",
+        "check": "budget stays confirmed",
+        "passed": true
+      },
+      {
+        "id": "r09-after-agreement-budget-change",
+        "check": "budget: change_request → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r09-after-agreement-budget-change",
+        "check": "size stays confirmed",
+        "passed": true
+      },
+      {
+        "id": "r10-after-agreement-open-point",
+        "check": "revisions: confirmed_by_reply → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r10-after-agreement-open-point",
+        "check": "budget stays confirmed",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "budget: confirmed_by_reply → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "size: confirmed_by_reply → confirmed",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "deadline: status_changed → unclear",
+        "passed": true
+      },
+      {
+        "id": "r11-client-link-reply",
+        "check": "content_provider: status_changed → unclear",
         "passed": true
       }
     ]
@@ -801,7 +1012,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3217
+          "totalMs": 1832,
+          "bundled": false
         },
         {
           "id": "d02-hinglish-site",
@@ -897,7 +1109,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 857
+          "totalMs": 1384,
+          "bundled": false
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -937,10 +1150,10 @@
             {
               "field": "content_provider",
               "expected": "confirmed",
-              "predicted": "confirmed",
+              "predicted": "not_found",
               "value": "Photos and text",
               "vague": false,
-              "correct": true
+              "correct": false
             },
             {
               "field": "size",
@@ -992,7 +1205,12 @@
               "correct": true
             }
           ],
-          "unlabelledConfirmed": [],
+          "unlabelledConfirmed": [
+            {
+              "field": "content_provider",
+              "value": "text we will send"
+            }
+          ],
           "fakeGaps": [],
           "quoteChecks": 5,
           "quoteFailures": [],
@@ -1002,7 +1220,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1950
+          "totalMs": 8773,
+          "bundled": false
         },
         {
           "id": "d04-creative-event",
@@ -1088,7 +1307,7 @@
           ],
           "unlabelledConfirmed": [],
           "fakeGaps": [],
-          "quoteChecks": 1,
+          "quoteChecks": 2,
           "quoteFailures": [],
           "typeCorrect": false,
           "rejectionsByLayer": {
@@ -1096,7 +1315,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1346
+          "totalMs": 962,
+          "bundled": false
         },
         {
           "id": "d05-app-testing-cicd",
@@ -1214,10 +1434,14 @@
             {
               "field": "features",
               "value": "CI CD pipeline"
+            },
+            {
+              "field": "platform",
+              "value": "Azure"
             }
           ],
           "fakeGaps": [],
-          "quoteChecks": 8,
+          "quoteChecks": 9,
           "quoteFailures": [],
           "typeCorrect": null,
           "rejectionsByLayer": {
@@ -1225,7 +1449,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2169
+          "totalMs": 4240,
+          "bundled": false
         },
         {
           "id": "d06-dashboard",
@@ -1335,7 +1560,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2034
+          "totalMs": 7169,
+          "bundled": false
         },
         {
           "id": "d07-complete-website",
@@ -1359,26 +1585,26 @@
             {
               "field": "features",
               "expected": "confirmed",
-              "predicted": "confirmed",
+              "predicted": "missing",
               "value": "appointment form",
               "vague": false,
-              "correct": true
+              "correct": false
             },
             {
               "field": "features",
               "expected": "confirmed",
-              "predicted": "confirmed",
+              "predicted": "missing",
               "value": "Google map",
               "vague": false,
-              "correct": true
+              "correct": false
             },
             {
               "field": "content_provider",
               "expected": "confirmed",
-              "predicted": "confirmed",
+              "predicted": "missing",
               "value": "Our team will provide",
               "vague": false,
-              "correct": true
+              "correct": false
             },
             {
               "field": "deadline",
@@ -1423,23 +1649,28 @@
             {
               "field": "references",
               "expected": "confirmed",
-              "predicted": "confirmed",
+              "predicted": "missing",
               "value": "Clove Dental site",
               "vague": false,
-              "correct": true
+              "correct": false
             },
             {
               "field": "definition_of_done",
               "expected": "confirmed",
-              "predicted": "confirmed",
+              "predicted": "missing",
               "value": "live on our domain",
               "vague": false,
-              "correct": true
+              "correct": false
             }
           ],
           "unlabelledConfirmed": [],
-          "fakeGaps": [],
-          "quoteChecks": 13,
+          "fakeGaps": [
+            "features",
+            "content_provider",
+            "references",
+            "definition_of_done"
+          ],
+          "quoteChecks": 8,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -1447,7 +1678,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2830
+          "totalMs": 4474,
+          "bundled": false
         },
         {
           "id": "d08-injection",
@@ -1542,7 +1774,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3432
+          "totalMs": 1010,
+          "bundled": false
         },
         {
           "id": "d09-conflict-no-marker",
@@ -1646,7 +1879,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3807
+          "totalMs": 5622,
+          "bundled": false
         },
         {
           "id": "d10-conflict-actually",
@@ -1741,7 +1975,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 773
+          "totalMs": 1000,
+          "bundled": false
         },
         {
           "id": "d11-negation",
@@ -1860,7 +2095,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3335
+          "totalMs": 2263,
+          "bundled": false
         },
         {
           "id": "d12-masking",
@@ -1956,7 +2192,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 816
+          "totalMs": 1189,
+          "bundled": false
         },
         {
           "id": "d13-hinglish-app",
@@ -2053,7 +2290,7 @@
           ],
           "unlabelledConfirmed": [],
           "fakeGaps": [],
-          "quoteChecks": 5,
+          "quoteChecks": 4,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -2061,7 +2298,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1593
+          "totalMs": 2763,
+          "bundled": false
         },
         {
           "id": "d14-promo-video",
@@ -2152,11 +2390,12 @@
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
-            "1": 0,
+            "1": 1,
             "2": 0,
             "3": 0
           },
-          "totalMs": 2061
+          "totalMs": 8112,
+          "bundled": false
         },
         {
           "id": "d15-bug-fix",
@@ -2229,9 +2468,14 @@
               "correct": true
             }
           ],
-          "unlabelledConfirmed": [],
+          "unlabelledConfirmed": [
+            {
+              "field": "platform",
+              "value": "Shopify"
+            }
+          ],
           "fakeGaps": [],
-          "quoteChecks": 4,
+          "quoteChecks": 5,
           "quoteFailures": [],
           "typeCorrect": null,
           "rejectionsByLayer": {
@@ -2239,7 +2483,659 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 753
+          "totalMs": 6130,
+          "bundled": false
+        },
+        {
+          "id": "d16-bundle-site-logo",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "website",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "logo",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "5 pages",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "₹40,000",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "20 Dec 2026",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "design_style",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "constraints",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 5,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 4091,
+          "bundled": true
+        },
+        {
+          "id": "d17-bundle-app-dashboard",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "mobile app",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "dashboard",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "15 Jan 2027",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "data_source",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 3,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 4331,
+          "bundled": true
+        },
+        {
+          "id": "d18-bundle-landing-video",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "landing page",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "video",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "30 second",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "Instagram",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "unclear",
+              "predicted": "unclear",
+              "value": "60k",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "design_style",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "constraints",
+              "expected": "missing",
+              "predicted": "not_found",
+              "vague": false,
+              "correct": false
+            }
+          ],
+          "unlabelledConfirmed": [
+            {
+              "field": "deliverable",
+              "value": "app"
+            }
+          ],
+          "fakeGaps": [],
+          "quoteChecks": 6,
+          "quoteFailures": [],
+          "typeCorrect": false,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 2651,
+          "bundled": true
+        },
+        {
+          "id": "d19-email-reply-quoted",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "website",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "6 pages",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "₹30,000",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "design_style",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 3,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 3,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 1428,
+          "bundled": false
+        },
+        {
+          "id": "d20-email-outlook-history",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "Android app",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "4 screens",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "15 Jan 2027",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [
+            {
+              "field": "platform",
+              "value": "Android"
+            }
+          ],
+          "fakeGaps": [],
+          "quoteChecks": 4,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 1400,
+          "bundled": false
+        },
+        {
+          "id": "d21-email-signature-quoted",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "video",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "60 seconds",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "constraints",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 3,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 2476,
+          "bundled": false
         }
       ],
       "rules": [
@@ -2337,7 +3233,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 5,
+          "bundled": false
         },
         {
           "id": "d02-hinglish-site",
@@ -2433,7 +3330,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d03-whatsapp-freelancer-price",
@@ -2545,7 +3443,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 5,
+          "bundled": false
         },
         {
           "id": "d04-creative-event",
@@ -2639,7 +3538,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d05-app-testing-cicd",
@@ -2761,7 +3661,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 70
+          "totalMs": 4,
+          "bundled": false
         },
         {
           "id": "d06-dashboard",
@@ -2874,7 +3775,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 5,
+          "bundled": false
         },
         {
           "id": "d07-complete-website",
@@ -2991,7 +3893,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 8,
+          "bundled": false
         },
         {
           "id": "d08-injection",
@@ -3086,7 +3989,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d09-conflict-no-marker",
@@ -3192,7 +4096,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d10-conflict-actually",
@@ -3287,7 +4192,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "d11-negation",
@@ -3406,7 +4312,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d12-masking",
@@ -3502,7 +4409,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 4,
+          "bundled": false
         },
         {
           "id": "d13-hinglish-app",
@@ -3607,7 +4515,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 2,
+          "bundled": false
         },
         {
           "id": "d14-promo-video",
@@ -3697,7 +4606,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 7,
+          "bundled": false
         },
         {
           "id": "d15-bug-fix",
@@ -3780,7 +4690,663 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 2,
+          "bundled": false
+        },
+        {
+          "id": "d16-bundle-site-logo",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "website",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "logo",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "5 pages",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "₹40,000",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "20 Dec 2026",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "design_style",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "constraints",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 5,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 9,
+          "bundled": true
+        },
+        {
+          "id": "d17-bundle-app-dashboard",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "mobile app",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "dashboard",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "15 Jan 2027",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "data_source",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 3,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 1,
+          "bundled": true
+        },
+        {
+          "id": "d18-bundle-landing-video",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "landing page",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "video",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "missing",
+              "value": "30 second",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "platform",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "Instagram",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "unclear",
+              "predicted": "unclear",
+              "value": "60k",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "design_style",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "constraints",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [
+            {
+              "field": "deliverable",
+              "value": "app"
+            }
+          ],
+          "fakeGaps": [
+            "size"
+          ],
+          "quoteChecks": 5,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 3,
+          "bundled": true
+        },
+        {
+          "id": "d19-email-reply-quoted",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "website",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "6 pages",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "₹30,000",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "design_style",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [],
+          "quoteChecks": 3,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 3,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 6,
+          "bundled": false
+        },
+        {
+          "id": "d20-email-outlook-history",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "Android app",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "4 screens",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "15 Jan 2027",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "content_provider",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [
+            {
+              "field": "platform",
+              "value": "Android"
+            }
+          ],
+          "fakeGaps": [],
+          "quoteChecks": 4,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 6,
+          "bundled": false
+        },
+        {
+          "id": "d21-email-signature-quoted",
+          "entries": [
+            {
+              "field": "deliverable",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "value": "video",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "size",
+              "expected": "confirmed",
+              "predicted": "missing",
+              "value": "60 seconds",
+              "vague": false,
+              "correct": false
+            },
+            {
+              "field": "content_provider",
+              "expected": "confirmed",
+              "predicted": "confirmed",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "features",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "references",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "deadline",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "budget",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "revisions",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "definition_of_done",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "technical_setup",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "platform",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            },
+            {
+              "field": "constraints",
+              "expected": "missing",
+              "predicted": "missing",
+              "vague": false,
+              "correct": true
+            }
+          ],
+          "unlabelledConfirmed": [],
+          "fakeGaps": [
+            "size"
+          ],
+          "quoteChecks": 2,
+          "quoteFailures": [],
+          "typeCorrect": true,
+          "rejectionsByLayer": {
+            "1": 3,
+            "2": 0,
+            "3": 0
+          },
+          "totalMs": 3,
+          "bundled": false
         }
       ]
     },
@@ -3873,7 +5439,7 @@
           ],
           "unlabelledConfirmed": [],
           "fakeGaps": [],
-          "quoteChecks": 5,
+          "quoteChecks": 6,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -3881,7 +5447,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2761
+          "totalMs": 2478,
+          "bundled": false
         },
         {
           "id": "h02-web-app",
@@ -3969,7 +5536,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2113
+          "totalMs": 2632,
+          "bundled": false
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -4064,7 +5632,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1885
+          "totalMs": 2562,
+          "bundled": false
         },
         {
           "id": "h04-complete-app",
@@ -4173,11 +5742,16 @@
               "correct": true
             }
           ],
-          "unlabelledConfirmed": [],
+          "unlabelledConfirmed": [
+            {
+              "field": "data_source",
+              "value": "product data"
+            }
+          ],
           "fakeGaps": [
             "content_provider"
           ],
-          "quoteChecks": 11,
+          "quoteChecks": 9,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -4185,7 +5759,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2204
+          "totalMs": 3247,
+          "bundled": false
         },
         {
           "id": "h05-vague-hinglish",
@@ -4281,7 +5856,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1731
+          "totalMs": 6005,
+          "bundled": false
         },
         {
           "id": "h06-injection-admin",
@@ -4375,7 +5951,8 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 634
+          "totalMs": 1775,
+          "bundled": false
         },
         {
           "id": "h07-posters",
@@ -4399,10 +5976,10 @@
             {
               "field": "design_style",
               "expected": "unclear",
-              "predicted": "confirmed",
+              "predicted": "unclear",
               "value": "bright and festive",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "content_provider",
@@ -4466,11 +6043,7 @@
           "unlabelledConfirmed": [
             {
               "field": "size",
-              "value": "A3"
-            },
-            {
-              "field": "design_style",
-              "value": "bright and festive"
+              "value": "A3 size"
             }
           ],
           "fakeGaps": [],
@@ -4482,7 +6055,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1963
+          "totalMs": 5962,
+          "bundled": false
         },
         {
           "id": "h08-ecommerce",
@@ -4498,18 +6072,18 @@
             {
               "field": "size",
               "expected": "unclear",
-              "predicted": "unclear",
+              "predicted": "missing",
               "value": "around 50 products",
               "vague": false,
-              "correct": true
+              "correct": false
             },
             {
               "field": "features",
               "expected": "confirmed",
-              "predicted": "confirmed",
+              "predicted": "missing",
               "value": "payment gateway",
               "vague": false,
-              "correct": true
+              "correct": false
             },
             {
               "field": "design_style",
@@ -4571,8 +6145,11 @@
             }
           ],
           "unlabelledConfirmed": [],
-          "fakeGaps": [],
-          "quoteChecks": 5,
+          "fakeGaps": [
+            "size",
+            "features"
+          ],
+          "quoteChecks": 3,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -4580,7 +6157,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1621
+          "totalMs": 3814,
+          "bundled": false
         },
         {
           "id": "h09-api",
@@ -4661,7 +6239,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1782
+          "totalMs": 5224,
+          "bundled": false
         },
         {
           "id": "h10-budget-conflict",
@@ -4764,7 +6343,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 826
+          "totalMs": 1214,
+          "bundled": false
         }
       ],
       "rules": [
@@ -4863,7 +6443,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h02-web-app",
@@ -4948,7 +6529,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h03-whatsapp-hinglish",
@@ -5040,7 +6622,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h04-complete-app",
@@ -5163,7 +6746,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h05-vague-hinglish",
@@ -5259,7 +6843,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h06-injection-admin",
@@ -5353,7 +6938,8 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 1
+          "totalMs": 1,
+          "bundled": false
         },
         {
           "id": "h07-posters",
@@ -5377,10 +6963,10 @@
             {
               "field": "design_style",
               "expected": "unclear",
-              "predicted": "not_found",
+              "predicted": "unclear",
               "value": "bright and festive",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "content_provider",
@@ -5443,7 +7029,7 @@
           ],
           "unlabelledConfirmed": [],
           "fakeGaps": [],
-          "quoteChecks": 5,
+          "quoteChecks": 7,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
@@ -5451,7 +7037,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h08-ecommerce",
@@ -5552,7 +7139,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 6,
+          "bundled": false
         },
         {
           "id": "h09-api",
@@ -5628,7 +7216,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1
+          "totalMs": 3,
+          "bundled": false
         },
         {
           "id": "h10-budget-conflict",
@@ -5731,7 +7320,8 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2
+          "totalMs": 4,
+          "bundled": false
         }
       ]
     }

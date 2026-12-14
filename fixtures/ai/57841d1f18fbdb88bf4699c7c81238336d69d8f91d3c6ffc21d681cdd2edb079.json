@@ -1,0 +1,16 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "R1-S1",
+        "quote": "Also need a logo, same price na?",
+        "value": "logo"
+      }
+    ],
+    "projectTypeGuess": "creative"
+  }
+}

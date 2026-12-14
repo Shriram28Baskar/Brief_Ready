@@ -37,7 +37,7 @@ without a person or a paid account. Numbers come from scripts, with their n; sma
 | Clause | Status | Evidence |
 |---|---|---|
 | Bundled deliverables | **Done** (Round 3 I2) | One request, several types; checklists per type |
-| Target: bundled Missing recall ≥ 95% with 100% offset fidelity | **Met on a small sample** | Bundled requests (n = 3): Missing recall 100% (28/28), quotes verbatim at offsets 100% (13/13), AI and rules (`docs/EVALUATION.md`) |
+| Target: bundled Missing recall ≥ 95% with 100% offset fidelity | **Met on a small sample** | Bundled requests (n = 3): Missing recall 96.4% (27/28) AI + rules / 100% (28/28) rules only, quotes verbatim at offsets 100% (13/13) (`docs/EVALUATION.md`) |
 | Paid zero-retention Gemini + schema-verified backup | Built · **Waiting on people** | `src/ai/gateway.ts`: Gateway with `zeroDataRetention: true`, backup Claude Haiku 5.5 under the same Zod schema; 9 unit tests with mock models. Needs Gateway credits and the owner to set the production env (`AI_PROVIDER=gateway`, `NEXT_PUBLIC_AI_ZDR=1`, `AI_REQUIRE_ZDR=1`). No live call yet |
 | Target: 0 free-tier retention | **Not yet** | Production still calls the free tier until the switch above is made |
 | ≥ 60 independently labelled requests, `pnpm eval:agreement` | Built · **Waiting on people** | 60 texts (21 dev + 10 held-out + 29 pool, written with Claude Code, disclosed); blank per-person sheets and a `--pair` mode that refuses incomplete sheets |
@@ -63,8 +63,8 @@ These came from the Round 3 plan (`docs/plans/ROUND3_PLAN.md`, kept at the tag [
 
 | Gate | Start of Round 3 (`4562594`) | Now |
 |---|---|---|
-| Unit tests (`pnpm check`) | 568 in 37 files | **816 in 54 files** |
-| End-to-end tests (`pnpm e2e`, desktop + phone) | 114 tests in 6 files: 110 passed, 1 failed (load flake), 3 skipped | 180 tests in 16 files: **171 passed, 0 failed**, 9 skipped (opt-in or one-viewport) |
+| Unit tests (`pnpm check`) | 568 in 37 files | **817 in 54 files** |
+| End-to-end tests (`pnpm e2e`, desktop + phone) | 114 tests in 6 files: 110 passed, 1 failed (load flake), 3 skipped | 184 tests in 16 files: **175 passed, 0 failed**, 9 skipped (opt-in or one-viewport) |
 | Vague-term lexicon (Hinglish + Devanagari) | 162 terms (48) | **315 terms (173)**, native review pending |
 | Scripted client-reply checks | 11/11 | **24/24** |
 | Dev set (requests) | 15 | **21** (bundled and email cases added) |

@@ -42,7 +42,7 @@ Work is saved on the device and resumes after a reload. Nothing is stored on a s
 - **AI:** Gemini 3.5 Flash-Lite through the Vercel AI SDK, with a flat Zod-validated output. If the AI is slow, rate-limited or wrong, the app falls back to a **rules-only** result; the rules run on every request anyway. A zero-retention route through Vercel AI Gateway with a Claude backup is built but not switched on yet (needs paid credits).
 - **Core:** pure TypeScript (`src/core`), no framework imports, so the same verification code runs on the server, in the browser and in tests.
 - **On-device intake:** tesseract.js (screenshots) and Whisper base via transformers.js (voice notes), both in web workers.
-- **Quality:** 816 unit tests (property-based tests included), 171 end-to-end tests on desktop and phone sizes, accessibility checks (axe, WCAG 2.2 AA) inside the e2e tests, an offline evaluation on recorded AI responses, and CI on every push ([TESTING.md](TESTING.md)).
+- **Quality:** 817 unit tests (property-based tests included), 175 end-to-end tests on desktop and phone sizes, accessibility checks (axe, WCAG 2.2 AA) inside the e2e tests, an offline evaluation on recorded AI responses, and CI on every push ([TESTING.md](TESTING.md)).
 
 Full detail: [ARCHITECTURE.md](ARCHITECTURE.md), [SERVICES.md](SERVICES.md).
 
@@ -55,7 +55,7 @@ Full detail: [ARCHITECTURE.md](ARCHITECTURE.md), [SERVICES.md](SERVICES.md).
 | Vague wording stated as fact, against a plain AI brief (n = 26 requests) | BriefReady **1 of 24**; same model with a careful prompt 18 of 24 | [README §7](../README.md#7-results) |
 | Injected instructions and freelancer prices taken as requirements | BriefReady **0**; plain prompt 2 and 1 | [README §7](../README.md#7-results) |
 | Paste → copied questions | median **9.8 s** (n = 3 timed sessions) | [USER_FEEDBACK.md §4](USER_FEEDBACK.md#4-timed-user-sessions) |
-| Bundled requests (website + logo, etc.) | Missing recall **100%** (28/28), n = 3 requests | [EVALUATION.md](EVALUATION.md) |
+| Bundled requests (website + logo, etc.) | Missing recall **96.4%** (27/28) AI + rules, **100%** (28/28) rules only; quote fidelity **100%**, n = 3 requests | [EVALUATION.md](EVALUATION.md) |
 
 **Not yet measured:** use by real freelancers on real client messages over weeks; how often clients answer the questions in one round; agreement between two independent labellers. These need people, and are listed with their status in [round3/CHANGES_ROUND3.md](round3/CHANGES_ROUND3.md).
 

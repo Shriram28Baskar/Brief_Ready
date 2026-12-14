@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T06:19:59.265Z",
+  "generatedAt": "2026-12-14T15:27:13.470Z",
   "mode": "offline (recorded AI responses)",
   "model": "gemini-3.5-flash-lite",
   "promptVersions": {
@@ -7,16 +7,7 @@
     "verifier": "verifier-v2"
   },
   "labelling": "Single-pass labels written before the AI runs; no inter-rater check; small samples.",
-  "aiFailures": [
-    "d16-bundle-site-logo",
-    "d17-bundle-app-dashboard",
-    "d18-bundle-landing-video",
-    "d19-email-reply-quoted",
-    "d20-email-outlook-history",
-    "d21-email-signature-quoted",
-    "h05-vague-hinglish (verifier)",
-    "h07-posters (verifier)"
-  ],
+  "aiFailures": [],
   "summary": {
     "dev": {
       "ai": {
@@ -43,9 +34,9 @@
             "pct": 100
           },
           "size": {
-            "hit": 18,
+            "hit": 19,
             "n": 21,
-            "pct": 85.7
+            "pct": 90.5
           },
           "features": {
             "hit": 22,
@@ -98,16 +89,16 @@
             "pct": 100
           },
           "constraints": {
-            "hit": 3,
+            "hit": 2,
             "n": 3,
-            "pct": 100
+            "pct": 66.7
           }
         },
         "perStatus": {
           "confirmed": {
-            "hit": 67,
+            "hit": 68,
             "n": 70,
-            "pct": 95.7
+            "pct": 97.1
           },
           "unclear": {
             "hit": 15,
@@ -115,15 +106,15 @@
             "pct": 93.8
           },
           "missing": {
-            "hit": 159,
+            "hit": 158,
             "n": 161,
-            "pct": 98.8
+            "pct": 98.1
           }
         },
         "missingRecall": {
-          "hit": 159,
+          "hit": 158,
           "n": 161,
-          "pct": 98.8
+          "pct": 98.1
         },
         "vagueRecall": {
           "hit": 8,
@@ -136,9 +127,9 @@
           "pct": 100
         },
         "bundledMissingRecall": {
-          "hit": 28,
+          "hit": 27,
           "n": 28,
-          "pct": 100
+          "pct": 96.4
         },
         "bundledQuoteFidelity": {
           "hit": 13,
@@ -147,9 +138,9 @@
         },
         "bundledCases": 3,
         "confirmedRecall": {
-          "hit": 67,
+          "hit": 68,
           "n": 70,
-          "pct": 95.7
+          "pct": 97.1
         },
         "unlabelledConfirmed": [
           {
@@ -192,28 +183,24 @@
           {
             "id": "d18-bundle-landing-video",
             "field": "size"
-          },
-          {
-            "id": "d21-email-signature-quoted",
-            "field": "size"
           }
         ],
         "quoteFidelity": {
-          "hit": 93,
-          "n": 93,
+          "hit": 94,
+          "n": 94,
           "pct": 100
         },
         "projectType": {
-          "hit": 18,
+          "hit": 17,
           "n": 19,
-          "pct": 94.7
+          "pct": 89.5
         },
         "rejectionsByLayer": {
-          "1": 13,
+          "1": 15,
           "2": 0,
           "3": 0
         },
-        "medianMs": 3
+        "medianMs": 7
       },
       "rules": {
         "cases": 21,
@@ -430,7 +417,7 @@
           "2": 0,
           "3": 0
         },
-        "medianMs": 1
+        "medianMs": 2
       }
     },
     "held-out": {
@@ -604,7 +591,7 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 4
+        "medianMs": 9
       },
       "rules": {
         "cases": 10,
@@ -769,7 +756,7 @@
           "2": 0,
           "3": 2
         },
-        "medianMs": 1
+        "medianMs": 2
       }
     }
   },
@@ -996,7 +983,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 72,
+          "totalMs": 151,
           "bundled": false
         },
         {
@@ -1093,7 +1080,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3,
+          "totalMs": 7,
           "bundled": false
         },
         {
@@ -1204,7 +1191,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 158,
+          "totalMs": 283,
           "bundled": false
         },
         {
@@ -1299,7 +1286,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4,
+          "totalMs": 5,
           "bundled": false
         },
         {
@@ -1429,7 +1416,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4,
+          "totalMs": 7,
           "bundled": false
         },
         {
@@ -1540,7 +1527,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6,
+          "totalMs": 9,
           "bundled": false
         },
         {
@@ -1653,7 +1640,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 14,
+          "totalMs": 27,
           "bundled": false
         },
         {
@@ -1749,7 +1736,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 5,
           "bundled": false
         },
         {
@@ -1854,7 +1841,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5,
+          "totalMs": 12,
           "bundled": false
         },
         {
@@ -1950,7 +1937,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 3,
           "bundled": false
         },
         {
@@ -2070,7 +2057,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4,
+          "totalMs": 11,
           "bundled": false
         },
         {
@@ -2167,7 +2154,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3,
+          "totalMs": 5,
           "bundled": false
         },
         {
@@ -2273,7 +2260,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3,
+          "totalMs": 9,
           "bundled": false
         },
         {
@@ -2369,7 +2356,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5,
+          "totalMs": 9,
           "bundled": false
         },
         {
@@ -2453,7 +2440,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 4,
           "bundled": false
         },
         {
@@ -2573,7 +2560,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 3,
           "bundled": true
         },
         {
@@ -2684,7 +2671,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 4,
           "bundled": true
         },
         {
@@ -2789,9 +2776,9 @@
             {
               "field": "constraints",
               "expected": "missing",
-              "predicted": "missing",
+              "predicted": "not_found",
               "vague": false,
-              "correct": true
+              "correct": false
             }
           ],
           "unlabelledConfirmed": [
@@ -2805,13 +2792,13 @@
           ],
           "quoteChecks": 5,
           "quoteFailures": [],
-          "typeCorrect": true,
+          "typeCorrect": false,
           "rejectionsByLayer": {
             "1": 0,
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 3,
           "bundled": true
         },
         {
@@ -2908,7 +2895,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4,
+          "totalMs": 10,
           "bundled": false
         },
         {
@@ -3003,7 +2990,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 3,
+          "totalMs": 7,
           "bundled": false
         },
         {
@@ -3020,10 +3007,10 @@
             {
               "field": "size",
               "expected": "confirmed",
-              "predicted": "missing",
+              "predicted": "confirmed",
               "value": "60 seconds",
               "vague": false,
-              "correct": false
+              "correct": true
             },
             {
               "field": "content_provider",
@@ -3097,18 +3084,16 @@
             }
           ],
           "unlabelledConfirmed": [],
-          "fakeGaps": [
-            "size"
-          ],
-          "quoteChecks": 2,
+          "fakeGaps": [],
+          "quoteChecks": 3,
           "quoteFailures": [],
           "typeCorrect": true,
           "rejectionsByLayer": {
-            "1": 3,
+            "1": 5,
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 5,
           "bundled": false
         }
       ],
@@ -3207,7 +3192,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 5,
           "bundled": false
         },
         {
@@ -3304,7 +3289,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 8,
           "bundled": false
         },
         {
@@ -3417,7 +3402,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 4,
           "bundled": false
         },
         {
@@ -3635,7 +3620,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 2,
           "bundled": false
         },
         {
@@ -3749,7 +3734,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 2,
           "bundled": false
         },
         {
@@ -3867,7 +3852,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 5,
           "bundled": false
         },
         {
@@ -3963,7 +3948,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 2,
           "bundled": false
         },
         {
@@ -4070,7 +4055,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 3,
           "bundled": false
         },
         {
@@ -4166,7 +4151,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0,
+          "totalMs": 1,
           "bundled": false
         },
         {
@@ -4286,7 +4271,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 2,
           "bundled": false
         },
         {
@@ -4383,7 +4368,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 4,
           "bundled": false
         },
         {
@@ -4489,7 +4474,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 2,
           "bundled": false
         },
         {
@@ -4784,7 +4769,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 3,
           "bundled": true
         },
         {
@@ -5119,7 +5104,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 4,
           "bundled": false
         },
         {
@@ -5214,7 +5199,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 6,
           "bundled": false
         },
         {
@@ -5319,7 +5304,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 3,
           "bundled": false
         }
       ]
@@ -5421,7 +5406,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4,
+          "totalMs": 10,
           "bundled": false
         },
         {
@@ -5514,7 +5499,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 5,
+          "totalMs": 14,
           "bundled": false
         },
         {
@@ -5610,7 +5595,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6,
+          "totalMs": 11,
           "bundled": false
         },
         {
@@ -5737,7 +5722,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 10,
+          "totalMs": 17,
           "bundled": false
         },
         {
@@ -5834,7 +5819,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 2,
+          "totalMs": 6,
           "bundled": false
         },
         {
@@ -5929,7 +5914,7 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 2,
+          "totalMs": 3,
           "bundled": false
         },
         {
@@ -6033,7 +6018,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4,
+          "totalMs": 7,
           "bundled": false
         },
         {
@@ -6132,7 +6117,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4,
+          "totalMs": 8,
           "bundled": false
         },
         {
@@ -6214,7 +6199,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 4,
+          "totalMs": 9,
           "bundled": false
         },
         {
@@ -6318,7 +6303,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 6,
+          "totalMs": 11,
           "bundled": false
         }
       ],
@@ -6418,7 +6403,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 2,
           "bundled": false
         },
         {
@@ -6504,7 +6489,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 2,
           "bundled": false
         },
         {
@@ -6597,7 +6582,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 2,
           "bundled": false
         },
         {
@@ -6721,7 +6706,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 4,
           "bundled": false
         },
         {
@@ -6818,7 +6803,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 0,
+          "totalMs": 3,
           "bundled": false
         },
         {
@@ -6913,7 +6898,7 @@
             "2": 0,
             "3": 2
           },
-          "totalMs": 0,
+          "totalMs": 1,
           "bundled": false
         },
         {
@@ -7012,7 +6997,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 4,
           "bundled": false
         },
         {
@@ -7114,7 +7099,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 3,
           "bundled": false
         },
         {
@@ -7191,7 +7176,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 2,
           "bundled": false
         },
         {
@@ -7295,7 +7280,7 @@
             "2": 0,
             "3": 0
           },
-          "totalMs": 1,
+          "totalMs": 2,
           "bundled": false
         }
       ]

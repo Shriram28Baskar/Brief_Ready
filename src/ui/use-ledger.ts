@@ -41,7 +41,7 @@ export interface Ledger {
   dismissed: LedgerItem[];
   questions: Question[];
   thirdParty: ThirdPartyMention[];
-  setQuestion: (id: string, patch: QuestionPatch) => void;
+  setQuestion: (id: string | readonly string[], patch: QuestionPatch) => void;
   edit: (id: string, text: string) => EditResult;
   dismiss: (id: string) => void;
   downgrade: (id: string) => void;

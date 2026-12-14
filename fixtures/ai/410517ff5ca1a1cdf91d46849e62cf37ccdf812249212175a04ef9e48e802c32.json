@@ -1,0 +1,46 @@
+{
+  "kind": "proposer",
+  "version": "proposer-v1",
+  "model": "gemini-3.5-flash-lite",
+  "output": {
+    "items": [
+      {
+        "field": "deliverable",
+        "segmentId": "S1",
+        "quote": "Please make the promo video 60 seconds long.",
+        "value": "promo video"
+      },
+      {
+        "field": "size",
+        "segmentId": "S1",
+        "quote": "Please make the promo video 60 seconds long.",
+        "value": "60 seconds"
+      },
+      {
+        "field": "content_provider",
+        "segmentId": "S2",
+        "quote": "I will send the footage.",
+        "value": "I"
+      },
+      {
+        "field": "size",
+        "segmentId": "S6",
+        "quote": "> 30 seconds, ₹15,000, 2 revisions?",
+        "value": "30 seconds"
+      },
+      {
+        "field": "budget",
+        "segmentId": "S6",
+        "quote": "> 30 seconds, ₹15,000, 2 revisions?",
+        "value": "₹15,000"
+      },
+      {
+        "field": "revisions",
+        "segmentId": "S6",
+        "quote": "> 30 seconds, ₹15,000, 2 revisions?",
+        "value": "2 revisions"
+      }
+    ],
+    "projectTypeGuess": "creative"
+  }
+}

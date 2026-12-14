@@ -185,6 +185,30 @@ test.describe('review fixes', () => {
     await page.getByRole('button', { name: 'See question 3' }).first().click();
     await expect(page.locator('#question-3')).toContainText('quickly');
   });
+
+  test('Deselect all and Select all update every question and toggle copy/link buttons', async ({ page }) => {
+    await sampleA(page);
+    await page.getByRole('tab', { name: 'Questions' }).click();
+    const panel = page.locator('#panel-questions');
+    const rows = panel.getByRole('listitem').filter({ has: page.getByRole('checkbox') });
+    await expect(rows).toHaveCount(7);
+
+    await panel.getByRole('button', { name: 'Deselect all' }).click();
+    await expect(panel.getByText('0 of 7 selected')).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Select all' })).toBeVisible();
+    await expect(page.getByTestId('message-preview')).toContainText('Select at least one question to build the message.');
+    await expect(panel.getByRole('button', { name: 'Copy message' })).toBeDisabled();
+    await expect(panel.getByRole('button', { name: 'Copy client link' })).toBeDisabled();
+    for (let i = 0; i < 7; i++) await expect(rows.nth(i).getByRole('checkbox')).not.toBeChecked();
+
+    await panel.getByRole('button', { name: 'Select all' }).click();
+    await expect(panel.getByText('7 of 7 selected')).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Deselect all' })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Copy message' })).toBeEnabled();
+    await expect(panel.getByRole('button', { name: 'Copy client link' })).toBeEnabled();
+    await expect(page.getByTestId('message-preview')).toContainText('7.');
+    for (let i = 0; i < 7; i++) await expect(rows.nth(i).getByRole('checkbox')).toBeChecked();
+  });
 });
 
 test.describe('Share sheet (phones)', () => {

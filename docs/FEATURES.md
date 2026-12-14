@@ -38,7 +38,7 @@ No sign-up is needed. Every sample is invented; you can also paste your own requ
 | **Before you quote:** scope risks to settle before giving a price | R2 | Review → **Before you quote** | `e2e/outputs.spec.ts`, `tests/core/risk.test.ts` |
 | **Your own edits:** edit a value, dismiss a note, or downgrade a Confirmed point; edits are labelled *Edited by you*; leaving with unsaved edits asks first | R2 | Any note's actions | `e2e/edits.spec.ts` |
 | **Review headline** ("how many points are confirmed", **Next** to the questions) | R2 | Review | `e2e/review.spec.ts` |
-| **Status filters** (All / Confirmed / Unclear / Missing) | R3 | Review → filter buttons above the notes | No dedicated test; checked in the redesign code review ([TESTING.md](TESTING.md#cross-browser-and-frontend-redesign-verification-12-dec-2026)) |
+| **Status filters** (All / Confirmed / Unclear / Missing) | R3 | Review → filter buttons above the notes | `e2e/review.spec.ts` |
 
 ## 3. Brief and checklist
 
@@ -56,7 +56,7 @@ No sign-up is needed. Every sample is invented; you can also paste your own requ
 | **Up to 7 ranked questions**, the ones that move the quote first ("Before you quote" P1), each with why it matters | R2 | **Questions** tab | `e2e/outputs.spec.ts`, `tests/core/questions.test.ts` |
 | **Copy as a WhatsApp message or an email, in English or Hinglish** | R2 | **Questions** → format and language toggles → copy | `e2e/outputs.spec.ts`, `e2e/scope.spec.ts` |
 | **Share sheet on phones** (the system share menu) | R2 | **Questions** → **Share** on a phone | `e2e/outputs.spec.ts`, `tests/ui/share.test.ts` |
-| **Select all / Deselect all** of the questions, renumbered as you choose | R3 | **Questions** → **Select all** | No dedicated test; checked in the redesign code review ([TESTING.md](TESTING.md#cross-browser-and-frontend-redesign-verification-12-dec-2026)) |
+| **Select all / Deselect all** of the questions, renumbered as you choose | R3 | **Questions** → **Select all** | `e2e/outputs.spec.ts`, `tests/core/questions.test.ts` |
 | **Stateless client link (`/fill#…`):** the client answers on their phone with no login; the questions travel after the `#`, which browsers never send; nothing is stored on a server; a damaged link says so | R3 | **Questions** → **Copy client link** → open it → answer → **Copy reply** | `e2e/fill.spec.ts`, `tests/core/fill.test.ts`, `tests/ui/fill-link.test.ts` |
 
 ## 5. Client replies

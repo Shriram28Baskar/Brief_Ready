@@ -120,7 +120,7 @@ Details: [RESPONSIBLE_DESIGN.md](RESPONSIBLE_DESIGN.md).
 | **Plain-AI comparison:** the same model with no checks, scored by the same string checks | R2 | `/evidence#baseline` | `e2e/trust-evidence.spec.ts`, `pnpm eval:baseline` |
 | **Offline evaluation on recorded AI responses**, no key needed | R2 | `pnpm eval:offline` | [EVALUATION.md](EVALUATION.md) |
 | **Two-labeller agreement tool and 60-request benchmark** (blank per-person sheets, kappa) | R3, built | `pnpm eval:agreement -- --template --set benchmark --labeller <name>` | `tests/eval/*` |
-| **Hinglish review sheet** for a native speaker | R3, built | `pnpm review:hinglish` | [round3/HINGLISH_REVIEW.md](round3/HINGLISH_REVIEW.md) |
+| **Hinglish review sheet generator** for a native speaker | R3, built | `pnpm review:hinglish` | [scripts/hinglish-review-sheet.ts](../scripts/hinglish-review-sheet.ts) (unfilled sheet not committed) |
 
 ---
 

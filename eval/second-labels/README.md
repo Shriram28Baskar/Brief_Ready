@@ -5,7 +5,7 @@ Please work **alone** and **do not open** `eval/held-out/*.json` (those hold the
 
 ## What to do
 
-1. Open `eval/second-labels/sheet.json` (the project owner generates it with `pnpm eval:agreement -- --template`).
+1. Generate `eval/second-labels/sheet.json` with `pnpm eval:agreement -- --template` and open it.
 2. For each request, read `text`. If it is a chat (`"chat": true`), only the lines written by the `clientSpeaker` count as the client's words. The freelancer's lines never count.
 3. For each of the 11 fields under `labels`, write exactly one of: `confirmed`, `unclear`, `missing`, `not_wanted`.
 4. Add your name in a new top-level `"labeller"` field if you are happy to be credited.
